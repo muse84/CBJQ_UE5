@@ -40,4 +40,8 @@ public:
 
 	UFUNCTION(BlueprintCallable, Category="CBJQ|Bridge", meta=(WorldContext="WorldContext"))
 	static ACBJQTrainingTarget* SpawnTrainingTarget(UObject* WorldContext, FVector Location);
+
+	// Editor-only: request PIE in a separate 2560x1440 window (settings copied to CDO, no forced viewport).
+	UFUNCTION(BlueprintCallable, Category="CBJQ|Bridge")
+	static bool EditorRequestPlayInNewWindow(int32 Width, int32 Height);
 };

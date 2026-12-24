@@ -141,6 +141,39 @@ def fail(msg):
 
 
 def request_pie():
+    # CBJQ editor helper: sets LastExecutedPlayModeType=InEditorFloating + window pixels and
+    # calls RequestPlaySession without a fixed DestinationSlateViewport (real 2560x1440 window).
+    try:
+        comp = float(os.environ.get('CBJQ_NEWWIN_COMP', '1.0'))
+        req_w = int(round(SHOT_W * comp))
+        req_h = int(round(SHOT_H * comp))
+        report['newWindowRequest'] = [req_w, req_h, comp]
+        if unreal.CBJQPythonBridge.editor_request_play_in_new_window(req_w, req_h):
+            report['pieRequestApi'] = 'CBJQ.EditorRequestPlayInNewWindow'
+            return
+        report['warnings'].append('CBJQ EditorRequestPlayInNewWindow returned False')
+    except Exception as e:
+        report['warnings'].append('CBJQ EditorRequestPlayInNewWindow: %s' % e)
+    # Prefer the settings-aware entry point so PlayMode/NewWindowWidth/Height are applied
+    # (the plain EditorRequestBeginPlay starts PIE against the embedded viewport).
+    try:
+        les = unreal.get_editor_subsystem(unreal.LevelEditorSubsystem)
+        if les is not None:
+            try:
+                settings = les.get_play_settings()
+                report['pieSettings'] = {}
+                for prop in ('last_executed_play_mode_type', 'new_window_width', 'new_window_height'):
+                    try:
+                        report['pieSettings'][prop] = str(settings.get_editor_property(prop))
+                    except Exception as e:
+                        report['pieSettings'][prop] = 'read failed: %s' % e
+                les.editor_request_begin_play_with_settings(settings)
+                report['pieRequestApi'] = 'editor_request_begin_play_with_settings'
+                return
+            except Exception as e:
+                report['warnings'].append('request begin play with settings: %s' % e)
+    except Exception as e:
+        report['warnings'].append('get LevelEditorSubsystem: %s' % e)
     try:
         unreal.EditorLevelLibrary.editor_request_begin_play()
     except Exception:

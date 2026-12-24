@@ -9,11 +9,11 @@
       1440
     ],
     "tsrBytes": 4582322,
-    "opensrBytes": 3777593,
-    "mae": 1.44,
-    "psnr": 38.185,
-    "gt8": 0.0255,
-    "gt32": 0.0008,
+    "opensrBytes": 3786743,
+    "mae": 1.653,
+    "psnr": 37.437,
+    "gt8": 0.029,
+    "gt32": 0.0012,
     "identical": false
   },
   "closeup_girl001": {
@@ -26,11 +26,11 @@
       1440
     ],
     "tsrBytes": 4114274,
-    "opensrBytes": 2984476,
-    "mae": 0.861,
-    "psnr": 40.129,
-    "gt8": 0.0117,
-    "gt32": 0.001,
+    "opensrBytes": 2983867,
+    "mae": 0.918,
+    "psnr": 40.256,
+    "gt8": 0.0112,
+    "gt32": 0.0009,
     "identical": false
   },
   "pan_right": {
@@ -43,11 +43,11 @@
       1440
     ],
     "tsrBytes": 4466643,
-    "opensrBytes": 3772278,
-    "mae": 1.646,
-    "psnr": 36.066,
-    "gt8": 0.0363,
-    "gt32": 0.0023,
+    "opensrBytes": 3778851,
+    "mae": 1.769,
+    "psnr": 35.585,
+    "gt8": 0.0398,
+    "gt32": 0.0027,
     "identical": false
   },
   "switch_slot0": {
@@ -60,11 +60,11 @@
       1440
     ],
     "tsrBytes": 4193809,
-    "opensrBytes": 3358289,
-    "mae": 1.122,
-    "psnr": 39.339,
-    "gt8": 0.0176,
-    "gt32": 0.0008,
+    "opensrBytes": 3351802,
+    "mae": 1.25,
+    "psnr": 38.719,
+    "gt8": 0.0199,
+    "gt32": 0.001,
     "identical": false
   },
   "switch_slot1": {
@@ -77,11 +77,11 @@
       1440
     ],
     "tsrBytes": 4312501,
-    "opensrBytes": 3664949,
-    "mae": 1.268,
-    "psnr": 39.15,
-    "gt8": 0.0204,
-    "gt32": 0.0006,
+    "opensrBytes": 3670521,
+    "mae": 1.323,
+    "psnr": 38.989,
+    "gt8": 0.0218,
+    "gt32": 0.0005,
     "identical": false
   },
   "switch_slot2": {
@@ -94,11 +94,11 @@
       1440
     ],
     "tsrBytes": 4141619,
-    "opensrBytes": 3230197,
-    "mae": 1.143,
-    "psnr": 40.035,
-    "gt8": 0.0189,
-    "gt32": 0.0002,
+    "opensrBytes": 3241507,
+    "mae": 1.34,
+    "psnr": 38.264,
+    "gt8": 0.0252,
+    "gt32": 0.001,
     "identical": false
   }
 }

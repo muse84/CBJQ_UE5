@@ -14,6 +14,14 @@
 #include "Components/StaticMeshComponent.h"
 #include "Components/SceneCaptureComponent2D.h"
 
+#if WITH_EDITOR
+#include "Editor.h"
+#include "Editor/EditorEngine.h"
+#include "Editor/UnrealEdEngine.h"
+#include "Settings/LevelEditorPlaySettings.h"
+#include "UnrealEdGlobals.h"
+#endif
+
 UCBJQTeamSubsystem* UCBJQPythonBridge::GetTeamSubsystem(UObject* WorldContext)
 {
 	if (!WorldContext) return nullptr;
@@ -95,4 +103,32 @@ ACBJQTrainingTarget* UCBJQPythonBridge::SpawnTrainingTarget(UObject* WorldContex
 	FActorSpawnParameters Params;
 	Params.SpawnCollisionHandlingOverride = ESpawnActorCollisionHandlingMethod::AlwaysSpawn;
 	return World->SpawnActor<ACBJQTrainingTarget>(ACBJQTrainingTarget::StaticClass(), FTransform(Location), Params);
+}
+
+bool UCBJQPythonBridge::EditorRequestPlayInNewWindow(int32 Width, int32 Height)
+{
+#if WITH_EDITOR
+	if (!GUnrealEd)
+	{
+		return false;
+	}
+	ULevelEditorPlaySettings* Settings = GetMutableDefault<ULevelEditorPlaySettings>();
+	if (!Settings)
+	{
+		return false;
+	}
+	Settings->LastExecutedPlayModeType = EPlayModeType::PlayMode_InEditorFloating;
+	Settings->NewWindowWidth = Width;
+	Settings->NewWindowHeight = Height;
+	Settings->SaveConfig();
+
+	FRequestPlaySessionParams SessionParams;
+	SessionParams.WorldType = EPlaySessionWorldType::PlayInEditor;
+	SessionParams.EditorPlaySettings = Settings;
+	// Deliberately leave DestinationSlateViewport unset: a non-null viewport forces embedded PIE.
+	GUnrealEd->RequestPlaySession(SessionParams);
+	return true;
+#else
+	return false;
+#endif
 }

@@ -94,12 +94,23 @@ Pipeline\run_pie_m4_opensr.ps1 -Mode opensr -Res 1280x720 -TimeoutSec 240
 - closeup_girl001 相机改为 `cam=(-120,-270,128) -> target=(-120,0,126)`、FOV 24；已用 `read` 真看 1280 closeup TSR/OpenSR 两张：girl001 正脸入镜（灰白短发、黄色发卡、琥珀眼、紫黑服装），两张姿态/刘海/服装一致；OpenSR 相对 TSR 略软/平滑，但五官与发丝清晰，无鬼影/错位。
 - 1280 证据：`tsr_1280x720/`、`opensr_1280x720/`（含 `report.json`、`run.json`、`pie.log`、6 张 1280×720 截图与 `opensr_timing.csv`）。此前 1280 阶段实时性能口径仍是 PIE 注入视口 `653x367->978x550` 的 587 个非零样本：mean 0.3552 ms / P50 0.3332 / P95 0.4348 / max 1.0547 ms。
 - 2560 截图：canonical `tsr/`、`opensr/` 已重跑为 2560×1440 输出（6 张/目录；`report.json` `ok=true`，`run.json` `ok=true`、`logFailures=[]`）。6 对像素对比保存在 `analysis_2560_screens.json`（脚本 `compare_2560.py`）：
-  - lineup_static: MAE 1.440, PSNR 38.185, gt8 2.55%, gt32 0.08%
-  - closeup_girl001: MAE 0.861, PSNR 40.129, gt8 1.17%, gt32 0.10%
-  - pan_right: MAE 1.646, PSNR 36.066, gt8 3.63%, gt32 0.23%
-  - switch_slot0: MAE 1.122, PSNR 39.339, gt8 1.76%, gt32 0.08%
-  - switch_slot1: MAE 1.268, PSNR 39.150, gt8 2.04%, gt32 0.06%
-  - switch_slot2: MAE 1.143, PSNR 40.035, gt8 1.89%, gt32 0.02%
+  - lineup_static: MAE 1.653, PSNR 37.437, gt8 2.90%, gt32 0.12%
+  - closeup_girl001: MAE 0.918, PSNR 40.256, gt8 1.12%, gt32 0.09%
+  - pan_right: MAE 1.769, PSNR 35.585, gt8 3.98%, gt32 0.27%
+  - switch_slot0: MAE 1.250, PSNR 38.719, gt8 1.99%, gt32 0.10%
+  - switch_slot1: MAE 1.323, PSNR 38.989, gt8 2.18%, gt32 0.05%
+  - switch_slot2: MAE 1.340, PSNR 38.264, gt8 2.52%, gt32 0.10%
   - 6 对均 `identical=false`，说明 2560 HighResShot 路径 TSR 与 OpenSR 输出不同；图面差异很小（gt32 ≤0.23%）。
 - **仍未测到真实 2560×1440 实时 OpenSR 性能**：`run_pie_m4_opensr.ps1 -Res 2560x1440` 通过，但 PIE 实时视口始终是 `653x367->978x550`（`pie.log` 14 条 READY 在 978x550 与 1707x961->2560x1440 之间交替）；CSV 中 `1707x961->2560x1440` 只有 24 帧（每次 HighResShot 前后 4 帧）且 `gpu_ms_last=0.0000`，非零样本全部来自 `653x367->978x550`（最近一次 676 行/627 非零：mean 0.3587 / P50 0.3381 / P95 0.4226 / max 1.0734 ms）。尝试过 `r.SetRes 2560x1440w`、`EditorPerProjectUserSettings.ini` 的 `LastExecutedPlayModeType=PlayMode_InEditorFloating` + `NewWindowWidth/Height` 2560×1440 与 1707×960，均未改变 `editor_request_begin_play()` 启动的嵌入式 PIE 视口。
 - 因此 M4 的 1440p 实时性能门禁（1440p K 档 <1.5ms、平均 90 FPS / 1% Low≥60）**仍无有效实机数据**；需后续改用 New Editor Window 的 UI 入口、standalone `-game` 自动场景或自定义 RGDCapture 采集，不能拿 HighResShot 的 24 个零样本冒充。
+- （上面“1440p 实时未测”的结论在本轮独立 PIE 新窗口试验后更新如下：已获得 live 新窗口 1554×874 的 OpenSR K 实测，但 live 2560×1440 仍受桌面 150% DPI/工作区窗口上限限制。）
+
+## 2026-12-24 三次补完：独立 PIE 新窗口与 live 1554×874 实测
+
+- 真正让 PIE 进入独立窗口的修复：`UCBJQPythonBridge::EditorRequestPlayInNewWindow(Width, Height)`（editor-only；`CBJQ.Build.cs` 在 `Target.bBuildEditor` 下加 `UnrealEd`）。它 `GetMutableDefault<ULevelEditorPlaySettings>()` 设 `LastExecutedPlayModeType=PlayMode_InEditorFloating`、`NewWindowWidth/Height=Width/Height`，`SaveConfig()`，然后用 `FRequestPlaySessionParams{WorldType=PlayInEditor, EditorPlaySettings=Settings}` **不设置 `DestinationSlateViewport`** 调 `GUnrealEd->RequestPlaySession`。关键根因：`ULevelEditorSubsystem::EditorRequestBeginPlayWithSettings` 无条件把 `DestinationSlateViewport` 设为当前 viewport，所以永远嵌入；`LevelEditorActions.cpp` 的 `bSpawnNewWindow = LastExecutedPlayModeType != PlayMode_InViewPort` 证明只有不设 destination 才会新窗口。
+- `m4_opensr_verify.py::request_pie()` 优先调用该 helper（`report['pieRequestApi']='CBJQ.EditorRequestPlayInNewWindow'`，记录 `newWindowRequest`）；失败才回退 `LevelEditorSubsystem`/旧 API。
+- **live 新窗口生效但分辨率只有 1554×874**：`-Mode opensr -Res 2560x1440` 通过（report `ok=true`, 6 steps, 6 shots, warnings/errors 空；run `ok=true`, exit 0, `logFailures=[]`）。`pie.log` 14 条 READY 在 `1037x583->1554x874`（live 新窗口，SP 66.67%）与 `1707x961->2560x1440`（HighResShot 临时，24 帧 `gpu_ms_last=0`）之间交替。最终一次 `-nohighdpi` + `CBJQ_NEWWIN_COMP=1.0` 的 `opensr_timing.csv` 699 行：live 新窗口组 `1037x583->1554x874` 672 行 / **623 非零**：mean **0.9176 ms**，P50 **1.0052**，P95 **1.1404**，max **1.5814 ms**，eval_rc 非零 0。另一轮未加 `-nohighdpi` 的 live 组 619 非零 mean 0.8922 / P50 0.9760 / P95 1.1503 / max 1.9377 ms。该 1554×874 输出是首次真实的独立 PIE 新窗口 OpenSR K 实测，但**不是 2560×1440 性能门禁**。
+- 为什么不是 1440p：本机桌面 `Screen.Bounds=1707x960`（`AppliedDPI=144`，150%，物理 2560×1440），独立窗口 client 被限制为 1554×874。将 helper 请求放大 1.647 倍（`newWindowRequest=[4216,2372]`）仍得到 1554×874；对脚本加 `-nohighdpi` + `comp=1.0` 也仍 1554×874。故 live 2560×1440 需后续换 100% DPI/全屏/standalone `-game` bench 等环境才能测；不能把 HighResShot 的 24 个零样本当作实时 1440p 数据。
+- 2560×1440 HighResShot 截图仍是有效画质对照（非实时性能）：重新 `compare_2560.py` 后 6 对均 2560×1440、`identical=false`；MAE/PSNR/gt32 见上文已更新数值（lineup 1.653/37.437/0.12%；closeup 0.918/40.256/0.09%；pan 1.769/35.585/0.27%；switch0 1.250/38.719/0.10%；switch1 1.323/38.989/0.05%；switch2 1.340/38.264/0.10%）。
+- 证据更新：`analysis_2560_screens.json` 已用最新一轮截图刷新；`tsr_1280x720/`、`opensr_1280x720/` 保留 1280 备份；canonical `tsr/`、`opensr/` 为 2560 截图 run。`m4_opensr_verify.py` 默认 `CBJQ_NEWWIN_COMP=1.0`，runner 保留 `-nohighdpi` 开关记录尝试。
+- 仍未满足：2560×1440 实时 K 档 <1.5ms、整帧 90 FPS / 1% Low≥60 的真实 live 数据；爆发特效/头发运动录屏矩阵。默认 `bEnableOpenSR=false`、失败回退 TSR 不变。
