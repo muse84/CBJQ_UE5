@@ -1,0 +1,104 @@
+{
+  "lineup_static": {
+    "tsrSize": [
+      2560,
+      1440
+    ],
+    "opensrSize": [
+      2560,
+      1440
+    ],
+    "tsrBytes": 4582322,
+    "opensrBytes": 3777593,
+    "mae": 1.44,
+    "psnr": 38.185,
+    "gt8": 0.0255,
+    "gt32": 0.0008,
+    "identical": false
+  },
+  "closeup_girl001": {
+    "tsrSize": [
+      2560,
+      1440
+    ],
+    "opensrSize": [
+      2560,
+      1440
+    ],
+    "tsrBytes": 4114274,
+    "opensrBytes": 2984476,
+    "mae": 0.861,
+    "psnr": 40.129,
+    "gt8": 0.0117,
+    "gt32": 0.001,
+    "identical": false
+  },
+  "pan_right": {
+    "tsrSize": [
+      2560,
+      1440
+    ],
+    "opensrSize": [
+      2560,
+      1440
+    ],
+    "tsrBytes": 4466643,
+    "opensrBytes": 3772278,
+    "mae": 1.646,
+    "psnr": 36.066,
+    "gt8": 0.0363,
+    "gt32": 0.0023,
+    "identical": false
+  },
+  "switch_slot0": {
+    "tsrSize": [
+      2560,
+      1440
+    ],
+    "opensrSize": [
+      2560,
+      1440
+    ],
+    "tsrBytes": 4193809,
+    "opensrBytes": 3358289,
+    "mae": 1.122,
+    "psnr": 39.339,
+    "gt8": 0.0176,
+    "gt32": 0.0008,
+    "identical": false
+  },
+  "switch_slot1": {
+    "tsrSize": [
+      2560,
+      1440
+    ],
+    "opensrSize": [
+      2560,
+      1440
+    ],
+    "tsrBytes": 4312501,
+    "opensrBytes": 3664949,
+    "mae": 1.268,
+    "psnr": 39.15,
+    "gt8": 0.0204,
+    "gt32": 0.0006,
+    "identical": false
+  },
+  "switch_slot2": {
+    "tsrSize": [
+      2560,
+      1440
+    ],
+    "opensrSize": [
+      2560,
+      1440
+    ],
+    "tsrBytes": 4141619,
+    "opensrBytes": 3230197,
+    "mae": 1.143,
+    "psnr": 40.035,
+    "gt8": 0.0189,
+    "gt32": 0.0002,
+    "identical": false
+  }
+}

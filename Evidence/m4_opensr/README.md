@@ -87,3 +87,19 @@ Pipeline\run_pie_m4_opensr.ps1 -Mode opensr -Res 1280x720 -TimeoutSec 240
 3. CSV 需要按游戏视口上下文过滤后再做性能表；当前混采多视口。
 4. 录屏/快速转身/侧移头发/爆发特效/连续切人鬼影专项未形成验收矩阵；仅 lineup/pan/switch 静帧对比。
 5. OpenSR runtime 权重与 runtime 不随包分发；商用/分发需按附录许可条款处理。
+
+## 2026-12-24 补完记录（确定性站姿 / 正脸 closeup / 2560×1440 截图）
+
+- 确定性对照：三槽 Rig 改用中性站姿动画（girl001 `girl001_ui_stand01` + `FA_ui_stand01`；girl002 `girl002_ui_stand01` + `girl002_a_stand01`；girl007 `girl007_ui_stand01` + `girl007_a_stand01`），在 `prep_anim` 里 `set_play_rate(0.0)` 并 `set_position(0.2)` 冻结姿态；TSR 与 OpenSR 重跑均 `ok=true`、`errors=[]`、`warnings=[]`、6 步 6 图。
+- closeup_girl001 相机改为 `cam=(-120,-270,128) -> target=(-120,0,126)`、FOV 24；已用 `read` 真看 1280 closeup TSR/OpenSR 两张：girl001 正脸入镜（灰白短发、黄色发卡、琥珀眼、紫黑服装），两张姿态/刘海/服装一致；OpenSR 相对 TSR 略软/平滑，但五官与发丝清晰，无鬼影/错位。
+- 1280 证据：`tsr_1280x720/`、`opensr_1280x720/`（含 `report.json`、`run.json`、`pie.log`、6 张 1280×720 截图与 `opensr_timing.csv`）。此前 1280 阶段实时性能口径仍是 PIE 注入视口 `653x367->978x550` 的 587 个非零样本：mean 0.3552 ms / P50 0.3332 / P95 0.4348 / max 1.0547 ms。
+- 2560 截图：canonical `tsr/`、`opensr/` 已重跑为 2560×1440 输出（6 张/目录；`report.json` `ok=true`，`run.json` `ok=true`、`logFailures=[]`）。6 对像素对比保存在 `analysis_2560_screens.json`（脚本 `compare_2560.py`）：
+  - lineup_static: MAE 1.440, PSNR 38.185, gt8 2.55%, gt32 0.08%
+  - closeup_girl001: MAE 0.861, PSNR 40.129, gt8 1.17%, gt32 0.10%
+  - pan_right: MAE 1.646, PSNR 36.066, gt8 3.63%, gt32 0.23%
+  - switch_slot0: MAE 1.122, PSNR 39.339, gt8 1.76%, gt32 0.08%
+  - switch_slot1: MAE 1.268, PSNR 39.150, gt8 2.04%, gt32 0.06%
+  - switch_slot2: MAE 1.143, PSNR 40.035, gt8 1.89%, gt32 0.02%
+  - 6 对均 `identical=false`，说明 2560 HighResShot 路径 TSR 与 OpenSR 输出不同；图面差异很小（gt32 ≤0.23%）。
+- **仍未测到真实 2560×1440 实时 OpenSR 性能**：`run_pie_m4_opensr.ps1 -Res 2560x1440` 通过，但 PIE 实时视口始终是 `653x367->978x550`（`pie.log` 14 条 READY 在 978x550 与 1707x961->2560x1440 之间交替）；CSV 中 `1707x961->2560x1440` 只有 24 帧（每次 HighResShot 前后 4 帧）且 `gpu_ms_last=0.0000`，非零样本全部来自 `653x367->978x550`（最近一次 676 行/627 非零：mean 0.3587 / P50 0.3381 / P95 0.4226 / max 1.0734 ms）。尝试过 `r.SetRes 2560x1440w`、`EditorPerProjectUserSettings.ini` 的 `LastExecutedPlayModeType=PlayMode_InEditorFloating` + `NewWindowWidth/Height` 2560×1440 与 1707×960，均未改变 `editor_request_begin_play()` 启动的嵌入式 PIE 视口。
+- 因此 M4 的 1440p 实时性能门禁（1440p K 档 <1.5ms、平均 90 FPS / 1% Low≥60）**仍无有效实机数据**；需后续改用 New Editor Window 的 UI 入口、standalone `-game` 自动场景或自定义 RGDCapture 采集，不能拿 HighResShot 的 24 个零样本冒充。

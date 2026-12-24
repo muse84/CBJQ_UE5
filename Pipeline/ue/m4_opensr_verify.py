@@ -31,8 +31,8 @@ RIGS = [
         'body': '/Game/Girl001/Library/girl001_anim_library/SkeletalMeshes/Girl001AnimLibrary',
         'face': '/Game/Girl001/Upgrade/Face/girl001_face01_skm/SkeletalMeshes/Girl001FaceUpgrade',
         'skel': '/Game/Girl001/Library/girl001_anim_library/SkeletalMeshes/Girl001AnimLibrary_Skeleton',
-        'body_anim': '/Game/Girl001/Library/girl001_anim_library/SkeletalMeshes/Girl001AnimLibrarygirl001_wp04a_show_idle01',
-        'face_anim': '/Game/Girl001/Upgrade/Face/Animations/FA_show_idle01',
+        'body_anim': '/Game/Girl001/Library/girl001_anim_library/SkeletalMeshes/Girl001AnimLibrarygirl001_ui_stand01',
+        'face_anim': '/Game/Girl001/Upgrade/Face/Animations/FA_ui_stand01',
         'mat_dir': '/Game/Girl001/ColorLookdev/Materials',
         'body_prefix': 'MI_UpgradePBR_',
         'face_prefix': 'MI_UpgradeFace_',
@@ -42,8 +42,8 @@ RIGS = [
         'body': '/Game/CBJQ/Operators/girl002/Meshes/girl002_Body',
         'face': '/Game/CBJQ/Operators/girl002/Meshes/girl002_Face',
         'skel': '/Game/CBJQ/Operators/girl002/Meshes/girl002_Body_Skeleton',
-        'body_anim': '/Game/CBJQ/Operators/girl002/Animations/Body/girl002_wp01a_show_idle01',
-        'face_anim': '/Game/CBJQ/Operators/girl002/Animations/Face/girl002_show_idle01',
+        'body_anim': '/Game/CBJQ/Operators/girl002/Animations/Body/girl002_ui_stand01',
+        'face_anim': '/Game/CBJQ/Operators/girl002/Animations/Face/girl002_a_stand01',
         'mat_dir': '/Game/CBJQ/Operators/Materials',
         'body_prefix': 'MI_',
         'face_prefix': 'MI_',
@@ -53,8 +53,8 @@ RIGS = [
         'body': '/Game/CBJQ/Operators/girl007/Meshes/girl007_Body',
         'face': '/Game/CBJQ/Operators/girl007/Meshes/girl007_Face',
         'skel': '/Game/CBJQ/Operators/girl007/Meshes/girl007_Body_Skeleton',
-        'body_anim': '/Game/CBJQ/Operators/girl007/Animations/Body/girl007_wp01a_show_idle01',
-        'face_anim': '/Game/CBJQ/Operators/girl007/Animations/Face/girl007_show_idle01',
+        'body_anim': '/Game/CBJQ/Operators/girl007/Animations/Body/girl007_ui_stand01',
+        'face_anim': '/Game/CBJQ/Operators/girl007/Animations/Face/girl007_a_stand01',
         'mat_dir': '/Game/CBJQ/Operators/Materials',
         'body_prefix': 'MI_',
         'face_prefix': 'MI_',
@@ -202,9 +202,11 @@ def prep_anim(comp, anim):
         report['warnings'].append('anim tick option: %s' % e)
     comp.play_animation(anim, True)
     try:
-        comp.set_play_rate(1.0)
-    except Exception:
-        pass
+        # Deterministic evidence: hold every body and face rig on the same fixed sample time.
+        comp.set_play_rate(0.0)
+        comp.set_position(0.2, False)
+    except Exception as e:
+        report['warnings'].append('freeze anim: %s' % e)
 
 
 def set_camera(loc, target, fov):
@@ -247,6 +249,7 @@ def setup_world():
         'r.TemporalAA.Upscaler 1',
         'showflag.ScreenPercentage 1',
         'r.ScreenPercentage 66.6667',
+        'r.SetRes %dx%dw' % (SHOT_W, SHOT_H),
     ]
     if MODE == 'tsr':
         cmds = ['r.CBJQ.OpenSR.Enabled 0', 'r.CBJQ.OpenSR.LogCsv 0'] + base_cmds
@@ -368,7 +371,7 @@ def build_steps():
     s = []
     s.append({'name': 'lineup_static', 'kind': 'static', 'cam': (0, -560, 90), 'target': (0, 0, 86), 'fov': 34.0,
               'wait': 1.2, 'visible': [0, 1, 2]})
-    s.append({'name': 'closeup_girl001', 'kind': 'static', 'cam': (-120, -320, 100), 'target': (-120, 0, 92), 'fov': 26.0,
+    s.append({'name': 'closeup_girl001', 'kind': 'static', 'cam': (-120, -270, 128), 'target': (-120, 0, 126), 'fov': 24.0,
               'wait': 0.35, 'visible': [0]})
     s.append({'name': 'pan_right', 'kind': 'pan', 'from': (-140, -560, 90), 'to': (140, -560, 90),
               'target': (0, 0, 86), 'fov': 34.0, 'duration': 1.0, 'shot_at': 0.45, 'visible': [0, 1, 2]})
