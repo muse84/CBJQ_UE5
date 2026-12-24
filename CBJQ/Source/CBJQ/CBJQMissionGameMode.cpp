@@ -26,6 +26,8 @@
 #include "Serialization/JsonSerializer.h"
 #include "Serialization/JsonWriter.h"
 #include "Sound/SoundBase.h"
+#include "Components/MeshComponent.h"
+#include "Materials/MaterialInterface.h"
 
 ACBJQMissionGameMode::ACBJQMissionGameMode()
 {
@@ -404,6 +406,47 @@ void ACBJQMissionGameMode::WriteReport()
 		if (!E->bNavProjected && E->NavPathQueries == 0) ++NavFallback;
 	}
 	const double Wall = FPlatformTime::Seconds() - StartWallTime;
+	MaterialSlotsChecked = 0;
+	MaterialFallbackCount = 0;
+	MaterialCheckedActors = 0;
+	TArray<FString> FallbackDetails;
+	TSet<FString> UniqueMaterials;
+	for (TActorIterator<AActor> It(GetWorld()); It; ++It)
+	{
+		AActor* A = *It;
+		if (!A || A->IsHidden()) continue;
+		bool bActorChecked = false;
+		for (UActorComponent* Comp : A->GetComponents())
+		{
+			UMeshComponent* Prim = Cast<UMeshComponent>(Comp);
+			if (!Prim || !Prim->IsVisible()) continue;
+			const int32 NumMats = Prim->GetNumMaterials();
+			if (NumMats <= 0) continue;
+			bActorChecked = true;
+			for (int32 i = 0; i < NumMats; ++i)
+			{
+				++MaterialSlotsChecked;
+				UMaterialInterface* Mat = Prim->GetMaterial(i);
+				const FString MatName = Mat ? Mat->GetName() : TEXT("<null>");
+				const FString MatPath = Mat ? Mat->GetPathName() : TEXT("<null>");
+				UniqueMaterials.Add(MatPath);
+				const bool bFallback = !Mat
+					|| MatName.Contains(TEXT("DefaultMaterial"))
+					|| MatName.Contains(TEXT("WorldGridMaterial"))
+					|| MatName.Contains(TEXT("MI_Fallback"))
+					|| MatPath.Contains(TEXT("/Engine/EngineMaterials/"));
+				if (bFallback)
+				{
+					++MaterialFallbackCount;
+					if (FallbackDetails.Num() < 20)
+					{
+						FallbackDetails.Add(FString::Printf(TEXT("%s[%d]=%s"), *A->GetName(), i, *MatName));
+					}
+				}
+			}
+		}
+		if (bActorChecked) ++MaterialCheckedActors;
+	}
 	TSharedRef<FJsonObject> Obj = MakeShared<FJsonObject>();
 	Obj->SetBoolField(TEXT("ok"), Mission.IsCleared());
 	Obj->SetBoolField(TEXT("cleared"), Mission.IsCleared());
@@ -432,6 +475,13 @@ void ACBJQMissionGameMode::WriteReport()
 	Obj->SetNumberField(TEXT("hudVisible"), HUDWidget ? 1 : 0);
 	Obj->SetStringField(TEXT("lightingPreset"), GetLightingPresetLabel());
 	Obj->SetNumberField(TEXT("timeScale"), UGameplayStatics::GetGlobalTimeDilation(GetWorld()));
+	Obj->SetNumberField(TEXT("materialSlotsChecked"), MaterialSlotsChecked);
+	Obj->SetNumberField(TEXT("materialFallbackCount"), MaterialFallbackCount);
+	Obj->SetNumberField(TEXT("materialCheckedActors"), MaterialCheckedActors);
+	Obj->SetNumberField(TEXT("materialUniqueCount"), UniqueMaterials.Num());
+	TArray<TSharedPtr<FJsonValue>> MaterialFallbackJson;
+	for (const FString& D : FallbackDetails) MaterialFallbackJson.Add(MakeShared<FJsonValueString>(D));
+	Obj->SetArrayField(TEXT("materialFallbackDetails"), MaterialFallbackJson);
 	FString Out;
 	const TSharedRef<TJsonWriter<>> Writer = TJsonWriterFactory<>::Create(&Out);
 	FJsonSerializer::Serialize(Obj, Writer);

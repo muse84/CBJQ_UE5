@@ -2,6 +2,12 @@
 
 > 新对话请先完整读本文，再按“下一步执行顺序”干活。**最重要原则：先复用 DSH 已验证的现成资产，不要重新解包/导出安卡，不要重复踩已解决的坑。**
 
+> **2026-12-24 M6 起步（当前）：Cook 与实时 10 分钟 Cooked Standalone 均通过。**
+> - Cook：`Pipeline/run_cook_m6.ps1` 按地图 Cook 三张图（`L_M5_Mission`、`L_M5_Mission_Original`、`L_Dev_Lookdev`）+ `-SkipZenStore`，`DefaultGame.ini` 加 `DirectoriesToAlwaysCook=/Game/CBJQ/Audio` 收集动态加载的 4 条 WAV；结果 645 资产/657 文件/日志 804 packages、0 error、0 fallback 命中（`Evidence/m6/cook/`）。
+> - 修复：`CBJQMissionGameMode.h` 的 `Sounds` TMap 补 `UPROPERTY()`（否则约 60s GC 后 `PlaySound2D` 悬空崩溃，首次实时 73s 复现）；`m5_build_assets.py` 给 4 个掩体赋 `M_CBJQ_WorldOpaque`（消除 4 个 `WorldGridMaterial`）并重建两图。
+> - 实时 Cooked Standalone：`-TimeScale=1`、1280×720、Realistic、1 次，exit0、墙钟 604–615s、逻辑 604.22s、`cleared=true`、Boss 540s 生成并击杀、77 kills/76 waves、4219 shots/655 hits、Nav 77/77（0 fallback）、HUD paint 204940、audio 4394、材质审计 36 actors/48 slots/0 fallback；C++ 20/20。另有一次 10× 快速回归 `smoke10` 通过。证据 `Evidence/m6/README.md`。
+> - 仍未做：实时 3 连跑与人工录屏、FPS/P50/P95/1%Low、1440p live 性能、屋顶黑色破面专项、原版 DemoLevel 切片、全工程资产穷举 fallback 审计。
+>
 > **2026-12-24 最新进度：M0–M4 完成，M5 最小闭环完成（Standalone 3×10 分钟逻辑通关 + 20 项 C++ 测试）。**
 > - M5：`CBJQEnemy` 三原型（远程/近战/护盾精英，护盾先吸收、NavMesh 寻路、掩体 LOS）、`CBJQMissionGameMode`（600s 逻辑时长、8s 波次/上限 6、540s Boss 精英、Standalone `-CBJQAuto -CBJQTimeScale=10` 自动游玩 + JSON 报告）、`CBJQHUDWidget`（UMG NativePaint 超分后绘制三槽/弹药/能量/准星命中/任务信息）、4 条临时 WAV；`/Game/Maps/L_M5_Mission` 与 `L_M5_Mission_Original` 从 Area01 副本裁剪，仅保留 29/501 ISM Actor 作背景环（清空 18m 战场、铺地板、4 掩体、PlayerStart、NavMeshBoundsVolume）；3 次 Realistic + 1 次 Original Standalone 均 exit0、600.2–600.3 逻辑秒、77 kills、Boss dead、4176–4177 shots/655 hits、Nav 77/77、HUD paint ~19000、audio ~4350；20/20 C++ 测试通过。证据 `Evidence\m5\README.md`。**Caveat**：10 分钟为加速逻辑时间（墙钟约 70s/次），敌人数值/音频为占位，HUD 无头像，Cook 后 fallback=0 与屋顶破面专项留 M6。
 >

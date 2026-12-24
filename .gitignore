@@ -1,5 +1,6 @@
 # Regenerable UE intermediates and caches
 CBJQ/Binaries/
+CBJQ/Build/
 CBJQ/Intermediate/
 CBJQ/Saved/
 CBJQ/DerivedDataCache/

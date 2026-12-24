@@ -20,8 +20,11 @@ def log(msg):
 
 def import_audio():
     tasks = []
+    audio_src = os.path.join(EVID, "audio_src")
+    if not os.path.isdir(audio_src):
+        audio_src = os.path.join(ROOT, "Evidence", "m5", "audio_src")
     for name in ["SFX_Fire", "SFX_Hit", "SFX_Skill", "SFX_Voice"]:
-        wav = os.path.join(EVID, "audio_src", name + ".wav")
+        wav = os.path.join(audio_src, name + ".wav")
         if not os.path.isfile(wav):
             REPORT["warnings"].append("missing wav " + wav)
             continue
@@ -134,6 +137,8 @@ def build_map(src_map, dst_map, lighting_name, radius=4200.0):
         loc = (origin.x + dx, origin.y + dy, floor_top + 80.0)
         c = unreal.EditorLevelLibrary.spawn_actor_from_class(unreal.StaticMeshActor, unreal.Vector(*loc), unreal.Rotator(0, 0, 0))
         setup_mesh_actor(c, cube, loc, (1.8, 0.4, 1.6), ["CBJQCover"])
+        if ground_mat:
+            c.get_component_by_class(unreal.StaticMeshComponent).set_material(0, ground_mat)
         covers.append(c)
     ps = unreal.EditorLevelLibrary.spawn_actor_from_class(unreal.PlayerStart, unreal.Vector(origin.x, origin.y, floor_top + 92.0 + 8.0), unreal.Rotator(0, -90.0, 0))
     nav = unreal.EditorLevelLibrary.spawn_actor_from_class(unreal.NavMeshBoundsVolume, unreal.Vector(origin.x, origin.y, origin.z + 100.0), unreal.Rotator(0, 0, 0))

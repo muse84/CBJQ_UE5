@@ -37,6 +37,9 @@ public:
 	UPROPERTY(BlueprintReadOnly, Category="CBJQ|Mission") bool bAutoPlay = false;
 	UPROPERTY(BlueprintReadOnly, Category="CBJQ|Mission") int32 LightingPreset = 0;
 	UPROPERTY(BlueprintReadOnly, Category="CBJQ|Mission") FString RunLabel;
+	UPROPERTY(BlueprintReadOnly, Category="CBJQ|Mission") int32 MaterialSlotsChecked = 0;
+	UPROPERTY(BlueprintReadOnly, Category="CBJQ|Mission") int32 MaterialFallbackCount = 0;
+	UPROPERTY(BlueprintReadOnly, Category="CBJQ|Mission") int32 MaterialCheckedActors = 0;
 
 	UFUNCTION(BlueprintCallable, Category="CBJQ|Mission") int32 GetAliveEnemyCount() const;
 	UFUNCTION(BlueprintCallable, Category="CBJQ|Mission") void NotifyEnemyDamaged(ACBJQEnemy* Enemy, float RawDamage, float HealthLoss);
@@ -64,7 +67,7 @@ protected:
 	double LastFlankTime = -1.0;
 	int32 FlankIndex = 0;
 	FString ReportPath;
-	TMap<FString, TObjectPtr<USoundBase>> Sounds;
+	UPROPERTY() TMap<FString, TObjectPtr<USoundBase>> Sounds;
 
 	void AutoPlayTick(float DeltaSeconds);
 	void SpawnMissionWave();
