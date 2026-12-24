@@ -57,6 +57,7 @@ for ($i = 1; $i -le $RunCount; $i++) {
         shotsAndHits = [bool]($obj -and $obj.shots -gt 0 -and $obj.hits -gt 0)
         navProjected = [bool]($obj -and $obj.navProjectedEnemies -gt 0 -and $obj.navPathQueryEnemies -gt 0)
         hudPainted = [bool]($obj -and $obj.hudPaintCount -gt 0)
+        teamVisuals = [bool]($obj -and $obj.visualCharactersApplied -ge 3 -and $obj.visualCharacterStates -and $obj.visualCharacterStates.Count -ge 3)
         audioLoadedAndPlayed = [bool]($obj -and $obj.audioCuesLoaded -ge 4 -and $obj.audioEvents -gt 0)
         materialAudit = [bool]($obj -and $obj.materialSlotsChecked -gt 0 -and $obj.materialFallbackCount -eq 0)
         materialPreset = [bool]($obj -and $obj.materialPresetFailedLoads -eq 0 -and (-not ($Lighting -ne 0 -and $Map -eq '/Game/Maps/L_M5_Mission') -or $obj.materialPresetSlotsSwapped -gt 0))

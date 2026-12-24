@@ -7,6 +7,8 @@
 
 class USpringArmComponent;
 class UCameraComponent;
+class USkeletalMeshComponent;
+class UStaticMeshComponent;
 
 UCLASS()
 class CBJQ_API ACBJQOperativeCharacter : public ACharacter
@@ -21,6 +23,9 @@ public:
 
 	UPROPERTY(VisibleAnywhere, BlueprintReadOnly, Category="CBJQ|Camera") TObjectPtr<USpringArmComponent> CameraBoom;
 	UPROPERTY(VisibleAnywhere, BlueprintReadOnly, Category="CBJQ|Camera") TObjectPtr<UCameraComponent> CameraComponent;
+	UPROPERTY(VisibleAnywhere, BlueprintReadOnly, Category="CBJQ|Visual") TObjectPtr<USkeletalMeshComponent> FaceMesh;
+	UPROPERTY(VisibleAnywhere, BlueprintReadOnly, Category="CBJQ|Visual") TObjectPtr<UStaticMeshComponent> WeaponMesh;
+	UPROPERTY(BlueprintReadOnly, Category="CBJQ|Visual") FString VisualMeshState;
 
 	// 450 来源：安卡 TargetArmLength 已证。FOV 90 是引擎默认/显式配置，不宣称原作已证。
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category="CBJQ|Camera") float TargetArmLengthConfig = 450.f;
@@ -65,6 +70,7 @@ public:
 	bool LoadWeaponStatsForCharacter(const FString& CharacterId);
 	void SetSlotPresentationActive(bool bActive);
 	UFUNCTION(BlueprintCallable, Category="CBJQ|Visual") bool SetOperativeMeshFromSoftPath(const FString& SoftObjectPath);
+	UFUNCTION(BlueprintCallable, Category="CBJQ|Visual") bool ApplyOperativeVisuals();
 	UFUNCTION(BlueprintCallable, Category="CBJQ|Debug") void FireOnceForTest();
 	UFUNCTION(BlueprintCallable, Category="CBJQ|Debug") void FireAtTargetForTest(FVector TargetLocation);
 	UFUNCTION(BlueprintCallable, Category="CBJQ|Debug") void MoveForwardForTest(float Value);
@@ -116,7 +122,7 @@ protected:
 	void OnBunkerInteract();
 	void OnSceneInteraction() { LastActionMessage = TEXT("SceneInteraction(F)已绑定，场景交互逻辑待实现"); }
 	void OnMapAction() { LastActionMessage = TEXT("Map(G)已绑定"); }
-	void OnHideAllUI() { LastActionMessage = TEXT("HideAllUI(H)已绑定"); }
+	void OnHideAllUI();
 	void OnPauseGame();
 
 	void HandleCastRequest(ECBJQSkillSlotKind Kind);

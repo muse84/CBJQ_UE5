@@ -4,9 +4,9 @@ src = r"G:\CBJQ_UE5\Evidence\m4_opensr\opensr\shots\m4_opensr_lineup_static.png"
 im = Image.open(src).convert("RGB")
 print("size", im.size)
 boxes = {
-    "Portrait_Girl001": (272, 105, 528, 361),
+    "Portrait_Girl001": (2079, 139, 2335, 395),
     "Portrait_Girl002": (1152, 92, 1408, 348),
-    "Portrait_Girl007": (2079, 139, 2335, 395),
+    "Portrait_Girl007": (272, 105, 528, 361),
 }
 outdir = r"G:\CBJQ_UE5\Pipeline\ue\hud_src"
 for name, box in boxes.items():

@@ -6,6 +6,7 @@
 
 class UCapsuleComponent;
 class UStaticMeshComponent;
+class USkeletalMeshComponent;
 
 UENUM(BlueprintType)
 enum class ECBJQEnemyType : uint8 { Ranged, Melee, ShieldElite };
@@ -64,6 +65,7 @@ public:
 	UPROPERTY(VisibleAnywhere, BlueprintReadOnly, Category="CBJQ|Enemy") TObjectPtr<UStaticMeshComponent> WeaponComp;
 	UPROPERTY(VisibleAnywhere, BlueprintReadOnly, Category="CBJQ|Enemy") TObjectPtr<UStaticMeshComponent> ShieldComp;
 	UPROPERTY(VisibleAnywhere, BlueprintReadOnly, Category="CBJQ|Enemy") TObjectPtr<UStaticMeshComponent> AccentComp;
+	UPROPERTY(VisibleAnywhere, BlueprintReadOnly, Category="CBJQ|Enemy") TObjectPtr<USkeletalMeshComponent> MonsterMesh;
 	UPROPERTY(BlueprintReadOnly, Category="CBJQ|Enemy") FString VisualVariant;
 	UPROPERTY(BlueprintReadOnly, Category="CBJQ|Enemy") ECBJQEnemyType EnemyType = ECBJQEnemyType::Ranged;
 	UPROPERTY(BlueprintReadOnly, Category="CBJQ|Enemy") bool bBoss = false;

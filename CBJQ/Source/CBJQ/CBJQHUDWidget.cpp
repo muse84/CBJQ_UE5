@@ -59,6 +59,12 @@ int32 UCBJQHUDWidget::NativePaint(const FPaintArgs& Args, const FGeometry& Allot
 		Self->Portrait0 = LoadObject<UTexture2D>(nullptr, TEXT("/Game/CBJQ/UI/T_Portrait_Girl001.T_Portrait_Girl001"));
 		Self->Portrait1 = LoadObject<UTexture2D>(nullptr, TEXT("/Game/CBJQ/UI/T_Portrait_Girl002.T_Portrait_Girl002"));
 		Self->Portrait2 = LoadObject<UTexture2D>(nullptr, TEXT("/Game/CBJQ/UI/T_Portrait_Girl007.T_Portrait_Girl007"));
+		Self->SkillE0 = LoadObject<UTexture2D>(nullptr, TEXT("/Game/CBJQ/UI/T_Skill_girl001_E.T_Skill_girl001_E"));
+		Self->SkillE1 = LoadObject<UTexture2D>(nullptr, TEXT("/Game/CBJQ/UI/T_Skill_girl002_E.T_Skill_girl002_E"));
+		Self->SkillE2 = LoadObject<UTexture2D>(nullptr, TEXT("/Game/CBJQ/UI/T_Skill_girl007_E.T_Skill_girl007_E"));
+		Self->SkillQ0 = LoadObject<UTexture2D>(nullptr, TEXT("/Game/CBJQ/UI/T_Skill_girl001_Q.T_Skill_girl001_Q"));
+		Self->SkillQ1 = LoadObject<UTexture2D>(nullptr, TEXT("/Game/CBJQ/UI/T_Skill_girl002_Q.T_Skill_girl002_Q"));
+		Self->SkillQ2 = LoadObject<UTexture2D>(nullptr, TEXT("/Game/CBJQ/UI/T_Skill_girl007_Q.T_Skill_girl007_Q"));
 	}
 
 	const FVector2D S = AllottedGeometry.GetLocalSize();
@@ -118,20 +124,25 @@ int32 UCBJQHUDWidget::NativePaint(const FPaintArgs& Args, const FGeometry& Allot
 		CBJQDrawBox(OutDrawElements, L + 2, AllottedGeometry, P + FVector2D(68.f, 46.f), FVector2D(210.f, 7.f), FLinearColor(0.10f, 0.12f, 0.15f, 1.f));
 		CBJQDrawBox(OutDrawElements, L + 3, AllottedGeometry, P + FVector2D(68.f, 46.f), FVector2D(210.f * HpFrac, 7.f), FLinearColor(0.20f, 0.85f, 0.45f, 1.f));
 
-		// E charge pips (up to 3).
-		CBJQDrawText(OutDrawElements, L + 2, AllottedGeometry, P + FVector2D(68.f, 22.f), TEXT("E"), 11, FLinearColor(0.55f, 0.9f, 1.f, 1.f));
+		// E skill icon + charge pips (up to 3).
+		UTexture2D* EIcon = i == 1 ? Self->SkillE1 : i == 2 ? Self->SkillE2 : Self->SkillE0;
+		UTexture2D* QIcon = i == 1 ? Self->SkillQ1 : i == 2 ? Self->SkillQ2 : Self->SkillQ0;
+		CBJQDrawImage(OutDrawElements, L + 2, AllottedGeometry, P + FVector2D(68.f, 21.f), FVector2D(20.f, 20.f), EIcon,
+			bActive ? FLinearColor::White : FLinearColor(0.70f, 0.76f, 0.84f, 1.f));
 		const int32 Charges = FMath::Clamp(SlotState.NormalRuntime.Charges, 0, 3);
 		for (int32 j = 0; j < 3; ++j)
 		{
-			const FVector2D PipPos = P + FVector2D(84.f + j * 18.f, 25.f);
-			CBJQDrawBox(OutDrawElements, L + 2, AllottedGeometry, PipPos, FVector2D(13.f, 9.f), FLinearColor(0.09f, 0.12f, 0.16f, 1.f));
-			if (j < Charges) CBJQDrawBox(OutDrawElements, L + 3, AllottedGeometry, PipPos + FVector2D(1.5f, 1.5f), FVector2D(10.f, 6.f), FLinearColor(0.35f, 0.82f, 1.f, 1.f));
+			const FVector2D PipPos = P + FVector2D(92.f + j * 17.f, 26.f);
+			CBJQDrawBox(OutDrawElements, L + 2, AllottedGeometry, PipPos, FVector2D(12.f, 9.f), FLinearColor(0.09f, 0.12f, 0.16f, 1.f));
+			if (j < Charges) CBJQDrawBox(OutDrawElements, L + 3, AllottedGeometry, PipPos + FVector2D(1.5f, 1.5f), FVector2D(9.f, 6.f), FLinearColor(0.35f, 0.82f, 1.f, 1.f));
 		}
 
-		// Q cooldown / ready.
+		// Q skill icon + cooldown / ready.
 		const double QLeft = FMath::Max(0.0, SlotState.BurstRuntime.ReadyWorldTime - Now);
 		const FString QStr = SlotState.BurstRuntime.bMarkedRunning ? TEXT("RUN") : QLeft > 0.05 ? FString::Printf(TEXT("%.1fs"), QLeft) : TEXT("RDY");
-		CBJQDrawText(OutDrawElements, L + 2, AllottedGeometry, P + FVector2D(150.f, 22.f), FString::Printf(TEXT("Q %s"), *QStr), 11,
+		CBJQDrawImage(OutDrawElements, L + 2, AllottedGeometry, P + FVector2D(150.f, 21.f), FVector2D(20.f, 20.f), QIcon,
+			QLeft > 0.05 ? FLinearColor(0.62f, 0.66f, 0.72f, 1.f) : FLinearColor::White);
+		CBJQDrawText(OutDrawElements, L + 2, AllottedGeometry, P + FVector2D(175.f, 22.f), QStr, 11,
 			QLeft > 0.05 ? FLinearColor(0.62f, 0.66f, 0.72f, 1.f) : FLinearColor(1.f, 0.80f, 0.30f, 1.f));
 
 		// Bottom-right key hint.
@@ -154,6 +165,6 @@ int32 UCBJQHUDWidget::NativePaint(const FPaintArgs& Args, const FGeometry& Allot
 	CBJQDrawText(OutDrawElements, L + 2, AllottedGeometry, P + FVector2D(12.f, 6.f), Res, 14, FLinearColor(1.f, 0.9f, 0.55f, 1.f));
 	CBJQDrawText(OutDrawElements, L + 2, AllottedGeometry, P + FVector2D(12.f, 32.f), Res2, 11, FLinearColor(0.86f, 0.9f, 0.95f, 1.f));
 	CBJQDrawText(OutDrawElements, L + 2, AllottedGeometry, P + FVector2D(12.f, 50.f), Res3, 11, FLinearColor(0.7f, 0.86f, 1.f, 1.f));
-	CBJQDrawText(OutDrawElements, L + 2, AllottedGeometry, P + FVector2D(12.f, 68.f), TEXT("E/Q charges on squad cards"), 9, FLinearColor(0.55f, 0.60f, 0.68f, 1.f));
+	CBJQDrawText(OutDrawElements, L + 2, AllottedGeometry, P + FVector2D(12.f, 68.f), TEXT("1/2/3 switch  E/Q skill  T cover  H hide UI"), 9, FLinearColor(0.55f, 0.60f, 0.68f, 1.f));
 	return L + 4;
 }

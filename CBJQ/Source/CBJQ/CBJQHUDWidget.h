@@ -20,4 +20,10 @@ public:
 	UPROPERTY() mutable TObjectPtr<UTexture2D> Portrait0 = nullptr;
 	UPROPERTY() mutable TObjectPtr<UTexture2D> Portrait1 = nullptr;
 	UPROPERTY() mutable TObjectPtr<UTexture2D> Portrait2 = nullptr;
+	UPROPERTY() mutable TObjectPtr<UTexture2D> SkillE0 = nullptr;
+	UPROPERTY() mutable TObjectPtr<UTexture2D> SkillE1 = nullptr;
+	UPROPERTY() mutable TObjectPtr<UTexture2D> SkillE2 = nullptr;
+	UPROPERTY() mutable TObjectPtr<UTexture2D> SkillQ0 = nullptr;
+	UPROPERTY() mutable TObjectPtr<UTexture2D> SkillQ1 = nullptr;
+	UPROPERTY() mutable TObjectPtr<UTexture2D> SkillQ2 = nullptr;
 };

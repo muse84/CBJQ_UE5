@@ -10,7 +10,7 @@ ROOT = os.environ.get("CBJQ_WORK_ROOT", r"G:\CBJQ_UE5")
 EVID = os.path.dirname(os.environ.get("CBJQ_PY_REPORT", os.path.join(ROOT, "Evidence", "m5", "map_build.json")))
 os.makedirs(EVID, exist_ok=True)
 REPORT = {"ok": False, "errors": [], "warnings": [], "maps": [], "audio": [], "portraits": [],
-          "enemyMaterials": [], "roofBlack": {"maps": []}}
+          "skillIcons": [], "enemyMaterials": [], "roofBlack": {"maps": []}}
 
 def save_report():
     with open(os.path.join(EVID, "map_build.json"), "w", encoding="utf-8") as f:
@@ -24,11 +24,28 @@ def import_audio():
     audio_src = os.path.join(EVID, "audio_src")
     if not os.path.isdir(audio_src):
         audio_src = os.path.join(ROOT, "Evidence", "m5", "audio_src")
+    # Real girl001 voice from anka_pack for Fire/Skill/Voice; Hit stays synthesized (no decoded SFX bnk).
+    voice_dir = r"G:\cbjq_recon\anka_pack\voice\wav"
+    real_map = {
+        "SFX_Fire": "Play_Mo_girl001_fire01_072.wav",
+        "SFX_Skill": "Play_Vo_girl001a_skill1001_010.wav",
+        "SFX_Voice": "Play_Mo_girl001_sure01_066.wav",
+    }
+    chosen = {}
     for name in ["SFX_Fire", "SFX_Hit", "SFX_Skill", "SFX_Voice"]:
-        wav = os.path.join(audio_src, name + ".wav")
-        if not os.path.isfile(wav):
-            REPORT["warnings"].append("missing wav " + wav)
+        wav = None
+        if name in real_map:
+            cand = os.path.join(voice_dir, real_map[name])
+            if os.path.isfile(cand):
+                wav = cand
+        if wav is None:
+            cand = os.path.join(audio_src, name + ".wav")
+            if os.path.isfile(cand):
+                wav = cand
+        if wav is None:
+            REPORT["warnings"].append("missing wav " + name)
             continue
+        chosen[name] = wav
         t = unreal.AssetImportTask()
         t.filename = wav
         t.destination_path = "/Game/CBJQ/Audio"
@@ -41,7 +58,9 @@ def import_audio():
         unreal.AssetToolsHelpers.get_asset_tools().import_asset_tasks(tasks)
     for name in ["SFX_Fire", "SFX_Hit", "SFX_Skill", "SFX_Voice"]:
         asset = unreal.load_asset("/Game/CBJQ/Audio/" + name)
-        REPORT["audio"].append({"name": name, "imported": asset is not None, "class": asset.get_class().get_name() if asset else None})
+        REPORT["audio"].append({"name": name, "imported": asset is not None,
+                                "class": asset.get_class().get_name() if asset else None,
+                                "source": chosen.get(name)})
 
 def import_portraits():
     src = os.path.join(ROOT, "Pipeline", "ue", "hud_src")
@@ -66,6 +85,57 @@ def import_portraits():
         asset = unreal.load_asset("/Game/CBJQ/UI/T_" + name)
         REPORT["portraits"].append({"name": "T_" + name, "imported": asset is not None,
                                     "class": asset.get_class().get_name() if asset else None})
+
+
+def import_skill_icons():
+    src = os.path.join(ROOT, "Pipeline", "ue", "hud_src")
+    tasks = []
+    names = []
+    for cid in ["girl001", "girl002", "girl007"]:
+        for sym in ["E", "Q"]:
+            names.append("Skill_%s_%s" % (cid, sym))
+    for name in names:
+        png = os.path.join(src, name + ".png")
+        if not os.path.isfile(png):
+            REPORT["warnings"].append("missing skill icon " + png)
+            continue
+        t = unreal.AssetImportTask()
+        t.filename = png
+        t.destination_path = "/Game/CBJQ/UI"
+        t.destination_name = "T_" + name
+        t.automated = True
+        t.replace_existing = True
+        t.save = True
+        tasks.append(t)
+    if tasks:
+        unreal.AssetToolsHelpers.get_asset_tools().import_asset_tasks(tasks)
+    for name in names:
+        asset = unreal.load_asset("/Game/CBJQ/UI/T_" + name)
+        REPORT["skillIcons"].append({"name": "T_" + name, "imported": asset is not None,
+                                     "class": asset.get_class().get_name() if asset else None})
+
+
+def import_mon005():
+    src = r"G:\cbjq_recon\work\asset_pilot_recon\enemy_mon005\Game\Characters\Monster\mon005\mon005_skm.gltf"
+    info = {"source": src, "exists": os.path.isfile(src), "assets": [], "error": None}
+    if not info["exists"]:
+        REPORT["warnings"].append("missing mon005 gltf " + src)
+        REPORT["mon005Import"] = info
+        return
+    try:
+        t = unreal.AssetImportTask()
+        t.filename = src
+        t.destination_path = "/Game/CBJQ/Enemies/mon005"
+        t.automated = True
+        t.replace_existing = True
+        t.save = True
+        unreal.AssetToolsHelpers.get_asset_tools().import_asset_tasks([t])
+        assets = unreal.EditorAssetLibrary.list_assets("/Game/CBJQ/Enemies/mon005", recursive=True, include_folder=False)
+        info["assets"] = [str(a) for a in assets][:40]
+    except Exception as e:
+        info["error"] = str(e)
+        REPORT["warnings"].append("mon005 import failed: %s" % e)
+    REPORT["mon005Import"] = info
 
 
 def build_enemy_materials():
@@ -332,7 +402,9 @@ def fix_dev_lookdev_floor():
 try:
     import_audio()
     import_portraits()
+    import_skill_icons()
     build_enemy_materials()
+    import_mon005()
     fix_area01_broken_materials()
     build_map("/Game/Areas/Area01/Maps/Area01_Realistic", "/Game/Maps/L_M5_Mission", "REALISTIC")
     build_map("/Game/Areas/Area01/Maps/Area01_Original", "/Game/Maps/L_M5_Mission_Original", "ORIGINAL")

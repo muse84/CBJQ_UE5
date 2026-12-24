@@ -12,6 +12,11 @@
 #include "UObject/UObjectGlobals.h"
 #include "Components/CapsuleComponent.h"
 #include "Components/SkeletalMeshComponent.h"
+#include "Components/StaticMeshComponent.h"
+#include "Engine/StaticMesh.h"
+#include "Animation/AnimSequence.h"
+#include "Materials/MaterialInterface.h"
+#include "CBJQMissionGameMode.h"
 #include "Kismet/GameplayStatics.h"
 #include "Engine/World.h"
 #include "Engine/HitResult.h"
@@ -34,6 +39,13 @@ ACBJQOperativeCharacter::ACBJQOperativeCharacter()
 	CameraComponent->SetupAttachment(CameraBoom, USpringArmComponent::SocketName);
 	CameraComponent->bUsePawnControlRotation = false;
 	CameraComponent->SetFieldOfView(BaseFOV);
+
+	FaceMesh = CreateDefaultSubobject<USkeletalMeshComponent>(TEXT("FaceMesh"));
+	FaceMesh->SetupAttachment(GetMesh());
+	FaceMesh->SetCollisionEnabled(ECollisionEnabled::NoCollision);
+	WeaponMesh = CreateDefaultSubobject<UStaticMeshComponent>(TEXT("WeaponMesh"));
+	WeaponMesh->SetupAttachment(GetMesh());
+	WeaponMesh->SetCollisionEnabled(ECollisionEnabled::NoCollision);
 
 	GetCharacterMovement()->MaxWalkSpeed = BaseMoveSpeed;
 	GetCharacterMovement()->bOrientRotationToMovement = true;
@@ -98,6 +110,8 @@ void ACBJQOperativeCharacter::SetSlotPresentationActive(bool bActive)
 	SetActorHiddenInGame(!bActive);
 	SetActorEnableCollision(bActive);
 	GetMesh()->SetVisibility(bActive, true);
+	if (FaceMesh) FaceMesh->SetVisibility(bActive, true);
+	if (WeaponMesh) WeaponMesh->SetVisibility(bActive, true);
 	if (bActive)
 	{
 		GetCharacterMovement()->SetMovementMode(MOVE_Walking);
@@ -121,6 +135,134 @@ bool ACBJQOperativeCharacter::SetOperativeMeshFromSoftPath(const FString& SoftOb
 	GetMesh()->SetSkeletalMeshAsset(Loaded);
 	GetMesh()->SetVisibility(!IsHidden(), true);
 	return true;
+}
+
+bool ACBJQOperativeCharacter::ApplyOperativeVisuals()
+{
+	struct FOperativeVisualSpec
+	{
+		const TCHAR* Body;
+		const TCHAR* Face;
+		const TCHAR* BodyAnim;
+		const TCHAR* FaceAnim;
+		const TCHAR* MatDir;
+		const TCHAR* BodyPrefix;
+		const TCHAR* FacePrefix;
+		const TCHAR* WeaponMesh;
+		const TCHAR* WeaponMat;
+		FQuat HeadConj;
+	};
+	FOperativeVisualSpec Spec{};
+	if (BoundCharacterId.Contains(TEXT("girl001")))
+	{
+		Spec = { TEXT("/Game/Girl001/Library/girl001_anim_library/SkeletalMeshes/Girl001AnimLibrary"),
+			TEXT("/Game/Girl001/Upgrade/Face/girl001_face01_skm/SkeletalMeshes/Girl001FaceUpgrade"),
+			TEXT("/Game/Girl001/Library/girl001_anim_library/SkeletalMeshes/Girl001AnimLibrarygirl001_ui_stand01"),
+			TEXT("/Game/Girl001/Upgrade/Face/Animations/FA_ui_stand01"),
+			TEXT("/Game/Girl001/ColorLookdev/Materials"), TEXT("MI_UpgradePBR_"), TEXT("MI_UpgradeFace_"),
+			TEXT("/Game/CBJQ/Operators/girl001/Weapons/SM_girl001_Weapon"),
+			TEXT("/Game/CBJQ/Operators/Materials/MI_wp04a_a001a_inst"),
+			FQuat(0.530714775f, -0.467106201f, 0.466269193f, -0.531739282f) };
+	}
+	else if (BoundCharacterId.Contains(TEXT("girl002")))
+	{
+		Spec = { TEXT("/Game/CBJQ/Operators/girl002/Meshes/girl002_Body"),
+			TEXT("/Game/CBJQ/Operators/girl002/Meshes/girl002_Face"),
+			TEXT("/Game/CBJQ/Operators/girl002/Animations/Body/girl002_ui_stand01"),
+			TEXT("/Game/CBJQ/Operators/girl002/Animations/Face/girl002_a_stand01"),
+			TEXT("/Game/CBJQ/Operators/Materials"), TEXT("MI_"), TEXT("MI_"),
+			TEXT("/Game/CBJQ/Operators/girl002/Weapons/SM_girl002_Weapon"),
+			TEXT("/Game/CBJQ/Operators/Materials/MI_wp01a_a001a_inst"),
+			FQuat(-0.532753273f, 0.464946128f, -0.464946076f, 0.532751532f) };
+	}
+	else if (BoundCharacterId.Contains(TEXT("girl007")))
+	{
+		Spec = { TEXT("/Game/CBJQ/Operators/girl007/Meshes/girl007_Body"),
+			TEXT("/Game/CBJQ/Operators/girl007/Meshes/girl007_Face"),
+			TEXT("/Game/CBJQ/Operators/girl007/Animations/Body/girl007_ui_stand01"),
+			TEXT("/Game/CBJQ/Operators/girl007/Animations/Face/girl007_a_stand01"),
+			TEXT("/Game/CBJQ/Operators/Materials"), TEXT("MI_"), TEXT("MI_"),
+			TEXT("/Game/CBJQ/Operators/girl007/Weapons/SM_girl007_Weapon"),
+			TEXT("/Game/CBJQ/Operators/Materials/MI_wp01a_a001a_inst"),
+			FQuat(-0.538793462f, 0.457932793f, -0.457932679f, 0.538792005f) };
+	}
+	else
+	{
+		VisualMeshState = TEXT("unknown_character");
+		return false;
+	}
+
+	auto BindMeshMaterials = [](USkeletalMeshComponent* Comp, const FString& MatDir, const FString& Prefix)
+	{
+		if (!Comp) return;
+		const TArray<FName> SlotNames = Comp->GetMaterialSlotNames();
+		for (int32 i = 0; i < Comp->GetNumMaterials(); ++i)
+		{
+			if (!SlotNames.IsValidIndex(i)) continue;
+			const FString AssetName = Prefix + SlotNames[i].ToString();
+			const FString Path = MatDir / AssetName + TEXT(".") + AssetName;
+			if (UMaterialInterface* MI = LoadObject<UMaterialInterface>(nullptr, *Path)) Comp->SetMaterial(i, MI);
+		}
+	};
+
+	const bool bBody = SetOperativeMeshFromSoftPath(Spec.Body);
+	if (!bBody) { VisualMeshState = TEXT("body_missing"); return false; }
+	BindMeshMaterials(GetMesh(), Spec.MatDir, Spec.BodyPrefix);
+	if (UAnimSequence* BodyAnim = LoadObject<UAnimSequence>(nullptr, Spec.BodyAnim))
+	{
+		GetMesh()->SetAnimationMode(EAnimationMode::AnimationSingleNode);
+		GetMesh()->PlayAnimation(BodyAnim, true);
+	}
+
+	bool bFace = false;
+	if (FaceMesh)
+	{
+		if (USkeletalMesh* FaceAsset = LoadObject<USkeletalMesh>(nullptr, Spec.Face))
+		{
+			FaceMesh->SetSkeletalMeshAsset(FaceAsset);
+			FaceMesh->SetVisibility(!IsHidden(), true);
+			FaceMesh->AttachToComponent(GetMesh(), FAttachmentTransformRules::KeepRelativeTransform, TEXT("Bip001-Head"));
+			FaceMesh->SetRelativeLocation(FVector::ZeroVector, false, nullptr, ETeleportType::TeleportPhysics);
+			FaceMesh->SetRelativeRotation(Spec.HeadConj, false, nullptr, ETeleportType::TeleportPhysics);
+			BindMeshMaterials(FaceMesh, Spec.MatDir, Spec.FacePrefix);
+			if (UAnimSequence* FaceAnim = LoadObject<UAnimSequence>(nullptr, Spec.FaceAnim))
+			{
+				FaceMesh->SetAnimationMode(EAnimationMode::AnimationSingleNode);
+				FaceMesh->PlayAnimation(FaceAnim, true);
+			}
+			bFace = true;
+		}
+	}
+
+	bool bWeapon = false;
+	if (WeaponMesh)
+	{
+		if (UStaticMesh* WeaponAsset = LoadObject<UStaticMesh>(nullptr, Spec.WeaponMesh))
+		{
+			WeaponMesh->SetStaticMesh(WeaponAsset);
+			WeaponMesh->SetVisibility(!IsHidden(), true);
+			WeaponMesh->AttachToComponent(GetMesh(), FAttachmentTransformRules::KeepRelativeTransform, TEXT("Bip001-R-Hand"));
+			if (UMaterialInterface* WMat = LoadObject<UMaterialInterface>(nullptr, Spec.WeaponMat)) WeaponMesh->SetMaterial(0, WMat);
+			bWeapon = true;
+		}
+	}
+
+	VisualMeshState = FString::Printf(TEXT("body=1 face=%d weapon=%d char=%s"), bFace ? 1 : 0, bWeapon ? 1 : 0, *BoundCharacterId);
+	LastActionMessage = TEXT("已装配角色外观：") + VisualMeshState;
+	return true;
+}
+
+void ACBJQOperativeCharacter::OnHideAllUI()
+{
+	if (ACBJQMissionGameMode* GM = GetWorld() ? Cast<ACBJQMissionGameMode>(GetWorld()->GetAuthGameMode()) : nullptr)
+	{
+		GM->bHudVisible = !GM->bHudVisible;
+		LastActionMessage = GM->bHudVisible ? TEXT("HUD shown (H)") : TEXT("HUD hidden (H)");
+	}
+	else
+	{
+		LastActionMessage = TEXT("HideAllUI(H): no mission game mode");
+	}
 }
 
 void ACBJQOperativeCharacter::OverrideWeaponSpec(const FCBJQWeaponSpec& NewSpec)

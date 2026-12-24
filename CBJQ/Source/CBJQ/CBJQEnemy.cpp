@@ -4,6 +4,8 @@
 #include "Components/CapsuleComponent.h"
 #include "Components/StaticMeshComponent.h"
 #include "Engine/StaticMesh.h"
+#include "Engine/SkeletalMesh.h"
+#include "Components/SkeletalMeshComponent.h"
 #include "Engine/World.h"
 #include "GameFramework/PlayerController.h"
 #include "Kismet/GameplayStatics.h"
@@ -56,6 +58,12 @@ ACBJQEnemy::ACBJQEnemy()
 	AccentComp->SetupAttachment(Capsule);
 	AccentComp->SetCollisionEnabled(ECollisionEnabled::NoCollision);
 	if (Cube.Succeeded()) AccentComp->SetStaticMesh(Cube.Object);
+
+	MonsterMesh = CreateDefaultSubobject<USkeletalMeshComponent>(TEXT("MonsterMesh"));
+	MonsterMesh->SetupAttachment(Capsule);
+	MonsterMesh->SetCollisionEnabled(ECollisionEnabled::NoCollision);
+	MonsterMesh->SetVisibility(false);
+	MonsterMesh->SetRelativeLocation(FVector(0.f, 0.f, -92.f));
 }
 
 void ACBJQEnemy::InitEnemy(ECBJQEnemyType InType, bool bInBoss)
@@ -115,6 +123,23 @@ void ACBJQEnemy::InitEnemy(ECBJQEnemyType InType, bool bInBoss)
 	VisualVariant = FString::Printf(TEXT("%s%s"),
 		InType == ECBJQEnemyType::Melee ? TEXT("Melee") : InType == ECBJQEnemyType::ShieldElite ? TEXT("ShieldElite") : TEXT("Ranged"),
 		bBoss ? TEXT("_Boss") : TEXT(""));
+
+	// Ranged prototype prefers the real mon005 skeleton exported from the read-only pack.
+	if (InType == ECBJQEnemyType::Ranged && MonsterMesh)
+	{
+		if (USkeletalMesh* MonsterAsset = LoadObject<USkeletalMesh>(nullptr, TEXT("/Game/CBJQ/Enemies/mon005/mon005_skm/SkeletalMeshes/mon005_skm.mon005_skm")))
+		{
+			MonsterMesh->SetSkeletalMeshAsset(MonsterAsset);
+			MonsterMesh->SetRelativeScale3D(FVector(bBoss ? 1.15f : 0.95f));
+			MonsterMesh->SetRelativeLocation(FVector(0.f, 0.f, bBoss ? -100.f : -92.f));
+			MonsterMesh->SetVisibility(true);
+			for (UStaticMeshComponent* PartComp : { VisualComp.Get(), HeadComp.Get(), LegsComp.Get(), WeaponComp.Get(), ShieldComp.Get(), AccentComp.Get() })
+			{
+				if (PartComp) PartComp->SetVisibility(false);
+			}
+			VisualVariant = bBoss ? TEXT("Ranged_mon005_Boss") : TEXT("Ranged_mon005");
+		}
+	}
 	NextNavTime = 0.0;
 }
 

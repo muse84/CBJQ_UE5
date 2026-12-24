@@ -46,6 +46,8 @@ public:
 	UPROPERTY(BlueprintReadOnly, Category="CBJQ|Mission") int32 MaterialCheckedActors = 0;
 	UPROPERTY(BlueprintReadOnly, Category="CBJQ|Mission") int32 MaterialPresetSlotsSwapped = 0;
 	UPROPERTY(BlueprintReadOnly, Category="CBJQ|Mission") int32 MaterialPresetFailedLoads = 0;
+	UPROPERTY(BlueprintReadOnly, Category="CBJQ|Mission") int32 VisualCharactersApplied = 0;
+	UPROPERTY(BlueprintReadOnly, Category="CBJQ|Mission") TArray<FString> VisualCharacterStates;
 
 	UFUNCTION(BlueprintCallable, Category="CBJQ|Mission") int32 GetAliveEnemyCount() const;
 	UFUNCTION(BlueprintCallable, Category="CBJQ|Mission") void NotifyEnemyDamaged(ACBJQEnemy* Enemy, float RawDamage, float HealthLoss);
@@ -84,6 +86,7 @@ protected:
 	UPROPERTY() TMap<FString, TObjectPtr<USoundBase>> Sounds;
 
 	void AutoPlayTick(float DeltaSeconds);
+	void ApplyTeamVisuals();
 	void SetupPresetCamera();
 	bool LoadDemoSliceConfig(const FString& InDemoId);
 	void SpawnMissionWave();

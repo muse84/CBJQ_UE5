@@ -315,6 +315,23 @@ FString ACBJQMissionGameMode::GetLightingPresetLabel() const
 	return LightingPreset == 0 ? TEXT("LIGHT: REALISTIC / MAT: REALISTIC") : TEXT("LIGHT: ORIGINAL / MAT: ORIGINAL");
 }
 
+void ACBJQMissionGameMode::ApplyTeamVisuals()
+{
+	UWorld* W = GetWorld();
+	UCBJQTeamSubsystem* Team = W ? W->GetSubsystem<UCBJQTeamSubsystem>() : nullptr;
+	VisualCharactersApplied = 0;
+	VisualCharacterStates.Reset();
+	if (!Team) return;
+	for (ACBJQOperativeCharacter* Ch : Team->SlotActors)
+	{
+		if (!Ch) continue;
+		Ch->ApplyOperativeVisuals();
+		if (Ch->GetMesh() && Ch->GetMesh()->GetSkeletalMeshAsset() != nullptr) ++VisualCharactersApplied;
+		VisualCharacterStates.Add(FString::Printf(TEXT("%d:%s:%s"), Ch->BoundSlotIndex, *Ch->BoundCharacterId, *Ch->VisualMeshState));
+	}
+	UE_LOG(LogTemp, Display, TEXT("CBJQ_M6_TEAM_VISUALS applied=%d states=%s"), VisualCharactersApplied, *FString::Join(VisualCharacterStates, TEXT(" | ")));
+}
+
 void ACBJQMissionGameMode::SetupPresetCamera()
 {
 	UWorld* W = GetWorld();
@@ -352,6 +369,7 @@ void ACBJQMissionGameMode::AutoPlayTick(float DeltaSeconds)
 		Team->BenchParkLocation = ArenaOrigin + FVector(0.f, 0.f, 10.f);
 		Team->InitializeDefaultTeam();
 		Team->SpawnAndBindSlotActors(ACBJQOperativeCharacter::StaticClass());
+		ApplyTeamVisuals();
 		const double Now0 = W->GetTimeSeconds();
 		Team->DebugGrantResources(100.f, 100.f);
 		FText R;
@@ -479,6 +497,7 @@ void ACBJQMissionGameMode::Tick(float DeltaSeconds)
 				Team->BenchParkLocation = ArenaOrigin + FVector(0.f, 0.f, 10.f);
 				Team->InitializeDefaultTeam();
 				Team->SpawnAndBindSlotActors(ACBJQOperativeCharacter::StaticClass());
+				ApplyTeamVisuals();
 				FText R;
 				Team->SwitchToSlot(0, R);
 				bTeamReady = true;
@@ -629,6 +648,11 @@ void ACBJQMissionGameMode::WriteReport()
 	Obj->SetStringField(TEXT("lightingPreset"), GetLightingPresetLabel());
 	Obj->SetNumberField(TEXT("materialPresetSlotsSwapped"), MaterialPresetSlotsSwapped);
 	Obj->SetNumberField(TEXT("materialPresetFailedLoads"), MaterialPresetFailedLoads);
+	Obj->SetNumberField(TEXT("visualCharactersApplied"), VisualCharactersApplied);
+	Obj->SetBoolField(TEXT("hudToggleVisible"), bHudVisible);
+	TArray<TSharedPtr<FJsonValue>> VisualJson;
+	for (const FString& V : VisualCharacterStates) VisualJson.Add(MakeShared<FJsonValueString>(V));
+	Obj->SetArrayField(TEXT("visualCharacterStates"), VisualJson);
 	Obj->SetBoolField(TEXT("demoMode"), bDemoMode);
 	Obj->SetStringField(TEXT("demoId"), DemoId);
 	Obj->SetBoolField(TEXT("demoConfigLoaded"), bDemoConfigLoaded);

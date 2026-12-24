@@ -2,7 +2,15 @@
 
 > 新对话请先完整读本文，再按“下一步执行顺序”干活。**最重要原则：先复用 DSH 已验证的现成资产，不要重新解包/导出安卡，不要重复踩已解决的坑。**
 
-> **2026-12-24 M6 起步（当前）：Cook、3 次实时 10 分钟 Cooked Standalone、全图材质审计、一键门禁与构建清单均通过。**
+> **2026-12-25 M6 增量（当前）：三槽主角真实外观、HUD 技能图标、真实语音、mon005 敌人模型。**
+> - 主角外观：`ACBJQOperativeCharacter` 新增 `FaceMesh`/`WeaponMesh`/`ApplyOperativeVisuals()`；`CBJQMissionGameMode::ApplyTeamVisuals()` 在队伍生成后给三槽挂 body、材质、UI stand 动画、脸（attach `Bip001-Head` + 参考姿势共轭）与武器（attach `Bip001-R-Hand`）；`SetSlotPresentationActive` 同步显隐脸/武器，有 mesh 后不再画青色 debug Capsule；H 键 `OnHideAllUI` 翻转 `bHudVisible`。截图 `Evidence/m6/hud_visual/hud_visual2.png` 已看图确认：中心玩家为带武器的 girl001，槽1 头像=白发 girl001、槽3=棕发 girl007（修正了 `make_hud_portraits.py` 原先 001/007 裁切框互换的问题）。
+> - HUD 技能图标：`Pipeline/make_skill_icons.py` 生成 6 张 128×128 自绘图标（`Pipeline/ue/hud_src/Skill_girl00{1,2,7}_{E,Q}.png`），`m5_build_assets.py::import_skill_icons()` 导入 `/Game/CBJQ/UI/T_Skill_*`；HUD 卡片 E/Q 位置显示图标+充能点/CD 文本，右下令牌提示 `1/2/3 switch E/Q skill T cover H hide UI`。
+> - 真实语音：`m5_build_assets.py::import_audio()` 从只读 `G:\cbjq_recon\anka_pack\voice\wav` 取 girl001 真实语音：`SFX_Fire`←`Play_Mo_girl001_fire01_072.wav`、`SFX_Skill`←`Play_Vo_girl001a_skill1001_010.wav`、`SFX_Voice`←`Play_Mo_girl001_sure01_066.wav`；`SFX_Hit` 仍为合成占位。
+> - mon005：`m5_build_assets.py::import_mon005()` 导入 `G:\cbjq_recon\work\asset_pilot_recon\enemy_mon005\...\mon005_skm.gltf` 到 `/Game/CBJQ/Enemies/mon005/mon005_skm/SkeletalMeshes/mon005_skm`；`ACBJQEnemy` 新增 `MonsterMesh`，Ranged 类型加载成功时显示（scale 0.95/Boss1.15）并隐藏基本体，失败回退；Melee/ShieldElite 仍基本体组合。
+> - 验证：C++ 21/21；Cook ok=True、assets=688、0 error、0 fallback；10× Cooked Standalone `m6_visual10` ok=True、wall 70.4s、logical 600.26s、cleared、kills77、shots4136/hits655、materialSlotsChecked61/fallback0、audio cues 4/events 4310、hudPaint 19941、`visualCharactersApplied=3`、navFallback0；`run_standalone_m6.ps1` 新增 `teamVisuals` 检查。`Evidence/m6/README.md` 第 7 节记录细节。
+> - 未做：最终 1× 实时 10 分钟回归（用户指示跳过）、真实 SFX_Hit/更多语音、原版 HUD 图标、Melee/Shield 原版模型、原版 DemoLevel 地图/蓝图导入、录屏/性能/CI 后置。
+>
+> **2026-12-24 M6 起步：Cook、3 次实时 10 分钟 Cooked Standalone、全图材质审计、一键门禁与构建清单均通过。**
 > - Cook：`Pipeline/run_cook_m6.ps1` 按地图 Cook 三张图（`L_M5_Mission`、`L_M5_Mission_Original`、`L_Dev_Lookdev`）+ `-SkipZenStore`，`DefaultGame.ini` 加 `DirectoriesToAlwaysCook=/Game/CBJQ/Audio` 收集动态加载的 4 条 WAV；结果 645 资产/657 文件/日志 804 packages、0 error、0 fallback 命中（`Evidence/m6/cook/`）。
 > - 修复：`CBJQMissionGameMode.h` 的 `Sounds` TMap 补 `UPROPERTY()`（否则约 60s GC 后 `PlaySound2D` 悬空崩溃，首次实时 73s 复现）；`m5_build_assets.py` 给 4 个掩体、隐藏 `SafetyFloor` 与 `L_Dev_Lookdev` 地板赋 `M_CBJQ_WorldOpaque`（每次重建各修 1 个隐藏/开发地板 fallback 槽）并重建三图。
 > - 实时 Cooked Standalone：`-TimeScale=1`、1280×720、Realistic、**3 次**（`Evidence/m6/realtime/` + `realtime_batch2/`），均 exit0、墙钟 615.4/621.6/615.4s、逻辑 604.22/604.31/604.21s、`cleared=true`、Boss 540s 生成并击杀、77 kills/76 waves、4219 shots/655 hits、Nav 77/77（0 fallback）、HUD paint 204468–205485、audio 4394、运行时材质审计 48 slots/0 fallback；C++ 20/20。另有 10× 快速回归 `smoke10` 与一键门禁 `gate_smoke` 通过。
