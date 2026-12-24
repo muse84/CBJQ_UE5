@@ -2,6 +2,13 @@
 
 > 新对话请先完整读本文，再按“下一步执行顺序”干活。**最重要原则：先复用 DSH 已验证的现成资产，不要重新解包/导出安卡，不要重复踩已解决的坑。**
 
+> **2026-12-24 最新进度：M0–M2 已完成（Git `5fc54d4`→`05f9c5c`→`7c29982`）。**
+> - M0：选择性 Git 快照已提交，工作区干净。
+> - M1：`Girl001` 282 个 uasset / 334 MB 已复制到 `CBJQ\Content\Girl001`；脸 bounds 9.002 cm；19/19 `FA_*` 正常；5 个 DSH 母材质已补 `used_with_skeletal_mesh`；安卡正脸特写/全身基准图真图确认正常。
+> - M2：`UCBJQTeamSubsystem` 增加每槽 body/face 视觉 Actor 绑定与显隐；girl002/girl007 用 UModel `.gltf` 重导脸（bounds 9.02/9.21 cm）和 44 骨 PSA 脸动画；各自参考姿势 Head 四元数共轭已算出；23 个旧 `MI_girl002/007_*` 重挂到 DSH 母材质并迁移贴图参数；PIE 三人阵容/特写验证通过，16 项 C++ 测试仍过。
+> - 证据：`Evidence\girl001_reuse\README.md`、`Evidence\team3_rig\README.md` 及各自 `shots\`；重导 `Evidence\team3_faces\report.json`。
+> - 下一步：M3（技能时间轴 + 最小战斗闭环）；先读 `Evidence\team3_rig\README.md` 的已知限制。武器尚未接进视觉 Rig、真实技能 Montage/战斗未做。
+
 ---
 
 ## 0. 用户的明确目标与红线
