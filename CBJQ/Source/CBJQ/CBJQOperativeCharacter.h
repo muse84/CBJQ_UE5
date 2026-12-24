@@ -66,6 +66,7 @@ public:
 	void SetSlotPresentationActive(bool bActive);
 	UFUNCTION(BlueprintCallable, Category="CBJQ|Visual") bool SetOperativeMeshFromSoftPath(const FString& SoftObjectPath);
 	UFUNCTION(BlueprintCallable, Category="CBJQ|Debug") void FireOnceForTest();
+	UFUNCTION(BlueprintCallable, Category="CBJQ|Debug") void FireAtTargetForTest(FVector TargetLocation);
 	UFUNCTION(BlueprintCallable, Category="CBJQ|Debug") void MoveForwardForTest(float Value);
 	UFUNCTION(BlueprintCallable, Category="CBJQ|Debug") bool DebugToggleCover();
 	UFUNCTION(BlueprintCallable, Category="CBJQ|Debug") bool DebugStartReload();

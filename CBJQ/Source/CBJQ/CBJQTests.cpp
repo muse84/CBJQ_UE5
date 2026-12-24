@@ -1,6 +1,8 @@
 #include "CoreMinimal.h"
 #include "Misc/AutomationTest.h"
 #include "CBJQTypes.h"
+#include "CBJQMission.h"
+#include "CBJQEnemy.h"
 
 #if WITH_DEV_AUTOMATION_TESTS
 
@@ -264,6 +266,65 @@ CBJQ_SIMPLE_TEST(FCBJQResourceScopePolicyTest, "CBJQ.Resource.ConfigurableScopeA
 	Core.Slots[1].NormalEnergyScope = ECBJQResourceScope::TeamShared;
 	Core.ApplyResourceDelta(0, ECBJQResourceKind::NormalEnergy, 5.f, Reason);
 	TestEqual(TEXT("切TeamShared后两槽路由到共享NormalEnergy"), Core.GetResource(1, ECBJQResourceKind::NormalEnergy), Core.SharedNormalEnergy);
+	return true;
+}
+
+CBJQ_SIMPLE_TEST(FCBJQM5MissionPacingTest, "CBJQ.M5.Mission.WavePacingAndBossGate")
+{
+	FCBJQMissionRules M; M.Start();
+	TestTrue(TEXT("开局可刷第一波"), M.ShouldSpawnWave(0, 0.f));
+	TestFalse(TEXT("同帧不重复刷"), M.ShouldSpawnWave(0, 0.f));
+	TestFalse(TEXT("存活达上限不刷"), M.ShouldSpawnWave(6, 8.f));
+	M.Tick(539.f, 1);
+	TestFalse(TEXT("540s前无Boss"), M.bBossSpawned);
+	M.Tick(1.5f, 1);
+	TestTrue(TEXT("540s后Boss已触发"), M.bBossSpawned);
+	TestFalse(TEXT("Boss未死不清关"), M.IsCleared());
+	M.NotifyBossDead();
+	M.Tick(60.f, 1);
+	TestFalse(TEXT("仍有小怪不清关"), M.IsCleared());
+	M.Tick(0.1f, 0);
+	TestTrue(TEXT("时间到+Boss死+清场=通关"), M.IsCleared());
+	return true;
+}
+
+CBJQ_SIMPLE_TEST(FCBJQM5EnemyShieldTest, "CBJQ.M5.Enemy.ShieldAbsorbsThenHealth")
+{
+	float Health = 260.f, Shield = 120.f;
+	const float A0 = FCBJQEnemyRules::ApplyDamage(Health, Shield, 50.f);
+	TestEqual(TEXT("护盾吸收时健康不掉"), Health, 260.f);
+	TestEqual(TEXT("护盾剩70"), Shield, 70.f);
+	TestEqual(TEXT("Applied只算健康损失"), A0, 0.f);
+	const float A1 = FCBJQEnemyRules::ApplyDamage(Health, Shield, 100.f);
+	TestEqual(TEXT("破盾后溢出50"), Shield, 0.f);
+	TestEqual(TEXT("健康230"), Health, 230.f);
+	TestEqual(TEXT("第二击健康损失30"), A1, 30.f);
+	FCBJQEnemyRules::ApplyDamage(Health, Shield, 999.f);
+	TestEqual(TEXT("健康归零"), Health, 0.f);
+	TestEqual(TEXT("死亡后不重复扣"), FCBJQEnemyRules::ApplyDamage(Health, Shield, 10.f), 0.f);
+	return true;
+}
+
+CBJQ_SIMPLE_TEST(FCBJQM5EnemyProfilesTest, "CBJQ.M5.Enemy.TypeProfilesDistinct")
+{
+	const FCBJQEnemyRules R = FCBJQEnemyRules::Get(ECBJQEnemyType::Ranged);
+	const FCBJQEnemyRules M = FCBJQEnemyRules::Get(ECBJQEnemyType::Melee);
+	const FCBJQEnemyRules E = FCBJQEnemyRules::Get(ECBJQEnemyType::ShieldElite);
+	TestTrue(TEXT("远程射程最远"), R.AttackRange > M.AttackRange && R.AttackRange > E.AttackRange);
+	TestTrue(TEXT("近战速度最快"), M.MoveSpeed > R.MoveSpeed && M.MoveSpeed > E.MoveSpeed);
+	TestTrue(TEXT("精英有护盾且标记"), E.MaxShield > 0.f && E.bIsElite && R.MaxShield <= 0.f);
+	return true;
+}
+
+CBJQ_SIMPLE_TEST(FCBJQM5MissionFailTest, "CBJQ.M5.Mission.FailureIsTerminal")
+{
+	FCBJQMissionRules M; M.Start();
+	M.Fail();
+	TestTrue(TEXT("失败态"), M.IsFailed());
+	TestFalse(TEXT("失败后不再推进波次"), M.ShouldSpawnWave(0, 100.f));
+	M.Tick(700.f, 0);
+	M.NotifyBossDead();
+	TestFalse(TEXT("失败后不会变通关"), M.IsCleared());
 	return true;
 }
 

@@ -291,6 +291,50 @@ void ACBJQOperativeCharacter::OnFire()
 	LastActionMessage = FString::Printf(TEXT("开火命中点(%.0f,%.0f,%.0f)，余弹%d，hit=%d slot=%d"), ImpactPoint.X, ImpactPoint.Y, ImpactPoint.Z, AmmoInMagazine, bLastFireHit ? 1 : 0, LastFireHitSlot);
 }
 
+void ACBJQOperativeCharacter::FireAtTargetForTest(FVector TargetLocation)
+{
+	// Standalone autoplay helper: deterministic eye-level ray at a known target (no spread/recoil),
+	// still uses the real weapon cadence/ammo and real world occlusion trace.
+	const double Now = GetWorld() ? GetWorld()->GetTimeSeconds() : 0.0;
+	if (Now < NextFireWorldTime) return;
+	if (bIsReloading) return;
+	if (AmmoInMagazine <= 0) { StartReload(); return; }
+	UWorld* W = GetWorld();
+	if (!W) return;
+	--AmmoInMagazine;
+	NextFireWorldTime = Now + WeaponSpec.FireInterval;
+	const FVector Start = GetActorLocation() + FVector(0.f, 0.f, 60.f);
+	const FVector ShotDir = (TargetLocation - Start).GetSafeNormal();
+	const FVector End = Start + ShotDir * WeaponSpec.Range;
+	TArray<FHitResult> Hits;
+	FCollisionQueryParams QueryParams(SCENE_QUERY_STAT(CBJQ3DLineTrace), false, this);
+	W->LineTraceMultiByChannel(Hits, Start, End, ECC_Visibility, QueryParams);
+	FVector ImpactPoint = End;
+	bLastFireHit = false;
+	LastFireHitActor = nullptr;
+	LastFireHitSlot = BoundSlotIndex;
+	LastFireHitCharacterId = BoundCharacterId;
+	LastFireHitLocation = End;
+	for (const FHitResult& Hit : Hits)
+	{
+		AActor* HitActor = Hit.GetActor();
+		if (!HitActor || HitActor == this) continue;
+		if (ImpactPoint.Equals(End)) ImpactPoint = Hit.ImpactPoint;
+		UGameplayStatics::ApplyDamage(HitActor, WeaponSpec.Damage, GetController(), this, UDamageType::StaticClass());
+		bLastFireHit = true;
+		LastFireHitActor = HitActor;
+		LastFireHitLocation = Hit.ImpactPoint;
+		break;
+	}
+	if (bDrawDebugBallistics)
+	{
+		DrawDebugLine(W, Start, ImpactPoint, FColor::Cyan, false, 1.5f, 0, 1.5f);
+		DrawDebugPoint(W, ImpactPoint, 8.f, FColor::Red, false, 1.5f);
+	}
+	if (UCBJQTeamSubsystem* Team = W->GetSubsystem<UCBJQTeamSubsystem>()) Team->RecordCastOwnership(MakeCurrentOwnership());
+	LastActionMessage = FString::Printf(TEXT("自动测试瞄准开火(%.0f,%.0f,%.0f) 余弹%d hit=%d"), ImpactPoint.X, ImpactPoint.Y, ImpactPoint.Z, AmmoInMagazine, bLastFireHit ? 1 : 0);
+}
+
 void ACBJQOperativeCharacter::StartReload()
 {
 	const double Now = GetWorld() ? GetWorld()->GetTimeSeconds() : 0.0;
