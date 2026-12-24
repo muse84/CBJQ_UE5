@@ -6,6 +6,7 @@
 #include "CBJQTeamSubsystem.generated.h"
 
 class ACBJQOperativeCharacter;
+class ASkeletalMeshActor;
 
 DECLARE_MULTICAST_DELEGATE_TwoParams(FOnCBJQBackSkillQTE, int32 /*BackSkillIndex0To2*/, int32 /*TargetSlotIndex*/);
 
@@ -21,6 +22,9 @@ public:
 	// 纯状态核心可独立拷贝测试；Actor 数组只是表现层绑定。
 	UPROPERTY(BlueprintReadOnly) FCBJQTeamStateCore TeamState;
 	UPROPERTY(VisibleAnywhere, BlueprintReadOnly) TArray<TObjectPtr<ACBJQOperativeCharacter>> SlotActors;
+	// 视觉 Rig：每槽身体 SkeletalMeshActor + 原生挂到 Bip001-Head 的脸 Actor。由 Python/资产层绑定，子系统负责随切人显隐。
+	UPROPERTY(VisibleAnywhere, BlueprintReadOnly) TArray<TObjectPtr<ASkeletalMeshActor>> SlotVisualBodies;
+	UPROPERTY(VisibleAnywhere, BlueprintReadOnly) TArray<TObjectPtr<ASkeletalMeshActor>> SlotVisualFaces;
 
 	// 原作未确认切人是否打断技能，默认 false（assumption）。
 	UPROPERTY(EditAnywhere, BlueprintReadWrite) bool bSwitchCancelsActiveCast = false;
@@ -51,6 +55,13 @@ public:
 	UFUNCTION(BlueprintCallable, Category="CBJQ|Debug")
 	float DebugGetResource(int32 SlotIndex, const FString& KindName) const;
 
+	UFUNCTION(BlueprintCallable, Category="CBJQ|Visual")
+	bool BindSlotVisualRig(int32 SlotIndex, ASkeletalMeshActor* BodyActor, ASkeletalMeshActor* FaceActor);
+	UFUNCTION(BlueprintCallable, Category="CBJQ|Visual")
+	ASkeletalMeshActor* GetSlotVisualBody(int32 SlotIndex) const;
+	UFUNCTION(BlueprintCallable, Category="CBJQ|Visual")
+	ASkeletalMeshActor* GetSlotVisualFace(int32 SlotIndex) const;
+
 	FCBJQOperativePersistentState* GetSlotState(int32 SlotIndex);
 	const FCBJQOperativePersistentState* GetSlotState(int32 SlotIndex) const;
 	float GetSharedResource(ECBJQResourceKind Kind) const;
@@ -76,4 +87,5 @@ private:
 	TArray<FVector> PreSwitchLocations;
 
 	void ApplySlotActorPresentation(int32 TargetSlot);
+	void ApplyVisualRigPresentation(int32 ActiveSlot);
 };

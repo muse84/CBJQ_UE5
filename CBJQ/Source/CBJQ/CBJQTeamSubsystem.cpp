@@ -1,6 +1,8 @@
 #include "CBJQTeamSubsystem.h"
 
 #include "CBJQOperativeCharacter.h"
+#include "Animation/SkeletalMeshActor.h"
+#include "Components/SkeletalMeshComponent.h"
 #include "Engine/World.h"
 #include "GameFramework/PlayerController.h"
 #include "GameFramework/CharacterMovementComponent.h"
@@ -15,6 +17,8 @@ void UCBJQTeamSubsystem::Initialize(FSubsystemCollectionBase& Collection)
 void UCBJQTeamSubsystem::Deinitialize()
 {
 	SlotActors.Reset();
+	SlotVisualBodies.Reset();
+	SlotVisualFaces.Reset();
 	Super::Deinitialize();
 }
 
@@ -87,6 +91,64 @@ void UCBJQTeamSubsystem::ApplySlotActorPresentation(int32 TargetSlot)
 	{
 		if (SlotActors[i]) SlotActors[i]->SetSlotPresentationActive(i == TargetSlot);
 	}
+	ApplyVisualRigPresentation(TargetSlot);
+}
+
+void UCBJQTeamSubsystem::ApplyVisualRigPresentation(int32 ActiveSlot)
+{
+	for (int32 i = 0; i < SlotVisualBodies.Num(); ++i)
+	{
+		const bool bActive = (i == ActiveSlot);
+		if (SlotVisualBodies[i])
+		{
+			SlotVisualBodies[i]->SetActorHiddenInGame(!bActive);
+			if (USkeletalMeshComponent* BodyComp = SlotVisualBodies[i]->GetSkeletalMeshComponent())
+			{
+				BodyComp->SetVisibility(bActive, true);
+			}
+		}
+		if (SlotVisualFaces.IsValidIndex(i) && SlotVisualFaces[i])
+		{
+			SlotVisualFaces[i]->SetActorHiddenInGame(!bActive);
+			if (USkeletalMeshComponent* FaceComp = SlotVisualFaces[i]->GetSkeletalMeshComponent())
+			{
+				FaceComp->SetVisibility(bActive, true);
+			}
+		}
+	}
+}
+
+bool UCBJQTeamSubsystem::BindSlotVisualRig(int32 SlotIndex, ASkeletalMeshActor* BodyActor, ASkeletalMeshActor* FaceActor)
+{
+	if (!TeamState.Slots.IsValidIndex(SlotIndex)) return false;
+	const int32 NumSlots = TeamState.Slots.Num();
+	if (SlotVisualBodies.Num() < NumSlots) SlotVisualBodies.SetNum(NumSlots);
+	if (SlotVisualFaces.Num() < NumSlots) SlotVisualFaces.SetNum(NumSlots);
+	SlotVisualBodies[SlotIndex] = BodyActor;
+	SlotVisualFaces[SlotIndex] = FaceActor;
+	if (BodyActor)
+	{
+		BodyActor->SetActorEnableCollision(false);
+		// 显隐由 ApplyVisualRigPresentation 控制，避免跟随隐藏的 Character Actor 被继承隐藏。
+		BodyActor->SetActorHiddenInGame(false);
+	}
+	if (FaceActor)
+	{
+		FaceActor->SetActorEnableCollision(false);
+		FaceActor->SetActorHiddenInGame(false);
+	}
+	ApplyVisualRigPresentation(TeamState.ActiveSlot);
+	return BodyActor != nullptr;
+}
+
+ASkeletalMeshActor* UCBJQTeamSubsystem::GetSlotVisualBody(int32 SlotIndex) const
+{
+	return SlotVisualBodies.IsValidIndex(SlotIndex) ? SlotVisualBodies[SlotIndex] : nullptr;
+}
+
+ASkeletalMeshActor* UCBJQTeamSubsystem::GetSlotVisualFace(int32 SlotIndex) const
+{
+	return SlotVisualFaces.IsValidIndex(SlotIndex) ? SlotVisualFaces[SlotIndex] : nullptr;
 }
 
 bool UCBJQTeamSubsystem::SwitchToSlot(int32 TargetSlot, FText& OutReason)
