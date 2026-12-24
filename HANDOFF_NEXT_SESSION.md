@@ -1,0 +1,294 @@
+# 《尘白禁区》UE5 重建项目 — 新对话交接文档（2026-12-24）
+
+> 新对话请先完整读本文，再按“下一步执行顺序”干活。**最重要原则：先复用 DSH 已验证的现成资产，不要重新解包/导出安卡，不要重复踩已解决的坑。**
+
+---
+
+## 0. 用户的明确目标与红线
+
+1. **原作的 3 人轮换是核心，必须从底层做**，不是最后再加。
+2. **以和谐后的官方基础资源为基线**（排除反和谐 mods，按 ResourceAmend 官方替换语义），但**画面/材质往极限做**。
+3. 本机 **AMD Ryzen 7 7800X3D + RX 9070 XT（16GB）**，用户希望靠**自研 UE 开发跑 DLSS**（已实现并实测 OpenSR，见下文）。
+4. **新工程/工具/中间物先放 G 盘**，用户过两天买新硬盘后再迁移（迁移约定见计划文件）。
+5. 用户刚指出：当前推进重复了 DSH 已做过的事。经核对属实，**用户要求先停、查 DSH 现成成果**。新对话必须吸取：做任何安卡模型/材质/动作/场景前，先查 DSH 现成资产和脚本。
+6. 边界：
+   - `D:\cbjq` 原游戏与本地服文件**只读，绝不修改**。
+   - `G:\cbjq_recon\ue5_rebuild_resource_pack` 是已封存、通过全量 SHA256 校验的资源包，**保持只读，不往里面加文件**（它的清单仍有效）。
+
+---
+
+## 1. 关键计划与资料位置
+
+- 完整执行计划文档（本对话已写入）：
+  `C:\Users\曹力文\.opencode\plan\2026-12-24-cbjq-ue5-master-plan.md`（活动总计划）
+- 旧详细计划已归档：
+  `C:\Users\曹力文\.opencode\plan\archive\2026-12-24-cbjq-ue5-rebuild-plan.md`
+  （注意：计划里写“前期放 G 的 `G:\CBJQ_UE5`”已按用户最新要求落实；后续迁移到新硬盘时以文档约定改环境变量。）
+- 新 UE 项目根目录：`G:\CBJQ_UE5`
+  - UE 工程：`G:\CBJQ_UE5\CBJQ\CBJQ.uproject`（UE 5.9.0，安装根 `D:\Epic Games\UE_5.9\UE_5.9`）
+  - 当前 `CBJQ.uproject`：
+    - 模块：`CBJQ`（C++ 模块已能编译链接，不需要再用临时脚本删 Modules 跑 Python）。
+    - 插件：`PythonScriptPlugin`、`EditorScriptingUtilities`、`CBJQUpscale`（Enabled=true，自研 OpenSR 插件）。
+  - 地图 `/Game/Maps/L_Dev_Lookdev` 已建并设为启动/默认图（Key_Sun + SkyAtmosphere + SkyLight + PP 曝光范围 -10..20 + 地板 + PlayerSpawn，AxisRef 已去掉）。
+  - 7 个母材质已在 UE 真实编译通过（compileErrors=0、fallback=0，已加 `used_with_skeletal_mesh=True` 并刷新了 MI）：位于 `/Game/CBJQ/Generated/Materials/`：`M_CBJQ_Skin`（PreintegratedSkin 近似，较简陋）、`M_CBJQ_Character`、`M_CBJQ_Hair`、`M_CBJQ_Eye`、`M_CBJQ_FaceDecal`、`M_CBJQ_WorldOpaque`、`M_CBJQ_WorldMasked`。
+- Git：
+  - 在 `G:\CBJQ_UE5` 已 `git init`，有一次根提交 `de541e9`（只含早期 bootstrap/Pipeline/OpenSRProbe）。**后续大量源码与工具改动尚未提交，接手第一步先检查 `git status` 并提交一次快照。** `.gitignore` 已忽略 Generated/Evidence/DDC/Binaries/Intermediate/Saved 等。
+
+### 现有只读资料包与报告
+
+- 综合资源包：`G:\cbjq_recon\ue5_rebuild_resource_pack`（只读）
+  - 4,554 个客户端 PAK Settings txt 全量（100% 路径覆盖）、5,008 份解密 Lua、59 个 PAK 原生 INI、Miku 服务端 4,579 JSON 参考、Preload 依赖清单。
+  - 查询索引在 `indexes/`：`config_index.sqlite`、`preload_index.sqlite`、`asset_path_index.sqlite`、`server_reference_index.sqlite`。命令行工具 `tools/query_pack.py`。
+- 安卡包：`G:\cbjq_recon\anka_pack`（模型 glTF、PSA、贴图、语音、材质 props 等，但其 glTF 是基础 PBR 简化版，最终皮肤材质应走 DSH 的 `M_GirlLookdevSkin` / 完整 MI 参数）。
+- 战斗参数报告：`G:\cbjq_recon\work\combat_config_probe\REPORT.md`，原始 `SkillInfo` DataTable JSON 在同级 `sample3`（**6,787 行 RowMap**）、`BulletInfo`（1,018 行）在 sample4。
+- 本地配置与小游戏/资源报告：`G:\cbjq_recon\work\local_configs_probe\REPORT.md`。
+- 本地服务端调查报告：`G:\cbjq_recon\work\local_server_review\REPORT.md`（109 个 CallGSApi、背包/任务/抽卡/结算参考，SourceLink commit `e2943c980a5e41f607f397f725e244be1a881250`）。
+
+---
+
+## 2. 【最重要】DSH 已经做好、可直接整套复用的安卡 UE 资产
+
+### 2.1 自包含目录（直接复制，不重新导模型）
+
+**源目录：**
+`G:\cbjq_recon\work\ue_area01\Area01\Content\Girl001`
+
+实测统计：
+- **282 个 `.uasset`，共 334.47 MB**。
+- 二进制字符串扫描：除 `/Game/Maps` 外，**没有指向 `/Game/Girl001` 以外的 `/Game/` 外部包引用**。复制到任何 UE 5.9 工程的 `/Game/Girl001` 下路径完全不变（建议复制后在 UE AssetRegistry 再确认一次依赖全部解析）。
+
+包含的关键资产（脚本里验证过的精确路径）：
+- 身体库网格：
+  `/Game/Girl001/Library/girl001_anim_library/SkeletalMeshes/Girl001AnimLibrary`
+  （对应 `_Skeleton`，及大量已导好的身体 AnimSequence，同目录前缀 `Girl001AnimLibrary...`）。
+- 示例待机动作：
+  `.../Girl001AnimLibrarygirl001_ui_sayhello01`
+  以及 `base_idle01`、`base_run_loop`、`aim_stand`、`shoot_stand`、翻滚/换弹/技能等。
+- **安卡脸网格 + 独立 44 骨 Skeleton**：
+  - `/Game/Girl001/Upgrade/Face/girl001_face01_skm/SkeletalMeshes/Girl001FaceUpgrade`
+  - `/Game/Girl001/Upgrade/Face/girl001_face01_skm/SkeletalMeshes/Girl001FaceUpgrade_Skeleton`
+- **19 条已验证的原生 face44 动画**：
+  `/Game/Girl001/Upgrade/Face/Animations/FA_*`（含 `FA_show_idle01`，每条 44 轨、之前验证 19/19 骨骼有变化）。
+- 皮肤材质与槽位 MI：
+  - `M_GirlLookdevSkin`：`/Game/Girl001/ColorLookdev/Materials/M_GirlLookdevSkin`（Preintegrated Skin，SSS 0.32，专用 skin_rm 1024² 粗糙度贴图 + 微法线）。
+  - 身体 8 槽名（顺序固定，见 `ue_add_girl_showcase.py`）：
+    `['girl001_body02_inst','girl001_part01_inst_2','girl001_body01_inst','girl001_body00_inst','girl001_part01_inst','girl001_hair01_inst','girl001_hair01_inst_2','girl001_hair01_shadow_inst']`
+    对应材质：`/Game/Girl001/ColorLookdev/Materials/MI_UpgradePBR_<slot>`。
+  - 脸 4 槽名（顺序固定）：
+    `['girl001_face01_inst_2','girl001_eye01_inst','girl001_eye01_shadow_inst','girl001_face01_inst']`
+    对应材质：`/Game/Girl001/ColorLookdev/Materials/MI_UpgradeFace_<slot>`。
+
+DSH 原文提醒（在 session-45aa3fcc 的 turns 第527行、summary 第599/1482行）：
+> “AREA01 里已经有 Girl001 展示演员、材质绑定和 face44 面部动画，缺的是把她接成玩家并跑状态机，不必重新导入或解包。”
+
+### 2.2 DSH 的脸跟头部精确接法（照抄思路，别再手算每帧世界旋转）
+
+参考脚本：`G:\cbjq_recon\work\ue_area01\Area01\Tools\ue_add_girl_showcase.py`
+
+- **身体用普通 `SkeletalMeshActor`，脸用普通 `SkeletalMeshActor`**（不是带胶囊中心偏移问题的自定义 ACharacter Mesh 去硬拼展示），身体放地面。
+- **朝向**：设身体 yaw = 相机/玩家 yaw + 180 即面向玩家（安卡模型默认在 yaw0 时朝向 +Y/背对 -Y 侧观察者的坑 DSH 已处理）。
+- 动画播放：
+  - `set_animation_mode(ANIMATION_SINGLE_NODE)`、`set_play_rate(1.0)`、`set_animation(anim)`、`set_position(...)`、`play(True)`；
+  - 同时写 `animation_data` 的 `anim_to_play / saved_looping / saved_playing / saved_position / saved_play_rate` 并 save，保证编辑器/重载不丢动作。
+- **头部绑定（关键）**：
+  ```python
+  face.attach_to_actor(body, 'Bip001-Head',
+      unreal.AttachmentRule.KEEP_RELATIVE, unreal.AttachmentRule.KEEP_RELATIVE,
+      unreal.AttachmentRule.KEEP_RELATIVE, False)
+  face.set_actor_relative_location(unreal.Vector(0, 0, 0), False, False)
+  face.set_actor_relative_rotation(unreal.Rotator(0, 0, 0), False, False)
+  face.set_actor_relative_scale3d(unreal.Vector(1, 1, 1))
+  REST_Q_CONJ = unreal.Quat(x=0.530714775365583, y=-0.46710620082509924,
+                            z=0.4662691934821965, w=-0.5317392815740274)
+  face.root_component.set_editor_property('relative_rotation', REST_Q_CONJ.rotator())
+  ```
+  注意：`REST_Q_CONJ` 是 **girl001 的 `Girl001AnimLibrary` 参考姿势 Head 四元数的共轭**。给 girl002/007 用时不能盲抄这个数，要从各自参考姿势 Head 四元数算共轭。
+
+### 2.3 为什么 DSH 脸能导、我们后导的脸 bounds=0（根因已完全查明）
+
+- **DSH 脸源文件**（UModel 导出的 `.gltf`）：
+  `G:\cbjq_recon\umodel_test\mesh_girl001_face01\Game\Characters\Girl\girl001\girl001_face01_skm.gltf`
+  已实测 4 个 primitive 的 **`targets` 数量全为 0（无 morph targets）**。
+- **我们新写的 C# CharacterExporter 导的脸 GLB**：每个 primitive 带了 **23 个 morph targets**，且 POSITION 是 **glTF sparse 稀疏 accessor（没有 `bufferView`）**；UE 5.9 的 Interchange glTF 导入器导入这种 GLB 后生成的 SkeletalMesh **`bounds.box_extent = [0,0,0]`（连全新隔离导入也一样）**，导致脸完全不可见（视角里只剩头发黑腔）。
+- 所以我们项目中 `Operators/<girl>/Meshes/*_Face`（girl001/002/007）和 `/Game/CBJQ/Generated/_FaceDiag`、`_ProbeImport`（若未清）里的这些 face mesh **都是坏的 0-bounds 资产，禁止使用**。安卡脸直接用 DSH 现成的 `Girl001FaceUpgrade`。
+
+### 2.4 girl002 / girl007 以后怎么导脸（走 DSH 的已验证管线）
+
+参考脚本：`G:\cbjq_recon\work\ue_area01\Area01\Tools\ue_import_face_anims.py`
+
+- 模型：用 **UModel 导 `.gltf`**（UModel 出的没有 sparse morph targets），不要用 CUE4Parse 带 morph target 的 GLB。备选才用修改 `CharacterExporter` 关闭 `exportMorphTargets` 再导，且必须 **导入后立即断言 bounds >5cm**。
+- 动画：用 UModel `.psa` + `AnimSequenceFactory(target_skeleton=face_skel)` + `seq.controller` 写轨道（参考 `ue_import_face_anims.py` 第75–116行）：
+  - `FrameRate(30,1)`，`set_number_of_frames(round(nf*30/rate))`；
+  - 每个骨骼 `add_bone_curve` + `set_bone_track_keys`；
+  - **Y 轴取负修正**：位置 `(x, -y, z)`、四元数 `(x, -y, z, w)`（这是独立 44 骨 face 骨架的坐标约定）。
+
+---
+
+## 3. 这轮新做、已经验证通过、应该保留的成果（DSH 没做）
+
+### 3.1 便携 MSVC 工具链与 UE C++ 编译/测试已打通
+
+因为机器最初没有 MSVC（VS 安装器多次卡 UAC 或卡在 x86 VC_redist 老 MSI 源缺失），我们从微软官方 vsman 直接提取包，做成**无需注册表、不污染系统的便携 AutoSDK**：
+
+- 便携工具链位置：`G:\CBJQ_UE5\Toolchains\AutoSDK`
+  - MSVC 14.44.35207（cl 文件版本 14.44.35230），Windows SDK `10.0.26100.0`。
+  - UBT 识别原理：给子进程环境变量 `UE_SDKS_ROOT` 指向该 AutoSDK 根，UBT 会自动寻找 `HostWin64/Win64/VS2022/...` 和 `Windows Kits`。
+- 复现脚本：`G:\CBJQ_UE5\Pipeline\setup_portable_autosdk.py`（已实跑通过，幂等），辅助 `fix_msvc_enu_res.py`。
+- **构建脚本（直接用这两个，已多次成功）**：
+  - 包装 Build.bat：`G:\CBJQ_UE5\Toolchains\run_ue_build_with_autosdk.ps1`
+  - 一键编译 + 跑自动化测试：`G:\CBJQ_UE5\Pipeline\build_and_test_cpp.ps1 -ExpectedMinTests 16`
+    - 要求测试前没有运行中的 `UnrealEditor`（脚本会检查防止撞工程）。
+    - 权威测试报告读 `G:\CBJQ_UE5\Evidence\automation\index.json`。
+    - 最近一次实跑：`CPP build and automation checks succeeded.`，**16 succeeded / 0 failed**。
+- 不要再运行 VS BuildTools 安装器（卡死/UAC/Redist 问题）。卡死的旧 VS 安装残留进程已清理（最后一次管理员检查 remaining=0）。
+
+### 3.2 三人轮换与技能规则 C++（已编译、16 项自动化测试通过、PIE 数值验证通过）
+
+位置：`G:\CBJQ_UE5\CBJQ\Source\CBJQ\`
+核心文件：`CBJQTypes.h/.cpp`、`CBJQTeamCore.cpp`、`CBJQTeamSubsystem.h/.cpp`、`CBJQOperativeCharacter.h/.cpp`、`CBJQTests.cpp`、`CBJQPythonBridge.h/.cpp`、`CBJQ.Build.cs`。
+配置 JSON：`CBJQ/Content/CBJQ/Config/three_operator_skills.json`，键位：`CBJQ/Config/DefaultInput.ini`。
+
+已在 UE 自动化测试与 PIE 验证的行为：
+- 3 个槽位隔离与切人保持各自 HP / 自身能量；
+- 后台 CD 用绝对 `ReadyWorldTime` 计算，切人后继续流逝；
+- 充能次数（安卡常规 3 充能）与按时间逐个恢复；
+- `CastSuccess` 只有收到成功通知才起 CD，取消不计时；
+- `MarkedRunning` **绝不把 CDTimes=100 当 100 秒 CD**，只有收到 `NotifyMarkedRunningFinished` 后才开始计时；
+- 已发射技能/投射物归属快照不随切人变化；
+- 负 SkillCost 是扣费，不会负负得正加能量；
+- 后台键索引 `BackSkill1/2/3` 与槽位索引分开（测试 `KeyIndexIsDistinctFromSlotIndex`）。
+
+**Python 可调用的桥接口**（`unreal.CBJQPythonBridge`）：
+- `get_team_subsystem(world)`
+- `spawn_mesh_actor(world, skm, location)`
+- `spawn_prop_actor(world, sm, location)`
+- `spawn_camera_actor(world, location, rotation)`
+- `spawn_scene_capture(world, render_target_2d, location, rotation)`（返回 `ASceneCapture2D*`，已设 TextureTarget、`SCS_FinalColorLDR`、FOV38、不自动每帧抓）
+
+`UCBJQTeamSubsystem` Python 可调方法（已加 UFUNCTION）：
+- `initialize_default_team()`、`spawn_and_bind_slot_actors(actor_class)`（Python 传入 `unreal.load_class(None,'/Script/CBJQ.CBJQOperativeCharacter')` 已可用）、`get_active_slot()`、`switch_to_slot_by_index(slot_index)`（返回 bool）；
+- 测试辅助（明确标注 Sandbox/Dev）：`debug_grant_resources(normal_delta, burst_delta)`、`debug_get_resource(slot, kind_str)`、`debug_cast_skill(slot, 'Normal'|'Burst', level)`。
+
+**PIE 实测通过的规则数值**：
+- 槽 0 NormalEnergy 50 → 46（安卡常规技 `1001101` 扣 4）；
+- 团队共享 CharacterEnergy 100 → 0（爆发 `1001301` 扣 100）；
+- 再次注入 100 后立刻再放爆发：返回 `Success=0; Marked=1`（被 `MarkedRunning` 拒绝）；
+- 切人 1→2→0 后槽 0 NormalEnergy 仍保持 46；`SwitchToSlotByIndex` 切 1/2/0 与 Possess 控制权转移全部通过。
+
+### 3.3 三名首切片成员与精确技能/武器（可省掉重新查表）
+
+默认 3 人：**槽0 `girl001`（安卡）、槽1 `girl002`、槽2 `girl007`**。
+队友筛选报告：`G:\CBJQ_UE5\Generated\team_selection\candidate_ranking.md`（girl002 86 分第1、girl007 85.58 分第2；girl009/019 是空号）。综合规格 JSON：同目录 `default_three_operator_spec.json`（注意其中的中文 `name` 字段尾部可能带 `\t0` 分隔符，需 strip）。
+
+已从 `item/card/skill.txt` 与 `SkillInfo` 双核对：
+| 角色 | E 常规（SlotSkill） | Q 爆发（SupperSkill） | 支援候选（原 PC 键为 None，别乱绑） |
+|---|---|---|---|
+| girl001 | `1001101` 轮回剃刀：耗 NormalEnergy 4→3（按等级），3充能，CD 4→3，`CastSuccess` | `1001301` 月夜观众生：耗团队 CharacterEnergy -100，`MarkedRunning`，bCanMove=false | `1001401`：NormalEnergy -25，CD25，`Begin` |
+| girl002 | `1002201` 渡鸦指令：NormalEnergy -30，CD25，`Begin`（首级已核，数组看JSON） | `1002301` 于九夜狂风倒悬：CharacterEnergy -60，`MarkedRunning` | `1002401` 永恒之枪：NormalEnergy -35，`Begin` |
+| girl007 | `1007201` 防御心理：NormalEnergy -20，`CastSuccess` | `1007301` 整齐又空虚的白昼：CharacterEnergy -80，`MarkedRunning` | `1007401` 黑暗蔓延：NormalEnergy -30，CDType 原表 `End`（当前代码 Unknown 拒绝盲放，需后续查 `End` 语义） |
+
+- `CharacterEnergy` 与 `CharacterEnergyMax` 的资产 `AttachType = Team`（上限100、初始0）已证；`Health / FightPower / NormalEnergy` 的 AttachType 在资产里未序列化（null，别声称读到了 C++ 默认），当前代码里默认可配置为 Self 并标 `assumed_self`。
+- 键位与槽位（已核 `DefaultInput.ini` 和 Lua）：
+  - `1 / 2 / 3` = `Switch_F / Switch_B / Switch_C` = 切换 1/2/3 号位队友（内部槽索引 0/1/2，不是 `Member1` UI 变量）；
+  - `Z / X / C` = `BackSkill1/2/3` → 后台技能 `UseBackSkill(0/1/2, ...)`；
+  - `Alt+1/2/3` = 后台快捷大招；支援技 `SupportSkillL/R` 的 PC 键确实是 `None`、`bAllowKeyboard=false`（手柄 LB/RB）；QTE 走 `QTESwitchPlayerCharacter`，不是长按 Q/E。
+  - 通用战斗键：`LMB`射击、`RMB`瞄准、**`Space` 闪避、`LeftCtrl` 跳跃**、`LeftShift` 冲刺、`R` 换弹、**`E` 常规技、`Q` 爆发**（E=`TxtKeySkill1→Skill2`，Q=`TxtKeySkill2→Skill3→SupperSkill`）、`T` 掩体交互（`BunkerInteract`）、`F` 场景交互、`G` 地图、`H` 隐藏 UI（不是受击键！）、`Esc` 暂停。
+
+### 3.4 武器与身体资产（我们用 CharacterExporter 导的部分中可用的）
+
+- **默认武器映射已查表验证**（card `DefaultWeaponGPDL` 四元组 join `weapon.txt`，再用 `BP_Wp...` 蓝图 CookedPropertyList 验证网格）：
+  - girl001 → 武器外观 `41300` → 网格 `Game/Content/Characters/Weapon/wp04a_001a/wp04a_a001a_sm`，材质 `.../wp04a_a001a_inst`；
+  - girl002 和 girl007 基础默认 → 都是 `11300` → 网格 `Game/Content/Characters/Weapon/wp01a_001a/wp01a_a001a_sm`，材质 `.../wp01a_a001a_inst`。
+  - `Characters/Weapon` 的枪本体是 **`_sm` StaticMesh（不是 `_skm` SkeletalMesh）**，这是资产形态，不是缺枪。
+- 已导入到 `/Game/CBJQ/Operators/` 下的 **身体 SkeletalMesh 是可用的**：身体动作已用 FBX 往返导入并绑定到各自正片 Skeleton（girl001 13条、girl002 16条、girl007 15条），身体材质槽已绑定无 None（详见导入报告 `Evidence/team3_import/report.json` `ok=true`）。**只有其中的 `*_Face` 脸网格是 0-bounds 坏的**。安卡身体可以直接换用 DSH 的 `Girl001AnimLibrary`（含完整 111 条动作和 `MI_UpgradePBR`）；girl002/007 身体可继续用我们导好的 `/Game/CBJQ/Operators/<girl>/Meshes/*_Body`。
+- 材质参数完整导出工具（很有价值）：
+  - 源码/可执行：`G:\CBJQ_UE5\Tools\MaterialPipeline\publish\MaterialPipeline.exe`
+  - 输出：`Generated/materials`（安卡组 312 个 MI 全参数）、`Generated/materials_team3`（59 个 MI）、`Generated/materials_weapons`（2 个武器 MI）；
+  - 引用贴图 PNG 解码工具：`G:\CBJQ_UE5\Tools\TextureExporter`（56 个贴图 56/56 导出成功，映射在 `Generated/material_textures/textures_map.json`）。
+  - 注意参数映射：原皮肤/服装 `resolved.textures` 里 **`Ramp` 就是 Ramp_skin / Ramp_equip 贴图**，映射到母材质的 `Ramp_skin` 合理；`LightingCurves` 指向 `Light_Curve` 特殊曲线图，`IDMap` 不是 RoughnessMap 不要乱接。
+
+### 3.5 和谐基线结果（已实跑 21 项单测通过）
+
+- 解析脚本：`G:\CBJQ_UE5\Pipeline\harmonize_baseline.py`（测试同目录 `test_harmonize_baseline.py`，21/21 通过）。
+- 输出：`G:\CBJQ_UE5\Generated\baseline\`（`baseline_config.json`、`resolved_paths_baseline.jsonl`、`baseline_3d_policy.json`、`mods_exclusion_check.json`、`skin_part_harmony_team3_decision.json`）。
+- 关键结论：
+  - `amend_3D` 表没有 `18ban_path`，`IsFix3DPath` 只返回布尔值；3D 和谐主体走部件/开关参数。
+  - 查到真正的部件替换表 `Blueprints/Character/CharacterSkinPartTemplate`（29 行），只影响 **9 套其他特定皮肤**；**girl001 / girl002 / girl007 的基础皮肤匹配 0 行**，因此这三人的基础模型/材质在和谐 `AllAges` 基线下**不需要换 SKM 或基础材质**。
+  - 反和谐 `mods` 包正好 10 个，全部排除。
+
+### 3.6 A 卡真跑 DLSS：OpenSR 已实测跑通，UE 插件已编译加载
+
+1. **OpenSR 独立运行验证（已完成，100% 真实在本机 GPU 跑通）**
+   - 上游官方包 `OpenNeuralRendering/OpenSR` **v0.1.4** 已下载校验 SHA256 并解压：
+     `G:\CBJQ_UE5\ReferenceCache\opensr\upstream_v0.1.4\extracted`（`OpenSrRuntime.dll` + `opensr/` SPIR-V 资源目录）。
+   - 本机用 MinGW g++（加 `-static`）写的离屏 D3D12 测试台：
+     源码 `G:\CBJQ_UE5\Tools\OpenSRProbe\probe.cpp`，可执行 `opensr_probe.exe`，一键脚本 `run_probe.ps1`。
+   - 报告：`G:\CBJQ_UE5\Evidence\opensr\report.json`（`ok=true`）。
+   - 实测：
+     - 读取本机游戏目录 `nvngx_dlss.dll` **310.8.0.0** 中的权重成功（`Check` 通过；运行时提示 "other build of 310.9.16" 但 K/L/M 全部正常推理运行）。
+     - K / L / M 三档在 **1280×720→1920×1080** 与 1080p 输入下均通过：32 帧积累 + 1 帧 reset 全 rc=0、无设备丢失、无 NaN、图像清晰。
+     - **K 档 1280×720→1080p P50 = 0.856 ms（P95 0.869）**，热缓存 Create 约 59 ms（冷缓存首次编译约 4.8 秒）；L 档同输入 P50 3.01 ms；M 档 2.18 ms。
+     - 边界：本次独立测试 motion=0；游戏内真实运动向量、深度符号、jitter、pre-exposure 和头发半透明还没在 UE 内验收。
+2. **UE 自研超分插件 `CBJQUpscale`（源码已实现、编译链接通过、运行库已加载）**
+   - 位置：`G:\CBJQ_UE5\CBJQ\Plugins\CBJQUpscale`
+   - 接入方式：正式第三方时域超分入口 `FSceneViewExtensionBase + ITemporalUpscaler + FLegacyScreenPercentageDriver`（真正在 TAA/TSR 阶段接管低分辨率输入→高分辨率输出，而非全分辨率后处理冒充）。
+   - RDG 用 `Compute | NeverParallel | NeverMerge`（不用 SkipRenderPass，因其只对 Raster 合法），`Evaluate` 录进同一 UE D3D12 command list，调用后紧邻 `RHIFinishExternalComputeWork` 恢复引擎 RootSignature/Descriptor Heaps。
+   - `CBJQ/Binaries/ThirdParty/OpenSR/Win64/` 下已经放好 `OpenSrRuntime.dll` 和 `opensr/`。在编辑器日志里已确认 **`Loaded OpenSR runtime ... version macro 0.1.4`**。
+   - 默认关闭（`bEnableOpenSR=false`），CVar：`r.CBJQ.OpenSR.Enabled`、`r.CBJQ.OpenSR.Preset`、`r.CBJQ.OpenSR.ScreenPercentage`、`r.CBJQ.OpenSR.MvScaleX/Y`、`r.CBJQ.OpenSR.MvFlipX/Y`、`r.CBJQ.OpenSR.Reset` 等。
+   - **下一步实机开启时先单独验证渲染序列与头发鬼影**，确认不影响游戏基础帧再调参数。
+   - 许可：OpenSR 普通第三方适用 **GPL-3.0-or-later**（`MIT-PERMISSION.md` 只授予三个指定人）；NVIDIA 权重 DLL 不随包分发，本地个人开发可，未来对外商业发行需换 FSR/自有后端。
+
+LMxxf 的 DLSS5 Neural Rendering（质感/皮肤网络，非超分）后续实验保留参考：它 C ABI 干净但非时域、不吃 depth/MV，需要 D3D12→HIP→D3D12 三段提交与 2–3 帧 in-flight；本机 `amdhip64_7.dll` 具备，但本机 `nvngx_dlssnr.dll` 为 310.8.0.0，而 Small 模型按 310.9.16 提权重，未核对前不要直接上主线。
+
+---
+
+## 4. 当前哪些状态是“乱的/半成品”，接手不要误以为已完成
+
+1. **`Operators` 下的脸网格全部 0-bounds 坏**（girl001/2/7），不要再调角度去救它们，直接换 DSH `Girl001FaceUpgrade`（安卡）或 UModel 重导 girl002/007 的脸。
+2. **旧的 PIE 视觉脚本很乱，不要继续在上面叠补丁**：
+   - `Pipeline/ue/pie_team3_visual_verify.py` 已被多轮局部替换搞乱，弃用；
+   - 新写的 `Pipeline/ue/pie_team3_scene_capture_verify.py` 状态机和数值断言是好的（SceneCapture2D + `primitive_render_mode = PRM_UseShowOnlyList` + `show_only_actors` 白名单，**彻底排除了编辑器预览相机模型灯泡**），脚本能 `pieExit=0` 跑通切人/扣能/技能断言和骨骼位移验证（`frontDots=[1,1,1]`），但它当前的取景和脸同步是在救坏脸，**建议新对话基于 DSH 的展示 Rig（body SkeletalMeshActor + face attach）另写干净的展示脚本**，可参考新脚本里 `queue_shot` 的 ShowOnly 白名单逻辑。
+3. **曾遇到“PIE 里骨骼一开始完全不动”**：原因是 `play_animation` 在 PIE world 刚出现、`BeginPlay`/AnimInstance 未完全初始化时调用太早。**进入 PIE 后预热 ≥0.4 秒再调 `play_animation` / `set_play_rate(1.0)` 就会正常动**，并开启 `visibility_based_anim_tick_option` 或让相机朝向目标，同时记录 `is_playing()` 和骨骼角度/位置变化断言。
+4. **截图经验**：
+   - 用普通 `HighResShot` 会拍到角色 Camera 组件的编辑器预览网格 `MatineeCam_SM`（一个大灰球+小提手），以及它是 `CameraProxyMeshComponent` 时不一定被 `Actor.get_components_by_class` 直接找到；用 SceneCapture 时**最可靠的办法就是 `PRM_UseShowOnlyList` 白名单只放角色/武器/灯/大气/PP/地板**，预览球就进不来。
+   - `RenderingLibrary.export_render_target(world, rt, dir, name)` 会按 `name` 原样落盘**不加扩展名**（无扩展名文件内容也是有效 PNG）；要生成 `.png` 文件名时 `name` 里自己带上 `.png`（或用 `HighResShot 1280x720` 并在完成后检查 `Saved/Screenshots/WindowsEditor` 新文件）。用 PIL 验色时确认 `meanChroma > 0.02` 防止全灰 Default Material。
+5. **材质灰图根因已解决**：之前 `LogMaterial` 报 `missing usage flag SkeletalMesh! Default Material will be used in game.` 把所有人物变成灰 Default Material，母材质补了 `used_with_skeletal_mesh=True` 后日志中该 warning 为 0，颜色恢复正常。
+6. **C 盘空间曾掉到 11.65 GiB**：主要是 VS 安装下载临时文件与旧的 DSH Temp 快照（其中快照删不掉是对象硬链接/只读属性 AccessDenied），后来删 WSL crash dump 释放了约 **3.09 GiB**（C 可用约 14.7 GiB），原 VS 临时下载在后台安装进程退出后不要再去手动删系统目录。G 盘清理了用户同意删除的 Qwen4-35B 三个权重文件（释放 **21.78 GiB**），G 盘目前可用约 **78 GiB**，新工程完全放得下。
+7. Git 只有初始提交 `de541e9`，后续源码、Portable 脚本、新 PIE 脚本都未提交——**动手复制大资产前先做一次 Git 提交快照**（只提交代码/配置/脚本，别把 `Generated`、已下载 zip 或大二进制提交进去）。
+
+---
+
+## 5. 下一步建议执行顺序（按这个做，避免再返工）
+
+### 第 1 步：提交快照 + 把 DSH 的安卡自包含资产搬进新工程
+1. 确认没有 UnrealEditor 进程运行；在 `G:\CBJQ_UE5` 里提交当前代码/脚本快照（可用 `git add Pipeline CBJQ/Source CBJQ/Plugins CBJQ/Config CBJQ/CBJQ.uproject Tools` 等选择性添加源码，检查不包含大二进制或 Generated）。
+2. 把 `G:\cbjq_recon\work\ue_area01\Area01\Content\Girl001` **整个目录**复制到：
+   `G:\CBJQ_UE5\CBJQ\Content\Girl001`（虚拟包路径仍是 `/Game/Girl001/...`，与新项目 `/Game/CBJQ/...` 完全不冲突；**不修改原 DSH 目录**）。
+3. 写一个干净的 UE 验证脚本（直接通过 `Pipeline/run_ue.ps1 -PythonScript <脚本> -ReportName <报告>.json` 运行，不需要删 C++ Modules）验证：
+   - `Girl001AnimLibrary`、`Girl001FaceUpgrade`、`Girl001FaceUpgrade_Skeleton`、`FA_show_idle01`、`M_GirlLookdevSkin`、8 个 `MI_UpgradePBR_*` 和 4 个 `MI_UpgradeFace_*` 全部加载成功；
+   - **脸 `get_bounds().box_extent` 非零**（约几厘米到十几厘米量级，绝不是0）；
+   - 19 条 `FA_*` 的 `skeleton` 都指向 `Girl001FaceUpgrade_Skeleton`，`play_length>0`；
+   - 用 `unreal.AssetRegistryHelpers.get_asset_registry()` 查询已加载 `/Game/Girl001` 资产的依赖，确认没有缺失的外部 `/Game` 包（如果有，按报告从旧工程补齐到相同 `/Game` 路径）。
+
+### 第 2 步：先用 DSH 原版方案出一张“安卡正脸特写 + 三人正脸阵容”基准图
+- 不要再用我们那个 0-bounds 脸。
+- 按 `ue_add_girl_showcase.py` 的精确逻辑生成展示演员：身体 `SkeletalMeshActor`（`Girl001AnimLibrary`）+ 8 槽 `MI_UpgradePBR_*` + 脸 `SkeletalMeshActor`（`Girl001FaceUpgrade`）+ 4 槽 `MI_UpgradeFace_*`，脸 `attach_to_actor(body,'Bip001-Head')` + 相对位置0 + `REST_Q_CONJ`，身体/脸分别播已核动作（先 `ui_sayhello01`/`base_idle01` 配 `FA_show_idle01` 对齐原验证效果）。
+- 用 **SceneCapture + ShowOnly 白名单** 渲染导出 PNG（或普通 HighResShot 并检查无 MatineeCam 预览球），然后**真的用 read 看图确认脸的皮肤、眼睛、头发与参考角度正常**，不要只看 `ok:true`。
+
+### 第 3 步：把三人视觉 Rig 接到已经通过测试的 `UCBJQTeamSubsystem`
+- 推荐每个槽的视觉 Rig = **一个主身体 Actor（平时可用 `ACBJQOperativeCharacter` 但把它的 Mesh 隐藏只当移动/碰撞逻辑载体，或者直接用身体 `SkeletalMeshActor` 由控制脚本同步位置） + 对应脸 Actor 原生 attach 到其 `Bip001-Head`**。优先简单稳定：切人时由 `TeamSubsystem` 决定激活槽和状态，展示脚本根据 `active_slot` 控制三具身体 Rig 的位置与控制权。
+- girl002/007 的脸单独补：
+  - 用 **UModel `.gltf`（确认 targets=0）** 导脸网格、UModel `.psa` 用 `ue_import_face_anims.py` 的 Y 取负逻辑导几条基础面部动作；
+  - 脸部材质复用 `M_GirlLookdevSkin` 或我们导出的对应 `MI` 参数，眼睛用已导的眼贴图，眼部阴影层用半透明材质（参考 `M_GirlLookdevEyeShadow` / `MI_UpgradeFace_girl001_eye01_shadow_inst`）；
+  - 各自从参考姿势 Head 计算自己的 `REST_Q_CONJ`（不要硬套 girl001 的常数）。
+- 验收：三人都显示真实五官/眼睛、贴地、朝向一致，1/2/3 切人后激活脸/身体跟随切换，切走再切回状态保持；原有 16 项 C++ Automation 测试仍全过。
+
+### 第 4 步：再接战斗与技能时间轴，最后开 OpenSR 实机验收
+- 先把 E/Q 常规与爆发技能的 Montage（用真实 `SkillInfo` 里的 montage 路径映射到对应动作）、CD、能量/充能跑起来，补查 `Trap.LifeTime`（爆发领域持续时间）、真实 FireSpeed/ReloadTime 和闪避无敌帧（标记来源，不猜）。
+- 再打开 `r.CBJQ.OpenSR.Enabled 1`，用同一段固定序列对 TSR 与 OpenSR K 档截图/录制对比，测 `OsrInfo` 的 `gpu_ms`、运动向量方向（必要时调 `MvFlipX/Y`）和头发/透明特效鬼影。OpenSR 默认关闭保底 TSR。
+
+---
+
+## 6. 一句话交接提示词（可以直接粘贴到新对话第一句）
+
+> 读 `G:\CBJQ_UE5\HANDOFF_NEXT_SESSION.md` 和 `C:\Users\曹力文\.opencode\plan\2026-12-24-cbjq-ue5-master-plan.md` 接着做 UE5 尘白重建。注意不要再重复导出安卡：先把 DSH 现成的 `G:\cbjq_recon\work\ue_area01\Area01\Content\Girl001` 整套自包含资产复制到新工程 `/Game/Girl001`，验证脸非零 bounds 后按 DSH `ue_add_girl_showcase.py` 的 attach+REST_Q_CONJ 做出正脸基准图，再接我们已经编译测试通过的 C++ 三人轮换 `UCBJQTeamSubsystem`。`D:\cbjq` 和 `ue5_rebuild_resource_pack` 只读不要改。

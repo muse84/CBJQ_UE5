@@ -1,0 +1,23 @@
+{
+	"FileVersion": 3,
+	"Version": 1,
+	"VersionName": "0.1.0",
+	"FriendlyName": "CBJQ OpenSR Upscaler",
+	"Description": "D3D12 temporal upscaling integration for the external OpenSR v0.1.4 runtime (local private use; OpenSR runtime is GPL-3.0-or-later).",
+	"Category": "Rendering",
+	"CreatedBy": "CBJQ Project",
+	"EnabledByDefault": false,
+	"CanContainContent": false,
+	"IsBetaVersion": true,
+	"IsExperimentalVersion": true,
+	"Modules": [
+		{
+			"Name": "CBJQUpscale",
+			"Type": "Runtime",
+			"LoadingPhase": "Default",
+			"PlatformAllowList": [
+				"Win64"
+			]
+		}
+	]
+}

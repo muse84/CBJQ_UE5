@@ -16,3 +16,17 @@ ReferenceCache/
 __pycache__/
 *.pyc
 .venv/
+
+# Local-only toolchains, archives and large binary assets (snapshot commit keeps source/config/scripts only)
+Toolchains/
+Archive/
+CBJQ/Media/
+CBJQ/Content/**/*.uasset
+CBJQ/Content/**/*.umap
+CBJQ/Content/**/*.ubulk
+CBJQ/Content/**/*.uexp
+CBJQ/Plugins/**/Binaries/
+CBJQ/Plugins/**/Intermediate/
+CBJQ/Plugins/**/ThirdParty/
+Tools/**/publish/
+Tools/**/packages/

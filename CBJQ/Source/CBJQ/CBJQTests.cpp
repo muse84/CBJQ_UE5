@@ -1,0 +1,270 @@
+#include "CoreMinimal.h"
+#include "Misc/AutomationTest.h"
+#include "CBJQTypes.h"
+
+#if WITH_DEV_AUTOMATION_TESTS
+
+#define CBJQ_SIMPLE_TEST(ClassName, PrettyName) \
+	IMPLEMENT_SIMPLE_AUTOMATION_TEST(ClassName, PrettyName, EAutomationTestFlags::EditorContext | EAutomationTestFlags::EngineFilter) \
+	bool ClassName::RunTest(const FString& Parameters)
+
+CBJQ_SIMPLE_TEST(FCBJQSwitchMappingTest, "CBJQ.Team.SwitchActionMapsToSlot0_1_2")
+{
+	TestEqual(TEXT("Switch_F=One->slot0"), FCBJQTeamStateCore::MapSwitchActionToSlot(TEXT("Switch_F")), 0);
+	TestEqual(TEXT("Switch_B=Two->slot1"), FCBJQTeamStateCore::MapSwitchActionToSlot(TEXT("Switch_B")), 1);
+	TestEqual(TEXT("Switch_C=Three->slot2"), FCBJQTeamStateCore::MapSwitchActionToSlot(TEXT("Switch_C")), 2);
+	TestEqual(TEXT("未知动作不映射"), FCBJQTeamStateCore::MapSwitchActionToSlot(TEXT("Skill2")), INDEX_NONE);
+	return true;
+}
+
+CBJQ_SIMPLE_TEST(FCBJQInitialSlotIsolationTest, "CBJQ.Team.InitialThreeSlotsAreIsolated")
+{
+	FCBJQTeamStateCore Core; Core.InitializeDefaultTeam();
+	TestEqual(TEXT("3槽"), Core.Slots.Num(), 3);
+	TestEqual(TEXT("槽0 girl001"), Core.Slots[0].CharacterId, FString(TEXT("girl001")));
+	TestEqual(TEXT("槽1 girl002"), Core.Slots[1].CharacterId, FString(TEXT("girl002")));
+	TestEqual(TEXT("槽2 girl007"), Core.Slots[2].CharacterId, FString(TEXT("girl007")));
+	Core.Slots[0].HP = 41.f; Core.Slots[0].NormalEnergy = 12.f;
+	TestEqual(TEXT("槽1HP不受影响"), Core.Slots[1].HP, 100.f);
+	TestEqual(TEXT("槽2HP不受影响"), Core.Slots[2].HP, 100.f);
+	TestEqual(TEXT("槽1NormalEnergy不受影响"), Core.Slots[1].NormalEnergy, 0.f);
+	return true;
+}
+
+CBJQ_SIMPLE_TEST(FCBJQSwitchPreservesStateAndBackgroundCDTest, "CBJQ.Team.SwitchPreservesHPAndBackgroundCDClockRuns")
+{
+	FCBJQTeamStateCore Core; Core.InitializeDefaultTeam();
+	Core.Slots[0].HP = 63.f; Core.Slots[0].NormalEnergy = 48.f;
+	FString Reason;
+	TestTrue(TEXT("切到1"), Core.SwitchToSlot(1, TEXT("测试"), 1.0, Reason));
+	TestTrue(TEXT("再切回0"), Core.SwitchToSlot(0, TEXT("测试"), 2.0, Reason));
+	TestEqual(TEXT("HP保持"), Core.Slots[0].HP, 63.f);
+	TestEqual(TEXT("NormalEnergy保持"), Core.Slots[0].NormalEnergy, 48.f);
+	// girl002 1002201 CDType=Begin CD=25，切到后台后ReadyWorldTime仍是绝对时间，不靠Tick。
+	Core.Slots[1].NormalEnergy = 100.f;
+	const FCBJQSkillCastResult R = Core.CastSkill(1, ECBJQSkillSlotKind::Normal, 1, 10.0, 101);
+	TestTrue(TEXT("后台/切人施放Begin技成功"), R.bSuccess);
+	Core.SwitchToSlot(0, TEXT("离场"), 11.0, Reason);
+	CBJQSkillRules::Advance(Core.Slots[1].NormalSkill, Core.Slots[1].NormalRuntime, 35.0);
+	TestTrue(TEXT("World=35时绝对CD已自然走完"), Core.Slots[1].NormalRuntime.ReadyWorldTime < 0.0);
+	return true;
+}
+
+CBJQ_SIMPLE_TEST(FCBJQSharedCharacterEnergyDeductTest, "CBJQ.Resource.CharacterEnergyMinus100IsSharedDeduction")
+{
+	FCBJQTeamStateCore Core; Core.InitializeDefaultTeam();
+	Core.SharedCharacterEnergy = 100.f;
+	const FCBJQSkillCastResult R = Core.CastSkill(0, ECBJQSkillSlotKind::Burst, 1, 1.0, 201);
+	TestTrue(TEXT("满共享能量放1001301成功"), R.bSuccess);
+	TestEqual(TEXT("扣100后全队共享为0而非200"), Core.SharedCharacterEnergy, 0.f);
+	TestEqual(TEXT("切到槽1看到的共享能量也是0"), Core.GetResource(1, ECBJQResourceKind::CharacterEnergy), 0.f);
+	TestEqual(TEXT("槽0自身NormalEnergy未被误扣"), Core.Slots[0].NormalEnergy, 0.f);
+	return true;
+}
+
+CBJQ_SIMPLE_TEST(FCBJQThreeChargesFourthRejectedTest, "CBJQ.Skill.Charge3AllowsThreeThenRejectsFourth")
+{
+	FCBJQSkillDef Def = BuildDefaultCBJQSkillDefs()[0]; // 1001101 MaxCharge=3 CD4 CastSuccess
+	FCBJQSkillRuntimeState S; S.InitializeFromDef(Def);
+	double Now = 0.0;
+	for (int32 i = 1; i <= 3; ++i)
+	{
+		FString Reason;
+		TestTrue(FString::Printf(TEXT("第%d次可放"), i), CBJQSkillRules::CanCast(Def, S, Now, false, Reason));
+		CBJQSkillRules::CommitCast(Def, S, Now, 300 + i);
+		TestTrue(TEXT("模拟动作完成"), CBJQSkillRules::NotifyCastSuccess(Def, S, 300 + i, Now + 0.05, Reason));
+		Now += 0.3; // 只越过0.25短锁，不越过4秒CD
+	}
+	TestEqual(TEXT("3次后Charges=0"), S.Charges, 0);
+	FString FourthReason;
+	TestFalse(TEXT("第4次拒绝"), CBJQSkillRules::CanCast(Def, S, Now, false, FourthReason));
+	TestTrue(TEXT("原因说明充能不足"), FourthReason.Contains(TEXT("充能不足")));
+	return true;
+}
+
+CBJQ_SIMPLE_TEST(FCBJQChargeRecoveryOneByOneTest, "CBJQ.Skill.ChargesRecoverOneByOneAndCapAtMax")
+{
+	FCBJQSkillDef Def = BuildDefaultCBJQSkillDefs()[0];
+	FCBJQSkillRuntimeState S; S.InitializeFromDef(Def);
+	FString R;
+	CBJQSkillRules::CommitCast(Def, S, 0.0, 1); CBJQSkillRules::NotifyCastSuccess(Def, S, 1, 0.0, R);
+	CBJQSkillRules::CommitCast(Def, S, 0.3, 2); CBJQSkillRules::NotifyCastSuccess(Def, S, 2, 0.3, R);
+	CBJQSkillRules::CommitCast(Def, S, 0.6, 3); CBJQSkillRules::NotifyCastSuccess(Def, S, 3, 0.6, R);
+	TestEqual(TEXT("三次后0充能"), S.Charges, 0);
+	CBJQSkillRules::Advance(Def, S, 3.99); TestEqual(TEXT("3.99秒未回第1层"), S.Charges, 0);
+	CBJQSkillRules::Advance(Def, S, 4.0); TestEqual(TEXT("4秒回第1层"), S.Charges, 1);
+	CBJQSkillRules::Advance(Def, S, 8.0); TestEqual(TEXT("8秒回第2层"), S.Charges, 2);
+	CBJQSkillRules::Advance(Def, S, 12.0); TestEqual(TEXT("12秒回满3层"), S.Charges, 3);
+	CBJQSkillRules::Advance(Def, S, 100.0); TestEqual(TEXT("满充能永不超Max"), S.Charges, 3);
+	return true;
+}
+
+CBJQ_SIMPLE_TEST(FCBJQCastSuccessTimingTest, "CBJQ.Skill.CastSuccessStartsOnlyOnNotifySuccess")
+{
+	FCBJQSkillDef Def = BuildDefaultCBJQSkillDefs()[0]; Def.MaxChargeTimes = 1; Def.CDTimes = {4.0};
+	FCBJQSkillRuntimeState S; S.InitializeFromDef(Def);
+	FString Reason;
+	CBJQSkillRules::CommitCast(Def, S, 10.0, 77);
+	TestTrue(TEXT("提交后仍在等成功，不进入正式CD"), S.bAwaitingCastSuccess);
+	TestEqual(TEXT("提交时ReadyWorldTime未按CD设置"), S.ReadyWorldTime, -1.0);
+	CBJQSkillRules::Advance(Def, S, 20.0);
+	TestFalse(TEXT("未通知成功，10秒后也不能当CD完成"), CBJQSkillRules::CanCast(Def, S, 20.0, false, Reason));
+	TestTrue(TEXT("原因是施放中而非冷却"), Reason.Contains(TEXT("施放中")));
+	TestTrue(TEXT("通知CastSuccess"), CBJQSkillRules::NotifyCastSuccess(Def, S, 77, 22.0, Reason));
+	TestEqual(TEXT("CD从22秒成功时刻起算到26秒"), S.ReadyWorldTime, 26.0);
+	return true;
+}
+
+CBJQ_SIMPLE_TEST(FCBJQCancelledCastTest, "CBJQ.Skill.CancelDoesNotEnterCastSuccessCooldown")
+{
+	FCBJQSkillDef Def = BuildDefaultCBJQSkillDefs()[0]; Def.MaxChargeTimes = 1;
+	FCBJQSkillRuntimeState S; S.InitializeFromDef(Def);
+	FString Reason;
+	CBJQSkillRules::CommitCast(Def, S, 5.0, 88);
+	TestTrue(TEXT("中断成功"), CBJQSkillRules::NotifyCastInterrupted(Def, S, 88, 6.0, true, &Reason));
+	TestFalse(TEXT("清掉待成功标志"), S.bAwaitingCastSuccess);
+	TestEqual(TEXT("未进入正式CD"), S.ReadyWorldTime, -1.0);
+	TestTrue(TEXT("动作取消后可重新放"), CBJQSkillRules::CanCast(Def, S, 6.1, false, Reason));
+	// 切人取消配置路径同样不退已耗能量（此处只验CD语义）。
+	return true;
+}
+
+CBJQ_SIMPLE_TEST(FCBJQMarkedRunningTest, "CBJQ.Skill.MarkedRunningNeverUses100AsRunningSeconds")
+{
+	FCBJQTeamStateCore Core; Core.InitializeDefaultTeam();
+	Core.SharedCharacterEnergy = 100.f;
+	const FCBJQSkillCastResult First = Core.CastSkill(0, ECBJQSkillSlotKind::Burst, 1, 1000.0, 555);
+	TestTrue(TEXT("首次爆发提交成功并创建MarkedRunning"), First.bSuccess);
+	TestTrue(TEXT("标记为运行中"), Core.Slots[0].BurstRuntime.bMarkedRunning);
+	TestEqual(TEXT("标记期间CD未开始"), Core.Slots[0].BurstRuntime.ReadyWorldTime, -1.0);
+
+	Core.SharedCharacterEnergy = 100.f; // 排除能量不足干扰
+	FCBJQSkillCastResult After100s = Core.CastSkill(0, ECBJQSkillSlotKind::Burst, 1, 1100.0, 556);
+	TestFalse(TEXT("过100秒但标记未结束仍拒绝"), After100s.bSuccess);
+	TestTrue(TEXT("明确返回bBlockedByMarkedRunning=true"), After100s.bBlockedByMarkedRunning);
+	TestTrue(TEXT("原因提到MarkedRunning"), After100s.Reason.Contains(TEXT("MarkedRunning")));
+
+	FString Reason;
+	TestFalse(TEXT("错误句柄不能结束标记"), Core.NotifyMarkedRunningFinished(0, ECBJQSkillSlotKind::Burst, 999, 1150.0, Reason));
+	TestTrue(TEXT("正确通知结束标记"), Core.NotifyMarkedRunningFinished(0, ECBJQSkillSlotKind::Burst, 555, 1200.0, Reason));
+	TestFalse(TEXT("标记结束后才进入CD，1299仍冷却"), Core.CastSkill(0, ECBJQSkillSlotKind::Burst, 1, 1299.0, 557).bSuccess);
+	Core.SharedCharacterEnergy = 100.f;
+	TestTrue(TEXT("结束时刻1200+表CD100=1300后可再次施放"), Core.CastSkill(0, ECBJQSkillSlotKind::Burst, 1, 1300.0, 558).bSuccess);
+	Core.SharedCharacterEnergy = 100.f;
+	TestFalse(TEXT("新标记即使表值100又过100也不结束"), Core.CastSkill(0, ECBJQSkillSlotKind::Burst, 1, 1400.0, 559).bSuccess);
+
+	// 沙盒调试开关默认false；显式打开才忽略标记。
+	Core.bSandboxIgnoreMarkedRunning = true;
+	Core.SharedCharacterEnergy = 100.f;
+	TestTrue(TEXT("显式沙盒开关可忽略标记调试"), Core.CastSkill(0, ECBJQSkillSlotKind::Burst, 1, 1401.0, 560).bSuccess);
+	return true;
+}
+
+CBJQ_SIMPLE_TEST(FCBJQNegativeCostTest, "CBJQ.Resource.NegativeSkillCostNeverAddsEnergy")
+{
+	FCBJQTeamStateCore Core; Core.InitializeDefaultTeam();
+	Core.Slots[0].NormalEnergy = 50.f;
+	FCBJQSkillCost C; C.ResourceKind = ECBJQResourceKind::NormalEnergy; C.Value = -30.f;
+	FString Reason;
+	TestTrue(TEXT("-30扣30"), Core.TrySpendSkillCost(0, C, -30.f, Reason));
+	TestEqual(TEXT("50变20而不是80"), Core.Slots[0].NormalEnergy, 20.f);
+	TestFalse(TEXT("再扣40能量不足拒绝"), Core.TrySpendSkillCost(0, C, -40.f, Reason));
+	TestEqual(TEXT("失败不改数值"), Core.Slots[0].NormalEnergy, 20.f);
+	TestTrue(TEXT("正数配置cost=10也按扣10解释"), Core.TrySpendSkillCost(0, C, 10.f, Reason));
+	TestEqual(TEXT("剩10"), Core.Slots[0].NormalEnergy, 10.f);
+	return true;
+}
+
+CBJQ_SIMPLE_TEST(FCBJQCDTypeMappingTest, "CBJQ.Skill.CDTypeCaseInsensitiveAndUnknownSafe")
+{
+	TestTrue(TEXT("小写begin"), ParseCBJQCDType(TEXT("ecdtype::begin")) == ECBJQCDType::Begin);
+	TestTrue(TEXT("混合Begin"), ParseCBJQCDType(TEXT("BEGIN")) == ECBJQCDType::Begin);
+	TestTrue(TEXT("CastSuccess大小写"), ParseCBJQCDType(TEXT("castSUCCESS")) == ECBJQCDType::CastSuccess);
+	TestTrue(TEXT("MarkedRunning"), ParseCBJQCDType(TEXT("ECDTYPE::MARKEDRUNNING")) == ECBJQCDType::MarkedRunning);
+	TestTrue(TEXT("End未实现安全Unknown"), ParseCBJQCDType(TEXT("ECDType::End")) == ECBJQCDType::Unknown);
+	TestTrue(TEXT("未知串Unknown"), ParseCBJQCDType(TEXT("SomethingElse")) == ECBJQCDType::Unknown);
+
+	FCBJQTeamStateCore Core; Core.InitializeDefaultTeam();
+	Core.Slots[0].SupportSkill = BuildDefaultCBJQSkillDefs()[8]; // 1007401 ECDType::End
+	Core.Slots[0].NormalEnergy = 100.f;
+	const FCBJQSkillCastResult R = Core.CastSkill(0, ECBJQSkillSlotKind::Support, 1, 0.0, 77);
+	TestFalse(TEXT("Unknown CDType禁止盲放"), R.bSuccess);
+	TestTrue(TEXT("返回明确CDType原因"), R.Reason.Contains(TEXT("CDType")));
+	TestEqual(TEXT("拒绝前不扣能量"), Core.Slots[0].NormalEnergy, 100.f);
+	return true;
+}
+
+CBJQ_SIMPLE_TEST(FCBJQOwnershipSnapshotTest, "CBJQ.Team.CastOwnershipSnapshotSurvivesSwitch")
+{
+	FCBJQTeamStateCore Core; Core.InitializeDefaultTeam();
+	FCBJQCastOwnership Own; Own.OperatorSlotIndex = 0; Own.CharacterId = TEXT("girl001"); Own.TeamId = 7; Own.DamageSnapshot = 25.f;
+	Core.SpawnedOwnerships.Add(Own);
+	FString Reason;
+	Core.SwitchToSlot(1, TEXT("切换后角色隐藏"), 10.0, Reason);
+	Core.Slots[0].HP = 10.f;
+	TestEqual(TEXT("所有权槽位不变"), Core.SpawnedOwnerships[0].OperatorSlotIndex, 0);
+	TestEqual(TEXT("所有权CharacterId不变"), Core.SpawnedOwnerships[0].CharacterId, FString(TEXT("girl001")));
+	TestEqual(TEXT("伤害快照不随Actor状态改变"), Core.SpawnedOwnerships[0].DamageSnapshot, 25.f);
+	return true;
+}
+
+CBJQ_SIMPLE_TEST(FCBJQUnboundSupportKeyTest, "CBJQ.Input.UnimplementedSupportKeysCannotCast")
+{
+	TestFalse(TEXT("SupportSkillL键盘禁放"), FCBJQTeamStateCore::IsSupportKeyboardCastAllowed(TEXT("SupportSkillL")));
+	TestFalse(TEXT("SupportSkillR键盘禁放"), FCBJQTeamStateCore::IsSupportKeyboardCastAllowed(TEXT("SupportSkillR")));
+	FCBJQTeamStateCore Core; Core.InitializeDefaultTeam();
+	Core.Slots[0].NormalEnergy = 50.f;
+	FCBJQSkillCastResult R; FString Reason;
+	TestFalse(TEXT("默认不把BackSkill键盘偷绑到Support行"), Core.TryCastBackSkillAtIndex(0, 0, 1.0, false, R, Reason));
+	TestEqual(TEXT("未偷扣Support能量"), Core.Slots[0].NormalEnergy, 50.f);
+	TestTrue(TEXT("给出未绑定原因"), Reason.Contains(TEXT("未自动绑键盘")));
+	return true;
+}
+
+CBJQ_SIMPLE_TEST(FCBJQBackSkillIndexVsSlotTest, "CBJQ.BackSkill.KeyIndexIsDistinctFromSlotIndex")
+{
+	FCBJQTeamStateCore Core; Core.InitializeDefaultTeam();
+	FCBJQSkillCastResult R; FString Reason;
+	TestFalse(TEXT("BackSkillIndex只接受0..2"), Core.TryCastBackSkillAtIndex(3, 0, 1.0, true, R, Reason));
+	Core.Slots[0].NormalEnergy = 50.f; Core.Slots[1].NormalEnergy = 50.f;
+	// BackSkillIndex=0 与 TargetSlotIndex=1 分开传：扣槽1能量而非槽0。
+	TestTrue(TEXT("显式启用状态/CD验证后可执行"), Core.TryCastBackSkillAtIndex(0, 1, 1.0, true, R, Reason));
+	TestEqual(TEXT("槽0未扣"), Core.Slots[0].NormalEnergy, 50.f);
+	TestEqual(TEXT("槽1按girl002 Support(1002401)扣NormalEnergy35剩15"), Core.Slots[1].NormalEnergy, 15.f);
+	return true;
+}
+
+CBJQ_SIMPLE_TEST(FCBJQVerifiedSkillTableValuesTest, "CBJQ.Data.VerifiedNineSkillCostsAndProvenance")
+{
+	const TArray<FCBJQSkillDef> D = BuildDefaultCBJQSkillDefs();
+	TestEqual(TEXT("共9行"), D.Num(), 9);
+	TestEqual(TEXT("1002301消耗CharacterEnergy -60"), D[4].GetCostValue(1), -60.f);
+	TestTrue(TEXT("1002301也是MarkedRunning"), D[4].CDType == ECBJQCDType::MarkedRunning);
+	TestEqual(TEXT("1007301消耗-80"), D[7].GetCostValue(1), -80.f);
+	TestEqual(TEXT("1002401 CD数组首值30"), D[5].CDTimes[0], 30.0);
+	TestEqual(TEXT("level1 provenance明确"), D[3].LevelProvenanceNote, FString(TEXT("level1_verified_only")));
+	TestEqual(TEXT("安卡爆发蒙太奇长4.2333与CD分开"), D[1].MontageLength, 4.2333);
+	FCBJQTeamStateCore Core; Core.InitializeDefaultTeam();
+	TestEqual(TEXT("FightPower/NormalEnergy scope来源标记"), Core.Slots[0].NormalEnergyScopeProvenance, FString(TEXT("unverified_cpp_default_assumed_self")));
+	return true;
+}
+
+CBJQ_SIMPLE_TEST(FCBJQResourceScopePolicyTest, "CBJQ.Resource.ConfigurableScopeAndCharacterEnergyFixedTeam")
+{
+	FCBJQTeamStateCore Core; Core.InitializeDefaultTeam();
+	TestEqual(TEXT("CharacterEnergy共享上限固定100"), Core.GetMaxResource(0, ECBJQResourceKind::CharacterEnergy), 100.f);
+	Core.SharedCharacterEnergy = 80.f;
+	FString Reason;
+	Core.SpendResource(1, ECBJQResourceKind::CharacterEnergy, 10.f, Reason);
+	TestEqual(TEXT("任意槽花CharacterEnergy都扣共享池"), Core.GetResource(0, ECBJQResourceKind::CharacterEnergy), 70.f);
+	TestEqual(TEXT("NormalEnergy默认Self"), (int32)Core.Slots[0].NormalEnergyScope, (int32)ECBJQResourceScope::CharacterSelf);
+	TestEqual(TEXT("来源字符串按规范"), Core.Slots[0].FightPowerScopeProvenance, FString(TEXT("unverified_cpp_default_assumed_self")));
+	Core.Slots[0].NormalEnergy = 20.f; Core.Slots[1].NormalEnergy = 40.f;
+	Core.Slots[0].NormalEnergyScope = ECBJQResourceScope::TeamShared;
+	Core.Slots[1].NormalEnergyScope = ECBJQResourceScope::TeamShared;
+	Core.ApplyResourceDelta(0, ECBJQResourceKind::NormalEnergy, 5.f, Reason);
+	TestEqual(TEXT("切TeamShared后两槽路由到共享NormalEnergy"), Core.GetResource(1, ECBJQResourceKind::NormalEnergy), Core.SharedNormalEnergy);
+	return true;
+}
+
+#endif

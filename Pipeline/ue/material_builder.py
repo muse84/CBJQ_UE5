@@ -190,6 +190,25 @@ def new_master(name):
     mat.set_editor_property('blend_mode', unreal.BlendMode.BLEND_OPAQUE)
     mat.set_editor_property('shading_model', unreal.MaterialShadingModel.MSM_DEFAULT_LIT)
     mat.set_editor_property('two_sided', False)
+    usage_ok = False
+    used_prop = None
+    for prop in ('used_with_skeletal_mesh', 'bUsedWithSkeletalMesh', 'b_used_with_skeletal_mesh'):
+        try:
+            mat.set_editor_property(prop, True)
+            usage_ok = bool(mat.get_editor_property(prop))
+            used_prop = prop
+            if usage_ok:
+                break
+        except Exception:
+            continue
+    for mp in ('used_with_morph_targets', 'bUsedWithMorphTargets'):
+        try:
+            mat.set_editor_property(mp, True)
+        except Exception:
+            pass
+    report.setdefault('usageFlags', {})[name] = {'ok': usage_ok, 'property': used_prop}
+    if not usage_ok:
+        raise RuntimeError('could not verify used_with_skeletal_mesh on ' + name)
     return mat, path
 
 
@@ -357,6 +376,17 @@ def run():
                 report['errors'].append({'material': name, 'trace': traceback.format_exc()})
     except Exception:
         report['errors'].append({'stage': 'defaults', 'trace': traceback.format_exc()})
+    updated_mis = 0
+    for p in eal.list_assets('/Game/CBJQ/Operators/Materials', recursive=True, include_folder=False):
+        try:
+            obj = eal.load_asset(p)
+            if isinstance(obj, unreal.MaterialInstanceConstant):
+                mel.update_material_instance(obj)
+                eal.save_loaded_asset(obj, False)
+                updated_mis += 1
+        except Exception as exm:
+            report['errors'].append({'mi_refresh_error': p, 'trace': str(exm)})
+    report['updatedMIsAfterUsageFlags'] = updated_mis
     summarize_report(report)
     write_json_atomic(report_path, report)
     unreal.log('CBJQ_MATERIAL_BUILD_DONE ok=%s errors=%d' % (report['ok'], len(report['errors'])))

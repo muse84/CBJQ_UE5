@@ -63,17 +63,25 @@ def run():
         sun = spawn(sea, unreal.DirectionalLight, (0, 0, 600), (-35.0, -50.0, 0.0), 'Key_Sun')
         sc = sun.get_components_by_class(unreal.DirectionalLightComponent)[0]
         sc.set_mobility(unreal.ComponentMobility.MOVABLE)
-        sc.set_editor_property('intensity', 3.0)
+        sc.set_editor_property('intensity', 4.0)
         try:
-            sc.set_editor_property('atmosphere_sun_light', False)
+            sc.set_editor_property('atmosphere_sun_light', True)
         except Exception:
             pass
+
+        try:
+            atmo = spawn(sea, unreal.SkyAtmosphere, (0, 0, 0), label='SkyAtmosphere_Lookdev')
+            atmc = atmo.get_component_by_class(unreal.SkyAtmosphereComponent)
+            if atmc is not None:
+                atmc.set_mobility(unreal.ComponentMobility.MOVABLE)
+        except Exception as ex:
+            raise RuntimeError('SkyAtmosphere required: ' + str(ex))
 
         sky = spawn(sea, unreal.SkyLight, (0, 0, 500), label='SkyLight_Neutral')
         skc = sky.get_components_by_class(unreal.SkyLightComponent)[0]
         skc.set_mobility(unreal.ComponentMobility.MOVABLE)
         skc.set_editor_property('real_time_capture', True)
-        skc.set_editor_property('intensity', 1.0)
+        skc.set_editor_property('intensity', 1.35)
         try:
             skc.set_editor_property('lower_hemisphere_is_black', False)
         except Exception:
@@ -81,7 +89,7 @@ def run():
 
         fog = spawn(sea, unreal.ExponentialHeightFog, (0, 0, 50), label='HeightFog_Subtle')
         fc = fog.get_components_by_class(unreal.ExponentialHeightFogComponent)[0]
-        fc.set_editor_property('fog_density', 0.002)
+        fc.set_editor_property('fog_density', 0.0005)
 
         pp = spawn(sea, unreal.PostProcessVolume, (0, 0, 0), label='PP_Exposure_Lookdev')
         pp.set_editor_property('unbound', True)
@@ -102,16 +110,7 @@ def run():
         floor.set_actor_scale3d(unreal.Vector(20.0, 20.0, 1.0))
         fmc.set_collision_profile_name('BlockAll')
 
-        cube = eal.load_asset('/Engine/BasicShapes/Cube')
-        for label, loc, scale in (
-                ('AxisRef_Origin', (0, 0, 50), (0.4, 0.4, 1.0)),
-                ('AxisRef_X', (150, 0, 25), (3.0, 0.15, 0.5)),
-                ('AxisRef_Y', (0, 150, 25), (0.15, 3.0, 0.5))):
-            ref = spawn(sea, unreal.StaticMeshActor, loc, label=label)
-            rmc = ref.get_components_by_class(unreal.StaticMeshComponent)[0]
-            if cube:
-                rmc.set_static_mesh(cube)
-            ref.set_actor_scale3d(unreal.Vector(*scale))
+        report['axisRefsOmitted'] = True
 
         for label, loc in (('PlayerSpawn_Origin', (0, 0, 120)),
                            ('PlayerSpawn_Slot1', (220, 0, 120)),

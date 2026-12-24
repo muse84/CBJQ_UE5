@@ -1,0 +1,261 @@
+{
+  "schema_version": 1,
+  "source": "G:\\cbjq_recon\\work\\combat_config_probe\\sample3\\Game_Content_Blueprints_Ability_SkillInfo.json exports[0].extra.Value (RowMap)",
+  "cdType_mapping_note": "支持Begin/CastSuccess/MarkedRunning；1007401原表CDType=End在本原型映射Unknown并拒绝盲放。MarkedRunning的CDTimes(如100/30/10)绝不作为标记期秒数。",
+  "skills": [
+    {
+      "id": "1001101",
+      "name": "轮回剃刀",
+      "cdTimes": [
+        4.0,
+        3.8,
+        3.6,
+        3.4,
+        3.2,
+        3.0
+      ],
+      "cdTypeRaw": "ECDType::CastSuccess",
+      "costKind": "NormalEnergy",
+      "costValues": [
+        -4.0,
+        -3.8,
+        -3.6,
+        -3.4,
+        -3.2,
+        -3.0
+      ],
+      "bApplyTeam": false,
+      "maxCharges": 3,
+      "bChargeTimeChangeable": true,
+      "bCanMove": true,
+      "turnType": "ESkillTurn::FaceToSkillAim",
+      "montage": "/Game/Blueprints/Character/Hero/girl001/Montage/AM_girl001_skill01.AM_girl001_skill01",
+      "montageLength": 0.0,
+      "provenance": {
+        "sourceKind": "SkillInfo.RowMap",
+        "sourcePath": "G:\\cbjq_recon\\work\\combat_config_probe\\sample3\\Game_Content_Blueprints_Ability_SkillInfo.json",
+        "tableRow": "1001101",
+        "verification": "Verified"
+      },
+      "levelProvenanceNote": "full_table_array"
+    },
+    {
+      "id": "1001301",
+      "name": "月夜观众生",
+      "cdTimes": [
+        100.0
+      ],
+      "cdTypeRaw": "ECDType::MarkedRunning",
+      "costKind": "CharacterEnergy",
+      "costValues": [
+        -100.0
+      ],
+      "bApplyTeam": true,
+      "maxCharges": 1,
+      "bChargeTimeChangeable": false,
+      "bCanMove": false,
+      "turnType": "ESkillTurn::FaceToAim",
+      "montage": "/Game/Blueprints/Character/Hero/girl001/Montage/AM_girl001_skill03.AM_girl001_skill03",
+      "montageLength": 4.2333,
+      "provenance": {
+        "sourceKind": "SkillInfo.RowMap",
+        "sourcePath": "G:\\cbjq_recon\\work\\combat_config_probe\\sample3\\Game_Content_Blueprints_Ability_SkillInfo.json",
+        "tableRow": "1001301",
+        "verification": "Verified"
+      },
+      "levelProvenanceNote": "full_table_array"
+    },
+    {
+      "id": "1001401",
+      "name": "支援1001401",
+      "cdTimes": [
+        25.0
+      ],
+      "cdTypeRaw": "ECDType::Begin",
+      "costKind": "NormalEnergy",
+      "costValues": [
+        -25.0
+      ],
+      "bApplyTeam": false,
+      "maxCharges": 1,
+      "bChargeTimeChangeable": false,
+      "bCanMove": false,
+      "turnType": "ESkillTurn::FaceToSkillAim",
+      "montage": "/Game/Blueprints/Character/Hero/girl001/Montage/AM_girl001_skill04.AM_girl001_skill04",
+      "montageLength": 0.0,
+      "provenance": {
+        "sourceKind": "SkillInfo.RowMap",
+        "sourcePath": "G:\\cbjq_recon\\work\\combat_config_probe\\sample3\\Game_Content_Blueprints_Ability_SkillInfo.json",
+        "tableRow": "1001401",
+        "verification": "Verified"
+      },
+      "levelProvenanceNote": "full_table_array"
+    },
+    {
+      "id": "1002201",
+      "name": "渡鸦指令",
+      "cdTimes": [
+        25.0
+      ],
+      "cdTypeRaw": "ECDType::Begin",
+      "costKind": "NormalEnergy",
+      "costValues": [
+        -30.0
+      ],
+      "bApplyTeam": false,
+      "maxCharges": 1,
+      "bChargeTimeChangeable": false,
+      "bCanMove": true,
+      "turnType": "ESkillTurn::FaceToAim",
+      "montage": "/Game/Blueprints/Character/Hero/girl002/Montage/AM_girl002_skill02.AM_girl002_skill02",
+      "montageLength": 0.0,
+      "provenance": {
+        "sourceKind": "SkillInfo.RowMap",
+        "sourcePath": "G:\\cbjq_recon\\work\\combat_config_probe\\sample3\\Game_Content_Blueprints_Ability_SkillInfo.json",
+        "tableRow": "1002201",
+        "verification": "Verified"
+      },
+      "levelProvenanceNote": "level1_verified_only"
+    },
+    {
+      "id": "1002301",
+      "name": "于九夜狂风倒悬",
+      "cdTimes": [
+        30.0
+      ],
+      "cdTypeRaw": "ECDType::MarkedRunning",
+      "costKind": "CharacterEnergy",
+      "costValues": [
+        -60.0
+      ],
+      "bApplyTeam": true,
+      "maxCharges": 1,
+      "bChargeTimeChangeable": false,
+      "bCanMove": false,
+      "turnType": "ESkillTurn::FaceToAim",
+      "montage": "/Game/Blueprints/Character/Hero/girl002/Montage/AM_girl002_skill03.AM_girl002_skill03",
+      "montageLength": 0.0,
+      "provenance": {
+        "sourceKind": "SkillInfo.RowMap",
+        "sourcePath": "G:\\cbjq_recon\\work\\combat_config_probe\\sample3\\Game_Content_Blueprints_Ability_SkillInfo.json",
+        "tableRow": "1002301",
+        "verification": "Verified"
+      },
+      "levelProvenanceNote": "level1_verified_only"
+    },
+    {
+      "id": "1002401",
+      "name": "永恒之枪",
+      "cdTimes": [
+        30.0,
+        27.0,
+        24.0,
+        22.0,
+        20.0
+      ],
+      "cdTypeRaw": "ECDType::Begin",
+      "costKind": "NormalEnergy",
+      "costValues": [
+        -35.0
+      ],
+      "bApplyTeam": false,
+      "maxCharges": 1,
+      "bChargeTimeChangeable": false,
+      "bCanMove": false,
+      "turnType": "ESkillTurn::FaceToSkillAim",
+      "montage": "/Game/Blueprints/Character/Hero/girl002/Montage/AM_girl002_skill04.AM_girl002_skill04",
+      "montageLength": 0.0,
+      "provenance": {
+        "sourceKind": "SkillInfo.RowMap",
+        "sourcePath": "G:\\cbjq_recon\\work\\combat_config_probe\\sample3\\Game_Content_Blueprints_Ability_SkillInfo.json",
+        "tableRow": "1002401",
+        "verification": "Verified"
+      },
+      "levelProvenanceNote": "full_table_array"
+    },
+    {
+      "id": "1007201",
+      "name": "防御心理",
+      "cdTimes": [
+        15.0
+      ],
+      "cdTypeRaw": "ECDType::CastSuccess",
+      "costKind": "NormalEnergy",
+      "costValues": [
+        -20.0
+      ],
+      "bApplyTeam": false,
+      "maxCharges": 1,
+      "bChargeTimeChangeable": false,
+      "bCanMove": true,
+      "turnType": "ESkillTurn::FaceToCamera",
+      "montage": "/Game/Blueprints/Character/Hero/girl007/Montage/AM_girl007_skill02.AM_girl007_skill02",
+      "montageLength": 0.0,
+      "provenance": {
+        "sourceKind": "SkillInfo.RowMap",
+        "sourcePath": "G:\\cbjq_recon\\work\\combat_config_probe\\sample3\\Game_Content_Blueprints_Ability_SkillInfo.json",
+        "tableRow": "1007201",
+        "verification": "Verified"
+      },
+      "levelProvenanceNote": "level1_verified_only"
+    },
+    {
+      "id": "1007301",
+      "name": "整齐又空虚的白昼",
+      "cdTimes": [
+        10.0
+      ],
+      "cdTypeRaw": "ECDType::MarkedRunning",
+      "costKind": "CharacterEnergy",
+      "costValues": [
+        -80.0
+      ],
+      "bApplyTeam": true,
+      "maxCharges": 1,
+      "bChargeTimeChangeable": false,
+      "bCanMove": false,
+      "turnType": "ESkillTurn::FaceToCamera",
+      "montage": "/Game/Blueprints/Character/Hero/girl007/Montage/AM_girl007_skill03r.AM_girl007_skill03r",
+      "montageLength": 0.0,
+      "provenance": {
+        "sourceKind": "SkillInfo.RowMap",
+        "sourcePath": "G:\\cbjq_recon\\work\\combat_config_probe\\sample3\\Game_Content_Blueprints_Ability_SkillInfo.json",
+        "tableRow": "1007301",
+        "verification": "Verified"
+      },
+      "levelProvenanceNote": "level1_verified_only"
+    },
+    {
+      "id": "1007401",
+      "name": "黑暗蔓延",
+      "cdTimes": [
+        25.0
+      ],
+      "cdTypeRaw": "ECDType::End",
+      "costKind": "NormalEnergy",
+      "costValues": [
+        -30.0
+      ],
+      "bApplyTeam": false,
+      "maxCharges": 1,
+      "bChargeTimeChangeable": false,
+      "bCanMove": false,
+      "turnType": "ESkillTurn::None",
+      "montage": "/Game/Blueprints/Character/Hero/girl007/Montage/AM_girl007_base_dodge_f.AM_girl007_base_dodge_f",
+      "montageLength": 0.0,
+      "provenance": {
+        "sourceKind": "SkillInfo.RowMap",
+        "sourcePath": "G:\\cbjq_recon\\work\\combat_config_probe\\sample3\\Game_Content_Blueprints_Ability_SkillInfo.json",
+        "tableRow": "1007401",
+        "verification": "Verified"
+      },
+      "levelProvenanceNote": "full_table_array"
+    }
+  ],
+  "weapon_sandbox_placeholder": {
+    "FireInterval": 0.12,
+    "ReloadDuration": 1.8,
+    "MagazineSize": 24,
+    "placeholder_provenance": "sandbox_placeholder"
+  }
+}
