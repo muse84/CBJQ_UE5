@@ -221,6 +221,30 @@ float UCBJQTeamSubsystem::DebugGetResource(int32 SlotIndex, const FString& KindN
 	else if (KindName.Equals(TEXT("Health"), ESearchCase::IgnoreCase)) K = ECBJQResourceKind::Health;
 	return TeamState.GetResource(SlotIndex, K);
 }
+FString UCBJQTeamSubsystem::DebugGetSkillState(int32 SlotIndex, const FString& KindName) const
+{
+	if (!TeamState.Slots.IsValidIndex(SlotIndex)) return TEXT("InvalidSlot");
+	const ECBJQSkillSlotKind Kind = KindName.Equals(TEXT("Burst"), ESearchCase::IgnoreCase) ? ECBJQSkillSlotKind::Burst
+		: KindName.Equals(TEXT("Support"), ESearchCase::IgnoreCase) ? ECBJQSkillSlotKind::Support : ECBJQSkillSlotKind::Normal;
+	const FCBJQSkillDef* Def = nullptr;
+	const FCBJQSkillRuntimeState* Rt = nullptr;
+	const FCBJQOperativePersistentState& Slot = TeamState.Slots[SlotIndex];
+	if (Kind == ECBJQSkillSlotKind::Burst) { Def = &Slot.BurstSkill; Rt = &Slot.BurstRuntime; }
+	else if (Kind == ECBJQSkillSlotKind::Support) { Def = &Slot.SupportSkill; Rt = &Slot.SupportRuntime; }
+	else { Def = &Slot.NormalSkill; Rt = &Slot.NormalRuntime; }
+	const double Now = GetNow();
+	return FString::Printf(TEXT("Charges=%d;ReadyRemain=%.3f;Marked=%d;Awaiting=%d;PendingHandle=%lld;CDType=%s;CD=%.2f;Now=%.3f"),
+		Rt->Charges, FMath::Max(0.0, Rt->ReadyWorldTime - Now), Rt->bMarkedRunning ? 1 : 0, Rt->bAwaitingCastSuccess ? 1 : 0,
+		Rt->PendingHandle, *CBJQCDTypeToString(Def->CDType), Def->GetCDDuration(1), Now);
+}
+
+FString UCBJQTeamSubsystem::DebugGetLastOwnership() const
+{
+	if (TeamState.SpawnedOwnerships.Num() == 0) return TEXT("None");
+	const FCBJQCastOwnership& Own = TeamState.SpawnedOwnerships.Last();
+	return FString::Printf(TEXT("Slot=%d;Character=%s;Damage=%.2f;Count=%d"), Own.OperatorSlotIndex, *Own.CharacterId, Own.DamageSnapshot, TeamState.SpawnedOwnerships.Num());
+}
+
 bool UCBJQTeamSubsystem::SpendResource(ECBJQResourceKind Kind, float Amount, FString& OutReason) { return TeamState.SpendResource(TeamState.ActiveSlot, Kind, Amount, OutReason); }
 bool UCBJQTeamSubsystem::TrySpendSkillCost(int32 SlotIndex, const FCBJQSkillCost& Cost, float SignedCostValue, FString& OutReason) { return TeamState.TrySpendSkillCost(SlotIndex, Cost, SignedCostValue, OutReason); }
 

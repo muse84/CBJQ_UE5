@@ -43,11 +43,36 @@ public:
 	UPROPERTY(BlueprintReadOnly, Category="CBJQ|State") int32 AmmoInMagazine = 24;
 	UPROPERTY(BlueprintReadOnly, Category="CBJQ|State") FString LastActionMessage;
 
+	// M3: 技能表现/规则时间轴（CastSuccess/MarkedRunning 在时间轴结束才通知）。
+	UPROPERTY(BlueprintReadOnly, Category="CBJQ|Skill") bool bSkillTimelineActive = false;
+	UPROPERTY(BlueprintReadOnly, Category="CBJQ|Skill") ECBJQSkillSlotKind ActiveSkillCastKind = ECBJQSkillSlotKind::Normal;
+	UPROPERTY(BlueprintReadOnly, Category="CBJQ|Skill") int64 ActiveSkillCastHandle = 0;
+	UPROPERTY(BlueprintReadOnly, Category="CBJQ|Skill") double SkillTimelineEndWorldTime = -1.0;
+	UPROPERTY(BlueprintReadOnly, Category="CBJQ|Skill") double ActiveSkillTimelineDuration = 0.0;
+	UPROPERTY(BlueprintReadOnly, Category="CBJQ|Skill") FString ActiveSkillMontagePath;
+
+	// M3: 最近一次开火的命中快照与最小掩体状态。
+	UPROPERTY(BlueprintReadOnly, Category="CBJQ|Weapon") bool bLastFireHit = false;
+	UPROPERTY(BlueprintReadOnly, Category="CBJQ|Weapon") int32 LastFireHitSlot = -1;
+	UPROPERTY(BlueprintReadOnly, Category="CBJQ|Weapon") FString LastFireHitCharacterId;
+	UPROPERTY(BlueprintReadOnly, Category="CBJQ|Weapon") TObjectPtr<AActor> LastFireHitActor = nullptr;
+	UPROPERTY(BlueprintReadOnly, Category="CBJQ|Weapon") FVector LastFireHitLocation = FVector::ZeroVector;
+	UPROPERTY(BlueprintReadOnly, Category="CBJQ|Cover") bool bInCover = false;
+	UPROPERTY(BlueprintReadOnly, Category="CBJQ|Cover") TObjectPtr<AActor> AttachedCoverActor = nullptr;
+	UPROPERTY(BlueprintReadOnly, Category="CBJQ|Cover") FVector CoverAnchorLocation = FVector::ZeroVector;
+
 	void BindOperativeSlot(int32 SlotIndex, const FString& CharacterId);
+	bool LoadWeaponStatsForCharacter(const FString& CharacterId);
 	void SetSlotPresentationActive(bool bActive);
 	UFUNCTION(BlueprintCallable, Category="CBJQ|Visual") bool SetOperativeMeshFromSoftPath(const FString& SoftObjectPath);
 	UFUNCTION(BlueprintCallable, Category="CBJQ|Debug") void FireOnceForTest();
 	UFUNCTION(BlueprintCallable, Category="CBJQ|Debug") void MoveForwardForTest(float Value);
+	UFUNCTION(BlueprintCallable, Category="CBJQ|Debug") bool DebugToggleCover();
+	UFUNCTION(BlueprintCallable, Category="CBJQ|Debug") bool DebugStartReload();
+	UFUNCTION(BlueprintCallable, Category="CBJQ|Debug") void DebugSetAiming(bool bAim);
+	UFUNCTION(BlueprintCallable, Category="CBJQ|Debug") void DebugCastSkill(ECBJQSkillSlotKind Kind);
+	UFUNCTION(BlueprintCallable, Category="CBJQ|Debug") void DebugCastSkillByName(const FString& KindName);
+	UFUNCTION(BlueprintCallable, Category="CBJQ|Debug") FString DebugGetSkillTimelineState() const;
 
 	void OverrideWeaponSpec(const FCBJQWeaponSpec& NewSpec);
 	bool ImportWeaponOverrideJson(const FString& JsonText, FString& OutError);
@@ -87,12 +112,14 @@ protected:
 	void OnBackSuperSkill1() { LastActionMessage = TEXT("Alt+1后台大招接口预留：首期未自动绑Support/Burst伤害逻辑"); }
 	void OnBackSuperSkill2() { LastActionMessage = TEXT("Alt+2后台大招接口预留"); }
 	void OnBackSuperSkill3() { LastActionMessage = TEXT("Alt+3后台大招接口预留"); }
-	void OnBunkerInteract() { LastActionMessage = TEXT("BunkerInteract(T)已绑定，掩体交互逻辑待实现"); }
+	void OnBunkerInteract();
 	void OnSceneInteraction() { LastActionMessage = TEXT("SceneInteraction(F)已绑定，场景交互逻辑待实现"); }
 	void OnMapAction() { LastActionMessage = TEXT("Map(G)已绑定"); }
 	void OnHideAllUI() { LastActionMessage = TEXT("HideAllUI(H)已绑定"); }
 	void OnPauseGame();
 
 	void HandleCastRequest(ECBJQSkillSlotKind Kind);
+	bool ToggleCoverInternal();
+	void FinishSkillTimeline(double Now);
 	void ReportMessage(const FString& Msg);
 };

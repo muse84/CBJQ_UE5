@@ -189,6 +189,9 @@ struct CBJQ_API FCBJQWeaponSpec
 	UPROPERTY(EditAnywhere, BlueprintReadWrite) int32 MagazineSize = 24;
 	UPROPERTY(EditAnywhere, BlueprintReadWrite) float Damage = 25.f;
 	UPROPERTY(EditAnywhere, BlueprintReadWrite) float Range = 10000.f;
+	// 散布/后坐：当前默认值是 sandbox_placeholder，来源表未导出完整曲线，不冒充原作。
+	UPROPERTY(EditAnywhere, BlueprintReadWrite) float ShotSpreadDeg = 0.25f;
+	UPROPERTY(EditAnywhere, BlueprintReadWrite) float RecoilPitchPerShot = 0.15f;
 	UPROPERTY(EditAnywhere, BlueprintReadWrite) FString placeholder_provenance = TEXT("sandbox_placeholder");
 	UPROPERTY(EditAnywhere, BlueprintReadWrite) FCBJQProvenance Provenance;
 

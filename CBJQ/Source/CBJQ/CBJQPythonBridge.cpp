@@ -1,6 +1,7 @@
 ﻿#include "CBJQPythonBridge.h"
 
 #include "CBJQTeamSubsystem.h"
+#include "CBJQTrainingTarget.h"
 #include "Engine/World.h"
 #include "Engine/SkeletalMesh.h"
 #include "Engine/StaticMesh.h"
@@ -85,4 +86,13 @@ ASceneCapture2D* UCBJQPythonBridge::SpawnSceneCapture(UObject* WorldContext, UTe
 		Comp->FOVAngle = 38.0f;
 	}
 	return Actor;
+}
+
+ACBJQTrainingTarget* UCBJQPythonBridge::SpawnTrainingTarget(UObject* WorldContext, FVector Location)
+{
+	UWorld* World = WorldContext ? WorldContext->GetWorld() : nullptr;
+	if (!World) return nullptr;
+	FActorSpawnParameters Params;
+	Params.SpawnCollisionHandlingOverride = ESpawnActorCollisionHandlingMethod::AlwaysSpawn;
+	return World->SpawnActor<ACBJQTrainingTarget>(ACBJQTrainingTarget::StaticClass(), FTransform(Location), Params);
 }

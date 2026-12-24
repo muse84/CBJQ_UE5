@@ -11,6 +11,7 @@ class ASkeletalMeshActor;
 class AStaticMeshActor;
 class ACameraActor;
 class ASceneCapture2D;
+class ACBJQTrainingTarget;
 class UTextureRenderTarget2D;
 
 UCLASS()
@@ -36,4 +37,7 @@ public:
 
 	UFUNCTION(BlueprintCallable, Category="CBJQ|Bridge", meta=(WorldContext="WorldContext"))
 	static ASceneCapture2D* SpawnSceneCapture(UObject* WorldContext, UTextureRenderTarget2D* Target, FVector Location, FRotator Rotation);
+
+	UFUNCTION(BlueprintCallable, Category="CBJQ|Bridge", meta=(WorldContext="WorldContext"))
+	static ACBJQTrainingTarget* SpawnTrainingTarget(UObject* WorldContext, FVector Location);
 };

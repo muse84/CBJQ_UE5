@@ -30,14 +30,16 @@
       "bCanMove": true,
       "turnType": "ESkillTurn::FaceToSkillAim",
       "montage": "/Game/Blueprints/Character/Hero/girl001/Montage/AM_girl001_skill01.AM_girl001_skill01",
-      "montageLength": 0.0,
+      "montageLength": 0.9667,
       "provenance": {
         "sourceKind": "SkillInfo.RowMap",
         "sourcePath": "G:\\cbjq_recon\\work\\combat_config_probe\\sample3\\Game_Content_Blueprints_Ability_SkillInfo.json",
         "tableRow": "1001101",
         "verification": "Verified"
       },
-      "levelProvenanceNote": "full_table_array"
+      "levelProvenanceNote": "full_table_array",
+      "montageLengthProvenance": "Verified from combat_config_probe REPORT/CDO: real AM montage play length (girl001 skill01=0.9667s skill03=4.2333s skill04=0.7808s)",
+      "montageBindingNote": "SkillInfo montage path is preserved; real UE AnimMontage asset is not imported, C++ scheduler uses MontageLength/SkillInfo timeline"
     },
     {
       "id": "1001301",
@@ -63,7 +65,9 @@
         "tableRow": "1001301",
         "verification": "Verified"
       },
-      "levelProvenanceNote": "full_table_array"
+      "levelProvenanceNote": "full_table_array",
+      "montageLengthProvenance": "Verified from combat_config_probe REPORT/CDO: real AM montage play length (girl001 skill01=0.9667s skill03=4.2333s skill04=0.7808s)",
+      "montageBindingNote": "SkillInfo montage path is preserved; real UE AnimMontage asset is not imported, C++ scheduler uses MontageLength/SkillInfo timeline"
     },
     {
       "id": "1001401",
@@ -82,14 +86,16 @@
       "bCanMove": false,
       "turnType": "ESkillTurn::FaceToSkillAim",
       "montage": "/Game/Blueprints/Character/Hero/girl001/Montage/AM_girl001_skill04.AM_girl001_skill04",
-      "montageLength": 0.0,
+      "montageLength": 0.7808,
       "provenance": {
         "sourceKind": "SkillInfo.RowMap",
         "sourcePath": "G:\\cbjq_recon\\work\\combat_config_probe\\sample3\\Game_Content_Blueprints_Ability_SkillInfo.json",
         "tableRow": "1001401",
         "verification": "Verified"
       },
-      "levelProvenanceNote": "full_table_array"
+      "levelProvenanceNote": "full_table_array",
+      "montageLengthProvenance": "Verified from combat_config_probe REPORT/CDO: real AM montage play length (girl001 skill01=0.9667s skill03=4.2333s skill04=0.7808s)",
+      "montageBindingNote": "SkillInfo montage path is preserved; real UE AnimMontage asset is not imported, C++ scheduler uses MontageLength/SkillInfo timeline"
     },
     {
       "id": "1002201",
@@ -115,7 +121,9 @@
         "tableRow": "1002201",
         "verification": "Verified"
       },
-      "levelProvenanceNote": "level1_verified_only"
+      "levelProvenanceNote": "level1_verified_only",
+      "montageLengthProvenance": "Placeholder: real montage length not extracted; C++ uses GetCastLockDuration fallback",
+      "montageBindingNote": "SkillInfo montage path is preserved; real UE AnimMontage asset is not imported, C++ scheduler uses MontageLength/SkillInfo timeline"
     },
     {
       "id": "1002301",
@@ -141,7 +149,9 @@
         "tableRow": "1002301",
         "verification": "Verified"
       },
-      "levelProvenanceNote": "level1_verified_only"
+      "levelProvenanceNote": "level1_verified_only",
+      "montageLengthProvenance": "Placeholder: real montage length not extracted; C++ uses GetCastLockDuration fallback",
+      "montageBindingNote": "SkillInfo montage path is preserved; real UE AnimMontage asset is not imported, C++ scheduler uses MontageLength/SkillInfo timeline"
     },
     {
       "id": "1002401",
@@ -171,7 +181,9 @@
         "tableRow": "1002401",
         "verification": "Verified"
       },
-      "levelProvenanceNote": "full_table_array"
+      "levelProvenanceNote": "full_table_array",
+      "montageLengthProvenance": "Placeholder: real montage length not extracted; C++ uses GetCastLockDuration fallback",
+      "montageBindingNote": "SkillInfo montage path is preserved; real UE AnimMontage asset is not imported, C++ scheduler uses MontageLength/SkillInfo timeline"
     },
     {
       "id": "1007201",
@@ -197,7 +209,9 @@
         "tableRow": "1007201",
         "verification": "Verified"
       },
-      "levelProvenanceNote": "level1_verified_only"
+      "levelProvenanceNote": "level1_verified_only",
+      "montageLengthProvenance": "Placeholder: real montage length not extracted; C++ uses GetCastLockDuration fallback",
+      "montageBindingNote": "SkillInfo montage path is preserved; real UE AnimMontage asset is not imported, C++ scheduler uses MontageLength/SkillInfo timeline"
     },
     {
       "id": "1007301",
@@ -223,7 +237,9 @@
         "tableRow": "1007301",
         "verification": "Verified"
       },
-      "levelProvenanceNote": "level1_verified_only"
+      "levelProvenanceNote": "level1_verified_only",
+      "montageLengthProvenance": "Placeholder: real montage length not extracted; C++ uses GetCastLockDuration fallback",
+      "montageBindingNote": "SkillInfo montage path is preserved; real UE AnimMontage asset is not imported, C++ scheduler uses MontageLength/SkillInfo timeline"
     },
     {
       "id": "1007401",
@@ -249,7 +265,9 @@
         "tableRow": "1007401",
         "verification": "Verified"
       },
-      "levelProvenanceNote": "full_table_array"
+      "levelProvenanceNote": "full_table_array",
+      "montageLengthProvenance": "Placeholder: real montage length not extracted; C++ uses GetCastLockDuration fallback",
+      "montageBindingNote": "SkillInfo montage path is preserved; real UE AnimMontage asset is not imported, C++ scheduler uses MontageLength/SkillInfo timeline"
     }
   ],
   "weapon_sandbox_placeholder": {

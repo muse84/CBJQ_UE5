@@ -16,6 +16,11 @@
 #include "Engine/World.h"
 #include "Engine/HitResult.h"
 #include "DrawDebugHelpers.h"
+#include "Dom/JsonObject.h"
+#include "Serialization/JsonReader.h"
+#include "Serialization/JsonSerializer.h"
+#include "Misc/FileHelper.h"
+#include "Misc/Paths.h"
 
 ACBJQOperativeCharacter::ACBJQOperativeCharacter()
 {
@@ -43,6 +48,49 @@ void ACBJQOperativeCharacter::BindOperativeSlot(int32 SlotIndex, const FString& 
 {
 	BoundSlotIndex = SlotIndex;
 	BoundCharacterId = CharacterId;
+	if (LoadWeaponStatsForCharacter(CharacterId))
+	{
+		LastActionMessage = FString::Printf(TEXT("已加载角色真实武器参数：%s（Interval %.4fs / Mag %d / Reload %.2fs）"),
+			*CharacterId, WeaponSpec.FireInterval, WeaponSpec.MagazineSize, WeaponSpec.ReloadDuration);
+	}
+}
+
+bool ACBJQOperativeCharacter::LoadWeaponStatsForCharacter(const FString& CharacterId)
+{
+	const FString Path = FPaths::ProjectContentDir() / TEXT("CBJQ/Config/weapon_stats.json");
+	FString Raw;
+	if (!FFileHelper::LoadFileToString(Raw, *Path)) return false;
+	TSharedPtr<FJsonObject> Root;
+	const TSharedRef<TJsonReader<>> Reader = TJsonReaderFactory<>::Create(Raw);
+	if (!FJsonSerializer::Deserialize(Reader, Root) || !Root.IsValid()) return false;
+	const TSharedPtr<FJsonObject>* WeaponsObj = nullptr;
+	if (!Root->TryGetObjectField(TEXT("weapons"), WeaponsObj) || !WeaponsObj) return false;
+	const TSharedPtr<FJsonObject>* EntryObj = nullptr;
+	if (!(*WeaponsObj)->TryGetObjectField(CharacterId, EntryObj) || !EntryObj) return false;
+
+	FCBJQWeaponSpec S;
+	const TSharedPtr<FJsonObject>& E = *EntryObj;
+	double Num = 0.0;
+	if (E->TryGetNumberField(TEXT("fireInterval"), Num)) S.FireInterval = static_cast<float>(Num);
+	if (E->TryGetNumberField(TEXT("magazineSize"), Num)) S.MagazineSize = FMath::RoundToInt(Num);
+	if (E->TryGetNumberField(TEXT("damage"), Num)) S.Damage = static_cast<float>(Num);
+	if (E->TryGetNumberField(TEXT("range"), Num)) S.Range = static_cast<float>(Num);
+	if (E->TryGetNumberField(TEXT("reloadDuration"), Num)) S.ReloadDuration = static_cast<float>(Num);
+	if (E->TryGetNumberField(TEXT("shotSpreadDeg"), Num)) S.ShotSpreadDeg = static_cast<float>(Num);
+	if (E->TryGetNumberField(TEXT("recoilPitchPerShot"), Num)) S.RecoilPitchPerShot = static_cast<float>(Num);
+	FString Str;
+	if (E->TryGetStringField(TEXT("placeholderProvenance"), Str)) S.placeholder_provenance = Str;
+	if (E->TryGetStringField(TEXT("sourceKind"), Str)) S.Provenance.SourceKind = Str;
+	if (E->TryGetStringField(TEXT("sourcePath"), Str)) S.Provenance.SourcePath = Str;
+	if (E->TryGetStringField(TEXT("tableRow"), Str)) S.Provenance.TableRow = Str;
+	if (E->TryGetStringField(TEXT("verification"), Str))
+	{
+		S.Provenance.Verification = Str.Equals(TEXT("Verified"), ESearchCase::IgnoreCase) ? ECBJQVerification::Verified
+			: Str.Equals(TEXT("Inferred"), ESearchCase::IgnoreCase) ? ECBJQVerification::Inferred : ECBJQVerification::Placeholder;
+	}
+	WeaponSpec = S;
+	AmmoInMagazine = WeaponSpec.MagazineSize;
+	return true;
 }
 
 void ACBJQOperativeCharacter::SetSlotPresentationActive(bool bActive)
@@ -110,6 +158,18 @@ void ACBJQOperativeCharacter::Tick(float DeltaSeconds)
 	CameraComponent->SetFieldOfView(FMath::FInterpTo(CameraComponent->FieldOfView, TargetFOV, DeltaSeconds, AimInterpSpeed));
 	CameraBoom->TargetArmLength = FMath::FInterpTo(CameraBoom->TargetArmLength, TargetArm, DeltaSeconds, AimInterpSpeed);
 	GetCharacterMovement()->MaxWalkSpeed = bIsRushing ? RushMoveSpeed : BaseMoveSpeed;
+
+	if (bSkillTimelineActive && Now >= SkillTimelineEndWorldTime)
+	{
+		FinishSkillTimeline(Now);
+	}
+
+	if (bInCover)
+	{
+		const float Peek = bIsAiming ? 35.f : 0.f;
+		const FVector Target = CoverAnchorLocation + GetActorRightVector() * Peek;
+		SetActorLocation(FMath::VInterpTo(GetActorLocation(), Target, DeltaSeconds, 14.f), false, nullptr, ETeleportType::None);
+	}
 
 	if (bIsReloading && Now >= ReloadEndWorldTime)
 	{
@@ -184,19 +244,41 @@ void ACBJQOperativeCharacter::OnFire()
 	NextFireWorldTime = Now + WeaponSpec.FireInterval; // PreFireTime=0.04 不冒充射速间隔
 
 	const FVector Start = CameraComponent->GetComponentLocation();
-	const FVector End = Start + CameraComponent->GetForwardVector() * WeaponSpec.Range;
+	FVector ShotDir = CameraComponent->GetForwardVector();
+	if (WeaponSpec.ShotSpreadDeg > 0.f)
+	{
+		FRotator ShotRot = ShotDir.Rotation();
+		ShotRot.Yaw += FMath::FRandRange(-WeaponSpec.ShotSpreadDeg, WeaponSpec.ShotSpreadDeg);
+		ShotRot.Pitch += FMath::FRandRange(-WeaponSpec.ShotSpreadDeg, WeaponSpec.ShotSpreadDeg);
+		ShotDir = ShotRot.Vector();
+	}
+	const FVector End = Start + ShotDir * WeaponSpec.Range;
 	TArray<FHitResult> Hits;
 	FCollisionQueryParams QueryParams(SCENE_QUERY_STAT(CBJQ3DLineTrace), false, this);
 	W->LineTraceMultiByChannel(Hits, Start, End, ECC_Visibility, QueryParams); // 真实3D世界+角色遮挡
 
 	FVector ImpactPoint = End;
+	bLastFireHit = false;
+	LastFireHitActor = nullptr;
+	LastFireHitSlot = BoundSlotIndex;
+	LastFireHitCharacterId = BoundCharacterId;
+	LastFireHitLocation = End;
 	for (const FHitResult& Hit : Hits)
 	{
 		AActor* HitActor = Hit.GetActor();
 		if (!HitActor || HitActor == this) continue;
 		if (ImpactPoint.Equals(End)) ImpactPoint = Hit.ImpactPoint;
 		UGameplayStatics::ApplyDamage(HitActor, WeaponSpec.Damage, GetController(), this, UDamageType::StaticClass());
+		bLastFireHit = true;
+		LastFireHitActor = HitActor;
+		LastFireHitLocation = Hit.ImpactPoint;
 		break; // 取首个遮挡命中；穿透规则不在本期原型内
+	}
+	if (WeaponSpec.RecoilPitchPerShot > 0.f && Controller)
+	{
+		FRotator ControlRot = Controller->GetControlRotation();
+		ControlRot.Pitch = FMath::Clamp(ControlRot.Pitch + WeaponSpec.RecoilPitchPerShot, -80.f, 80.f);
+		Controller->SetControlRotation(ControlRot);
 	}
 	if (bDrawDebugBallistics)
 	{
@@ -206,7 +288,7 @@ void ACBJQOperativeCharacter::OnFire()
 	// 记录本次弹道所有权快照，外部投射物/持续效果可复用同一结构。
 	FCBJQCastOwnership Own = MakeCurrentOwnership();
 	if (UCBJQTeamSubsystem* Team = W->GetSubsystem<UCBJQTeamSubsystem>()) Team->RecordCastOwnership(Own);
-	LastActionMessage = FString::Printf(TEXT("开火命中点(%.0f,%.0f,%.0f)，余弹%d"), ImpactPoint.X, ImpactPoint.Y, ImpactPoint.Z, AmmoInMagazine);
+	LastActionMessage = FString::Printf(TEXT("开火命中点(%.0f,%.0f,%.0f)，余弹%d，hit=%d slot=%d"), ImpactPoint.X, ImpactPoint.Y, ImpactPoint.Z, AmmoInMagazine, bLastFireHit ? 1 : 0, LastFireHitSlot);
 }
 
 void ACBJQOperativeCharacter::StartReload()
@@ -243,32 +325,121 @@ void ACBJQOperativeCharacter::OnSwitchSlot2() { FText Reason; if (UCBJQTeamSubsy
 void ACBJQOperativeCharacter::OnSkill2Normal() { HandleCastRequest(ECBJQSkillSlotKind::Normal); }
 void ACBJQOperativeCharacter::OnSkill3Burst() { HandleCastRequest(ECBJQSkillSlotKind::Burst); }
 
+void ACBJQOperativeCharacter::DebugCastSkillByName(const FString& KindName)
+{
+	HandleCastRequest(KindName.Equals(TEXT("Burst"), ESearchCase::IgnoreCase) ? ECBJQSkillSlotKind::Burst : ECBJQSkillSlotKind::Normal);
+}
+
+void ACBJQOperativeCharacter::DebugCastSkill(ECBJQSkillSlotKind Kind)
+{
+	HandleCastRequest(Kind);
+}
+
 void ACBJQOperativeCharacter::HandleCastRequest(ECBJQSkillSlotKind Kind)
 {
 	UCBJQTeamSubsystem* Team = GetWorld() ? GetWorld()->GetSubsystem<UCBJQTeamSubsystem>() : nullptr;
 	if (!Team) return;
 	const int32 Slot = Team->GetActiveSlot();
 	FCBJQSkillCastResult R = Team->TryCastSkill(Slot, Kind, 1);
-	if (R.bSuccess)
+	if (R.bSuccess && (Kind == ECBJQSkillSlotKind::Normal || Kind == ECBJQSkillSlotKind::Burst))
 	{
-		if (Kind == ECBJQSkillSlotKind::Normal || Kind == ECBJQSkillSlotKind::Burst)
+		const FCBJQSkillDef& Def = Kind == ECBJQSkillSlotKind::Normal ? Team->TeamState.Slots[Slot].NormalSkill : Team->TeamState.Slots[Slot].BurstSkill;
+		// 技能时间轴：优先用真实 SkillInfo Montage 路径/长度；没有长度时退到显式 cast lock（不冒充原作时长）。
+		const double TimelineDuration = FMath::Max(0.05, Def.MontageLength > 0.05 ? Def.MontageLength : Def.GetCastLockDuration());
+		bSkillTimelineActive = false;
+		ActiveSkillMontagePath = Def.MontagePath;
+		if (Def.CDType == ECBJQCDType::CastSuccess || Def.CDType == ECBJQCDType::MarkedRunning)
 		{
-			const FCBJQSkillDef& Def = Kind == ECBJQSkillSlotKind::Normal ? Team->TeamState.Slots[Slot].NormalSkill : Team->TeamState.Slots[Slot].BurstSkill;
-			// 原型未加载原作蒙太奇资产，提交后在此显式推进动作完成通知；bCanMove=false 的移动锁按动作时长而非CD。
-			if (Def.CDType == ECBJQCDType::CastSuccess)
-			{
-				FString NotifyReason;
-				Team->NotifyCastSuccess(Slot, Kind, R.Handle, NotifyReason);
-			}
-			if (!Def.bCanMove)
-			{
-				SkillMoveLockEndWorldTime = Team->GetNow() + Def.GetCastLockDuration();
-				bSkillMoveLockApplied = true;
-				GetCharacterMovement()->DisableMovement();
-			}
+			bSkillTimelineActive = true;
+			ActiveSkillCastKind = Kind;
+			ActiveSkillCastHandle = R.Handle;
+			ActiveSkillTimelineDuration = TimelineDuration;
+			SkillTimelineEndWorldTime = Team->GetNow() + TimelineDuration;
+		}
+		if (!Def.bCanMove)
+		{
+			SkillMoveLockEndWorldTime = Team->GetNow() + Def.GetCastLockDuration();
+			bSkillMoveLockApplied = true;
+			GetCharacterMovement()->DisableMovement();
 		}
 	}
 	ReportMessage(R.Reason);
+}
+
+void ACBJQOperativeCharacter::FinishSkillTimeline(double Now)
+{
+	bSkillTimelineActive = false;
+	UCBJQTeamSubsystem* Team = GetWorld() ? GetWorld()->GetSubsystem<UCBJQTeamSubsystem>() : nullptr;
+	if (!Team) return;
+	const FCBJQSkillDef* Def = nullptr;
+	if (Team->TeamState.Slots.IsValidIndex(BoundSlotIndex))
+	{
+		Def = ActiveSkillCastKind == ECBJQSkillSlotKind::Burst ? &Team->TeamState.Slots[BoundSlotIndex].BurstSkill : &Team->TeamState.Slots[BoundSlotIndex].NormalSkill;
+	}
+	FString Reason;
+	if (Def && Def->CDType == ECBJQCDType::CastSuccess)
+	{
+		Team->NotifyCastSuccess(BoundSlotIndex, ActiveSkillCastKind, ActiveSkillCastHandle, Reason);
+	}
+	else if (Def && Def->CDType == ECBJQCDType::MarkedRunning)
+	{
+		Team->NotifyMarkedRunningFinished(BoundSlotIndex, ActiveSkillCastKind, ActiveSkillCastHandle, Reason);
+	}
+	if (Def && !Def->bCanMove && !bSkillMoveLockApplied)
+	{
+		GetCharacterMovement()->SetMovementMode(MOVE_Walking);
+	}
+}
+
+void ACBJQOperativeCharacter::OnBunkerInteract()
+{
+	ToggleCoverInternal();
+}
+
+bool ACBJQOperativeCharacter::ToggleCoverInternal()
+{
+	UWorld* W = GetWorld();
+	if (!W) return false;
+	if (bInCover)
+	{
+		bInCover = false;
+		AttachedCoverActor = nullptr;
+		if (!bSkillMoveLockApplied) GetCharacterMovement()->SetMovementMode(MOVE_Walking);
+		ReportMessage(TEXT("退出掩体"));
+		return true;
+	}
+	FVector Fwd = CameraComponent ? CameraComponent->GetForwardVector() : GetActorForwardVector();
+	Fwd.Z = 0.f;
+	if (!Fwd.Normalize()) Fwd = GetActorForwardVector();
+	const FVector Start = GetActorLocation() + FVector(0.f, 0.f, 40.f);
+	const FVector End = Start + Fwd * 250.f;
+	FHitResult Hit;
+	FCollisionQueryParams Params(SCENE_QUERY_STAT(CBJQCoverTrace), false, this);
+	if (W->LineTraceSingleByChannel(Hit, Start, End, ECC_Visibility, Params) && Hit.GetActor() && Hit.GetActor()->ActorHasTag(TEXT("CBJQCover")))
+	{
+		bInCover = true;
+		AttachedCoverActor = Hit.GetActor();
+		FVector Anchor = Hit.ImpactPoint + Hit.ImpactNormal * 60.f;
+		Anchor.Z = GetActorLocation().Z;
+		CoverAnchorLocation = Anchor;
+		SetActorLocation(CoverAnchorLocation, false, nullptr, ETeleportType::TeleportPhysics);
+		GetCharacterMovement()->DisableMovement();
+		ReportMessage(FString::Printf(TEXT("贴靠掩体 %s"), *AttachedCoverActor->GetName()));
+		return true;
+	}
+	ReportMessage(TEXT("T 掩体：前方250cm无 CBJQCover"));
+	return false;
+}
+
+bool ACBJQOperativeCharacter::DebugToggleCover() { return ToggleCoverInternal(); }
+bool ACBJQOperativeCharacter::DebugStartReload() { StartReload(); return bIsReloading; }
+void ACBJQOperativeCharacter::DebugSetAiming(bool bAim) { bIsAiming = bAim; }
+FString ACBJQOperativeCharacter::DebugGetSkillTimelineState() const
+{
+	const double Now = GetWorld() ? GetWorld()->GetTimeSeconds() : 0.0;
+	return FString::Printf(TEXT("Active=%d;Kind=%d;Handle=%lld;Remain=%.3f;Duration=%.3f;Montage=%s"),
+		bSkillTimelineActive ? 1 : 0, static_cast<int32>(ActiveSkillCastKind), ActiveSkillCastHandle,
+		FMath::Max(0.0, SkillTimelineEndWorldTime - Now), ActiveSkillTimelineDuration, *ActiveSkillMontagePath);
 }
 
 void ACBJQOperativeCharacter::OnBackSkillKey(int32 BackSkillIndex0To2)

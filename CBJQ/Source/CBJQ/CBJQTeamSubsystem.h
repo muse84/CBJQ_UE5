@@ -54,6 +54,10 @@ public:
 	void DebugGrantResources(float NormalEnergyAmount, float BurstEnergyAmount);
 	UFUNCTION(BlueprintCallable, Category="CBJQ|Debug")
 	float DebugGetResource(int32 SlotIndex, const FString& KindName) const;
+	UFUNCTION(BlueprintCallable, Category="CBJQ|Debug")
+	FString DebugGetSkillState(int32 SlotIndex, const FString& KindName) const;
+	UFUNCTION(BlueprintCallable, Category="CBJQ|Debug")
+	FString DebugGetLastOwnership() const;
 
 	UFUNCTION(BlueprintCallable, Category="CBJQ|Visual")
 	bool BindSlotVisualRig(int32 SlotIndex, ASkeletalMeshActor* BodyActor, ASkeletalMeshActor* FaceActor);

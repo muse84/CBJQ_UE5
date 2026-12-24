@@ -1,0 +1,90 @@
+{
+  "schema_version": 1,
+  "note": "真实枪械数值来自 config_index.sqlite 的 item/weapon/grow.txt；ReloadDuration 取已导入换弹动画长度(Inferred)；ShotSpreadDeg/RecoilPitchPerShot 目前是 sandbox_placeholder，未把 CV_ScatterAdd/DT_WeaponRecoilConfig 映射伪装成已证。",
+  "weapons": {
+    "girl001": {
+      "weaponAppearId": 41300,
+      "weaponGrowupId": 4256,
+      "weaponNameKey": "weapon.gun4256",
+      "fireSpeed": 75,
+      "fireInterval": 0.8,
+      "burstBulletCount": 0,
+      "magazineSize": 6,
+      "damage": 22,
+      "range": 10000,
+      "reloadDuration": 1.5,
+      "shotSpreadDeg": 0.25,
+      "recoilPitchPerShot": 0.15,
+      "placeholder_provenance": "ShotSpreadDeg/RecoilPitchPerShot=sandbox_placeholder; reloadDuration=girl001_wp04a_001_base_reloadstand animation length (Inferred, not ReloadTime table field)",
+      "sourceKind": "config_index.sqlite:item/weapon/grow.txt + item/templates/weapon.txt",
+      "sourcePath": "G:\\cbjq_recon\\ue5_rebuild_resource_pack\\indexes\\config_index.sqlite",
+      "tableRow": "grow 4256 / template 41300",
+      "verification": "Inferred",
+      "fieldNotes": {
+        "fireInterval": "FireInterval=0.8 Verified grow row 4256",
+        "magazineSize": "BulletNum=6 Verified grow row 4256",
+        "damage": "Attack level1=22 mapped to per-shot Damage (mapping Inferred)",
+        "range": "FiringRangeUltimateLimit=10000 Verified grow row 4256",
+        "reloadDuration": "girl001_wp04a_001_base_reloadstand=1.5s (Inferred, not ReloadTime)",
+        "shotSpreadDeg": "Placeholder; CV_ScatterAdd curve exists but mapping not extracted",
+        "recoilPitchPerShot": "Placeholder; DT_WeaponRecoilConfig exists but field mapping not extracted"
+      }
+    },
+    "girl002": {
+      "weaponAppearId": 11300,
+      "weaponGrowupId": 1256,
+      "weaponNameKey": "weapon.gun1256",
+      "fireSpeed": 950,
+      "fireInterval": 0.0632,
+      "burstBulletCount": 0,
+      "magazineSize": 40,
+      "damage": 22,
+      "range": 6000,
+      "reloadDuration": 1.8,
+      "shotSpreadDeg": 0.25,
+      "recoilPitchPerShot": 0.15,
+      "placeholder_provenance": "ShotSpreadDeg/RecoilPitchPerShot=sandbox_placeholder; reloadDuration=girl002_wp01a_001_base_reloadstand animation length (Inferred, not ReloadTime table field)",
+      "sourceKind": "config_index.sqlite:item/weapon/grow.txt + item/templates/weapon.txt",
+      "sourcePath": "G:\\cbjq_recon\\ue5_rebuild_resource_pack\\indexes\\config_index.sqlite",
+      "tableRow": "grow 1256 / template 11300",
+      "verification": "Inferred",
+      "fieldNotes": {
+        "fireInterval": "FireInterval=0.0632 Verified grow row 1256",
+        "magazineSize": "BulletNum=40 Verified grow row 1256",
+        "damage": "Attack level1=22 mapped to per-shot Damage (mapping Inferred)",
+        "range": "FiringRangeUltimateLimit=6000 Verified grow row 1256",
+        "reloadDuration": "girl002_wp01a_001_base_reloadstand=1.8s (Inferred, not ReloadTime)",
+        "shotSpreadDeg": "Placeholder; CV_ScatterAdd curve exists but mapping not extracted",
+        "recoilPitchPerShot": "Placeholder; DT_WeaponRecoilConfig exists but field mapping not extracted"
+      }
+    },
+    "girl007": {
+      "weaponAppearId": 11300,
+      "weaponGrowupId": 1256,
+      "weaponNameKey": "weapon.gun1256",
+      "fireSpeed": 950,
+      "fireInterval": 0.0632,
+      "burstBulletCount": 0,
+      "magazineSize": 40,
+      "damage": 22,
+      "range": 6000,
+      "reloadDuration": 1.8,
+      "shotSpreadDeg": 0.25,
+      "recoilPitchPerShot": 0.15,
+      "placeholder_provenance": "ShotSpreadDeg/RecoilPitchPerShot=sandbox_placeholder; reloadDuration=girl007_wp01a_001_base_reloadstand animation length (Inferred, not ReloadTime table field)",
+      "sourceKind": "config_index.sqlite:item/weapon/grow.txt + item/templates/weapon.txt",
+      "sourcePath": "G:\\cbjq_recon\\ue5_rebuild_resource_pack\\indexes\\config_index.sqlite",
+      "tableRow": "grow 1256 / template 11300",
+      "verification": "Inferred",
+      "fieldNotes": {
+        "fireInterval": "FireInterval=0.0632 Verified grow row 1256",
+        "magazineSize": "BulletNum=40 Verified grow row 1256",
+        "damage": "Attack level1=22 mapped to per-shot Damage (mapping Inferred)",
+        "range": "FiringRangeUltimateLimit=6000 Verified grow row 1256",
+        "reloadDuration": "girl007_wp01a_001_base_reloadstand=1.8s (Inferred, not ReloadTime)",
+        "shotSpreadDeg": "Placeholder; CV_ScatterAdd curve exists but mapping not extracted",
+        "recoilPitchPerShot": "Placeholder; DT_WeaponRecoilConfig exists but field mapping not extracted"
+      }
+    }
+  }
+}
