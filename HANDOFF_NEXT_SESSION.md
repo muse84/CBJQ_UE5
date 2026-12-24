@@ -2,13 +2,14 @@
 
 > 新对话请先完整读本文，再按“下一步执行顺序”干活。**最重要原则：先复用 DSH 已验证的现成资产，不要重新解包/导出安卡，不要重复踩已解决的坑。**
 
-> **2026-12-24 最新进度：M0–M3 已完成（Git `5fc54d4`→`05f9c5c`→`7c29982`→`ac9ba83`）。**
+> **2026-12-24 最新进度：M0–M4 部分完成（Git `5fc54d4`→`05f9c5c`→`7c29982`→`ac9ba83`→`9c184db`），M5 待开始。**
 > - M0：选择性 Git 快照已提交，工作区干净。
 > - M1：`Girl001` 282 个 uasset / 334 MB 已复制到 `CBJQ\Content\Girl001`；脸 bounds 9.002 cm；19/19 `FA_*` 正常；5 个 DSH 母材质已补 `used_with_skeletal_mesh`；安卡正脸特写/全身基准图真图确认正常。
 > - M2：`UCBJQTeamSubsystem` 增加每槽 body/face 视觉 Actor 绑定与显隐；girl002/girl007 用 UModel `.gltf` 重导脸（bounds 9.02/9.21 cm）和 44 骨 PSA 脸动画；各自参考姿势 Head 四元数共轭已算出；23 个旧 `MI_girl002/007_*` 重挂到 DSH 母材质并迁移贴图参数；PIE 三人阵容/特写验证通过，16 项 C++ 测试仍过。
 > - M3：真实技能时间轴（E 0.9667s、Q 4.2333s，按 SkillInfo Montage；CastSuccess 结束才起 CD，MarkedRunning 结束才解锁）；真实武器参数（girl001 6发/0.8s/1.5s，girl002/007 40发/0.0632s/1.8s，Damage 22）；T 掩体贴靠+瞄准探头；训练靶 C++ 类；灰盒训练场 4 掩体 4 靶；30s/900s 加速 soak 通过（1484 发/892 命中/449 切换/0 负能量/0 归属错，slomo10 非人工实时）。
-> - 证据：`Evidence\girl001_reuse\README.md`、`Evidence\team3_rig\README.md`、`Evidence\training_ground\README.md` 及各自 `shots\`；重导 `Evidence\team3_faces\report.json`。
-> - 下一步：M4（AREA01 任务关卡、敌人原型、HUD、音频、两套灯光材质、Standalone 通关门禁）；先读 `Evidence\training_ground\README.md` 与 master plan M4。
+> - M4（部分完成）：OpenSR 0.1.4 实机接入（LoadingPhase=PostConfigInit、velocity UNORM→RG16F decode shader、RDG SRVCompute 与 RHI 执行期 EnqueueLambda 延迟）；TSR baseline 与 OpenSR K 1280×720 PIE 对照通过（各 6 张对照图，无 Assertion/OpenSR failure）；超分 GPU 统计 587 非零样本 P50 0.3332 ms / P95 0.4348 ms / max 1.0547 ms（653x367→978x550 组，非 1440p）。未完成：1440p 性能门禁、确定性动画/正脸 closeup、录屏矩阵。
+> - 证据：`Evidence\girl001_reuse\README.md`、`Evidence\team3_rig\README.md`、`Evidence\training_ground\README.md`、`Evidence\m4_opensr\README.md` 及各自 `shots\`；重导 `Evidence\team3_faces\report.json`。
+> - 下一步：M5（AREA01 10–15 分钟任务切片、敌人原型、HUD、音频、两套灯光材质、Standalone 通关门禁）；原版体验关卡地图已定位为 `DemoLevel/DemoLevel_1021` 等 58 张（M5 可并行导入）。先读 `Evidence\training_ground\README.md`、`Evidence\m4_opensr\README.md` 与 master plan M5。
 
 ---
 
