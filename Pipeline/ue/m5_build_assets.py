@@ -54,6 +54,36 @@ def setup_mesh_actor(actor, mesh, loc, scale, tags=None, collision="BlockAll"):
     if tags:
         actor.set_editor_property("tags", tags)
 
+def replace_fallback_materials(ground_mat):
+    """Replace null / engine default material slots on every mesh component in the loaded level."""
+    if ground_mat is None:
+        REPORT["errors"].append("ground material M_CBJQ_WorldOpaque failed to load")
+        return 0
+    fixed = 0
+    for actor in unreal.EditorLevelLibrary.get_all_level_actors():
+        for comp in actor.get_components_by_class(unreal.StaticMeshComponent):
+            try:
+                n = int(comp.get_num_materials())
+            except Exception:
+                continue
+            for i in range(n):
+                try:
+                    mat = comp.get_material(i)
+                except Exception:
+                    mat = None
+                bad = mat is None
+                if mat is not None:
+                    try:
+                        mname = mat.get_name()
+                    except Exception:
+                        mname = ""
+                    bad = ("WorldGridMaterial" in mname) or ("DefaultMaterial" in mname) or ("MI_Fallback" in mname)
+                if bad:
+                    comp.set_material(i, ground_mat)
+                    fixed += 1
+    return fixed
+
+
 def build_map(src_map, dst_map, lighting_name, radius=4200.0):
     unreal.EditorLevelLibrary.load_level(src_map)
     world = unreal.EditorLevelLibrary.get_editor_world()
@@ -147,6 +177,7 @@ def build_map(src_map, dst_map, lighting_name, radius=4200.0):
     gm_class = unreal.load_class(None, "/Script/CBJQ.CBJQMissionGameMode")
     ws = world.get_world_settings()
     ws.set_editor_property("default_game_mode", gm_class)
+    fixed_fallbacks = replace_fallback_materials(ground_mat)
 
     ok_save = False
     try:
@@ -158,16 +189,34 @@ def build_map(src_map, dst_map, lighting_name, radius=4200.0):
         "origin": [origin.x, origin.y, origin.z], "keptActors": kept, "deletedActors": deleted,
         "classCounts": class_counts, "ismTotal": ism_total, "ismKept": ism_kept,
         "covers": len(covers), "playerStart": bool(ps), "navVolume": bool(nav),
+        "fixedFallbackMaterialSlots": fixed_fallbacks,
         "saved": ok_save, "gameMode": gm_class.get_path_name() if gm_class else None,
     })
     log("built %s kept=%d deleted=%d saved=%s" % (dst_map, kept, deleted, ok_save))
     if not ok_save:
         REPORT["errors"].append("save_map returned false for " + dst_map)
 
+def fix_dev_lookdev_floor():
+    """L_Dev_Lookdev is the M0 greybox regression map; give its WorldGrid floor a real material once."""
+    dev_map = "/Game/Maps/L_Dev_Lookdev"
+    ground_mat = unreal.load_asset("/Game/CBJQ/Generated/Materials/M_CBJQ_WorldOpaque")
+    try:
+        unreal.EditorLevelLibrary.load_level(dev_map)
+        world = unreal.EditorLevelLibrary.get_editor_world()
+        fixed = replace_fallback_materials(ground_mat)
+        saved = bool(unreal.EditorLoadingAndSavingUtils.save_map(world, dev_map))
+        REPORT["maps"].append({"output": dev_map, "devFix": True, "fixedFallbackMaterialSlots": fixed, "saved": saved})
+        if not saved:
+            REPORT["errors"].append("save_map returned false for " + dev_map)
+    except Exception:
+        REPORT["errors"].append(traceback.format_exc())
+
+
 try:
     import_audio()
     build_map("/Game/Areas/Area01/Maps/Area01_Realistic", "/Game/Maps/L_M5_Mission", "REALISTIC")
     build_map("/Game/Areas/Area01/Maps/Area01_Original", "/Game/Maps/L_M5_Mission_Original", "ORIGINAL")
+    fix_dev_lookdev_floor()
     REPORT["ok"] = len(REPORT["errors"]) == 0 and all(m["saved"] for m in REPORT["maps"]) and all(a["imported"] for a in REPORT["audio"])
 except Exception:
     REPORT["errors"].append(traceback.format_exc())

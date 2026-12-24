@@ -1,6 +1,6 @@
 # M6 起步证据（2026-12-24）
 
-本次完成 M6 前两项最小可验证闭环：**按地图 Cook 通过** 与 **Cooked 内容下 `TimeScale=1` 实时 10 分钟 Standalone 通关且材质 fallback=0**。没有改只读源，也没有重导 Area01/Girl001。
+本次完成 M6 起步闭环：**按地图 Cook 通过**、**Cooked 内容下 `TimeScale=1` 实时 10 分钟 Standalone 连续 3 次通关**、**全图材质审计 fallback=0（含隐藏 Actor）**、**一键门禁脚本** 与 **`build_manifest.json`**。没有改只读源，也没有重导 Area01/Girl001。
 
 ## 1. 本轮修复
 
@@ -22,44 +22,65 @@
 
 说明：`-SkipZenStore` 让 Cook 产物落到 `CBJQ/Saved/Cooked/Windows/CBJQ/Content`；UE 5.9 默认写 Zen Store 时该目录没有 uasset。旧坏资产 `/Game/CBJQ/Operators/girl001/Animations/Face/*` 仍会触发 `-CookAll` 断言，但不在 M5 地图引用链，按地图 Cook 不受影响，本轮未删除旧资产。
 
-## 3. 实时 10 分钟 Cooked Standalone
+## 3. 实时 10 分钟 Cooked Standalone（3 次）
 
-脚本：`Pipeline/run_standalone_m6.ps1 -RunCount 1 -TimeScale 1.0 -LabelPrefix realtime -EvidenceSubdir realtime -UseCookedContent -TimeoutSec 780`
+命令：`Pipeline/run_standalone_m6.ps1 -RunCount 1 -TimeScale 1.0 -LabelPrefix realtime -EvidenceSubdir realtime -UseCookedContent -TimeoutSec 780`（第 1 次）；追加 `-RunCount 2 ... -EvidenceSubdir realtime_batch2`（第 2、3 次）。
 
 - 地图 `/Game/Maps/L_M5_Mission`（Realistic），1280×720，`-CBJQTimeScale=1`，加载 Cooked 内容。
-- 证据：`Evidence/m6/realtime/realtime.log`、`realtime.report.json`、`runs_summary.json`
-- 结果：`ok=true`、`exit=0`、墙钟 `615.4s`（报告内 `wallSeconds=604.53s`，逻辑 `604.22s`）
+- 结果（3 次）：`ok=true`、`exit=0`、墙钟 `615.4 / 621.6 / 615.4s`（报告内逻辑 `604.22 / 604.31 / 604.21s`）
 - 任务：`cleared=true`、`failed=false`、Boss 第 540s 生成并击杀、`waves=76`、`kills=77`、`shots=4219`、`hits=655`、`skillCasts=25`、`switches=150`、`damageEvents=68`、`damageTaken=144`
 - 敌人：`enemiesSpawned=77`、`navProjectedEnemies=77`、`navPathQueryEnemies=77`、`navFallbackEnemies=0`
-- HUD：`hudPaintCount=204940`
+- HUD：`hudPaintCount=204468–205485`
 - 音频：`audioCuesLoaded=4`、`audioEvents=4394`
-- 材质审计：`materialCheckedActors=36`、`materialSlotsChecked=48`、`materialUniqueCount=37`、`materialFallbackCount=0`、`materialFallbackDetails=[]`
+- 运行时材质审计：`materialSlotsChecked=48`、`materialUniqueCount=37`、`materialFallbackCount=0`、`materialFallbackDetails=[]`
 - 日志无 `Assertion failed` / `Fatal error` / `appError called` / `CBJQ_M5_ERROR`
+- 证据：`Evidence/m6/realtime/{realtime.log,realtime.report.json,runs_summary.json}`、`Evidence/m6/realtime_batch2/{realtime1.*,realtime2.*,runs_summary.json}`
 
-另有一次 10× 快速回归（重建地图后、正式实时前）：`Evidence/m6/smoke10/`，`ok=true`、`exit=0`、墙钟 `71.3s`、`materialSlotsChecked=48`、`materialFallbackCount=0`；用于先确认掩体材质修复。
+另有 10× 快速回归（重建地图后、正式实时前）：`Evidence/m6/smoke10/`，`ok=true`、`exit=0`、墙钟 `71.3s`、`materialSlotsChecked=48`、`materialFallbackCount=0`。
 
-地图重建证据：`Evidence/m6/map_build.json`、`map_rebuild.log`（`ok=true`、两图 `saved=true`）。
+地图重建证据：`Evidence/m6/map_build.json`、`map_rebuild.log`（`ok=true`、三图 `saved=true`，每次重建修 1 个隐藏/开发地板 fallback 槽）。
+
+### 3.1 全图材质审计（含隐藏 Actor）
+
+脚本：`Pipeline/run_m6_full_audit.ps1 -TimeoutSec 300`，UE Python `Pipeline/ue/m6_full_audit.py` 加载 3 张图，遍历全部 Actor 的 MeshComponent 槽位（不跳过隐藏 Actor）。
+
+- 结果：`ok=true`、`errors=[]`、`actorsTotal=101`、`meshActorsTotal=75`、`hiddenMeshActorsTotal=2`、`componentsChecked=75`、`materialSlotsChecked=99`、`instanceSlotsChecked=3823`、`materialUniqueCount=61`、`materialFallbackCount=0`
+- 分图：`L_M5_Mission` 46 actors/37 mesh/1 hidden/49 slots/1911 instance slots/fallback 0；`L_M5_Mission_Original` 同构 fallback 0；`L_Dev_Lookdev` 9 actors/1 mesh/1 slot/fallback 0
+- 审计首次发现 3 个隐藏/开发地板为 `WorldGridMaterial`：两张 M5 图各 1 个隐藏 `*_SafetyFloor`，Lookdev 1 个 `Lookdev_Floor`；已由 `m5_build_assets.py` 的 `replace_fallback_materials()` 统一赋 `M_CBJQ_WorldOpaque` 并重建，审计复跑通过。
+- 证据：`Evidence/m6/full_audit/audit.json`、`audit.log`、`run.json`。
+
+### 3.2 一键门禁与构建清单
+
+- `Pipeline/run_m6_gate.ps1` 串联 `build_and_test_cpp → run_cook_m6 → run_standalone_m6 → make_build_manifest.py`；支持 `-SkipBuild/-SkipCook/-SkipStandalone`。
+- 演练：`Pipeline/run_m6_gate.ps1 -RunCount 1 -TimeScale 10 -LabelPrefix gate_smoke -EvidenceSubdir gate_smoke -StandaloneTimeoutSec 200` → `ok=true`；build 23.1s、cook 15.1s、standalone 70.8s、manifest 写出成功；`Evidence/m6/gate_smoke/gate_summary.json`。
+- `Pipeline/make_build_manifest.py` 生成 `Evidence/m6/build_manifest.json`：git HEAD/分支/工作区、113 个 tracked 文件 SHA256 与大小、磁盘余量、证据分组、验证摘要、许可证边界（OpenSR GPL-3.0-or-later runtime 不入 git；plugin glue MIT；资产不重分发）、已知边界。
 
 ## 4. 复跑
 
 ```powershell
 cd G:\CBJQ_UE5
+# 一键（默认 build + cook + realtime standalone + manifest）
+powershell -ExecutionPolicy Bypass -File Pipeline\run_m6_gate.ps1 -RunCount 1 -TimeScale 1.0 -LabelPrefix realtime -EvidenceSubdir realtime -StandaloneTimeoutSec 780
+
+# 分步
 powershell -ExecutionPolicy Bypass -File Pipeline\build_and_test_cpp.ps1 -ExpectedMinTests 20
 powershell -ExecutionPolicy Bypass -File Pipeline\run_cook_m6.ps1 -TimeoutSec 1800
 powershell -ExecutionPolicy Bypass -File Pipeline\run_standalone_m6.ps1 -RunCount 1 -TimeScale 1.0 -LabelPrefix realtime -EvidenceSubdir realtime -UseCookedContent -TimeoutSec 780
+powershell -ExecutionPolicy Bypass -File Pipeline\run_m6_full_audit.ps1 -TimeoutSec 300
+python Pipeline\make_build_manifest.py
 ```
 
 重建地图（仅改 `Pipeline/ue/m5_build_assets.py` 或需重置切片时）：
 
 ```powershell
 $env:CBJQ_PY_REPORT='G:\CBJQ_UE5\Evidence\m6\map_build.json'
-& 'D:\Epic Games\UE_5.9\UE_5.9\Engine\Binaries\Win64\UnrealEditor-Cmd.exe' 'G:\CBJQ_UE5\CBJQ\CBJQ.uproject' -ExecCmds="py G:/CBJQ_UE5/Pipeline/ue/m5_build_assets.py" -unattended -nop4 -nosplash -DDC=NoZenLocalFallback
+& 'D:\Epic Games\UE_5.9\UE_5.9\Engine\Binaries\Win64\UnrealEditor-Cmd.exe' 'G:\CBJQ_UE5\CBJQ\CBJQ.uproject' -ExecCmds="py G:/CBJQ_UE5/Pipeline/ue/m5_build_assets.py" -unattended -nop4 -nosplash -windowed -ResX=1280 -ResY=720 -DDC=NoZenLocalFallback
 ```
 
 ## 5. 已知边界
 
-- 本轮实时只跑了 1 次（未跑 3 连跑），且是自动游玩门禁，不是人工 10–15 分钟体验/录屏。
+- 3 次实时通关均为自动游玩门禁，不是人工 10–15 分钟体验/录屏；3 次均在第 3 次实时批次完成后、修隐藏地板材质前采集，重建仅改 3 个隐藏/开发地板槽，之后以 10× `gate_smoke` 复验通过。
 - 未采集实时 FPS / P50 / P95 / P99 / 1% Low；M4 遗留的真实 1440p live 性能仍受 150% DPI 桌面限制。
-- 材质审计在 `WriteReport()` 时遍历当时可见 Actor 的 `UMeshComponent` 槽位，能证明任务场景运行时无 fallback，但不等同于全工程 AssetRegistry/Cook 后所有资产的穷举审计。
+- `m6_full_audit` 覆盖 3 张 M6 地图全部 Actor（含隐藏）的组件材质槽，不等同于全工程 AssetRegistry/Cook 后所有资产的穷举审计。
 - 敌人数值、4 条 WAV、HUD 无头像、无技能图标、Cube 敌人仍是占位。
-- 屋顶黑色破面专项、两套预设单图材质切换、原版体验关卡 DemoLevel 切片仍未做。
+- 屋顶黑色破面根因专项、两套预设单图材质切换、原版体验关卡 DemoLevel 切片、真实 CI 接入仍未做。
