@@ -1,0 +1,26 @@
+// Decodes UE's packed scene velocity (PF_A16B16G16R16, gamma-compressed UNORM)
+// into the RG16F normalized screen-space velocity expected by OpenSR.
+// Formula mirrors DecodeVelocityFromTexture() with VELOCITY_ENCODE_GAMMA=1 and VELOCITY_ENCODE_DEPTH=1
+// on SM5+ desktop platforms (UE 5.9).
+
+#include "/Engine/Public/Platform.ush"
+
+Texture2D<float4> EncodedVelocity;
+RWTexture2D<float2> OutVelocity;
+int2 InputOffset;
+int2 OutputSize;
+
+[numthreads(8, 8, 1)]
+void MainCS(uint2 DispatchThreadId : SV_DispatchThreadID)
+{
+	if (DispatchThreadId.x >= uint(OutputSize.x) || DispatchThreadId.y >= uint(OutputSize.y))
+	{
+		return;
+	}
+
+	float4 Encoded = EncodedVelocity.Load(int3(int2(DispatchThreadId) + InputOffset, 0));
+	const float InvDiv = 1.0 / (0.499 * 0.5);
+	float2 V = Encoded.xy * InvDiv - (32767.0 / 65535.0) * InvDiv;
+	V = (V * abs(V)) * 0.5;
+	OutVelocity[DispatchThreadId] = V;
+}

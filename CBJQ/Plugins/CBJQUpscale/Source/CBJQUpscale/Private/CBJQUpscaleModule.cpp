@@ -5,23 +5,23 @@
 #include "CBJQUpscaleSettings.h"
 #include "Engine/Engine.h"
 #include "Misc/CoreDelegates.h"
+#include "Misc/Paths.h"
 #include "RenderingThread.h"
 #include "SceneViewExtension.h"
+#include "ShaderCore.h"
 
 DEFINE_LOG_CATEGORY_STATIC(LogCBJQUpscale, Log, All);
 
 void FCBJQUpscaleModule::StartupModule()
 {
+	// Map our plugin shaders before any FGlobalShader can be looked up.
+	AddShaderSourceDirectoryMapping(TEXT("/Plugin/CBJQUpscale"), FPaths::Combine(FPaths::ProjectPluginsDir(), TEXT("CBJQUpscale/Shaders")));
+
 	Runtime = MakeShared<FCBJQOpenSRRuntime, ESPMode::ThreadSafe>();
-	Runtime->Initialize();
 
-	// GEngine is not constructed yet during module StartupModule in editor-command runs.
-	// Register the SceneViewExtension after engine initialization instead of tripping FSceneViewExtensions' GEngine ensure.
+	// GEngine/UObject CDO config are not available at PostConfigInit (needed for the global shader).
+	// Defer runtime initialization and extension registration until after engine init.
 	PostEngineInitHandle = FCoreDelegates::OnPostEngineInit.AddRaw(this, &FCBJQUpscaleModule::CreateExtensionDeferred);
-
-	UE_LOG(LogCBJQUpscale, Log, TEXT("CBJQ Upscale module started (bEnableOpenSR=%d, bAutoLoadLibrary=%d, extension deferred)."),
-		GetDefault<UCBJQUpscaleSettings>()->bEnableOpenSR ? 1 : 0,
-		GetDefault<UCBJQUpscaleSettings>()->bAutoLoadLibrary ? 1 : 0);
 }
 
 void FCBJQUpscaleModule::CreateExtensionDeferred()
@@ -30,6 +30,10 @@ void FCBJQUpscaleModule::CreateExtensionDeferred()
 	{
 		return;
 	}
+	Runtime->Initialize();
+	UE_LOG(LogCBJQUpscale, Log, TEXT("CBJQ Upscale module started (bEnableOpenSR=%d, bAutoLoadLibrary=%d, extension deferred)."),
+		GetDefault<UCBJQUpscaleSettings>()->bEnableOpenSR ? 1 : 0,
+		GetDefault<UCBJQUpscaleSettings>()->bAutoLoadLibrary ? 1 : 0);
 	// bEnableOpenSR defaults to false, so IsActiveThisFrame_Internal keeps TSR active unless explicitly enabled.
 	Extension = FSceneViewExtensions::NewExtension<FCBJQOpenSRSceneViewExtension>(Runtime);
 	UE_LOG(LogCBJQUpscale, Log, TEXT("CBJQ Upscale SceneViewExtension registered after OnPostEngineInit."));

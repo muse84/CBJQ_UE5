@@ -1,0 +1,342 @@
+{
+  "csv": {
+    "path": "G:\\CBJQ_UE5\\Evidence\\m4_opensr\\opensr\\opensr_timing.csv",
+    "bytes": 25154,
+    "rows": 662,
+    "columns": [
+      "frame",
+      "preset",
+      "eval_rc",
+      "gpu_ms_last",
+      "gpu_ms_avg",
+      "render_w",
+      "render_h",
+      "output_w",
+      "output_h"
+    ],
+    "gpu_ms_last_nonzero": 587,
+    "gpu_ms_last_mean": 0.3552,
+    "gpu_ms_last_p50": 0.3332,
+    "gpu_ms_last_p95": 0.4356,
+    "gpu_ms_last_max": 1.0547,
+    "gpu_ms_avg_nonzero": 587,
+    "eval_rc_values": [
+      "0"
+    ],
+    "eval_rc_nonzero": 0,
+    "first5": [
+      {
+        "frame": "0",
+        "preset": "0",
+        "eval_rc": "0",
+        "gpu_ms_last": "0.0000",
+        "gpu_ms_avg": "0.0000",
+        "render_w": "653",
+        "render_h": "367",
+        "output_w": "978",
+        "output_h": "550"
+      },
+      {
+        "frame": "1",
+        "preset": "0",
+        "eval_rc": "0",
+        "gpu_ms_last": "0.0000",
+        "gpu_ms_avg": "0.0000",
+        "render_w": "1014",
+        "render_h": "550",
+        "output_w": "1014",
+        "output_h": "550"
+      },
+      {
+        "frame": "2",
+        "preset": "0",
+        "eval_rc": "0",
+        "gpu_ms_last": "0.0000",
+        "gpu_ms_avg": "0.0000",
+        "render_w": "653",
+        "render_h": "367",
+        "output_w": "978",
+        "output_h": "550"
+      },
+      {
+        "frame": "3",
+        "preset": "0",
+        "eval_rc": "0",
+        "gpu_ms_last": "0.0000",
+        "gpu_ms_avg": "0.0000",
+        "render_w": "653",
+        "render_h": "367",
+        "output_w": "978",
+        "output_h": "550"
+      },
+      {
+        "frame": "4",
+        "preset": "0",
+        "eval_rc": "0",
+        "gpu_ms_last": "0.0000",
+        "gpu_ms_avg": "0.0000",
+        "render_w": "653",
+        "render_h": "367",
+        "output_w": "978",
+        "output_h": "550"
+      }
+    ],
+    "last3": [
+      {
+        "frame": "659",
+        "preset": "0",
+        "eval_rc": "0",
+        "gpu_ms_last": "0.3262",
+        "gpu_ms_avg": "0.3352",
+        "render_w": "653",
+        "render_h": "367",
+        "output_w": "978",
+        "output_h": "550"
+      },
+      {
+        "frame": "660",
+        "preset": "0",
+        "eval_rc": "0",
+        "gpu_ms_last": "0.3270",
+        "gpu_ms_avg": "0.3352",
+        "render_w": "653",
+        "render_h": "367",
+        "output_w": "978",
+        "output_h": "550"
+      },
+      {
+        "frame": "661",
+        "preset": "0",
+        "eval_rc": "0",
+        "gpu_ms_last": "0.3267",
+        "gpu_ms_avg": "0.3351",
+        "render_w": "653",
+        "render_h": "367",
+        "output_w": "978",
+        "output_h": "550"
+      }
+    ]
+  },
+  "tsr": {
+    "lineup_static": {
+      "path": "G:\\CBJQ_UE5\\Evidence\\m4_opensr\\tsr\\shots\\m4_tsr_lineup_static.png",
+      "size": [
+        1280,
+        720
+      ],
+      "bytes": 1267357,
+      "meanRGB": [
+        96.66,
+        111.91,
+        125.16
+      ],
+      "meanChroma": 32.02,
+      "nonblackFrac": 1.0
+    },
+    "closeup_girl001": {
+      "path": "G:\\CBJQ_UE5\\Evidence\\m4_opensr\\tsr\\shots\\m4_tsr_closeup_girl001.png",
+      "size": [
+        1280,
+        720
+      ],
+      "bytes": 1199486,
+      "meanRGB": [
+        96.18,
+        106.68,
+        121.11
+      ],
+      "meanChroma": 30.01,
+      "nonblackFrac": 1.0
+    },
+    "pan_right": {
+      "path": "G:\\CBJQ_UE5\\Evidence\\m4_opensr\\tsr\\shots\\m4_tsr_pan_right.png",
+      "size": [
+        1280,
+        720
+      ],
+      "bytes": 1247219,
+      "meanRGB": [
+        97.13,
+        112.16,
+        124.94
+      ],
+      "meanChroma": 31.26,
+      "nonblackFrac": 1.0
+    },
+    "switch_slot0": {
+      "path": "G:\\CBJQ_UE5\\Evidence\\m4_opensr\\tsr\\shots\\m4_tsr_switch_slot0.png",
+      "size": [
+        1280,
+        720
+      ],
+      "bytes": 1113737,
+      "meanRGB": [
+        96.2,
+        109.12,
+        122.72
+      ],
+      "meanChroma": 30.77,
+      "nonblackFrac": 1.0
+    },
+    "switch_slot1": {
+      "path": "G:\\CBJQ_UE5\\Evidence\\m4_opensr\\tsr\\shots\\m4_tsr_switch_slot1.png",
+      "size": [
+        1280,
+        720
+      ],
+      "bytes": 1182851,
+      "meanRGB": [
+        92.41,
+        110.35,
+        125.63
+      ],
+      "meanChroma": 34.35,
+      "nonblackFrac": 1.0
+    },
+    "switch_slot2": {
+      "path": "G:\\CBJQ_UE5\\Evidence\\m4_opensr\\tsr\\shots\\m4_tsr_switch_slot2.png",
+      "size": [
+        1280,
+        720
+      ],
+      "bytes": 1119867,
+      "meanRGB": [
+        98.93,
+        113.12,
+        123.66
+      ],
+      "meanChroma": 28.01,
+      "nonblackFrac": 1.0
+    }
+  },
+  "opensr": {
+    "lineup_static": {
+      "path": "G:\\CBJQ_UE5\\Evidence\\m4_opensr\\opensr\\shots\\m4_opensr_lineup_static.png",
+      "size": [
+        1280,
+        720
+      ],
+      "bytes": 1026903,
+      "meanRGB": [
+        97.0,
+        112.35,
+        125.51
+      ],
+      "meanChroma": 32.02,
+      "nonblackFrac": 1.0
+    },
+    "closeup_girl001": {
+      "path": "G:\\CBJQ_UE5\\Evidence\\m4_opensr\\opensr\\shots\\m4_opensr_closeup_girl001.png",
+      "size": [
+        1280,
+        720
+      ],
+      "bytes": 977269,
+      "meanRGB": [
+        96.1,
+        106.34,
+        121.12
+      ],
+      "meanChroma": 30.25,
+      "nonblackFrac": 1.0
+    },
+    "pan_right": {
+      "path": "G:\\CBJQ_UE5\\Evidence\\m4_opensr\\opensr\\shots\\m4_opensr_pan_right.png",
+      "size": [
+        1280,
+        720
+      ],
+      "bytes": 1036848,
+      "meanRGB": [
+        97.31,
+        112.31,
+        125.12
+      ],
+      "meanChroma": 31.29,
+      "nonblackFrac": 1.0
+    },
+    "switch_slot0": {
+      "path": "G:\\CBJQ_UE5\\Evidence\\m4_opensr\\opensr\\shots\\m4_opensr_switch_slot0.png",
+      "size": [
+        1280,
+        720
+      ],
+      "bytes": 879409,
+      "meanRGB": [
+        96.12,
+        109.09,
+        122.59
+      ],
+      "meanChroma": 30.72,
+      "nonblackFrac": 1.0
+    },
+    "switch_slot1": {
+      "path": "G:\\CBJQ_UE5\\Evidence\\m4_opensr\\opensr\\shots\\m4_opensr_switch_slot1.png",
+      "size": [
+        1280,
+        720
+      ],
+      "bytes": 947281,
+      "meanRGB": [
+        92.45,
+        110.4,
+        125.45
+      ],
+      "meanChroma": 34.12,
+      "nonblackFrac": 1.0
+    },
+    "switch_slot2": {
+      "path": "G:\\CBJQ_UE5\\Evidence\\m4_opensr\\opensr\\shots\\m4_opensr_switch_slot2.png",
+      "size": [
+        1280,
+        720
+      ],
+      "bytes": 868179,
+      "meanRGB": [
+        99.24,
+        113.44,
+        123.8
+      ],
+      "meanChroma": 27.81,
+      "nonblackFrac": 1.0
+    }
+  },
+  "compare": {
+    "lineup_static": {
+      "mae": 2.739,
+      "psnr": 28.887,
+      "frac_gt8": 0.0738,
+      "frac_gt32": 0.0203
+    },
+    "closeup_girl001": {
+      "mae": 4.091,
+      "psnr": 25.172,
+      "frac_gt8": 0.0957,
+      "frac_gt32": 0.0485
+    },
+    "pan_right": {
+      "mae": 2.956,
+      "psnr": 28.778,
+      "frac_gt8": 0.0881,
+      "frac_gt32": 0.0244
+    },
+    "switch_slot0": {
+      "mae": 1.248,
+      "psnr": 35.33,
+      "frac_gt8": 0.027,
+      "frac_gt32": 0.0059
+    },
+    "switch_slot1": {
+      "mae": 1.368,
+      "psnr": 36.419,
+      "frac_gt8": 0.0308,
+      "frac_gt32": 0.0041
+    },
+    "switch_slot2": {
+      "mae": 2.695,
+      "psnr": 27.596,
+      "frac_gt8": 0.0609,
+      "frac_gt32": 0.0221
+    }
+  }
+}

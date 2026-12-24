@@ -14,7 +14,7 @@
 		{
 			"Name": "CBJQUpscale",
 			"Type": "Runtime",
-			"LoadingPhase": "Default",
+			"LoadingPhase": "PostConfigInit",
 			"PlatformAllowList": [
 				"Win64"
 			]

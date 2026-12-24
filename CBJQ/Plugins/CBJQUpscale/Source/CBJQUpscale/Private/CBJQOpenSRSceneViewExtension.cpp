@@ -8,7 +8,10 @@
 #include "RHI.h"
 #include "ScreenPass.h"
 #include "SceneView.h"
+#include "GlobalShader.h"
+#include "Shader.h"
 #include "ShaderParameterMacros.h"
+#include "ShaderParameterStruct.h"
 
 #if PLATFORM_WINDOWS
 #include "ID3D12DynamicRHI.h"
@@ -48,10 +51,30 @@ namespace
 		virtual FReturnedRefCountValue GetRefCount() const override { return TRefCountingMixin<FCBJQOpenSRHistory>::GetRefCount(); }
 	};
 
+	class FCBJQDecodeVelocityCS : public FGlobalShader
+	{
+	public:
+		DECLARE_GLOBAL_SHADER(FCBJQDecodeVelocityCS);
+		SHADER_USE_PARAMETER_STRUCT(FCBJQDecodeVelocityCS, FGlobalShader);
+
+		BEGIN_SHADER_PARAMETER_STRUCT(FParameters, )
+			SHADER_PARAMETER_RDG_TEXTURE(Texture2D, EncodedVelocity)
+			SHADER_PARAMETER_RDG_TEXTURE_UAV(RWTexture2D<float2>, OutVelocity)
+			SHADER_PARAMETER(FIntPoint, InputOffset)
+			SHADER_PARAMETER(FIntPoint, OutputSize)
+		END_SHADER_PARAMETER_STRUCT()
+
+		static bool ShouldCompilePermutation(const FGlobalShaderPermutationParameters& Parameters)
+		{
+			return IsFeatureLevelSupported(Parameters.Platform, ERHIFeatureLevel::SM5);
+		}
+	};
+	IMPLEMENT_GLOBAL_SHADER(FCBJQDecodeVelocityCS, "/Plugin/CBJQUpscale/Private/CBJQDecodeVelocity.usf", "MainCS", SF_Compute);
+
 	BEGIN_SHADER_PARAMETER_STRUCT(FCBJQOpenSRPassParameters, )
-		RDG_TEXTURE_ACCESS(Color, ERHIAccess::CopySrc)
-		RDG_TEXTURE_ACCESS(Depth, ERHIAccess::CopySrc)
-		RDG_TEXTURE_ACCESS(Motion, ERHIAccess::CopySrc)
+		RDG_TEXTURE_ACCESS(Color, ERHIAccess::SRVCompute)
+		RDG_TEXTURE_ACCESS(Depth, ERHIAccess::SRVCompute)
+		RDG_TEXTURE_ACCESS(Motion, ERHIAccess::SRVCompute)
 		RDG_TEXTURE_ACCESS(Output, ERHIAccess::UAVCompute)
 	END_SHADER_PARAMETER_STRUCT()
 }
@@ -180,7 +203,9 @@ UE::Renderer::Private::ITemporalUpscaler::FOutputs FCBJQOpenSRTemporalUpscaler::
 
 	const uint32 ColorFmt = static_cast<uint32>(GPixelFormats[Inputs.SceneColor.Texture->Desc.Format].PlatformFormat);
 	const uint32 DepthFmt = static_cast<uint32>(GPixelFormats[Inputs.SceneDepth.Texture->Desc.Format].PlatformFormat);
-	const uint32 MotionFmt = static_cast<uint32>(GPixelFormats[Inputs.SceneVelocity.Texture->Desc.Format].PlatformFormat);
+	// UE SceneVelocity uses gamma/UNORM packed PF_A16B16G16R16 on SM6; OpenSR expects RG16F/RG32F.
+	// Decode it into PF_G16R16F first and validate the decoded format here.
+	const uint32 MotionFmt = static_cast<uint32>(GPixelFormats[PF_G16R16F].PlatformFormat);
 	const uint32 OutFmt = static_cast<uint32>(GPixelFormats[PF_FloatRGBA].PlatformFormat);
 	FString FormatReason;
 	if (!Runtime->AreFormatsSupported(ColorFmt, DepthFmt, MotionFmt, OutFmt, FormatReason))
@@ -228,6 +253,29 @@ UE::Renderer::Private::ITemporalUpscaler::FOutputs FCBJQOpenSRTemporalUpscaler::
 	PassParameters->Motion = Inputs.SceneVelocity.Texture;
 	PassParameters->Output = OutputTexture;
 
+	// Decode UE encoded velocity (UNORM RGBA16) into normalized UV-space RG16F for OpenSR.
+	const FIntPoint EncodedMotionOffset(Inputs.SceneVelocity.ViewRect.Min.X, Inputs.SceneVelocity.ViewRect.Min.Y);
+	FRDGTextureDesc DecodedMotionDesc = FRDGTextureDesc::Create2D(
+		InputViewSize, PF_G16R16F, FClearValueBinding::None,
+		TexCreate_ShaderResource | TexCreate_UAV);
+	FRDGTextureRef DecodedMotionTexture = GraphBuilder.CreateTexture(DecodedMotionDesc, TEXT("CBJQOpenSR.DecodedVelocity"));
+	{
+		FCBJQDecodeVelocityCS::FParameters* DecodeParameters = GraphBuilder.AllocParameters<FCBJQDecodeVelocityCS::FParameters>();
+		DecodeParameters->EncodedVelocity = Inputs.SceneVelocity.Texture;
+		DecodeParameters->OutVelocity = GraphBuilder.CreateUAV(DecodedMotionTexture);
+		DecodeParameters->InputOffset = EncodedMotionOffset;
+		DecodeParameters->OutputSize = InputViewSize;
+		TShaderMapRef<FCBJQDecodeVelocityCS> DecodeShader(GetGlobalShaderMap(GMaxRHIFeatureLevel));
+		FComputeShaderUtils::AddPass(
+			GraphBuilder,
+			RDG_EVENT_NAME("CBJQ.DecodeVelocity %dx%d", InputViewSize.X, InputViewSize.Y),
+			ERDGPassFlags::Compute,
+			DecodeShader,
+			DecodeParameters,
+			FIntVector(FMath::DivideAndRoundUp(InputViewSize.X, 8), FMath::DivideAndRoundUp(InputViewSize.Y, 8), 1));
+	}
+	PassParameters->Motion = DecodedMotionTexture;
+
 	const uint32 RW = static_cast<uint32>(InputViewSize.X);
 	const uint32 RH = static_cast<uint32>(InputViewSize.Y);
 	const uint32 OW = static_cast<uint32>(OutputViewSize.X);
@@ -235,22 +283,24 @@ UE::Renderer::Private::ITemporalUpscaler::FOutputs FCBJQOpenSRTemporalUpscaler::
 	const int32 Preset = Record->Preset;
 	const FVector2D ColorOffset(Inputs.SceneColor.ViewRect.Min.X, Inputs.SceneColor.ViewRect.Min.Y);
 	const FVector2D DepthOffset(Inputs.SceneDepth.ViewRect.Min.X, Inputs.SceneDepth.ViewRect.Min.Y);
-	const FVector2D MotionOffset(Inputs.SceneVelocity.ViewRect.Min.X, Inputs.SceneVelocity.ViewRect.Min.Y);
+	const FVector2D MotionOffset(0.0, 0.0); // DecodedMotionTexture is full input extent, no offset.
 	const FVector2D OutputOffset(OutputViewRect.Min.X, OutputViewRect.Min.Y);
 	const float JitterX = Inputs.TemporalJitterPixels.X;
 	const float JitterY = Inputs.TemporalJitterPixels.Y;
 	const float PreExposure = Inputs.PreExposure > 0.0f ? Inputs.PreExposure : 0.0f;
-	const float MvScaleX = FractionScaleX;
-	const float MvScaleY = FractionScaleY;
+	// UE velocity is decoded in normalized screen-space; OpenSR expects render pixels.
+	const float MvScaleX = FractionScaleX * static_cast<float>(RW);
+	const float MvScaleY = FractionScaleY * static_cast<float>(RH);
 	TSharedPtr<FCBJQOpenSRRuntime, ESPMode::ThreadSafe> RuntimeKeepAlive = Runtime;
 
 	GraphBuilder.AddPass(
 		FRDGEventName(TEXT("CBJQ.OpenSR %s %ux%u->%ux%u"), Preset == 0 ? TEXT("K") : (Preset == 1 ? TEXT("L") : TEXT("M")), RW, RH, OW, OH),
 		PassParameters,
-		ERDGPassFlags::Compute | ERDGPassFlags::NeverParallel | ERDGPassFlags::NeverMerge,
+		ERDGPassFlags::Compute | ERDGPassFlags::NeverParallel,
 		[RuntimeKeepAlive, Record, PassParameters, RW, RH, OW, OH, ColorOffset, DepthOffset, MotionOffset, OutputOffset, JitterX, JitterY, PreExposure, MvScaleX, MvScaleY, bReset]
 		(FRHIComputeCommandList& RHICmdList)
 		{
+			
 			void* ColorRes = PassParameters->Color ? GetID3D12DynamicRHI()->RHIGetResource(PassParameters->Color->GetRHI()) : nullptr;
 			void* DepthRes = PassParameters->Depth ? GetID3D12DynamicRHI()->RHIGetResource(PassParameters->Depth->GetRHI()) : nullptr;
 			void* MotionRes = PassParameters->Motion ? GetID3D12DynamicRHI()->RHIGetResource(PassParameters->Motion->GetRHI()) : nullptr;
@@ -262,7 +312,7 @@ UE::Renderer::Private::ITemporalUpscaler::FOutputs FCBJQOpenSRTemporalUpscaler::
 			}
 
 			// RDG prologue transitions resources to the declared ERHIAccess states; push queued barriers onto this list now.
-			GetID3D12DynamicRHI()->RHIFlushResourceBarriers(RHICmdList, 0);
+			
 
 			OsrFrame Frame{};
 			Frame.size = sizeof(OsrFrame);
@@ -276,14 +326,19 @@ UE::Renderer::Private::ITemporalUpscaler::FOutputs FCBJQOpenSRTemporalUpscaler::
 			Frame.pre_exposure = PreExposure;
 			Frame.exposure_scale = 0.0f; // 0 == 1 in OsrFrame; L/M compute exposure internally.
 			// States below must equal the exact D3D12 states produced by the RDG_TEXTURE_ACCESS declarations above.
-			Frame.color = OsrTexture{ ColorRes, static_cast<uint32>(D3D12_RESOURCE_STATE_COPY_SOURCE), static_cast<uint32>(ColorOffset.X), static_cast<uint32>(ColorOffset.Y) };
-			Frame.depth = OsrTexture{ DepthRes, static_cast<uint32>(D3D12_RESOURCE_STATE_COPY_SOURCE), static_cast<uint32>(DepthOffset.X), static_cast<uint32>(DepthOffset.Y) };
-			Frame.motion = OsrTexture{ MotionRes, static_cast<uint32>(D3D12_RESOURCE_STATE_COPY_SOURCE), static_cast<uint32>(MotionOffset.X), static_cast<uint32>(MotionOffset.Y) };
+			Frame.color = OsrTexture{ ColorRes, static_cast<uint32>(D3D12_RESOURCE_STATE_NON_PIXEL_SHADER_RESOURCE), static_cast<uint32>(ColorOffset.X), static_cast<uint32>(ColorOffset.Y) };
+			Frame.depth = OsrTexture{ DepthRes, static_cast<uint32>(D3D12_RESOURCE_STATE_NON_PIXEL_SHADER_RESOURCE), static_cast<uint32>(DepthOffset.X), static_cast<uint32>(DepthOffset.Y) };
+			Frame.motion = OsrTexture{ MotionRes, static_cast<uint32>(D3D12_RESOURCE_STATE_NON_PIXEL_SHADER_RESOURCE), static_cast<uint32>(MotionOffset.X), static_cast<uint32>(MotionOffset.Y) };
 			Frame.exposure = OsrTexture{ nullptr, 0u, 0u, 0u };
 			Frame.output = OsrTexture{ OutputRes, static_cast<uint32>(D3D12_RESOURCE_STATE_UNORDERED_ACCESS), static_cast<uint32>(OutputOffset.X), static_cast<uint32>(OutputOffset.Y) };
 
-			const int32 EvalRc = RuntimeKeepAlive->EvaluateOnCommandList(Record->Handle, Frame, RHICmdList);
-			RuntimeKeepAlive->OnEvaluateComplete(Record, EvalRc);
+			RHICmdList.EnqueueLambda(
+				[RuntimeKeepAlive, Record, Frame](FRHICommandListBase& ExecutingCmdList)
+				{
+					GetID3D12DynamicRHI()->RHIFlushResourceBarriers(ExecutingCmdList, 0);
+					const int32 EvalRc = RuntimeKeepAlive->EvaluateOnCommandList(Record->Handle, Frame, ExecutingCmdList);
+					RuntimeKeepAlive->OnEvaluateComplete(Record, EvalRc);
+				});
 		});
 
 	Outputs.FullRes = FScreenPassTexture(OutputTexture, OutputViewRect);
