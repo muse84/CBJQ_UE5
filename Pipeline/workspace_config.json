@@ -1,0 +1,12 @@
+{
+  "source_root": "G:\\cbjq_recon",
+  "work_root": "G:\\CBJQ_UE5",
+  "pak_root": "D:\\cbjq\\game\\Game\\snowbreak\\game\\Game\\Content\\Paks",
+  "project_file": "G:\\CBJQ_UE5\\CBJQ\\CBJQ.uproject",
+  "project_dir": "G:\\CBJQ_UE5\\CBJQ",
+  "engine_root": "D:\\Epic Games\\UE_5.9\\UE_5.9",
+  "ddc_local": "G:\\CBJQ_UE5\\DDC\\Local",
+  "min_free_gib_reserve": 25.0,
+  "resource_pack_readonly": true,
+  "baseline_mode": "official_harmonized_fresh_account_no_grandfathering"
+}

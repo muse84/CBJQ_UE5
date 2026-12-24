@@ -1,0 +1,18 @@
+# Regenerable UE intermediates and caches
+CBJQ/Binaries/
+CBJQ/Intermediate/
+CBJQ/Saved/
+CBJQ/DerivedDataCache/
+DDC/
+Generated/
+Builds/
+Evidence/
+Logs/
+ReferenceCache/
+
+# .NET / Python build outputs
+**/bin/
+**/obj/
+__pycache__/
+*.pyc
+.venv/
