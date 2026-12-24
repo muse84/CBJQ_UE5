@@ -3,6 +3,8 @@
 #include "CBJQTeamSubsystem.h"
 #include "CBJQOperativeCharacter.h"
 #include "Camera/CameraComponent.h"
+#include "Camera/CameraActor.h"
+#include "UnrealClient.h"
 #include "Kismet/GameplayStatics.h"
 #include "EngineUtils.h"
 #include "GameFramework/PlayerStart.h"
@@ -53,14 +55,57 @@ void ACBJQMissionGameMode::BeginPlay()
 	float TimeScale = 1.f;
 	FParse::Value(FCommandLine::Get(), TEXT("CBJQTimeScale="), TimeScale);
 	FParse::Value(FCommandLine::Get(), TEXT("CBJQLighting="), LightingPreset);
-	ApplyLightingPreset(LightingPreset);
+	FParse::Value(FCommandLine::Get(), TEXT("CBJQDemo="), DemoId);
+	if (!DemoId.IsEmpty())
+	{
+		bDemoMode = true;
+		LoadDemoSliceConfig(DemoId);
+	}
+	FParse::Value(FCommandLine::Get(), TEXT("CBJQPresetShot="), PresetShotPath);
+	FParse::Value(FCommandLine::Get(), TEXT("CBJQHudShot="), HudShotPath);
+	if (!PresetShotPath.IsEmpty())
+	{
+		bPresetShotMode = true;
+		bAutoPlay = false;
+		bHudVisible = false;
+	}
+	ApplyStylePreset(LightingPreset);
 	if (bAutoPlay && TimeScale > 0.f) UGameplayStatics::SetGlobalTimeDilation(W, TimeScale);
 	for (const TCHAR* Name : { TEXT("SFX_Fire"), TEXT("SFX_Hit"), TEXT("SFX_Skill"), TEXT("SFX_Voice") })
 	{
 		const FString Path = FString::Printf(TEXT("/Game/CBJQ/Audio/%s.%s"), Name, Name);
 		if (USoundBase* S = LoadObject<USoundBase>(nullptr, *Path)) Sounds.Add(Name, S);
 	}
-	UE_LOG(LogTemp, Display, TEXT("CBJQ_M5_BEGIN label=%s auto=%d origin=%s sounds=%d"), *RunLabel, bAutoPlay ? 1 : 0, *ArenaOrigin.ToString(), Sounds.Num());
+	UE_LOG(LogTemp, Display, TEXT("CBJQ_M5_BEGIN label=%s auto=%d origin=%s sounds=%d preset=%d matSwapped=%d"), *RunLabel, bAutoPlay ? 1 : 0, *ArenaOrigin.ToString(), Sounds.Num(), LightingPreset, MaterialPresetSlotsSwapped);
+}
+
+bool ACBJQMissionGameMode::LoadDemoSliceConfig(const FString& InDemoId)
+{
+	// DemoLevel slicing is data-first: the original map/task is cooked PAK content (cannot be
+	// opened by this UE 5.9 project), so the extracted config drives the same flow on the
+	// Area01 mission slice.
+	const FString Path = FPaths::ProjectConfigDir() / (InDemoId + TEXT("_Slice.json"));
+	FString Raw;
+	if (!FFileHelper::LoadFileToString(Raw, *Path))
+	{
+		UE_LOG(LogTemp, Warning, TEXT("CBJQ_M6_DEMO_CONFIG_MISS %s"), *Path);
+		return false;
+	}
+	TSharedPtr<FJsonObject> Root;
+	const TSharedRef<TJsonReader<>> Reader = TJsonReaderFactory<>::Create(Raw);
+	if (!FJsonSerializer::Deserialize(Reader, Root) || !Root.IsValid()) return false;
+	const TSharedPtr<FJsonObject>* SliceObj = nullptr;
+	if (!Root->TryGetObjectField(TEXT("slice"), SliceObj) || !SliceObj) return false;
+	TSharedPtr<FJsonObject> Slice = *SliceObj;
+	const float Duration = static_cast<float>(Slice->GetNumberField(TEXT("durationSeconds")));
+	const float BossAt = static_cast<float>(Slice->GetNumberField(TEXT("bossSpawnSeconds")));
+	const float Interval = static_cast<float>(Slice->GetNumberField(TEXT("waveIntervalSeconds")));
+	const int32 MaxAlive = static_cast<int32>(Slice->GetNumberField(TEXT("maxAliveEnemies")));
+	// Mission.Start() already ran above with defaults; override runtime pacing here.
+	Mission.Configure(Duration, BossAt, Interval, MaxAlive);
+	bDemoConfigLoaded = true;
+	UE_LOG(LogTemp, Display, TEXT("CBJQ_M6_DEMO_CONFIG id=%s path=%s duration=%.0f bossAt=%.0f interval=%.1f maxAlive=%d"), *InDemoId, *Path, Duration, BossAt, Interval, MaxAlive);
+	return true;
 }
 
 int32 ACBJQMissionGameMode::GetAliveEnemyCount() const
@@ -164,7 +209,7 @@ void ACBJQMissionGameMode::ApplyLightingPreset(int32 Preset)
 	LightingPreset = Preset;
 	UWorld* W = GetWorld();
 	if (!W) return;
-	const bool bRealistic = Preset != 0;
+	const bool bRealistic = Preset == 0;
 	const FLinearColor SunCol = bRealistic ? FLinearColor(1.f, 0.95f, 0.89f) : FLinearColor(1.f, 0.84f, 0.74f);
 	const FLinearColor SkyCol = bRealistic ? FLinearColor(0.93f, 0.95f, 0.97f) : FLinearColor(0.72f, 0.75f, 0.82f);
 	const FLinearColor FogCol = bRealistic ? FLinearColor(0.58f, 0.68f, 0.80f) : FLinearColor(0.24f, 0.22f, 0.26f);
@@ -202,9 +247,93 @@ void ACBJQMissionGameMode::ApplyLightingPreset(int32 Preset)
 	}
 }
 
+int32 ACBJQMissionGameMode::ApplyMaterialPreset(int32 Preset)
+{
+	MaterialPresetSlotsSwapped = 0;
+	MaterialPresetFailedLoads = 0;
+	UWorld* W = GetWorld();
+	if (!W) return 0;
+	const bool bWantOriginal = Preset != 0;
+	for (TActorIterator<AActor> It(W); It; ++It)
+	{
+		AActor* A = *It;
+		if (!A) continue;
+		for (UActorComponent* Comp : A->GetComponents())
+		{
+			UMeshComponent* Mesh = Cast<UMeshComponent>(Comp);
+			if (!Mesh) continue;
+			const int32 NumMats = Mesh->GetNumMaterials();
+			for (int32 i = 0; i < NumMats; ++i)
+			{
+				UMaterialInterface* Mat = Mesh->GetMaterial(i);
+				if (!Mat) continue;
+				const FString MatPath = Mat->GetPathName();
+				const FString MatName = Mat->GetName();
+				FString TargetName;
+				if (bWantOriginal && MatPath.Contains(TEXT("/Materials/Realistic/")) && MatName.StartsWith(TEXT("MI_Real_")))
+				{
+					TargetName = FString::Printf(TEXT("MI_Orig_%s"), *MatName.Mid(8));
+				}
+				else if (!bWantOriginal && MatPath.Contains(TEXT("/Materials/Original/")) && MatName.StartsWith(TEXT("MI_Orig_")))
+				{
+					TargetName = FString::Printf(TEXT("MI_Real_%s"), *MatName.Mid(8));
+				}
+				else
+				{
+					continue;
+				}
+				const FString TargetDir = bWantOriginal ? TEXT("/Game/Areas/Area01/Materials/Original/") : TEXT("/Game/Areas/Area01/Materials/Realistic/");
+				const FString TargetPath = TargetDir + TargetName + TEXT(".") + TargetName;
+				if (UMaterialInterface* NewMat = LoadObject<UMaterialInterface>(nullptr, *TargetPath))
+				{
+					if (Mat != NewMat)
+					{
+						Mesh->SetMaterial(i, NewMat);
+						++MaterialPresetSlotsSwapped;
+					}
+				}
+				else
+				{
+					++MaterialPresetFailedLoads;
+					UE_LOG(LogTemp, Warning, TEXT("CBJQ_M5_MAT_SWAP_MISS %s"), *TargetPath);
+				}
+			}
+		}
+	}
+	UE_LOG(LogTemp, Display, TEXT("CBJQ_M5_MAT_SWAP preset=%d swapped=%d failed=%d"), Preset, MaterialPresetSlotsSwapped, MaterialPresetFailedLoads);
+	return MaterialPresetSlotsSwapped;
+}
+
+int32 ACBJQMissionGameMode::ApplyStylePreset(int32 Preset)
+{
+	ApplyLightingPreset(Preset);
+	return ApplyMaterialPreset(Preset);
+}
+
 FString ACBJQMissionGameMode::GetLightingPresetLabel() const
 {
 	return LightingPreset == 0 ? TEXT("LIGHT: REALISTIC / MAT: REALISTIC") : TEXT("LIGHT: ORIGINAL / MAT: ORIGINAL");
+}
+
+void ACBJQMissionGameMode::SetupPresetCamera()
+{
+	UWorld* W = GetWorld();
+	if (!W) return;
+	APlayerController* PC = W->GetFirstPlayerController();
+	if (!PC) return;
+	const FVector CamLoc = ArenaOrigin + FVector(2800.f, -3200.f, 2600.f);
+	const FVector LookAt = ArenaOrigin + FVector(0.f, 0.f, 150.f);
+	const FRotator Rot = (LookAt - CamLoc).Rotation();
+	FActorSpawnParameters P;
+	P.SpawnCollisionHandlingOverride = ESpawnActorCollisionHandlingMethod::AlwaysSpawn;
+	ACameraActor* Cam = W->SpawnActor<ACameraActor>(ACameraActor::StaticClass(), FTransform(Rot, CamLoc), P);
+	if (Cam)
+	{
+		Cam->GetCameraComponent()->SetFieldOfView(65.f);
+		PC->SetViewTarget(Cam);
+		PresetCamera = Cam;
+		UE_LOG(LogTemp, Display, TEXT("CBJQ_M6_PRESET_CAMERA loc=%s rot=%s preset=%d"), *CamLoc.ToString(), *Rot.ToString(), LightingPreset);
+	}
 }
 
 FString ACBJQMissionGameMode::DebugGetMissionState() const
@@ -321,6 +450,24 @@ void ACBJQMissionGameMode::Tick(float DeltaSeconds)
 	Super::Tick(DeltaSeconds);
 	UWorld* W = GetWorld();
 	if (!W) return;
+	if (bPresetShotMode)
+	{
+		const double NowW = FPlatformTime::Seconds();
+		if (!PresetCamera) SetupPresetCamera();
+		if (!bPresetShotCaptured && NowW - StartWallTime >= 5.0)
+		{
+			bPresetShotCaptured = true;
+			FScreenshotRequest::RequestScreenshot(PresetShotPath, false, false);
+			QuitAtWall = NowW + 1.5;
+			UE_LOG(LogTemp, Display, TEXT("CBJQ_M6_PRESET_SHOT path=%s preset=%d swapped=%d failed=%d"), *PresetShotPath, LightingPreset, MaterialPresetSlotsSwapped, MaterialPresetFailedLoads);
+		}
+		if (QuitAtWall > 0.0 && NowW >= QuitAtWall)
+		{
+			QuitAtWall = -1.0;
+			if (APlayerController* PC = W->GetFirstPlayerController()) PC->ConsoleCommand(TEXT("quit"));
+		}
+		return;
+	}
 	if (bAutoPlay && Mission.IsActive()) AutoPlayTick(DeltaSeconds);
 	if (!bTeamReady)
 	{
@@ -340,7 +487,7 @@ void ACBJQMissionGameMode::Tick(float DeltaSeconds)
 		}
 	}
 
-	if (bTeamReady)
+	if (bTeamReady && !bPresetShotMode)
 	{
 		const int32 Alive = GetAliveEnemyCount();
 		Mission.Tick(DeltaSeconds, Alive);
@@ -363,6 +510,12 @@ void ACBJQMissionGameMode::Tick(float DeltaSeconds)
 			HUDWidget = CreateWidget<UCBJQHUDWidget>(PC, UCBJQHUDWidget::StaticClass());
 			if (HUDWidget) HUDWidget->AddToViewport(10);
 		}
+	}
+	if (!HudShotPath.IsEmpty() && !bHudShotCaptured && bTeamReady && HUDWidget && FPlatformTime::Seconds() - StartWallTime >= 8.0)
+	{
+		bHudShotCaptured = true;
+		FScreenshotRequest::RequestScreenshot(HudShotPath, true, false);
+		UE_LOG(LogTemp, Display, TEXT("CBJQ_M6_HUD_SHOT path=%s"), *HudShotPath);
 	}
 
 	if (bAutoPlay && !Mission.IsActive() && !bReportWritten)
@@ -474,6 +627,15 @@ void ACBJQMissionGameMode::WriteReport()
 	Obj->SetNumberField(TEXT("hudPaintCount"), HUDWidget ? HUDWidget->PaintCount : 0);
 	Obj->SetNumberField(TEXT("hudVisible"), HUDWidget ? 1 : 0);
 	Obj->SetStringField(TEXT("lightingPreset"), GetLightingPresetLabel());
+	Obj->SetNumberField(TEXT("materialPresetSlotsSwapped"), MaterialPresetSlotsSwapped);
+	Obj->SetNumberField(TEXT("materialPresetFailedLoads"), MaterialPresetFailedLoads);
+	Obj->SetBoolField(TEXT("demoMode"), bDemoMode);
+	Obj->SetStringField(TEXT("demoId"), DemoId);
+	Obj->SetBoolField(TEXT("demoConfigLoaded"), bDemoConfigLoaded);
+	Obj->SetNumberField(TEXT("missionDurationSeconds"), Mission.DurationSeconds);
+	Obj->SetNumberField(TEXT("missionBossSeconds"), Mission.BossSpawnSeconds);
+	Obj->SetNumberField(TEXT("missionWaveIntervalSeconds"), Mission.WaveIntervalSeconds);
+	Obj->SetNumberField(TEXT("missionMaxAlive"), Mission.MaxAliveLimit);
 	Obj->SetNumberField(TEXT("timeScale"), UGameplayStatics::GetGlobalTimeDilation(GetWorld()));
 	Obj->SetNumberField(TEXT("materialSlotsChecked"), MaterialSlotsChecked);
 	Obj->SetNumberField(TEXT("materialFallbackCount"), MaterialFallbackCount);

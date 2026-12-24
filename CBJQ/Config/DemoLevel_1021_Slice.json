@@ -1,0 +1,50 @@
+{
+  "schema": "cbjq.demo-level-slice.v1",
+  "demoId": "DemoLevel_1021",
+  "source": {
+    "map_config": {
+      "file": "export/text/Settings/map/map.txt",
+      "row_key": "5000",
+      "raw": "5000\t0\tDemoLevel/DemoLevel_1021\tBP_GameBaseMode\tDLC1Map\t\tBGM|Fight|Chapter|Chapter07,Level|Level01,Stage|Stage01,Battle|Off"
+    },
+    "activity_gacha_try_level": {
+      "file": "export/text/Settings/activity/gacha_try/level.txt",
+      "row_key": "5000",
+      "raw": "5000\tactivity.try_girl_Name1\tactivity.try_girl_Desc0\t5000\t3\t\t1117\tDemoTask/Demo_Girl1021.Demo_Girl1021"
+    },
+    "task_asset": "Game/Content/Blueprints/LevelTask/Tasks/DemoTask/Demo_Girl1021",
+    "task_preload_asset": "Game/Content/PreloadConfig/Tasks/Demo_Girl1021",
+    "map_preload_set": "Game/Content/PreloadConfig/Maps/DemoLevel_1021",
+    "preload_dep_count": 18,
+    "preload_dep_highlights": [
+      "Blueprints/LevelTask/Extend/Bunker/BP_Bunker_Crate",
+      "Blueprints/LevelTask/Extend/Bunker/BP_Bunker_Fence01",
+      "Blueprints/LevelTask/Extend/Bunker/BP_Bunker_Fence03",
+      "Blueprints/LevelTask/Extend/Trap/Explosive_Bomb",
+      "Blueprints/LevelTask/Blintage/Blueprint/BP_BlintageHint",
+      "Effects/Monster/boss002/e_boss002_skill01_self05_p",
+      "Effects/General/common/hit/e_common_attriboom_hit1_p..hit5_p",
+      "UI/UMG/Fight/Widgets/DamageNum/uw_fight_damage_Z_501",
+      "Blueprints/Ability/Emitter/Emitter_Default",
+      "Blueprints/Ability/EmitterSortRules/Distance",
+      "Blueprints/Ability/SpecialAttributeCalculation/ReturnAttributeProductValue",
+      "Blueprints/Attributes/BaseAttribute/Attack",
+      "Materials/Effect/MaterialControlVolume",
+      "Materials/Effect/DefaultMaterialControlVolumeEffectMPC"
+    ],
+    "importer_notes": "Original DemoLevel_1021 .umap and Demo_Girl1021 Blueprint exist only as cooked PAK packages. They are not imported into UE 5.9; this slice re-creates the trial-style flow on the Area01 mission slice with data extracted from the config index."
+  },
+  "slice": {
+    "description": "Demo_Girl1021 trial slice on L_M5_Mission: 3-minute mission, elite pressure waves, boss at 120s, clear only after boss + all waves are dead.",
+    "durationSeconds": 180,
+    "bossSpawnSeconds": 120,
+    "waveIntervalSeconds": 5,
+    "maxAliveEnemies": 4,
+    "enemyMix": ["Ranged", "Melee", "ShieldElite", "Ranged"],
+    "eliteEveryWaves": 3,
+    "teamSlots": 3,
+    "map": "/Game/Maps/L_M5_Mission",
+    "launch": "-CBJQAuto -CBJQTimeScale=10 -CBJQDemo=DemoLevel_1021 -CBJQLighting=0 -CBJQReport=<path>",
+    "placeholder_caveat": "Enemy stats, boss model and audio remain sandbox placeholders; the preload dependencies above are not imported yet (only recorded as the slice manifest)."
+  }
+}

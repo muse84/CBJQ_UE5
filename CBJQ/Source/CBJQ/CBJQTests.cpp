@@ -328,4 +328,20 @@ CBJQ_SIMPLE_TEST(FCBJQM5MissionFailTest, "CBJQ.M5.Mission.FailureIsTerminal")
 	return true;
 }
 
+CBJQ_SIMPLE_TEST(FCBJQM6DemoPacingTest, "CBJQ.M6.Mission.ConfigureOverridesPacing")
+{
+	FCBJQMissionRules M; M.Start();
+	M.Configure(180.f, 120.f, 5.f, 4);
+	TestTrue(TEXT("slice first wave ready"), M.ShouldSpawnWave(0, 0.f));
+	TestFalse(TEXT("maxAlive override enforced"), M.ShouldSpawnWave(4, 10.f));
+	M.Tick(119.f, 0);
+	TestFalse(TEXT("boss not before 120s"), M.bBossSpawned);
+	M.Tick(1.f, 0);
+	TestTrue(TEXT("boss spawned at 120s"), M.bBossSpawned);
+	M.NotifyBossDead();
+	M.Tick(60.f, 0);
+	TestTrue(TEXT("cleared at 180s after boss and no alive enemies"), M.IsCleared());
+	return true;
+}
+
 #endif

@@ -21,14 +21,26 @@ struct FCBJQMissionRules
 	int32 WaveIndex = 0;
 	bool bBossSpawned = false;
 	bool bBossDead = false;
+	// Runtime pacing (defaults match the M5 ten-minute mission; DemoLevel slices may override).
+	float DurationSeconds = MissionDuration;
+	float BossSpawnSeconds = BossSpawnTime;
+	float WaveIntervalSeconds = WaveInterval;
+	int32 MaxAliveLimit = MaxAliveEnemies;
 
+	void Configure(float InDuration, float InBossSpawn, float InWaveInterval, int32 InMaxAlive)
+	{
+		DurationSeconds = FMath::Max(1.f, InDuration);
+		BossSpawnSeconds = FMath::Max(0.f, InBossSpawn);
+		WaveIntervalSeconds = FMath::Max(0.1f, InWaveInterval);
+		MaxAliveLimit = FMath::Max(1, InMaxAlive);
+	}
 	void Start() { *this = FCBJQMissionRules(); Phase = EPhase::Active; NextWaveTime = 0.f; }
 	void Tick(float DeltaSeconds, int32 AliveEnemies)
 	{
 		if (Phase != EPhase::Active) return;
 		Elapsed += FMath::Max(0.f, DeltaSeconds);
-		if (Elapsed >= BossSpawnTime) bBossSpawned = true;
-		if (Elapsed >= MissionDuration && bBossSpawned && bBossDead && AliveEnemies <= 0)
+		if (Elapsed >= BossSpawnSeconds) bBossSpawned = true;
+		if (Elapsed >= DurationSeconds && bBossSpawned && bBossDead && AliveEnemies <= 0)
 		{
 			Phase = EPhase::Cleared;
 		}
@@ -37,9 +49,9 @@ struct FCBJQMissionRules
 	bool ShouldSpawnWave(int32 AliveEnemies, float DeltaSeconds)
 	{
 		if (Phase != EPhase::Active) return false;
-		if (AliveEnemies >= MaxAliveEnemies) return false;
+		if (AliveEnemies >= MaxAliveLimit) return false;
 		if (Elapsed + DeltaSeconds < NextWaveTime) return false;
-		NextWaveTime = FMath::Max(NextWaveTime + WaveInterval, Elapsed + DeltaSeconds);
+		NextWaveTime = FMath::Max(NextWaveTime + WaveIntervalSeconds, Elapsed + DeltaSeconds);
 		++WaveIndex;
 		return true;
 	}

@@ -59,6 +59,12 @@ public:
 
 	UPROPERTY(VisibleAnywhere, BlueprintReadOnly, Category="CBJQ|Enemy") TObjectPtr<UCapsuleComponent> Capsule;
 	UPROPERTY(VisibleAnywhere, BlueprintReadOnly, Category="CBJQ|Enemy") TObjectPtr<UStaticMeshComponent> VisualComp;
+	UPROPERTY(VisibleAnywhere, BlueprintReadOnly, Category="CBJQ|Enemy") TObjectPtr<UStaticMeshComponent> HeadComp;
+	UPROPERTY(VisibleAnywhere, BlueprintReadOnly, Category="CBJQ|Enemy") TObjectPtr<UStaticMeshComponent> LegsComp;
+	UPROPERTY(VisibleAnywhere, BlueprintReadOnly, Category="CBJQ|Enemy") TObjectPtr<UStaticMeshComponent> WeaponComp;
+	UPROPERTY(VisibleAnywhere, BlueprintReadOnly, Category="CBJQ|Enemy") TObjectPtr<UStaticMeshComponent> ShieldComp;
+	UPROPERTY(VisibleAnywhere, BlueprintReadOnly, Category="CBJQ|Enemy") TObjectPtr<UStaticMeshComponent> AccentComp;
+	UPROPERTY(BlueprintReadOnly, Category="CBJQ|Enemy") FString VisualVariant;
 	UPROPERTY(BlueprintReadOnly, Category="CBJQ|Enemy") ECBJQEnemyType EnemyType = ECBJQEnemyType::Ranged;
 	UPROPERTY(BlueprintReadOnly, Category="CBJQ|Enemy") bool bBoss = false;
 	UPROPERTY(BlueprintReadOnly, Category="CBJQ|Enemy") float Health = 80.f;

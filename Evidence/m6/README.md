@@ -84,3 +84,20 @@ $env:CBJQ_PY_REPORT='G:\CBJQ_UE5\Evidence\m6\map_build.json'
 - `m6_full_audit` 覆盖 3 张 M6 地图全部 Actor（含隐藏）的组件材质槽，不等同于全工程 AssetRegistry/Cook 后所有资产的穷举审计。
 - 敌人数值、4 条 WAV、HUD 无头像、无技能图标、Cube 敌人仍是占位。
 - 屋顶黑色破面根因专项、两套预设单图材质切换、原版体验关卡 DemoLevel 切片、真实 CI 接入仍未做。
+
+## 6. 2026-12-25 M6 增量（屋顶根因 / 单图预设 / HUD 敌外观 / DemoLevel 切片）
+
+- **屋顶黑面根因**：`ar01_broken_01_sm`(3 实例) / `ar01_broken_02_sm`(1 实例) 共 4 个巨大破损屋顶碎块使用 `ar01_broken_T01_inst`；`ue_import_plan.json` 注明该材质 `single BaseColor bound; custom UV/crack shader not reconstructed`。在项目副本 `Area01_Realistic`/`Area01_Original` 各把 2 个 ISM 组件共 2 个槽位改赋 `M_CBJQ_WorldOpaque`（保留几何，源只读）。`Evidence/m6/map_build.json` 的 `roofBlack` 字段记录 beforeMaterials/replacedComponents/replacedSlots/saved（两图均 `SM_ar01_broken_01_sm|SM_ar01_broken_02_sm`，comp=2、slots=2、saved=true）。
+- **单图预设**：`ApplyStylePreset` = `ApplyLightingPreset` + `ApplyMaterialPreset`；材质按 `/Game/Areas/Area01/Materials/Realistic/MI_Real_<suffix>` ↔ `Original/MI_Orig_<suffix>` 全场景切换；修正 `bRealistic = Preset == 0`（0=Realistic/1=Original）。`L_M5_Mission` 默认 0 材质不动，`-CBJQLighting=1` 替换 31 槽/失败 0。`-CBJQPresetShot=<png>` 固定机位（`(2800,-3200,2600)` 看向 origin，FOV65，无 HUD，5s 后截图）；`Pipeline/run_preset_shots.ps1` 两 run 均 ok（wall 14.9/14.5s、swap 0/31、failed 0），图 `Evidence/m6/preset_shots/{realistic,original}.png`（1600×1000，已看图：Realistic 冷灰、Original 暖调且掩体阴影方向不同）。
+- **HUD/敌人**：`Pipeline/make_hud_portraits.py` 从 2560×1440 lineup 裁 3 张 256 PNG 到 `Pipeline/ue/hud_src`（已入库小图），`m5_build_assets.py` 导入 `/Game/CBJQ/UI/T_Portrait_Girl00{1,2,7}`；HUD 卡片显示头像/HP 条/E 充能点/Q CD/HP%；`-CBJQHudShot=<png>` 截图 `Evidence/m6/hud_shot/hud.png` 已看图确认 3 头像可见（`CBJQDrawFrame` 改为四边条，避免透明 Fill 盖住头像；截图有主角未挂 mesh 的青色 Capsule debug，属 M5 已有缺口）。敌人改为头/躯干/腿/武器/盾或背包/面罩多部件，按类型赋 `/Game/CBJQ/Enemies/M_Enemy_{Ranged,Melee,Shield,Accent}` 材质；`DefaultGame.ini` AlwaysCook 增加 `/Game/CBJQ/UI`、`/Game/CBJQ/Enemies`；Cook 662 资产/0 error/0 fallback（`Evidence/m6/cook/`）。
+- **DemoLevel_1021 切片**：原版 `DemoLevel_1021`/`Demo_Girl1021` 只有 PAK cooked 包，无法在 UE5.9 打开；`CBJQ/Config/DemoLevel_1021_Slice.json` 记录 map.txt row5000、gacha_try/level.txt row5000（TaskPath `DemoTask/Demo_Girl1021.Demo_Girl1021`）、preload `DemoLevel_1021` 18 个依赖亮点和 slice 参数（180s/波次5s/上限4/Boss120s）；`-CBJQDemo=DemoLevel_1021` 读 JSON 并在 `L_M5_Mission` 上跑。10× Cooked Standalone：`ok=true`、exit0、wall 28.7s、logical 180.28s、kills 38、waves 37、Boss true/true、shots 1262、hits 330、skillCasts 11、switches 44、damageTaken 38、Nav 38/38/fallback0、HUD 6072、audio cues 4/events 1317、materialSlots 48/fallback0/preset swap0/failed0；证据 `Evidence/m6/demo1021/`。
+- **回归**：C++ 21/21（新增 `CBJQ.M6.Mission.ConfigureOverridesPacing`）；`Pipeline/run_standalone_m6.ps1 -RunCount 1 -TimeScale 10 -Map /Game/Maps/L_M5_Mission -Lighting 1 -LabelPrefix style1_smoke -EvidenceSubdir style1_smoke -MinLogicalSeconds 600 -UseCookedContent -TimeoutSec 200` → ok=true、wall 60.3s、logical 600.2s、kills 77、swap 31、fallback 0；`run_m6_full_audit.ps1` 通过 fallback0。`run_m6_gate.ps1` 默认 ExpectedMinTests 改为 21。
+- **命令**：
+```powershell
+cd G:\CBJQ_UE5
+powershell -ExecutionPolicy Bypass -File Pipeline\build_and_test_cpp.ps1 -ExpectedMinTests 21
+powershell -ExecutionPolicy Bypass -File Pipeline\run_preset_shots.ps1 -TimeoutSec 120
+powershell -ExecutionPolicy Bypass -File Pipeline\run_standalone_m6.ps1 -RunCount 1 -TimeScale 10 -Lighting 0 -LabelPrefix demo1021 -EvidenceSubdir demo1021 -MinLogicalSeconds 180 -Demo DemoLevel_1021 -UseCookedContent -TimeoutSec 240
+powershell -ExecutionPolicy Bypass -File Pipeline\run_standalone_m6.ps1 -RunCount 1 -TimeScale 10 -Lighting 1 -LabelPrefix style1_smoke -EvidenceSubdir style1_smoke -MinLogicalSeconds 600 -UseCookedContent -TimeoutSec 200
+```
+- **仍未做**：真实 WAV（仅有 Wwise `.bnk`，无解码工具，仍 4 条合成占位）、HUD 技能图标（E/Q 仍文字+色块）、敌人仍基本体组合无原版模型、原版 DemoLevel 地图/蓝图/资产未导入、主角 mesh 挂接(HUD 截图青色 Capsule)、人工/录屏/性能/真实 CI 后置。

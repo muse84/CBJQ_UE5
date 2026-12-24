@@ -10,6 +10,7 @@
 #include "NavigationSystem.h"
 #include "NavigationPath.h"
 #include "UObject/ConstructorHelpers.h"
+#include "Materials/MaterialInterface.h"
 
 ACBJQEnemy::ACBJQEnemy()
 {
@@ -22,12 +23,39 @@ ACBJQEnemy::ACBJQEnemy()
 	Capsule->SetCollisionResponseToChannel(ECC_Visibility, ECR_Block);
 	Capsule->SetGenerateOverlapEvents(false);
 
+	static ConstructorHelpers::FObjectFinder<UStaticMesh> Cube(TEXT("/Engine/BasicShapes/Cube.Cube"));
+	static ConstructorHelpers::FObjectFinder<UStaticMesh> Sphere(TEXT("/Engine/BasicShapes/Sphere.Sphere"));
+
 	VisualComp = CreateDefaultSubobject<UStaticMeshComponent>(TEXT("VisualComp"));
 	VisualComp->SetupAttachment(Capsule);
 	VisualComp->SetCollisionEnabled(ECollisionEnabled::NoCollision);
-	VisualComp->SetRelativeLocation(FVector(0.f, 0.f, -6.f));
-	static ConstructorHelpers::FObjectFinder<UStaticMesh> Cube(TEXT("/Engine/BasicShapes/Cube.Cube"));
+	VisualComp->SetRelativeLocation(FVector(0.f, 0.f, 0.f));
 	if (Cube.Succeeded()) VisualComp->SetStaticMesh(Cube.Object);
+
+	HeadComp = CreateDefaultSubobject<UStaticMeshComponent>(TEXT("HeadComp"));
+	HeadComp->SetupAttachment(Capsule);
+	HeadComp->SetCollisionEnabled(ECollisionEnabled::NoCollision);
+	if (Sphere.Succeeded()) HeadComp->SetStaticMesh(Sphere.Object);
+
+	LegsComp = CreateDefaultSubobject<UStaticMeshComponent>(TEXT("LegsComp"));
+	LegsComp->SetupAttachment(Capsule);
+	LegsComp->SetCollisionEnabled(ECollisionEnabled::NoCollision);
+	if (Cube.Succeeded()) LegsComp->SetStaticMesh(Cube.Object);
+
+	WeaponComp = CreateDefaultSubobject<UStaticMeshComponent>(TEXT("WeaponComp"));
+	WeaponComp->SetupAttachment(Capsule);
+	WeaponComp->SetCollisionEnabled(ECollisionEnabled::NoCollision);
+	if (Cube.Succeeded()) WeaponComp->SetStaticMesh(Cube.Object);
+
+	ShieldComp = CreateDefaultSubobject<UStaticMeshComponent>(TEXT("ShieldComp"));
+	ShieldComp->SetupAttachment(Capsule);
+	ShieldComp->SetCollisionEnabled(ECollisionEnabled::NoCollision);
+	if (Cube.Succeeded()) ShieldComp->SetStaticMesh(Cube.Object);
+
+	AccentComp = CreateDefaultSubobject<UStaticMeshComponent>(TEXT("AccentComp"));
+	AccentComp->SetupAttachment(Capsule);
+	AccentComp->SetCollisionEnabled(ECollisionEnabled::NoCollision);
+	if (Cube.Succeeded()) AccentComp->SetStaticMesh(Cube.Object);
 }
 
 void ACBJQEnemy::InitEnemy(ECBJQEnemyType InType, bool bInBoss)
@@ -39,11 +67,54 @@ void ACBJQEnemy::InitEnemy(ECBJQEnemyType InType, bool bInBoss)
 	Health = MaxHealth;
 	MaxShield = Rules.MaxShield * (bBoss ? 1.5f : 1.f);
 	Shield = MaxShield;
-	if (VisualComp)
+	const float B = bBoss ? 1.35f : 1.f;
+	auto Part = [B](UStaticMeshComponent* C, const FVector& S, const FVector& L, const FRotator& R = FRotator::ZeroRotator)
 	{
-		const FVector Scale = InType == ECBJQEnemyType::ShieldElite ? FVector(1.35f, 1.35f, 1.9f) : InType == ECBJQEnemyType::Melee ? FVector(0.75f, 0.75f, 1.7f) : FVector(0.65f, 0.65f, 1.75f);
-		VisualComp->SetRelativeScale3D(Scale * (bBoss ? 1.35f : 1.f));
+		if (!C) return;
+		C->SetRelativeScale3D(S * B);
+		C->SetRelativeLocation(L * B);
+		C->SetRelativeRotation(R);
+	};
+	Part(VisualComp, FVector(0.72f, 0.42f, 0.92f), FVector(0.f, 0.f, 0.f));
+	Part(HeadComp, FVector(0.30f, 0.30f, 0.34f), FVector(0.f, 0.f, 62.f));
+	Part(LegsComp, FVector(0.46f, 0.30f, 0.52f), FVector(0.f, 0.f, -56.f));
+	Part(AccentComp, FVector(0.26f, 0.30f, 0.05f), FVector(10.f, 0.f, 64.f));
+	if (InType == ECBJQEnemyType::Melee)
+	{
+		Part(WeaponComp, FVector(0.08f, 0.08f, 0.90f), FVector(34.f, 20.f, 22.f), FRotator(18.f, 0.f, 22.f));
+		Part(ShieldComp, FVector(0.24f, 0.34f, 0.45f), FVector(-28.f, 0.f, 18.f));
 	}
+	else if (InType == ECBJQEnemyType::ShieldElite)
+	{
+		Part(WeaponComp, FVector(0.58f, 0.08f, 0.12f), FVector(42.f, 18.f, 12.f));
+		Part(ShieldComp, FVector(0.06f, 0.62f, 0.95f), FVector(48.f, 0.f, 0.f));
+	}
+	else
+	{
+		Part(WeaponComp, FVector(0.80f, 0.08f, 0.10f), FVector(42.f, 18.f, 12.f));
+		Part(ShieldComp, FVector(0.24f, 0.34f, 0.45f), FVector(-28.f, 0.f, 18.f));
+	}
+
+	const TCHAR* BodyPath = InType == ECBJQEnemyType::Melee ? TEXT("/Game/CBJQ/Enemies/M_Enemy_Melee.M_Enemy_Melee")
+		: InType == ECBJQEnemyType::ShieldElite ? TEXT("/Game/CBJQ/Enemies/M_Enemy_Shield.M_Enemy_Shield")
+		: TEXT("/Game/CBJQ/Enemies/M_Enemy_Ranged.M_Enemy_Ranged");
+	UMaterialInterface* BodyMat = LoadObject<UMaterialInterface>(nullptr, BodyPath);
+	UMaterialInterface* AccentMat = LoadObject<UMaterialInterface>(nullptr, TEXT("/Game/CBJQ/Enemies/M_Enemy_Accent.M_Enemy_Accent"));
+	if (BodyMat)
+	{
+		if (VisualComp) VisualComp->SetMaterial(0, BodyMat);
+		if (HeadComp) HeadComp->SetMaterial(0, BodyMat);
+		if (LegsComp) LegsComp->SetMaterial(0, BodyMat);
+	}
+	if (AccentMat)
+	{
+		if (WeaponComp) WeaponComp->SetMaterial(0, AccentMat);
+		if (AccentComp) AccentComp->SetMaterial(0, AccentMat);
+		if (ShieldComp) ShieldComp->SetMaterial(0, InType == ECBJQEnemyType::ShieldElite ? AccentMat : (BodyMat ? BodyMat : AccentMat));
+	}
+	VisualVariant = FString::Printf(TEXT("%s%s"),
+		InType == ECBJQEnemyType::Melee ? TEXT("Melee") : InType == ECBJQEnemyType::ShieldElite ? TEXT("ShieldElite") : TEXT("Ranged"),
+		bBoss ? TEXT("_Boss") : TEXT(""));
 	NextNavTime = 0.0;
 }
 

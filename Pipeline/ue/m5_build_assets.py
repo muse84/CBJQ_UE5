@@ -9,7 +9,8 @@ import unreal
 ROOT = os.environ.get("CBJQ_WORK_ROOT", r"G:\CBJQ_UE5")
 EVID = os.path.dirname(os.environ.get("CBJQ_PY_REPORT", os.path.join(ROOT, "Evidence", "m5", "map_build.json")))
 os.makedirs(EVID, exist_ok=True)
-REPORT = {"ok": False, "errors": [], "warnings": [], "maps": [], "audio": []}
+REPORT = {"ok": False, "errors": [], "warnings": [], "maps": [], "audio": [], "portraits": [],
+          "enemyMaterials": [], "roofBlack": {"maps": []}}
 
 def save_report():
     with open(os.path.join(EVID, "map_build.json"), "w", encoding="utf-8") as f:
@@ -41,6 +42,122 @@ def import_audio():
     for name in ["SFX_Fire", "SFX_Hit", "SFX_Skill", "SFX_Voice"]:
         asset = unreal.load_asset("/Game/CBJQ/Audio/" + name)
         REPORT["audio"].append({"name": name, "imported": asset is not None, "class": asset.get_class().get_name() if asset else None})
+
+def import_portraits():
+    src = os.path.join(ROOT, "Pipeline", "ue", "hud_src")
+    names = ["Portrait_Girl001", "Portrait_Girl002", "Portrait_Girl007"]
+    tasks = []
+    for name in names:
+        png = os.path.join(src, name + ".png")
+        if not os.path.isfile(png):
+            REPORT["warnings"].append("missing portrait " + png)
+            continue
+        t = unreal.AssetImportTask()
+        t.filename = png
+        t.destination_path = "/Game/CBJQ/UI"
+        t.destination_name = "T_" + name
+        t.automated = True
+        t.replace_existing = True
+        t.save = True
+        tasks.append(t)
+    if tasks:
+        unreal.AssetToolsHelpers.get_asset_tools().import_asset_tasks(tasks)
+    for name in names:
+        asset = unreal.load_asset("/Game/CBJQ/UI/T_" + name)
+        REPORT["portraits"].append({"name": "T_" + name, "imported": asset is not None,
+                                    "class": asset.get_class().get_name() if asset else None})
+
+
+def build_enemy_materials():
+    specs = {
+        "M_Enemy_Ranged": (0.14, 0.22, 0.36, 0.50, 0.25),
+        "M_Enemy_Melee": (0.56, 0.07, 0.07, 0.42, 0.20),
+        "M_Enemy_Shield": (0.30, 0.14, 0.56, 0.38, 0.45),
+        "M_Enemy_Accent": (0.98, 0.72, 0.12, 0.28, 0.75),
+    }
+    tools = unreal.AssetToolsHelpers.get_asset_tools()
+    eal = unreal.EditorAssetLibrary
+    mel = unreal.MaterialEditingLibrary
+    pkg = "/Game/CBJQ/Enemies"
+    for name, (r, g, b, rough, metal) in specs.items():
+        path = pkg + "/" + name
+        try:
+            if eal.does_asset_exist(path):
+                eal.delete_asset(path)
+            mat = tools.create_asset(name, pkg, unreal.Material, unreal.MaterialFactoryNew())
+            if mat is None:
+                REPORT["errors"].append("create enemy material failed " + path)
+                continue
+            c = mel.create_material_expression(mat, unreal.MaterialExpressionConstant3Vector, -340, -90)
+            c.set_editor_property("constant", unreal.LinearColor(r, g, b, 1.0))
+            mel.connect_material_property(c, "", unreal.MaterialProperty.MP_BASE_COLOR)
+            rc = mel.create_material_expression(mat, unreal.MaterialExpressionConstant, -340, 60)
+            rc.set_editor_property("r", rough)
+            mel.connect_material_property(rc, "", unreal.MaterialProperty.MP_ROUGHNESS)
+            mc = mel.create_material_expression(mat, unreal.MaterialExpressionConstant, -340, 170)
+            mc.set_editor_property("r", metal)
+            mel.connect_material_property(mc, "", unreal.MaterialProperty.MP_METALLIC)
+            mel.recompile_material(mat)
+            eal.save_asset(path, False)
+            REPORT["enemyMaterials"].append({"name": name, "saved": True})
+        except Exception as e:
+            REPORT["errors"].append("enemy material %s: %s" % (name, e))
+
+
+def fix_area01_broken_materials():
+    """Roof black-face root cause: DSH's approx material for ar01_broken_T01_inst lost the
+    original crack/UV detail shader, leaving huge dark destroyed-roof chunks in the hero view.
+    In our project copy only, remap those slots to neutral concrete; source stays read-only."""
+    mat = unreal.load_asset("/Game/CBJQ/Generated/Materials/M_CBJQ_WorldOpaque")
+    for src in ["/Game/Areas/Area01/Maps/Area01_Realistic", "/Game/Areas/Area01/Maps/Area01_Original"]:
+        item = {"map": src, "brokenMeshNames": [], "beforeMaterials": [], "replacedSlots": 0,
+                "replacedComponents": 0, "fixMaterial": "/Game/CBJQ/Generated/Materials/M_CBJQ_WorldOpaque", "saved": False}
+        try:
+            unreal.EditorLevelLibrary.load_level(src)
+            world = unreal.EditorLevelLibrary.get_editor_world()
+            seen = set()
+            for actor in unreal.EditorLevelLibrary.get_all_level_actors():
+                for comp in actor.get_components_by_class(unreal.StaticMeshComponent):
+                    key = comp.get_path_name()
+                    if key in seen:
+                        continue
+                    seen.add(key)
+                    try:
+                        sm = comp.get_editor_property("static_mesh")
+                    except Exception:
+                        sm = None
+                    if sm is None:
+                        continue
+                    mname = sm.get_name()
+                    if "broken" not in mname.lower():
+                        continue
+                    if mname not in item["brokenMeshNames"]:
+                        item["brokenMeshNames"].append(mname)
+                    item["replacedComponents"] += 1
+                    try:
+                        n = int(comp.get_num_materials())
+                    except Exception:
+                        n = 0
+                    for i in range(n):
+                        try:
+                            old = comp.get_material(i)
+                        except Exception:
+                            old = None
+                        oldname = old.get_name() if old is not None else "<null>"
+                        if oldname not in item["beforeMaterials"]:
+                            item["beforeMaterials"].append(oldname)
+                        if mat is not None:
+                            comp.set_material(i, mat)
+                            item["replacedSlots"] += 1
+            item["saved"] = bool(unreal.EditorLoadingAndSavingUtils.save_map(world, src))
+            if not item["saved"]:
+                REPORT["errors"].append("save_map returned false for roof fix " + src)
+        except Exception:
+            REPORT["errors"].append("roof fix %s: %s" % (src, traceback.format_exc()))
+        REPORT["roofBlack"]["maps"].append(item)
+        log("roof fix %s components=%d slots=%d meshes=%s saved=%s" % (
+            src, item["replacedComponents"], item["replacedSlots"], item["brokenMeshNames"], item["saved"]))
+
 
 def setup_mesh_actor(actor, mesh, loc, scale, tags=None, collision="BlockAll"):
     comp = actor.get_component_by_class(unreal.StaticMeshComponent)
@@ -214,10 +331,16 @@ def fix_dev_lookdev_floor():
 
 try:
     import_audio()
+    import_portraits()
+    build_enemy_materials()
+    fix_area01_broken_materials()
     build_map("/Game/Areas/Area01/Maps/Area01_Realistic", "/Game/Maps/L_M5_Mission", "REALISTIC")
     build_map("/Game/Areas/Area01/Maps/Area01_Original", "/Game/Maps/L_M5_Mission_Original", "ORIGINAL")
     fix_dev_lookdev_floor()
-    REPORT["ok"] = len(REPORT["errors"]) == 0 and all(m["saved"] for m in REPORT["maps"]) and all(a["imported"] for a in REPORT["audio"])
+    REPORT["ok"] = (len(REPORT["errors"]) == 0 and all(m["saved"] for m in REPORT["maps"])
+                    and all(a["imported"] for a in REPORT["audio"])
+                    and all(p["imported"] for p in REPORT["portraits"])
+                    and all(e.get("saved") for e in REPORT["enemyMaterials"]))
 except Exception:
     REPORT["errors"].append(traceback.format_exc())
 finally:

@@ -7,6 +7,8 @@ param(
     [string]$LabelPrefix = 'realtime',
     [string]$EvidenceSubdir = 'realtime',
     [int]$TimeoutSec = 780,
+    [double]$MinLogicalSeconds = 600,
+    [string]$Demo = '',
     [switch]$UseCookedContent
 )
 $ErrorActionPreference = 'Stop'
@@ -26,7 +28,8 @@ for ($i = 1; $i -le $RunCount; $i++) {
     if (Test-Path $report) { Remove-Item -LiteralPath $report -Force }
     $env:CBJQ_M5_LABEL = $label
     $cookedFlag = if ($UseCookedContent) { ' -UseCookedContent' } else { '' }
-    $args = "`"$uproj`" `"$Map`" -game -CBJQAuto -CBJQTimeScale=$TimeScale -CBJQReport=`"$report`" -CBJQLighting=$Lighting -windowed -ResX=$rx -ResY=$ry -unattended -nop4 -nosplash -DDC=NoZenLocalFallback$cookedFlag -abslog=`"$log`""
+    $demoFlag = if ($Demo) { " -CBJQDemo=$Demo" } else { '' }
+    $args = "`"$uproj`" `"$Map`" -game -CBJQAuto -CBJQTimeScale=$TimeScale -CBJQReport=`"$report`" -CBJQLighting=$Lighting$demoFlag -windowed -ResX=$rx -ResY=$ry -unattended -nop4 -nosplash -DDC=NoZenLocalFallback$cookedFlag -abslog=`"$log`""
     $started = Get-Date
     $p = Start-Process -FilePath $editor -ArgumentList $args -PassThru
     if (-not $p.WaitForExit($TimeoutSec * 1000)) {
@@ -47,7 +50,7 @@ for ($i = 1; $i -le $RunCount; $i++) {
     $checks = [ordered]@{
         reportExists = [bool]$obj
         cleared = [bool]($obj -and $obj.cleared)
-        logical10Min = [bool]($obj -and $obj.logicalSeconds -ge 600)
+        logicalDuration = [bool]($obj -and $obj.logicalSeconds -ge $MinLogicalSeconds)
         bossSpawnedAndDead = [bool]($obj -and $obj.bossSpawned -and $obj.bossDead)
         waves = [bool]($obj -and $obj.waves -gt 0)
         kills = [bool]($obj -and $obj.kills -gt 0)
@@ -56,6 +59,8 @@ for ($i = 1; $i -le $RunCount; $i++) {
         hudPainted = [bool]($obj -and $obj.hudPaintCount -gt 0)
         audioLoadedAndPlayed = [bool]($obj -and $obj.audioCuesLoaded -ge 4 -and $obj.audioEvents -gt 0)
         materialAudit = [bool]($obj -and $obj.materialSlotsChecked -gt 0 -and $obj.materialFallbackCount -eq 0)
+        materialPreset = [bool]($obj -and $obj.materialPresetFailedLoads -eq 0 -and (-not ($Lighting -ne 0 -and $Map -eq '/Game/Maps/L_M5_Mission') -or $obj.materialPresetSlotsSwapped -gt 0))
+        demoConfig = (-not $Demo) -or [bool]($obj -and $obj.demoMode -and $obj.demoId -eq $Demo -and $obj.demoConfigLoaded)
         noLogFailures = ($logFailures.Count -eq 0)
     }
     $ok = $true
@@ -69,6 +74,7 @@ for ($i = 1; $i -le $RunCount; $i++) {
 $allOk = ($runs.Count -eq $RunCount) -and (@($runs | Where-Object { -not $_.ok }).Count -eq 0)
 $summary = [ordered]@{
     map = $Map; lighting = $Lighting; timeScale = $TimeScale; res = $Res; runCount = $RunCount; ok = $allOk
+    minLogicalSeconds = $MinLogicalSeconds; demo = $Demo
     useCookedContent = [bool]$UseCookedContent
     runs = @($runs)
     finishedAt = (Get-Date).ToString('s')

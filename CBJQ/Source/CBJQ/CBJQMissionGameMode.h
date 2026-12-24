@@ -8,6 +8,7 @@
 
 class UCBJQHUDWidget;
 class USoundBase;
+class ACameraActor;
 
 UCLASS()
 class CBJQ_API ACBJQMissionGameMode : public AGameModeBase
@@ -37,9 +38,14 @@ public:
 	UPROPERTY(BlueprintReadOnly, Category="CBJQ|Mission") bool bAutoPlay = false;
 	UPROPERTY(BlueprintReadOnly, Category="CBJQ|Mission") int32 LightingPreset = 0;
 	UPROPERTY(BlueprintReadOnly, Category="CBJQ|Mission") FString RunLabel;
+	UPROPERTY(BlueprintReadOnly, Category="CBJQ|Mission") bool bDemoMode = false;
+	UPROPERTY(BlueprintReadOnly, Category="CBJQ|Mission") FString DemoId;
+	UPROPERTY(BlueprintReadOnly, Category="CBJQ|Mission") bool bDemoConfigLoaded = false;
 	UPROPERTY(BlueprintReadOnly, Category="CBJQ|Mission") int32 MaterialSlotsChecked = 0;
 	UPROPERTY(BlueprintReadOnly, Category="CBJQ|Mission") int32 MaterialFallbackCount = 0;
 	UPROPERTY(BlueprintReadOnly, Category="CBJQ|Mission") int32 MaterialCheckedActors = 0;
+	UPROPERTY(BlueprintReadOnly, Category="CBJQ|Mission") int32 MaterialPresetSlotsSwapped = 0;
+	UPROPERTY(BlueprintReadOnly, Category="CBJQ|Mission") int32 MaterialPresetFailedLoads = 0;
 
 	UFUNCTION(BlueprintCallable, Category="CBJQ|Mission") int32 GetAliveEnemyCount() const;
 	UFUNCTION(BlueprintCallable, Category="CBJQ|Mission") void NotifyEnemyDamaged(ACBJQEnemy* Enemy, float RawDamage, float HealthLoss);
@@ -47,6 +53,8 @@ public:
 	UFUNCTION(BlueprintCallable, Category="CBJQ|Mission") void ApplyPlayerDamage(float Amount, FVector SourceLocation, ECBJQEnemyType SourceType);
 	UFUNCTION(BlueprintCallable, Category="CBJQ|Mission") ACBJQEnemy* SpawnEnemy(ECBJQEnemyType Type, FVector Location, bool bBoss);
 	UFUNCTION(BlueprintCallable, Category="CBJQ|Mission") void ApplyLightingPreset(int32 Preset);
+	UFUNCTION(BlueprintCallable, Category="CBJQ|Mission") int32 ApplyMaterialPreset(int32 Preset);
+	UFUNCTION(BlueprintCallable, Category="CBJQ|Mission") int32 ApplyStylePreset(int32 Preset);
 	UFUNCTION(BlueprintCallable, Category="CBJQ|Mission") FString GetLightingPresetLabel() const;
 	UFUNCTION(BlueprintCallable, Category="CBJQ|Mission") FString DebugGetMissionState() const;
 
@@ -67,9 +75,17 @@ protected:
 	double LastFlankTime = -1.0;
 	int32 FlankIndex = 0;
 	FString ReportPath;
+	FString PresetShotPath;
+	FString HudShotPath;
+	bool bPresetShotMode = false;
+	bool bPresetShotCaptured = false;
+	bool bHudShotCaptured = false;
+	UPROPERTY() TObjectPtr<ACameraActor> PresetCamera;
 	UPROPERTY() TMap<FString, TObjectPtr<USoundBase>> Sounds;
 
 	void AutoPlayTick(float DeltaSeconds);
+	void SetupPresetCamera();
+	bool LoadDemoSliceConfig(const FString& InDemoId);
 	void SpawnMissionWave();
 	void PlayCue(const FString& Name, bool bCount = true);
 	void WriteReportAndQuit(float Delay);

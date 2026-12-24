@@ -3,8 +3,11 @@
 #include "CBJQTeamSubsystem.h"
 #include "CBJQOperativeCharacter.h"
 #include "Styling/CoreStyle.h"
+#include "Styling/SlateBrush.h"
+#include "Brushes/SlateImageBrush.h"
 #include "Rendering/DrawElements.h"
 #include "Engine/World.h"
+#include "Engine/Texture2D.h"
 #include "GameFramework/PlayerController.h"
 
 static void CBJQDrawBox(FSlateWindowElementList& Out, int32 Layer, const FGeometry& Geo, FVector2D Pos, FVector2D Size, const FLinearColor& Color)
@@ -17,6 +20,30 @@ static void CBJQDrawText(FSlateWindowElementList& Out, int32 Layer, const FGeome
 	FSlateDrawElement::MakeText(Out, Layer, Geo.ToPaintGeometry(FVector2D(1200.f, 40.f), FSlateLayoutTransform(Pos)), FText::FromString(Text), FCoreStyle::GetDefaultFontStyle("Bold", Size), ESlateDrawEffect::None, Color);
 }
 
+static void CBJQDrawFrame(FSlateWindowElementList& Out, int32 Layer, const FGeometry& Geo, FVector2D Pos, FVector2D Size,
+	const FLinearColor& Fill, const FLinearColor& Border, float BorderWidth = 2.f)
+{
+	if (Fill.A > 0.001f)
+	{
+		CBJQDrawBox(Out, Layer, Geo, Pos + FVector2D(BorderWidth, BorderWidth), Size - FVector2D(BorderWidth * 2.f, BorderWidth * 2.f), Fill);
+	}
+	if (Border.A > 0.001f && BorderWidth > 0.f)
+	{
+		CBJQDrawBox(Out, Layer + 1, Geo, Pos, FVector2D(Size.X, BorderWidth), Border);
+		CBJQDrawBox(Out, Layer + 1, Geo, FVector2D(Pos.X, Pos.Y + Size.Y - BorderWidth), FVector2D(Size.X, BorderWidth), Border);
+		CBJQDrawBox(Out, Layer + 1, Geo, Pos, FVector2D(BorderWidth, Size.Y), Border);
+		CBJQDrawBox(Out, Layer + 1, Geo, FVector2D(Pos.X + Size.X - BorderWidth, Pos.Y), FVector2D(BorderWidth, Size.Y), Border);
+	}
+}
+
+static void CBJQDrawImage(FSlateWindowElementList& Out, int32 Layer, const FGeometry& Geo, FVector2D Pos, FVector2D Size,
+	UTexture2D* Texture, const FLinearColor& Tint)
+{
+	if (!Texture) return;
+	FSlateImageBrush Brush(Texture, FVector2f(static_cast<float>(Size.X), static_cast<float>(Size.Y)), FSlateColor(Tint));
+	FSlateDrawElement::MakeBox(Out, Layer, Geo.ToPaintGeometry(Size, FSlateLayoutTransform(Pos)), &Brush, ESlateDrawEffect::None, Tint);
+}
+
 int32 UCBJQHUDWidget::NativePaint(const FPaintArgs& Args, const FGeometry& AllottedGeometry, const FSlateRect& MyCullingRect,
 	FSlateWindowElementList& OutDrawElements, int32 LayerId, const FWidgetStyle& InWidgetStyle, bool bParentEnabled) const
 {
@@ -25,17 +52,28 @@ int32 UCBJQHUDWidget::NativePaint(const FPaintArgs& Args, const FGeometry& Allot
 	const ACBJQMissionGameMode* GM = W ? Cast<ACBJQMissionGameMode>(W->GetAuthGameMode()) : nullptr;
 	const UCBJQTeamSubsystem* Team = W ? W->GetSubsystem<UCBJQTeamSubsystem>() : nullptr;
 	if (!GM || !Team || !GM->bHudVisible) return LayerId + 1;
+
+	UCBJQHUDWidget* Self = const_cast<UCBJQHUDWidget*>(this);
+	if (!Self->Portrait0)
+	{
+		Self->Portrait0 = LoadObject<UTexture2D>(nullptr, TEXT("/Game/CBJQ/UI/T_Portrait_Girl001.T_Portrait_Girl001"));
+		Self->Portrait1 = LoadObject<UTexture2D>(nullptr, TEXT("/Game/CBJQ/UI/T_Portrait_Girl002.T_Portrait_Girl002"));
+		Self->Portrait2 = LoadObject<UTexture2D>(nullptr, TEXT("/Game/CBJQ/UI/T_Portrait_Girl007.T_Portrait_Girl007"));
+	}
+
 	const FVector2D S = AllottedGeometry.GetLocalSize();
 	int32 L = LayerId + 1;
+	const double Now = W ? W->GetTimeSeconds() : 0.0;
 
 	// Top center: mission clock, phase, enemy count.
 	const int32 Mins = FMath::FloorToInt(GM->Mission.Elapsed / 60.f);
 	const int32 Secs = FMath::FloorToInt(FMath::Fmod(GM->Mission.Elapsed, 60.f));
 	const FString PhaseStr = GM->Mission.IsCleared() ? TEXT("CLEARED") : GM->Mission.IsFailed() ? TEXT("FAILED") : GM->Mission.bBossSpawned ? TEXT("BOSS") : TEXT("ACTIVE");
 	const FString Top = FString::Printf(TEXT("M5 AREA01 // %02d:%02d // %s // ENEMIES %d // KILLS %d"), Mins, Secs, *PhaseStr, GM->GetAliveEnemyCount(), GM->Kills);
-	CBJQDrawBox(OutDrawElements, L, AllottedGeometry, FVector2D(S.X * 0.5f - 330.f, 16.f), FVector2D(660.f, 38.f), FLinearColor(0.02f, 0.03f, 0.05f, 0.72f));
-	CBJQDrawText(OutDrawElements, L + 1, AllottedGeometry, FVector2D(S.X * 0.5f - 312.f, 23.f), Top, 16, FLinearColor(0.92f, 0.96f, 1.f, 1.f));
-	L += 2;
+	CBJQDrawFrame(OutDrawElements, L, AllottedGeometry, FVector2D(S.X * 0.5f - 330.f, 16.f), FVector2D(660.f, 38.f),
+		FLinearColor(0.02f, 0.03f, 0.05f, 0.72f), FLinearColor(0.22f, 0.42f, 0.58f, 0.9f), 1.5f);
+	CBJQDrawText(OutDrawElements, L + 2, AllottedGeometry, FVector2D(S.X * 0.5f - 312.f, 23.f), Top, 16, FLinearColor(0.92f, 0.96f, 1.f, 1.f));
+	L += 3;
 
 	// Center crosshair + hit feedback.
 	const FVector2D C(S.X * 0.5f, S.Y * 0.5f);
@@ -43,26 +81,63 @@ int32 UCBJQHUDWidget::NativePaint(const FPaintArgs& Args, const FGeometry& Allot
 	CBJQDrawBox(OutDrawElements, L, AllottedGeometry, FVector2D(C.X - 1.f, C.Y - 12.f), FVector2D(2.f, 24.f), FLinearColor(1, 1, 1, 0.9f));
 	if (W && W->GetTimeSeconds() - GM->LastHitFeedbackTime < 0.35)
 	{
-		CBJQDrawBox(OutDrawElements, L + 1, AllottedGeometry, FVector2D(C.X - 16.f, C.Y - 16.f), FVector2D(8.f, 2.f), FLinearColor(1.f, 0.2f, 0.15f, 1.f));
-		CBJQDrawBox(OutDrawElements, L + 1, AllottedGeometry, FVector2D(C.X + 8.f, C.Y - 16.f), FVector2D(8.f, 2.f), FLinearColor(1.f, 0.2f, 0.15f, 1.f));
+		const FLinearColor Hit(1.f, 0.2f, 0.15f, 1.f);
+		CBJQDrawBox(OutDrawElements, L + 1, AllottedGeometry, FVector2D(C.X - 16.f, C.Y - 16.f), FVector2D(8.f, 2.f), Hit);
+		CBJQDrawBox(OutDrawElements, L + 1, AllottedGeometry, FVector2D(C.X + 8.f, C.Y - 16.f), FVector2D(8.f, 2.f), Hit);
+		CBJQDrawBox(OutDrawElements, L + 1, AllottedGeometry, FVector2D(C.X - 16.f, C.Y + 14.f), FVector2D(8.f, 2.f), Hit);
+		CBJQDrawBox(OutDrawElements, L + 1, AllottedGeometry, FVector2D(C.X + 8.f, C.Y + 14.f), FVector2D(8.f, 2.f), Hit);
 	}
 	L += 2;
 
-	// Left bottom: three squad cards.
+	// Left bottom: three squad cards with portraits, HP bar, E charge pips and Q cooldown.
 	for (int32 i = 0; i < Team->TeamState.Slots.Num() && i < 3; ++i)
 	{
 		const FCBJQOperativePersistentState& SlotState = Team->TeamState.Slots[i];
 		const bool bActive = i == Team->TeamState.ActiveSlot;
-		const FVector2D P(22.f, S.Y - 178.f + i * 54.f);
-		CBJQDrawBox(OutDrawElements, L, AllottedGeometry, P, FVector2D(360.f, 48.f), bActive ? FLinearColor(0.08f, 0.20f, 0.32f, 0.82f) : FLinearColor(0.02f, 0.03f, 0.05f, 0.72f));
+		const FVector2D P(22.f, S.Y - 236.f + i * 70.f);
+		const FLinearColor Fill = bActive ? FLinearColor(0.06f, 0.16f, 0.26f, 0.90f) : FLinearColor(0.02f, 0.03f, 0.05f, 0.76f);
+		const FLinearColor Border = bActive ? FLinearColor(0.35f, 0.82f, 1.0f, 1.f) : FLinearColor(0.22f, 0.28f, 0.36f, 0.9f);
+		CBJQDrawFrame(OutDrawElements, L, AllottedGeometry, P, FVector2D(404.f, 62.f), Fill, Border, 2.f);
+		if (bActive)
+		{
+			CBJQDrawBox(OutDrawElements, L + 2, AllottedGeometry, P + FVector2D(4.f, 8.f), FVector2D(4.f, 46.f), FLinearColor(1.f, 0.72f, 0.18f, 1.f));
+		}
+		UTexture2D* Portrait = i == 1 ? Self->Portrait1 : i == 2 ? Self->Portrait2 : Self->Portrait0;
+		CBJQDrawBox(OutDrawElements, L + 2, AllottedGeometry, P + FVector2D(12.f, 7.f), FVector2D(48.f, 48.f), FLinearColor(0.01f, 0.02f, 0.03f, 1.f));
+		CBJQDrawImage(OutDrawElements, L + 3, AllottedGeometry, P + FVector2D(12.f, 7.f), FVector2D(48.f, 48.f), Portrait,
+			bActive ? FLinearColor::White : FLinearColor(0.72f, 0.76f, 0.82f, 1.f));
+		CBJQDrawFrame(OutDrawElements, L + 4, AllottedGeometry, P + FVector2D(12.f, 7.f), FVector2D(48.f, 48.f),
+			FLinearColor(0.f, 0.f, 0.f, 0.f), bActive ? FLinearColor(0.9f, 0.75f, 0.35f, 1.f) : FLinearColor(0.28f, 0.34f, 0.42f, 1.f), 1.5f);
+
 		const float HpFrac = SlotState.MaxHP > 0.f ? FMath::Clamp(SlotState.HP / SlotState.MaxHP, 0.f, 1.f) : 0.f;
-		CBJQDrawBox(OutDrawElements, L + 1, AllottedGeometry, P + FVector2D(8.f, 32.f), FVector2D(180.f * HpFrac, 8.f), FLinearColor(0.2f, 0.85f, 0.45f, 1.f));
-		const int32 Charges = SlotState.NormalRuntime.Charges;
-		const FString Line = FString::Printf(TEXT("%d %s  HP %3.0f/%3.0f  NE %3.0f  E[%d]  Q %.1fs"), i + 1, *SlotState.CharacterId, SlotState.HP, SlotState.MaxHP, SlotState.NormalEnergy, Charges,
-			FMath::Max(0.0, SlotState.BurstRuntime.ReadyWorldTime - GM->GetWorld()->GetTimeSeconds()));
-		CBJQDrawText(OutDrawElements, L + 2, AllottedGeometry, P + FVector2D(10.f, 6.f), Line, 12, bActive ? FLinearColor::White : FLinearColor(0.78f, 0.82f, 0.88f, 1.f));
+		const FString Line = FString::Printf(TEXT("%d  %s   HP %.0f/%.0f   NE %.0f"), i + 1, *SlotState.CharacterId, SlotState.HP, SlotState.MaxHP, SlotState.NormalEnergy);
+		CBJQDrawText(OutDrawElements, L + 2, AllottedGeometry, P + FVector2D(68.f, 3.f), Line, 12,
+			bActive ? FLinearColor::White : FLinearColor(0.80f, 0.84f, 0.90f, 1.f));
+
+		// HP bar.
+		CBJQDrawBox(OutDrawElements, L + 2, AllottedGeometry, P + FVector2D(68.f, 46.f), FVector2D(210.f, 7.f), FLinearColor(0.10f, 0.12f, 0.15f, 1.f));
+		CBJQDrawBox(OutDrawElements, L + 3, AllottedGeometry, P + FVector2D(68.f, 46.f), FVector2D(210.f * HpFrac, 7.f), FLinearColor(0.20f, 0.85f, 0.45f, 1.f));
+
+		// E charge pips (up to 3).
+		CBJQDrawText(OutDrawElements, L + 2, AllottedGeometry, P + FVector2D(68.f, 22.f), TEXT("E"), 11, FLinearColor(0.55f, 0.9f, 1.f, 1.f));
+		const int32 Charges = FMath::Clamp(SlotState.NormalRuntime.Charges, 0, 3);
+		for (int32 j = 0; j < 3; ++j)
+		{
+			const FVector2D PipPos = P + FVector2D(84.f + j * 18.f, 25.f);
+			CBJQDrawBox(OutDrawElements, L + 2, AllottedGeometry, PipPos, FVector2D(13.f, 9.f), FLinearColor(0.09f, 0.12f, 0.16f, 1.f));
+			if (j < Charges) CBJQDrawBox(OutDrawElements, L + 3, AllottedGeometry, PipPos + FVector2D(1.5f, 1.5f), FVector2D(10.f, 6.f), FLinearColor(0.35f, 0.82f, 1.f, 1.f));
+		}
+
+		// Q cooldown / ready.
+		const double QLeft = FMath::Max(0.0, SlotState.BurstRuntime.ReadyWorldTime - Now);
+		const FString QStr = SlotState.BurstRuntime.bMarkedRunning ? TEXT("RUN") : QLeft > 0.05 ? FString::Printf(TEXT("%.1fs"), QLeft) : TEXT("RDY");
+		CBJQDrawText(OutDrawElements, L + 2, AllottedGeometry, P + FVector2D(150.f, 22.f), FString::Printf(TEXT("Q %s"), *QStr), 11,
+			QLeft > 0.05 ? FLinearColor(0.62f, 0.66f, 0.72f, 1.f) : FLinearColor(1.f, 0.80f, 0.30f, 1.f));
+
+		// Bottom-right key hint.
+		CBJQDrawText(OutDrawElements, L + 2, AllottedGeometry, P + FVector2D(330.f, 22.f), FString::Printf(TEXT("HP %.0f%%"), HpFrac * 100.f), 10, FLinearColor(0.62f, 0.72f, 0.80f, 1.f));
 	}
-	L += 3;
+	L += 5;
 
 	// Right bottom: ammo, shared burst energy, mission info.
 	const ACBJQOperativeCharacter* Ch = Team->SlotActors.IsValidIndex(Team->TeamState.ActiveSlot) ? Team->SlotActors[Team->TeamState.ActiveSlot].Get() : nullptr;
@@ -70,12 +145,15 @@ int32 UCBJQHUDWidget::NativePaint(const FPaintArgs& Args, const FGeometry& Allot
 	const int32 Mag = Ch ? Ch->WeaponSpec.MagazineSize : 0;
 	const FVector2D P(S.X - 330.f, S.Y - 126.f);
 	const float BurstFrac = Team->TeamState.SharedCharacterEnergyMax > 0.f ? Team->TeamState.SharedCharacterEnergy / Team->TeamState.SharedCharacterEnergyMax : 0.f;
-	CBJQDrawBox(OutDrawElements, L, AllottedGeometry, P, FVector2D(308.f, 104.f), FLinearColor(0.02f, 0.03f, 0.05f, 0.74f));
-	CBJQDrawBox(OutDrawElements, L + 1, AllottedGeometry, P + FVector2D(12.f, 76.f), FVector2D(280.f * BurstFrac, 10.f), FLinearColor(0.95f, 0.65f, 0.15f, 1.f));
-	const FString Res = FString::Printf(TEXT("AMMO %d / %d    TEAM BURST %.0f/%.0f"), Ammo, Mag, Team->TeamState.SharedCharacterEnergy, Team->TeamState.SharedCharacterEnergyMax);
-	const FString Res2 = FString::Printf(TEXT("HOSTILES %d  BOSS %s  BOSS HP %.0f  DMG TAKEN %.0f"), GM->GetAliveEnemyCount(), GM->BossEnemy ? (GM->BossEnemy->bDead ? TEXT("DEAD") : TEXT("ALIVE")) : TEXT("----"), GM->BossEnemy && !GM->BossEnemy->bDead ? GM->BossEnemy->Health + GM->BossEnemy->Shield : 0.f, GM->DamageTaken);
-	CBJQDrawText(OutDrawElements, L + 2, AllottedGeometry, P + FVector2D(12.f, 8.f), Res, 14, FLinearColor(1.f, 0.9f, 0.55f, 1.f));
-	CBJQDrawText(OutDrawElements, L + 2, AllottedGeometry, P + FVector2D(12.f, 34.f), Res2, 11, FLinearColor(0.86f, 0.9f, 0.95f, 1.f));
-	CBJQDrawText(OutDrawElements, L + 2, AllottedGeometry, P + FVector2D(12.f, 54.f), GM->GetLightingPresetLabel(), 11, FLinearColor(0.7f, 0.86f, 1.f, 1.f));
-	return L + 3;
+	CBJQDrawFrame(OutDrawElements, L, AllottedGeometry, P, FVector2D(308.f, 104.f), FLinearColor(0.02f, 0.03f, 0.05f, 0.76f), FLinearColor(0.30f, 0.30f, 0.20f, 0.9f), 1.5f);
+	CBJQDrawBox(OutDrawElements, L + 2, AllottedGeometry, P + FVector2D(12.f, 86.f), FVector2D(280.f, 8.f), FLinearColor(0.10f, 0.10f, 0.08f, 1.f));
+	CBJQDrawBox(OutDrawElements, L + 3, AllottedGeometry, P + FVector2D(12.f, 86.f), FVector2D(280.f * FMath::Clamp(BurstFrac, 0.f, 1.f), 8.f), FLinearColor(0.95f, 0.65f, 0.15f, 1.f));
+	const FString Res = FString::Printf(TEXT("AMMO %d / %d    BURST %.0f/%.0f"), Ammo, Mag, Team->TeamState.SharedCharacterEnergy, Team->TeamState.SharedCharacterEnergyMax);
+	const FString Res2 = FString::Printf(TEXT("HOSTILES %d   BOSS %s"), GM->GetAliveEnemyCount(), GM->BossEnemy ? (GM->BossEnemy->bDead ? TEXT("DEAD") : TEXT("ALIVE")) : TEXT("----"));
+	const FString Res3 = FString::Printf(TEXT("DMG %.0f   PRESET %s"), GM->DamageTaken, GM->LightingPreset == 0 ? TEXT("REALISTIC") : TEXT("ORIGINAL"));
+	CBJQDrawText(OutDrawElements, L + 2, AllottedGeometry, P + FVector2D(12.f, 6.f), Res, 14, FLinearColor(1.f, 0.9f, 0.55f, 1.f));
+	CBJQDrawText(OutDrawElements, L + 2, AllottedGeometry, P + FVector2D(12.f, 32.f), Res2, 11, FLinearColor(0.86f, 0.9f, 0.95f, 1.f));
+	CBJQDrawText(OutDrawElements, L + 2, AllottedGeometry, P + FVector2D(12.f, 50.f), Res3, 11, FLinearColor(0.7f, 0.86f, 1.f, 1.f));
+	CBJQDrawText(OutDrawElements, L + 2, AllottedGeometry, P + FVector2D(12.f, 68.f), TEXT("E/Q charges on squad cards"), 9, FLinearColor(0.55f, 0.60f, 0.68f, 1.f));
+	return L + 4;
 }
