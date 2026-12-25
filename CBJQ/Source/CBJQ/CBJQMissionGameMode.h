@@ -40,6 +40,7 @@ public:
 	UPROPERTY(BlueprintReadOnly, Category="CBJQ|Mission") FString RunLabel;
 	UPROPERTY(BlueprintReadOnly, Category="CBJQ|Mission") bool bDemoMode = false;
 	UPROPERTY(BlueprintReadOnly, Category="CBJQ|Mission") FString DemoId;
+	UPROPERTY() TArray<FVector> DemoSpawnPoints;
 	UPROPERTY(BlueprintReadOnly, Category="CBJQ|Mission") bool bDemoConfigLoaded = false;
 	UPROPERTY(BlueprintReadOnly, Category="CBJQ|Mission") int32 MaterialSlotsChecked = 0;
 	UPROPERTY(BlueprintReadOnly, Category="CBJQ|Mission") int32 MaterialFallbackCount = 0;

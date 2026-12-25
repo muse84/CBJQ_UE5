@@ -71,7 +71,10 @@ void ACBJQMissionGameMode::BeginPlay()
 	}
 	ApplyStylePreset(LightingPreset);
 	if (bAutoPlay && TimeScale > 0.f) UGameplayStatics::SetGlobalTimeDilation(W, TimeScale);
-	for (const TCHAR* Name : { TEXT("SFX_Fire"), TEXT("SFX_Hit"), TEXT("SFX_Skill"), TEXT("SFX_Voice") })
+	for (const TCHAR* Name : { TEXT("SFX_Fire"), TEXT("SFX_Hit"), TEXT("SFX_Skill"), TEXT("SFX_Burst"), TEXT("SFX_Voice"),
+		TEXT("SFX_Skill_Slot0"), TEXT("SFX_Skill_Slot1"), TEXT("SFX_Skill_Slot2"),
+		TEXT("SFX_Burst_Slot0"), TEXT("SFX_Burst_Slot1"), TEXT("SFX_Burst_Slot2"),
+		TEXT("SFX_Voice_Slot0"), TEXT("SFX_Voice_Slot1"), TEXT("SFX_Voice_Slot2") })
 	{
 		const FString Path = FString::Printf(TEXT("/Game/CBJQ/Audio/%s.%s"), Name, Name);
 		if (USoundBase* S = LoadObject<USoundBase>(nullptr, *Path)) Sounds.Add(Name, S);
@@ -103,6 +106,19 @@ bool ACBJQMissionGameMode::LoadDemoSliceConfig(const FString& InDemoId)
 	const int32 MaxAlive = static_cast<int32>(Slice->GetNumberField(TEXT("maxAliveEnemies")));
 	// Mission.Start() already ran above with defaults; override runtime pacing here.
 	Mission.Configure(Duration, BossAt, Interval, MaxAlive);
+	DemoSpawnPoints.Reset();
+	const TArray<TSharedPtr<FJsonValue>>* Points = nullptr;
+	if (Root->TryGetArrayField(TEXT("spawnPoints"), Points) && Points)
+	{
+		for (const TSharedPtr<FJsonValue>& V : *Points)
+		{
+			const TArray<TSharedPtr<FJsonValue>>* XYZ = nullptr;
+			if (V.IsValid() && V->TryGetArray(XYZ) && XYZ && XYZ->Num() >= 3)
+			{
+				DemoSpawnPoints.Add(FVector((*XYZ)[0]->AsNumber(), (*XYZ)[1]->AsNumber(), (*XYZ)[2]->AsNumber()));
+			}
+		}
+	}
 	bDemoConfigLoaded = true;
 	UE_LOG(LogTemp, Display, TEXT("CBJQ_M6_DEMO_CONFIG id=%s path=%s duration=%.0f bossAt=%.0f interval=%.1f maxAlive=%d"), *InDemoId, *Path, Duration, BossAt, Interval, MaxAlive);
 	return true;
@@ -186,7 +202,16 @@ void ACBJQMissionGameMode::SpawnMissionWave()
 	}
 	const float Angle = FMath::DegreesToRadians(static_cast<float>((W * 73) % 360));
 	const float Radius = 850.f + (W % 3) * 220.f;
-	const FVector Loc = ArenaOrigin + FVector(FMath::Cos(Angle) * Radius, FMath::Sin(Angle) * Radius, -4.f);
+	FVector Loc;
+	if (bDemoMode && DemoSpawnPoints.Num() > 0)
+	{
+		Loc = DemoSpawnPoints[WaveSpawns % DemoSpawnPoints.Num()];
+		Loc.Z += 10.f;
+	}
+	else
+	{
+		Loc = ArenaOrigin + FVector(FMath::Cos(Angle) * Radius, FMath::Sin(Angle) * Radius, -4.f);
+	}
 	SpawnEnemy(Type, Loc, false);
 	++WaveSpawns;
 	UE_LOG(LogTemp, Verbose, TEXT("CBJQ_M5_WAVE %d type=%d t=%.2f"), W, static_cast<int32>(Type), Mission.Elapsed);
@@ -194,9 +219,23 @@ void ACBJQMissionGameMode::SpawnMissionWave()
 
 void ACBJQMissionGameMode::PlayCue(const FString& Name, bool bCount)
 {
-	if (TObjectPtr<USoundBase>* S = Sounds.Find(Name))
+	if (!GetWorld()) return;
+	FString Resolved = Name;
+	if (Name == TEXT("SFX_Skill") || Name == TEXT("SFX_Burst") || Name == TEXT("SFX_Voice"))
 	{
-		if (*S && GetWorld())
+		if (UCBJQTeamSubsystem* Team = GetWorld()->GetSubsystem<UCBJQTeamSubsystem>())
+		{
+			const int32 Slot = Team->GetActiveSlot();
+			if (Slot >= 0 && Slot <= 2)
+			{
+				const FString SlotName = FString::Printf(TEXT("%s_Slot%d"), *Name, Slot);
+				if (Sounds.Contains(SlotName)) Resolved = SlotName;
+			}
+		}
+	}
+	if (TObjectPtr<USoundBase>* S = Sounds.Find(Resolved))
+	{
+		if (*S)
 		{
 			UGameplayStatics::PlaySound2D(GetWorld(), *S, 0.5f);
 			if (bCount) ++AudioEvents;
@@ -446,7 +485,7 @@ void ACBJQMissionGameMode::AutoPlayTick(float DeltaSeconds)
 	{
 		LastAutoBurstTime = Now;
 		const FString R = Team->DebugCastSkill(AutoSlot, TEXT("Burst"), 1);
-		if (R.StartsWith(TEXT("Success=1"))) { ++SkillCasts; PlayCue(TEXT("SFX_Skill")); }
+		if (R.StartsWith(TEXT("Success=1"))) { ++SkillCasts; PlayCue(TEXT("SFX_Burst")); }
 	}
 	const int32 PrevAmmo = Ch->AmmoInMagazine;
 	if (Nearest) Ch->FireAtTargetForTest(Nearest->GetActorLocation() + FVector(0.f, 0.f, 10.f));

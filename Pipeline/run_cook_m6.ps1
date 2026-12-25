@@ -1,7 +1,7 @@
 param(
     [int]$TimeoutSec = 1800,
     [string]$TargetPlatform = 'Windows',
-    [string[]]$Maps = @('/Game/Maps/L_M5_Mission', '/Game/Maps/L_M5_Mission_Original', '/Game/Maps/L_Dev_Lookdev')
+    [string[]]$Maps = @('/Game/Maps/L_M5_Mission', '/Game/Maps/L_M5_Mission_Original', '/Game/Maps/L_Dev_Lookdev', '/Game/Maps/L_M5_DemoLevel_1021')
 )
 $ErrorActionPreference = 'Stop'
 $root = 'G:\CBJQ_UE5'
@@ -48,7 +48,7 @@ if (Test-Path $cookedContent) {
 $uassetCount = @($allCooked | Where-Object { $_.Extension -in '.uasset', '.umap', '.uexp', '.ubulk' }).Count
 $cookedPackagesFromLog = 0
 if ($logText -match 'Packages Cooked: (\d+),') { $cookedPackagesFromLog = [int]$Matches[1] }
-$mapFiles = @('Maps\L_M5_Mission.umap', 'Maps\L_M5_Mission_Original.umap', 'Maps\L_Dev_Lookdev.umap')
+$mapFiles = @('Maps\L_M5_Mission.umap', 'Maps\L_M5_Mission_Original.umap', 'Maps\L_Dev_Lookdev.umap', 'Maps\L_M5_DemoLevel_1021.umap')
 $required = [ordered]@{}
 foreach ($rel in $mapFiles) {
     $required[$rel] = Test-Path (Join-Path $cookedContent $rel)

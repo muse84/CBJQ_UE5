@@ -11,6 +11,7 @@ MAPS = [
     "/Game/Maps/L_M5_Mission",
     "/Game/Maps/L_M5_Mission_Original",
     "/Game/Maps/L_Dev_Lookdev",
+    "/Game/Maps/L_M5_DemoLevel_1021",
 ]
 BAD_NAMES = ("DefaultMaterial", "WorldGridMaterial", "MI_Fallback")
 REPORT = {

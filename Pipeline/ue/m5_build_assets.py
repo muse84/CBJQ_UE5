@@ -10,7 +10,7 @@ ROOT = os.environ.get("CBJQ_WORK_ROOT", r"G:\CBJQ_UE5")
 EVID = os.path.dirname(os.environ.get("CBJQ_PY_REPORT", os.path.join(ROOT, "Evidence", "m5", "map_build.json")))
 os.makedirs(EVID, exist_ok=True)
 REPORT = {"ok": False, "errors": [], "warnings": [], "maps": [], "audio": [], "portraits": [],
-          "skillIcons": [], "enemyMaterials": [], "roofBlack": {"maps": []}}
+          "skillIcons": [], "enemyMaterials": [], "enemyModels": [], "roofBlack": {"maps": []}}
 
 def save_report():
     with open(os.path.join(EVID, "map_build.json"), "w", encoding="utf-8") as f:
@@ -21,27 +21,33 @@ def log(msg):
 
 def import_audio():
     tasks = []
-    audio_src = os.path.join(EVID, "audio_src")
-    if not os.path.isdir(audio_src):
-        audio_src = os.path.join(ROOT, "Evidence", "m5", "audio_src")
-    # Real girl001 voice from anka_pack for Fire/Skill/Voice; Hit stays synthesized (no decoded SFX bnk).
-    voice_dir = r"G:\cbjq_recon\anka_pack\voice\wav"
-    real_map = {
-        "SFX_Fire": "Play_Mo_girl001_fire01_072.wav",
-        "SFX_Skill": "Play_Vo_girl001a_skill1001_010.wav",
-        "SFX_Voice": "Play_Mo_girl001_sure01_066.wav",
-    }
+    audio_names = [
+        "SFX_Fire", "SFX_Hit", "SFX_Skill", "SFX_Burst", "SFX_Voice",
+        "SFX_Skill_Slot0", "SFX_Skill_Slot1", "SFX_Skill_Slot2",
+        "SFX_Burst_Slot0", "SFX_Burst_Slot1", "SFX_Burst_Slot2",
+        "SFX_Voice_Slot0", "SFX_Voice_Slot1", "SFX_Voice_Slot2",
+    ]
+    voice_src = os.path.join(ROOT, "Pipeline", "ue", "voice_src")
+    fallback_dirs = [voice_src, os.path.join(EVID, "audio_src"),
+                     os.path.join(ROOT, "Evidence", "m6", "audio_src"),
+                     os.path.join(ROOT, "Evidence", "m5", "audio_src")]
+    # SFX_Fire remains the real girl001 fire voice from the read-only anka pack.
+    anka_fire = r"G:\cbjq_recon\anka_pack\voice\wav\Play_Mo_girl001_fire01_072.wav"
     chosen = {}
-    for name in ["SFX_Fire", "SFX_Hit", "SFX_Skill", "SFX_Voice"]:
+    for name in audio_names:
         wav = None
-        if name in real_map:
-            cand = os.path.join(voice_dir, real_map[name])
-            if os.path.isfile(cand):
-                wav = cand
+        src_name = name
+        if name == "SFX_Fire" and os.path.isfile(anka_fire):
+            wav = anka_fire
         if wav is None:
-            cand = os.path.join(audio_src, name + ".wav")
-            if os.path.isfile(cand):
-                wav = cand
+            # Legacy aliases SFX_Skill/SFX_Voice/SFX_Burst share Slot0 source.
+            if name in ("SFX_Skill", "SFX_Burst", "SFX_Voice"):
+                src_name = name + "_Slot0"
+            for d in fallback_dirs:
+                cand = os.path.join(d, src_name + ".wav")
+                if os.path.isfile(cand):
+                    wav = cand
+                    break
         if wav is None:
             REPORT["warnings"].append("missing wav " + name)
             continue
@@ -56,7 +62,7 @@ def import_audio():
         tasks.append(t)
     if tasks:
         unreal.AssetToolsHelpers.get_asset_tools().import_asset_tasks(tasks)
-    for name in ["SFX_Fire", "SFX_Hit", "SFX_Skill", "SFX_Voice"]:
+    for name in audio_names:
         asset = unreal.load_asset("/Game/CBJQ/Audio/" + name)
         REPORT["audio"].append({"name": name, "imported": asset is not None,
                                 "class": asset.get_class().get_name() if asset else None,
@@ -115,27 +121,36 @@ def import_skill_icons():
                                      "class": asset.get_class().get_name() if asset else None})
 
 
-def import_mon005():
-    src = r"G:\cbjq_recon\work\asset_pilot_recon\enemy_mon005\Game\Characters\Monster\mon005\mon005_skm.gltf"
-    info = {"source": src, "exists": os.path.isfile(src), "assets": [], "error": None}
-    if not info["exists"]:
-        REPORT["warnings"].append("missing mon005 gltf " + src)
-        REPORT["mon005Import"] = info
-        return
-    try:
-        t = unreal.AssetImportTask()
-        t.filename = src
-        t.destination_path = "/Game/CBJQ/Enemies/mon005"
-        t.automated = True
-        t.replace_existing = True
-        t.save = True
-        unreal.AssetToolsHelpers.get_asset_tools().import_asset_tasks([t])
-        assets = unreal.EditorAssetLibrary.list_assets("/Game/CBJQ/Enemies/mon005", recursive=True, include_folder=False)
-        info["assets"] = [str(a) for a in assets][:40]
-    except Exception as e:
-        info["error"] = str(e)
-        REPORT["warnings"].append("mon005 import failed: %s" % e)
-    REPORT["mon005Import"] = info
+def import_enemy_models():
+    specs = [
+        ("mon005", r"G:\cbjq_recon\work\asset_pilot_recon\enemy_mon005\Game\Characters\Monster\mon005\mon005_skm.gltf", "/Game/CBJQ/Enemies/mon005"),
+        ("mon001", os.path.join(ROOT, "Evidence", "m6", "enemy_melee", "Game", "Characters", "Monster", "mon001", "mon001_body01_skm.gltf"), "/Game/CBJQ/Enemies/mon001"),
+        ("boss002", os.path.join(ROOT, "Evidence", "m6", "enemy_shield", "Game", "Characters", "Boss", "boss002", "boss002_body01_skm.gltf"), "/Game/CBJQ/Enemies/boss002"),
+    ]
+    for key, src, dest in specs:
+        info = {"key": key, "source": src, "exists": os.path.isfile(src), "destination": dest, "assets": [], "error": None}
+        if not info["exists"]:
+            REPORT["warnings"].append("missing enemy gltf " + src)
+            REPORT["enemyModels"].append(info)
+            if key == "mon005":
+                REPORT["mon005Import"] = info
+            continue
+        try:
+            t = unreal.AssetImportTask()
+            t.filename = src
+            t.destination_path = dest
+            t.automated = True
+            t.replace_existing = True
+            t.save = True
+            unreal.AssetToolsHelpers.get_asset_tools().import_asset_tasks([t])
+            assets = unreal.EditorAssetLibrary.list_assets(dest, recursive=True, include_folder=False)
+            info["assets"] = [str(a) for a in assets][:40]
+        except Exception as e:
+            info["error"] = str(e)
+            REPORT["warnings"].append("%s import failed: %s" % (key, e))
+        REPORT["enemyModels"].append(info)
+        if key == "mon005":
+            REPORT["mon005Import"] = info
 
 
 def build_enemy_materials():
@@ -404,7 +419,7 @@ try:
     import_portraits()
     import_skill_icons()
     build_enemy_materials()
-    import_mon005()
+    import_enemy_models()
     fix_area01_broken_materials()
     build_map("/Game/Areas/Area01/Maps/Area01_Realistic", "/Game/Maps/L_M5_Mission", "REALISTIC")
     build_map("/Game/Areas/Area01/Maps/Area01_Original", "/Game/Maps/L_M5_Mission_Original", "ORIGINAL")

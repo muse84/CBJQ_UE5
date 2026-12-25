@@ -124,20 +124,30 @@ void ACBJQEnemy::InitEnemy(ECBJQEnemyType InType, bool bInBoss)
 		InType == ECBJQEnemyType::Melee ? TEXT("Melee") : InType == ECBJQEnemyType::ShieldElite ? TEXT("ShieldElite") : TEXT("Ranged"),
 		bBoss ? TEXT("_Boss") : TEXT(""));
 
-	// Ranged prototype prefers the real mon005 skeleton exported from the read-only pack.
-	if (InType == ECBJQEnemyType::Ranged && MonsterMesh)
+	// Each archetype prefers a real skeleton exported from the read-only pack; primitives remain the fallback.
+	const bool bUseMon005 = InType == ECBJQEnemyType::Ranged;
+	const bool bUseMon001 = InType == ECBJQEnemyType::Melee;
+	const TCHAR* ModelPath = bUseMon001
+		? TEXT("/Game/CBJQ/Enemies/mon001/mon001_body01_skm/SkeletalMeshes/mon001_body01_skm.mon001_body01_skm")
+		: (InType == ECBJQEnemyType::ShieldElite
+			? TEXT("/Game/CBJQ/Enemies/boss002/boss002_body01_skm/SkeletalMeshes/boss002_body01_skm.boss002_body01_skm")
+			: TEXT("/Game/CBJQ/Enemies/mon005/mon005_skm/SkeletalMeshes/mon005_skm.mon005_skm"));
+	if (MonsterMesh)
 	{
-		if (USkeletalMesh* MonsterAsset = LoadObject<USkeletalMesh>(nullptr, TEXT("/Game/CBJQ/Enemies/mon005/mon005_skm/SkeletalMeshes/mon005_skm.mon005_skm")))
+		if (USkeletalMesh* MonsterAsset = LoadObject<USkeletalMesh>(nullptr, ModelPath))
 		{
 			MonsterMesh->SetSkeletalMeshAsset(MonsterAsset);
-			MonsterMesh->SetRelativeScale3D(FVector(bBoss ? 1.15f : 0.95f));
+			MonsterMesh->SetRelativeScale3D(FVector(bBoss ? 1.15f : (bUseMon001 ? 0.85f : 0.95f)));
 			MonsterMesh->SetRelativeLocation(FVector(0.f, 0.f, bBoss ? -100.f : -92.f));
 			MonsterMesh->SetVisibility(true);
 			for (UStaticMeshComponent* PartComp : { VisualComp.Get(), HeadComp.Get(), LegsComp.Get(), WeaponComp.Get(), ShieldComp.Get(), AccentComp.Get() })
 			{
 				if (PartComp) PartComp->SetVisibility(false);
 			}
-			VisualVariant = bBoss ? TEXT("Ranged_mon005_Boss") : TEXT("Ranged_mon005");
+			const TCHAR* ModelTag = bUseMon001 ? TEXT("mon001") : (InType == ECBJQEnemyType::ShieldElite ? TEXT("boss002") : TEXT("mon005"));
+			VisualVariant = FString::Printf(TEXT("%s%s_%s"),
+				InType == ECBJQEnemyType::Melee ? TEXT("Melee") : InType == ECBJQEnemyType::ShieldElite ? TEXT("ShieldElite") : TEXT("Ranged"),
+				bBoss ? TEXT("_Boss") : TEXT(""), ModelTag);
 		}
 	}
 	NextNavTime = 0.0;

@@ -32,7 +32,7 @@
       "Materials/Effect/MaterialControlVolume",
       "Materials/Effect/DefaultMaterialControlVolumeEffectMPC"
     ],
-    "importer_notes": "Original DemoLevel_1021 .umap and Demo_Girl1021 Blueprint exist only as cooked PAK packages. They are not imported into UE 5.9; this slice re-creates the trial-style flow on the Area01 mission slice with data extracted from the config index."
+    "importer_notes": "Original DemoLevel_1021 .umap and Demo_Girl1021 Blueprint exist only as cooked PAK packages; L_M5_DemoLevel_1021 re-creates the gameplay layout/flow from extracted actor transforms and config rows, not by opening the original Blueprint classes."
   },
   "slice": {
     "description": "Demo_Girl1021 trial slice on L_M5_Mission: 3-minute mission, elite pressure waves, boss at 120s, clear only after boss + all waves are dead.",
@@ -40,11 +40,83 @@
     "bossSpawnSeconds": 120,
     "waveIntervalSeconds": 5,
     "maxAliveEnemies": 4,
-    "enemyMix": ["Ranged", "Melee", "ShieldElite", "Ranged"],
+    "enemyMix": [
+      "Ranged",
+      "Melee",
+      "ShieldElite",
+      "Ranged"
+    ],
     "eliteEveryWaves": 3,
     "teamSlots": 3,
-    "map": "/Game/Maps/L_M5_Mission",
+    "map": "/Game/Maps/L_M5_DemoLevel_1021",
     "launch": "-CBJQAuto -CBJQTimeScale=10 -CBJQDemo=DemoLevel_1021 -CBJQLighting=0 -CBJQReport=<path>",
-    "placeholder_caveat": "Enemy stats, boss model and audio remain sandbox placeholders; the preload dependencies above are not imported yet (only recorded as the slice manifest)."
+    "placeholder_caveat": "L_M5_DemoLevel_1021 is an editable layout slice built from the real DemoLevel_1021 map actor transforms (PlayerStart, 50 BP_Blindage covers, 12 NPCSpawnPoints). Original cooked .umap and Demo_Girl1021 Blueprint classes are not imported/executed; enemy stats, boss model and audio remain sandbox assets.",
+    "spawnPoints": [
+      [
+        -514.75085,
+        20673.21,
+        88.49808
+      ],
+      [
+        76.94983,
+        21403.586,
+        88.53183
+      ],
+      [
+        430.50525,
+        21277.125,
+        88.51874
+      ],
+      [
+        -197.9458,
+        21186.219,
+        88.471375
+      ],
+      [
+        -494.17413,
+        21008.678,
+        88.51724
+      ],
+      [
+        8907.989,
+        13021.781,
+        88.471344
+      ],
+      [
+        9488.114,
+        13037.418,
+        88.471375
+      ],
+      [
+        8357.998,
+        13025.918,
+        88.471375
+      ],
+      [
+        8446.268,
+        12795.242,
+        88.471375
+      ],
+      [
+        9392.34,
+        13598.162,
+        88.17139
+      ],
+      [
+        9694.491,
+        12555.848,
+        382.57034
+      ],
+      [
+        -205.6828,
+        20878.39,
+        88.471344
+      ]
+    ],
+    "playerStart": [
+      -26.425781,
+      12943.996,
+      92.57385
+    ]
   }
 }
