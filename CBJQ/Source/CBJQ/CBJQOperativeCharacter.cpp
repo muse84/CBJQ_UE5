@@ -207,6 +207,15 @@ bool ACBJQOperativeCharacter::ApplyOperativeVisuals()
 
 	const bool bBody = SetOperativeMeshFromSoftPath(Spec.Body);
 	if (!bBody) { VisualMeshState = TEXT("body_missing"); return false; }
+	// The body mesh pivot sits at the feet (unlike the default ACharacter mesh offset), so seat
+	// the mesh on the capsule bottom instead of leaving the operative floating at capsule centre.
+	if (USkeletalMesh* BodyAsset = GetMesh()->GetSkeletalMeshAsset())
+	{
+		const FBoxSphereBounds MB = BodyAsset->GetBounds();
+		const float MeshMinZ = MB.Origin.Z - MB.BoxExtent.Z;
+		const float HalfHeight = GetCapsuleComponent()->GetUnscaledCapsuleHalfHeight();
+		GetMesh()->SetRelativeLocation(FVector(0.f, 0.f, -HalfHeight - MeshMinZ));
+	}
 	BindMeshMaterials(GetMesh(), Spec.MatDir, Spec.BodyPrefix);
 	if (UAnimSequence* BodyAnim = LoadObject<UAnimSequence>(nullptr, Spec.BodyAnim))
 	{

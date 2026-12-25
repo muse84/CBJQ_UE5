@@ -147,3 +147,36 @@ powershell -ExecutionPolicy Bypass -File Pipeline\run_m6_full_audit.ps1 -Timeout
   - `Pipeline/run_m6_gate.ps1 -SkipBuild -TimeScale 10 -LabelPrefix gate_m6 -EvidenceSubdir gate_m6 -StandaloneTimeoutSec 200 -DemoTimeoutSec 220 -BuildDemoTimeoutSec 300 -CookTimeoutSec 600` → 全部步骤 ok=True：demolevel_build 30.6s、cook 18.1s、main standalone 71.5s、demolevel_standalone 30.5s、full_material_audit 16s、manifest `43741 bytes / 138 tracked files`；`Evidence/m6/gate_m6/gate_summary.json` ok=True。
 - **复跑**：`powershell -ExecutionPolicy Bypass -File Pipeline\run_m6_gate.ps1 -TimeScale 10 -LabelPrefix gate_m6 -EvidenceSubdir gate_m6`。
 - **caveat**：area02 原版几何为无贴图/无碰撞的占位 PBR 材质重建；原版 cooked `.umap` 的材质/贴图/蓝图逻辑仍未导入；preload 18 依赖中 `BP_Bunker_*`、`Explosive_Bomb`、boss002 特效等未逐个导入；Melee/Shield 原版模型保留（mon001/boss002）；录屏、性能、真实 CI 继续后置。
+
+## 10. 2026-12-25 M6 增量（Area01 视觉/光照基准：清理 showcase、真网格地板与掩体、模型落点、Lumen/VSM/Fog 预设）
+
+- **清理 Girl001 showcase 残留**：`Pipeline/ue/m5_build_assets.py::build_map` 在裁剪 Area01 切片时删掉 `SkeletalMeshActor`、label 含 `showcase` 与 `safetyfloor` 的 actor；两张主图各 `showcaseRemoved=3`：`Girl001_Showcase_Body`、`Girl001_Showcase_Face`、`Realistic_/Original_SafetyFloor`（原 SafetyFloor 顶面在 z≈95，比竞技场地面高 65cm，会把主角抬到 z=185；删除后角色落到 z=120.15，足底 z≈32.5，地面 30）。`map_build.json` 的 `showcaseRemovedActors` 记录名单；`fixedFallbackMaterialSlots` 变为 0。
+- **替换 4 个白盒掩体和灰地板**：
+  - 地板：保留不可见碰撞 Cube（`CBJQFloor`，`set_actor_hidden_in_game(True)`，`BlockAll`），视觉层改为 2 块 Area01 真地面网格 `SM_dc005_07_sm`（每块 35.3m×18.2m，scale 2.6，`NoCollision`，z=floor_top+0.15），材质按预设赋 `MI_Real_dc005_t01_inst` / `MI_Orig_dc005_t01_inst`。
+  - 掩体：4 个 `CBJQCover` 由 `/Engine/BasicShapes/Cube` 改为 Area01 真掩体网格 `SM_ar01_wj010_08_sm`（约 2.05m×1.4m×1.58m，scale 0.9/0.9/1.05，按 bounds minZ 落地，`BlockAll`），材质 `MI_Real_ar01_wj010_t03_inst` / `MI_Orig_ar01_wj010_t03_inst`；位置不变（(0,-420) / (-520,-160) / (520,-160) / (-300,-330)）。
+  - `map_build.json` 记录 `floorVisualMesh/floorVisualMaterial/floorVisualTiles=2/coverMesh/coverMaterial`。
+- **主角/武器/敌人落点修复**：
+  - `ACBJQOperativeCharacter::ApplyOperativeVisuals()`：body 网格 pivot 在脚底（ACharacter 默认 mesh 偏移不生效），按资产 bounds `minZ` 把 `GetMesh()` 相对位置设到胶囊底 `-HalfHeight - minZ`（girl001≈-94.5 / girl002≈-96.1 / girl007≈-99.0）；预置机位日志 `CBJQ_M6_PRESET_CHAR_BOUNDS` 实测三槽 `weaponAttached=1`、`handSocket=1`，武器位置=手骨 socket 位置（`Bip001-R-Hand`），足底贴地。
+  - `ACBJQEnemy::InitEnemy()`：boss002 原模型 bounds 为 363×363×238（约 7.3m 宽×4.8m 高），原 1.15 缩放会变成巨物；改为 ShieldElite 普通 0.36 / Boss 0.55、相对 z -89（Boss -100）；mon005 0.95、mon001 0.85 不变。导入 glTF 材质无贴图（灰/荧光色），`MonsterMesh` 槽位统一改用 `M_Enemy_{Ranged,Melee,Shield}`（slot0）+ `M_Enemy_Accent`（其余槽），一眼区分三类原型。
+  - `PreparePresetShotScene()`：`-CBJQPresetShot` 现在同时生成三槽主角（girl001/002/007 各原位、面向机位）与 Ranged/Melee/ShieldElite 三只敌人（冻结 Tick，固定站位）并记录 `CBJQ_M6_PRESET_CHAR/ENEMY_BOUNDS`；相机改为 `ArenaOrigin+(1100,-1400,560)` 看向 `+(60,0,120)`、FOV60（同机位对比图同时可查模型落点）。
+- **灯光/曝光校准（`CBJQMissionGameMode::ApplyLightingPreset`）**：
+  - 区分地图内两盏 DirectionalLight：label 含 `Fill` 的做冷色弱补光（强度 0.55/0.35、无阴影、无体积散射、不参与大气太阳）；主 Sun 强度 7.0/5.2、色温 1.0/0.95/0.89 与 1.0/0.84/0.74、角度 1.2°/2.4°、体积散射 1.1/0.8、动态阴影 12000/9000。
+  - SkyLight 1.5/0.65；ExponentialHeightFog 密度 0.012/0.020、高度衰减 0.12/0.20、起距 600/300、`VolumetricFog=on`、散射分布 0.72/0.55、albedo 200/214/232 vs 178/160/186、消光 1.8/2.4、距离 9000/7000、起点 400/200。
+  - PostProcess：强制 `DynamicGlobalIlluminationMethod=Lumen`、`ReflectionMethod=Lumen`；LumenSceneLightingQuality 1.5/1.0、SceneDetail 2.0/1.0、ViewDistance 20000/16000、FinalGatherQuality 1.5/1.0、ReflectionQuality 1.5/1.0、MaxTraceDistance 20000/15000；AutoExposure histogram、MinEV -3.0/-2.5、MaxEV 2.0/1.5、Bias 0.12/0.08、SpeedUp 2.5 / SpeedDown 1.5；Bloom 0.25/0.40、Vignette 0.22/0.32、AO 0.7/0.6、WhiteTemp 6500/6000、Saturation/Contrast 轻微分级。
+  - CVar：`r.DynamicGlobalIlluminationMethod=1`、`r.ReflectionMethod=1`、`r.Lumen.DiffuseIndirect.Allow=1`、`r.Lumen.Reflections.Allow=1`、ScreenTraces 开关、`r.Lumen.HardwareRayTracing=0`、`r.Lumen.ScreenProbeGather.DownsampleFactor=8/16`、`r.Shadow.Virtual.Enable=1`、`r.Shadow.Virtual.ResolutionLodBiasDirectional=-1.0/-0.5`、`r.VolumetricFog=1`、GridPixelSize 8/16、GridSizeZ 64/32。`DefaultEngine.ini` 保持原样（尝试加 RendererSettings 会让编辑器保存资产缩略图时断言，已回退）。
+- **修复 OpenSR 默认开启导致的编辑器缩略图崩溃**：`CBJQOpenSRSceneViewExtension` 的 `SetupView`/`BeginRenderViewFamily` 增加 `CBJQOpenSRIsGameWorld(InViewFamily)`（Scene 非空且 `Scene->GetWorld()->IsGameWorld()`），编辑器缩略图/资产预览视图不再强制 TemporalAA/替换超分，消除 `SceneView.cpp:1204 TemporalAA requires the view to have a valid state` 断言（之前 `demolevel_build` 等保存资产即 exit 3）。
+- **Demo 门禁阶段迁移修复**：auto-play 在 `CBJQ_M6_DEMO_STAGE_TELEPORT` 切阶段时把上一阶段仍存活敌人搬到新阶段 spawn 点（`CBJQ_M6_DEMO_STAGE_ENEMY_MOVE`），避免上一检查点残留（实测曾剩一只 hp=260 的 `ShieldElite_boss002` 在 124m 外无法击杀导致门禁超时）。
+- **验证（全通过）**：
+  - `build_and_test_cpp.ps1 -ExpectedMinTests 21` → 21/21。
+  - `run_preset_shots.ps1 -TimeoutSec 150` → 2 图 ok：realistic swapped=0 failed=0（15.5s）、original swapped=38 failed=0（15.9s）；图 `Evidence/m6/preset_shots/{realistic,original}.png`，日志 `CBJQ_M6_PRESET_CHAR_BOUNDS/ENEMY_BOUNDS` 已核：三槽足底 z≈32.5/地面 30、武器贴身；realistic 为亮日光冷灰金属地面、original 为暖调低照度暗蓝，两图同机位可辨。
+  - `run_m6_gate.ps1 -SkipBuild -TimeScale 10 -LabelPrefix gate_m6 -EvidenceSubdir gate_m6 ...` → ok=True：demolevel_build 31.3s、cook 18.1s assets=2295 errors=0 fallbackHits=0、主 standalone 70.5s（logical 600.22s、kills 77、waves 76、shots 4137、hits 655、navFallback 0、audioEvents 4311、materialSlots 50/fallback 0、visualCharactersApplied 3）、demo standalone 30.5s（logical 194.47s、kills 33、waves 32、shots 335、hits 285、materialSlots 460/fallback 0、visualCharactersApplied 3）、full audit 16.1s、manifest 40986B/141 tracked files。
+  - `run_m6_full_audit.ps1`：ok=True、555 actors / 520 mesh actors / 524 material slots / 16361 instance slots / 53 unique / fallback 0 / errors 0（4 张图）。
+- **复跑**：
+```powershell
+cd G:\CBJQ_UE5
+powershell -ExecutionPolicy Bypass -File Pipeline\build_and_test_cpp.ps1 -ExpectedMinTests 21
+powershell -ExecutionPolicy Bypass -File Pipeline\run_preset_shots.ps1 -TimeoutSec 150
+powershell -ExecutionPolicy Bypass -File Pipeline\run_m6_gate.ps1 -TimeScale 10 -LabelPrefix gate_m6 -EvidenceSubdir gate_m6 -StandaloneTimeoutSec 200 -DemoTimeoutSec 220 -BuildDemoTimeoutSec 300 -CookTimeoutSec 600
+```
+  注：重建 Area01 主图需运行 `m5_build_assets.py`（当前 `bEnableOpenSR=True` 时已通过插件 guard 可在编辑器 commandlet 正常保存；命令同 README 第 4 节 `-ExecCmds=py .../m5_build_assets.py`）。
+- **仍未做**：Area02 DemoLevel 深化（GeoExtract 导出 UV/切线/材质槽/贴图路径、重导 area02 网格/原版材质贴图替换白盒、任务逻辑与 preload 资产）；demo 图仍是占位 `M_Area02_*` 材质与方块掩体；敌人 glTF 材质未贴图（用 M_Enemy_* 调色）；录屏、性能、真实 CI 仍后置。

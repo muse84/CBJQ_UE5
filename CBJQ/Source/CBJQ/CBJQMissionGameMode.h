@@ -84,6 +84,7 @@ protected:
 	FString HudShotPath;
 	bool bPresetShotMode = false;
 	bool bPresetShotCaptured = false;
+	bool bPresetShotSceneReady = false;
 	bool bHudShotCaptured = false;
 	int32 CurrentDemoStage = -1;
 	UPROPERTY() TObjectPtr<ACameraActor> PresetCamera;
@@ -92,6 +93,7 @@ protected:
 	void AutoPlayTick(float DeltaSeconds);
 	void ApplyTeamVisuals();
 	void SetupPresetCamera();
+	void PreparePresetShotScene();
 	bool LoadDemoSliceConfig(const FString& InDemoId);
 	void SpawnMissionWave();
 	void PlayCue(const FString& Name, bool bCount = true);

@@ -286,6 +286,21 @@ def replace_fallback_materials(ground_mat):
     return fixed
 
 
+def set_all_materials(actor, mat):
+    if mat is None:
+        return 0
+    n_set = 0
+    for comp in actor.get_components_by_class(unreal.StaticMeshComponent):
+        try:
+            n = int(comp.get_num_materials())
+        except Exception:
+            n = 0
+        for i in range(n):
+            comp.set_material(i, mat)
+            n_set += 1
+    return n_set
+
+
 def build_map(src_map, dst_map, lighting_name, radius=4200.0):
     unreal.EditorLevelLibrary.load_level(src_map)
     world = unreal.EditorLevelLibrary.get_editor_world()
@@ -299,6 +314,8 @@ def build_map(src_map, dst_map, lighting_name, radius=4200.0):
         unreal.EditorLevelLibrary.destroy_actor(a)
 
     kept = deleted = 0
+    showcase_removed = 0
+    showcase_names = []
     class_counts = {}
     ism_total = 0
     ism_kept = 0
@@ -313,7 +330,12 @@ def build_map(src_map, dst_map, lighting_name, radius=4200.0):
         except Exception:
             continue
         cname = a.get_class().get_name()
-        # Keep only ISM-style scattered scenery within the gameplay slice. Keep lights/fog/PP/Girl showcase actors.
+        label = ""
+        try:
+            label = a.get_actor_label()
+        except Exception:
+            pass
+        # Keep only ISM-style scattered scenery within the gameplay slice. Keep lights/fog/PP.
         try:
             ism_comps = a.get_components_by_class(unreal.InstancedStaticMeshComponent)
         except Exception:
@@ -350,28 +372,70 @@ def build_map(src_map, dst_map, lighting_name, radius=4200.0):
                 deleted += 1
                 continue
             ism_kept += 1
+        else:
+            # Remove the DSH Girl001 showcase actors (body/face SkeletalMeshActor) and the leftover
+            # showcase SafetyFloor (its top sits 65cm above our arena floor and lifts characters).
+            low_label = (label or "").lower()
+            if cname == "SkeletalMeshActor" or "showcase" in low_label or "safetyfloor" in low_label:
+                unreal.EditorLevelLibrary.destroy_actor(a)
+                deleted += 1
+                showcase_removed += 1
+                showcase_names.append(label or a.get_name())
+                continue
         kept += 1
         class_counts[cname] = class_counts.get(cname, 0) + 1
 
     cube = unreal.load_asset("/Engine/BasicShapes/Cube")
     ground_mat = unreal.load_asset("/Game/CBJQ/Generated/Materials/M_CBJQ_WorldOpaque")
+    style_prefix = "Real" if lighting_name == "REALISTIC" else "Orig"
+    mat_dir = "/Game/Areas/Area01/Materials/%s/" % ("Realistic" if lighting_name == "REALISTIC" else "Original")
+
+    def area01_mesh(folder, asset):
+        return unreal.load_asset("/Game/Areas/Area01/Meshes/%s/StaticMeshes/%s.%s" % (folder, asset, asset))
+
+    floor_mesh = area01_mesh("dc005_07_sm", "SM_dc005_07_sm")
+    floor_mat = unreal.load_asset(mat_dir + "MI_%s_dc005_t01_inst" % style_prefix)
+    cover_mesh = area01_mesh("ar01_wj010_08_sm", "SM_ar01_wj010_08_sm")
+    cover_mat = unreal.load_asset(mat_dir + "MI_%s_ar01_wj010_t03_inst" % style_prefix)
+    if floor_mesh is None:
+        REPORT["errors"].append("floor mesh missing for " + dst_map)
+    if floor_mat is None:
+        REPORT["errors"].append("floor material missing for " + dst_map)
+    if cover_mesh is None:
+        REPORT["errors"].append("cover mesh missing for " + dst_map)
+    if cover_mat is None:
+        REPORT["errors"].append("cover material missing for " + dst_map)
+
     floor_top = origin.z - 100.0
     floor_z = floor_top - 50.0
-    # Flat gameplay floor over the slice (fallback-safe collision ground for player/enemies/NAV).
+    # Invisible collision slab (fallback-safe ground for player/enemies/Nav); visual floor is real Area01 geometry below.
     fl = unreal.EditorLevelLibrary.spawn_actor_from_class(unreal.StaticMeshActor, unreal.Vector(origin.x, origin.y, floor_z), unreal.Rotator(0, 0, 0))
     setup_mesh_actor(fl, cube, (origin.x, origin.y, floor_z), (90.0, 90.0, 1.0), ["CBJQFloor"])
-    if ground_mat:
-        fl.get_component_by_class(unreal.StaticMeshComponent).set_material(0, ground_mat)
-    # 4 cover blocks on the south side (open firing lanes to the north/east/west for autoplay).
+    fl.set_actor_hidden_in_game(True)
+    set_all_materials(fl, floor_mat if floor_mat is not None else ground_mat)
+    # Real ground tiles (Area01 SM_dc005_07_sm, 35.3m x 18.2m each) cover the 90m x 90m arena.
+    floor_tiles = 0
+    if floor_mesh is not None:
+        gy_off = 2360.0
+        for dy in (-gy_off, gy_off):
+            loc = (origin.x, origin.y + dy, floor_top + 0.15)
+            g = unreal.EditorLevelLibrary.spawn_actor_from_class(unreal.StaticMeshActor, unreal.Vector(*loc), unreal.Rotator(0, 0, 0))
+            setup_mesh_actor(g, floor_mesh, loc, (2.6, 2.6, 1.0), ["CBJQFloorVisual"], collision="NoCollision")
+            set_all_materials(g, floor_mat)
+            floor_tiles += 1
+    # 4 real cover props on the south side (open firing lanes to the north/east/west for autoplay).
     cover_offsets = [(0.0, -420.0), (-520.0, -160.0), (520.0, -160.0), (-300.0, -330.0)]
     covers = []
-    for i, (dx, dy) in enumerate(cover_offsets):
-        loc = (origin.x + dx, origin.y + dy, floor_top + 80.0)
-        c = unreal.EditorLevelLibrary.spawn_actor_from_class(unreal.StaticMeshActor, unreal.Vector(*loc), unreal.Rotator(0, 0, 0))
-        setup_mesh_actor(c, cube, loc, (1.8, 0.4, 1.6), ["CBJQCover"])
-        if ground_mat:
-            c.get_component_by_class(unreal.StaticMeshComponent).set_material(0, ground_mat)
-        covers.append(c)
+    cover_scale = (0.9, 0.9, 1.05)
+    if cover_mesh is not None:
+        b = cover_mesh.get_bounds()
+        cover_min_z = (b.origin.z - b.box_extent.z) * cover_scale[2]
+        for i, (dx, dy) in enumerate(cover_offsets):
+            loc = (origin.x + dx, origin.y + dy, floor_top - cover_min_z)
+            c = unreal.EditorLevelLibrary.spawn_actor_from_class(unreal.StaticMeshActor, unreal.Vector(*loc), unreal.Rotator(0, 0, 0))
+            setup_mesh_actor(c, cover_mesh, loc, cover_scale, ["CBJQCover"])
+            set_all_materials(c, cover_mat if cover_mat is not None else ground_mat)
+            covers.append(c)
     ps = unreal.EditorLevelLibrary.spawn_actor_from_class(unreal.PlayerStart, unreal.Vector(origin.x, origin.y, floor_top + 92.0 + 8.0), unreal.Rotator(0, -90.0, 0))
     nav = unreal.EditorLevelLibrary.spawn_actor_from_class(unreal.NavMeshBoundsVolume, unreal.Vector(origin.x, origin.y, origin.z + 100.0), unreal.Rotator(0, 0, 0))
     nav.set_actor_scale3d(unreal.Vector(60.0, 60.0, 15.0))
@@ -391,6 +455,12 @@ def build_map(src_map, dst_map, lighting_name, radius=4200.0):
         "origin": [origin.x, origin.y, origin.z], "keptActors": kept, "deletedActors": deleted,
         "classCounts": class_counts, "ismTotal": ism_total, "ismKept": ism_kept,
         "covers": len(covers), "playerStart": bool(ps), "navVolume": bool(nav),
+        "showcaseRemoved": showcase_removed, "showcaseRemovedActors": showcase_names,
+        "floorVisualMesh": "SM_dc005_07_sm" if floor_mesh is not None else None,
+        "floorVisualMaterial": floor_mat.get_path_name() if floor_mat is not None else None,
+        "floorVisualTiles": floor_tiles,
+        "coverMesh": "SM_ar01_wj010_08_sm" if cover_mesh is not None else None,
+        "coverMaterial": cover_mat.get_path_name() if cover_mat is not None else None,
         "fixedFallbackMaterialSlots": fixed_fallbacks,
         "saved": ok_save, "gameMode": gm_class.get_path_name() if gm_class else None,
     })

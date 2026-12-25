@@ -137,12 +137,25 @@ void ACBJQEnemy::InitEnemy(ECBJQEnemyType InType, bool bInBoss)
 		if (USkeletalMesh* MonsterAsset = LoadObject<USkeletalMesh>(nullptr, ModelPath))
 		{
 			MonsterMesh->SetSkeletalMeshAsset(MonsterAsset);
-			MonsterMesh->SetRelativeScale3D(FVector(bBoss ? 1.15f : (bUseMon001 ? 0.85f : 0.95f)));
-			MonsterMesh->SetRelativeLocation(FVector(0.f, 0.f, bBoss ? -100.f : -92.f));
+			// boss002 is authored as a giant (~7.3m wide, 4.8m tall); mon001 ~2.0m, mon005 ~1.7m.
+			// Normalise every prototype to a human-scale enemy (Boss keeps a slightly larger frame).
+			const bool bUseBoss002 = InType == ECBJQEnemyType::ShieldElite;
+			const float ModelScale = bUseBoss002 ? (bBoss ? 0.55f : 0.36f) : (bUseMon001 ? 0.85f : 0.95f);
+			MonsterMesh->SetRelativeScale3D(FVector(ModelScale));
+			MonsterMesh->SetRelativeLocation(FVector(0.f, 0.f, bBoss ? -100.f : (bUseBoss002 ? -89.f : -92.f)));
 			MonsterMesh->SetVisibility(true);
 			for (UStaticMeshComponent* PartComp : { VisualComp.Get(), HeadComp.Get(), LegsComp.Get(), WeaponComp.Get(), ShieldComp.Get(), AccentComp.Get() })
 			{
 				if (PartComp) PartComp->SetVisibility(false);
+			}
+			// The imported glTF materials carry no textures (grey / neon placeholders); use the
+			// archetype palette so each prototype reads as Ranged / Melee / ShieldElite.
+			const int32 NumMonsterSlots = MonsterMesh->GetNumMaterials();
+			for (int32 SlotIdx = 0; SlotIdx < NumMonsterSlots; ++SlotIdx)
+			{
+				UMaterialInterface* SlotMat = (SlotIdx == 0) ? BodyMat : AccentMat;
+				if (!SlotMat) SlotMat = BodyMat ? BodyMat : AccentMat;
+				if (SlotMat) MonsterMesh->SetMaterial(SlotIdx, SlotMat);
 			}
 			const TCHAR* ModelTag = bUseMon001 ? TEXT("mon001") : (InType == ECBJQEnemyType::ShieldElite ? TEXT("boss002") : TEXT("mon005"));
 			VisualVariant = FString::Printf(TEXT("%s%s_%s"),

@@ -29,7 +29,23 @@
 #include "Serialization/JsonWriter.h"
 #include "Sound/SoundBase.h"
 #include "Components/MeshComponent.h"
+#include "Components/SkeletalMeshComponent.h"
 #include "Materials/MaterialInterface.h"
+#include "HAL/IConsoleManager.h"
+
+namespace
+{
+	const FVector GPresetShotCamOffset(1100.f, -1400.f, 560.f);
+	const FVector GPresetShotLookOffset(60.f, 0.f, 120.f);
+
+	void CBJQSetCVar(const TCHAR* Name, const TCHAR* Value)
+	{
+		if (IConsoleVariable* V = IConsoleManager::Get().FindConsoleVariable(Name))
+		{
+			V->Set(Value, ECVF_SetByGameSetting);
+		}
+	}
+}
 
 ACBJQMissionGameMode::ACBJQMissionGameMode()
 {
@@ -286,37 +302,106 @@ void ACBJQMissionGameMode::ApplyLightingPreset(int32 Preset)
 	const FLinearColor SunCol = bRealistic ? FLinearColor(1.f, 0.95f, 0.89f) : FLinearColor(1.f, 0.84f, 0.74f);
 	const FLinearColor SkyCol = bRealistic ? FLinearColor(0.93f, 0.95f, 0.97f) : FLinearColor(0.72f, 0.75f, 0.82f);
 	const FLinearColor FogCol = bRealistic ? FLinearColor(0.58f, 0.68f, 0.80f) : FLinearColor(0.24f, 0.22f, 0.26f);
+	// Global render features: Lumen GI + Lumen reflections (software tracing), VSM, volumetric fog.
+	CBJQSetCVar(TEXT("r.DynamicGlobalIlluminationMethod"), TEXT("1"));
+	CBJQSetCVar(TEXT("r.ReflectionMethod"), TEXT("1"));
+	CBJQSetCVar(TEXT("r.Lumen.DiffuseIndirect.Allow"), TEXT("1"));
+	CBJQSetCVar(TEXT("r.Lumen.Reflections.Allow"), TEXT("1"));
+	CBJQSetCVar(TEXT("r.Lumen.ScreenProbeGather.ScreenTraces"), TEXT("1"));
+	CBJQSetCVar(TEXT("r.Lumen.Reflections.ScreenTraces"), TEXT("1"));
+	CBJQSetCVar(TEXT("r.Lumen.HardwareRayTracing"), TEXT("0"));
+	CBJQSetCVar(TEXT("r.Lumen.ScreenProbeGather.DownsampleFactor"), bRealistic ? TEXT("8") : TEXT("16"));
+	CBJQSetCVar(TEXT("r.Shadow.Virtual.Enable"), TEXT("1"));
+	CBJQSetCVar(TEXT("r.Shadow.Virtual.ResolutionLodBiasDirectional"), bRealistic ? TEXT("-1.0") : TEXT("-0.5"));
+	CBJQSetCVar(TEXT("r.VolumetricFog"), TEXT("1"));
+	CBJQSetCVar(TEXT("r.VolumetricFog.GridPixelSize"), bRealistic ? TEXT("8") : TEXT("16"));
+	CBJQSetCVar(TEXT("r.VolumetricFog.GridSizeZ"), bRealistic ? TEXT("64") : TEXT("32"));
 	for (TActorIterator<ADirectionalLight> It(W); It; ++It)
 	{
-		if (UDirectionalLightComponent* C = Cast<UDirectionalLightComponent>(It->GetLightComponent()))
+		UDirectionalLightComponent* C = Cast<UDirectionalLightComponent>(It->GetLightComponent());
+		if (!C) continue;
+		// The maps carry a key sun and a weak sky-fill directional light; do not drive both as a sun.
+		FString LightLabel = It->GetName();
+#if WITH_EDITOR
+		LightLabel = It->GetActorLabel();
+#endif
+		if (LightLabel.Contains(TEXT("Fill")))
 		{
-			C->SetIntensity(bRealistic ? 5.0f : 4.4f);
+			C->SetIntensity(bRealistic ? 0.55f : 0.35f);
+			C->SetLightColor(bRealistic ? FLinearColor(0.52f, 0.66f, 0.95f) : FLinearColor(0.46f, 0.52f, 0.78f));
+			It->SetActorRotation(FRotator(bRealistic ? -14.f : -18.f, bRealistic ? 132.f : 150.f, 0.f));
+			C->SetCastShadows(false);
+			C->SetCastVolumetricShadow(false);
+			C->SetVolumetricScatteringIntensity(0.f);
+		}
+		else
+		{
+			C->SetIntensity(bRealistic ? 7.0f : 5.2f);
 			C->SetLightColor(SunCol);
-			It->SetActorRotation(FRotator(bRealistic ? -28.f : -24.f, bRealistic ? -58.f : -122.f, 0.f));
-			C->SetLightSourceAngle(bRealistic ? 1.6f : 2.2f);
+			It->SetActorRotation(FRotator(bRealistic ? -32.f : -25.f, bRealistic ? -58.f : -122.f, 0.f));
+			C->SetLightSourceAngle(bRealistic ? 1.2f : 2.4f);
+			C->SetCastShadows(true);
+			C->SetCastVolumetricShadow(true);
+			C->SetVolumetricScatteringIntensity(bRealistic ? 1.1f : 0.8f);
+			C->SetDynamicShadowDistanceMovableLight(bRealistic ? 12000.f : 9000.f);
+			C->SetAtmosphereSunLight(true);
 		}
 	}
 	for (TActorIterator<ASkyLight> It(W); It; ++It)
 	{
 		if (USkyLightComponent* C = It->GetLightComponent())
 		{
-			C->SetIntensity(bRealistic ? 2.35f : 0.80f);
+			C->SetIntensity(bRealistic ? 1.5f : 0.65f);
 			C->SetLightColor(SkyCol);
+			C->SetVolumetricScatteringIntensity(bRealistic ? 0.6f : 0.3f);
 		}
 	}
 	for (TActorIterator<AExponentialHeightFog> It(W); It; ++It)
 	{
 		if (UExponentialHeightFogComponent* C = It->GetComponent())
 		{
-			C->SetFogDensity(bRealistic ? 0.018f : 0.024f);
+			C->SetFogDensity(bRealistic ? 0.012f : 0.020f);
+			C->SetFogHeightFalloff(bRealistic ? 0.12f : 0.20f);
 			C->SetFogInscatteringColor(FogCol);
+			C->SetStartDistance(bRealistic ? 600.f : 300.f);
+			C->SetVolumetricFog(true);
+			C->SetVolumetricFogScatteringDistribution(bRealistic ? 0.72f : 0.55f);
+			C->SetVolumetricFogAlbedo(bRealistic ? FColor(200, 214, 232) : FColor(178, 160, 186));
+			C->SetVolumetricFogExtinctionScale(bRealistic ? 1.8f : 2.4f);
+			C->SetVolumetricFogDistance(bRealistic ? 9000.f : 7000.f);
+			C->SetVolumetricFogStartDistance(bRealistic ? 400.f : 200.f);
 		}
 	}
 	for (TActorIterator<APostProcessVolume> It(W); It; ++It)
 	{
 		FPostProcessSettings& S = It->Settings;
-		S.bOverride_BloomIntensity = true; S.BloomIntensity = bRealistic ? 0.22f : 0.45f;
+		S.bOverride_DynamicGlobalIlluminationMethod = true;
+		S.DynamicGlobalIlluminationMethod = EDynamicGlobalIlluminationMethod::Lumen;
+		S.bOverride_ReflectionMethod = true;
+		S.ReflectionMethod = EReflectionMethod::Lumen;
+		S.bOverride_LumenSceneLightingQuality = true; S.LumenSceneLightingQuality = bRealistic ? 1.5f : 1.0f;
+		S.bOverride_LumenSceneDetail = true; S.LumenSceneDetail = bRealistic ? 2.0f : 1.0f;
+		S.bOverride_LumenSceneViewDistance = true; S.LumenSceneViewDistance = bRealistic ? 20000.f : 16000.f;
+		S.bOverride_LumenFinalGatherQuality = true; S.LumenFinalGatherQuality = bRealistic ? 1.5f : 1.0f;
+		S.bOverride_LumenReflectionQuality = true; S.LumenReflectionQuality = bRealistic ? 1.5f : 1.0f;
+		S.bOverride_LumenMaxTraceDistance = true; S.LumenMaxTraceDistance = bRealistic ? 20000.f : 15000.f;
+		S.bOverride_LumenSceneLightingUpdateSpeed = true; S.LumenSceneLightingUpdateSpeed = 1.0f;
+		S.bOverride_LumenFinalGatherLightingUpdateSpeed = true; S.LumenFinalGatherLightingUpdateSpeed = 1.0f;
+		S.bOverride_LumenFrontLayerTranslucencyReflections = true; S.LumenFrontLayerTranslucencyReflections = 1;
+		S.bOverride_AutoExposureMethod = true; S.AutoExposureMethod = AEM_Histogram;
+		S.bOverride_AutoExposureMinBrightness = true; S.AutoExposureMinBrightness = bRealistic ? -3.0f : -2.5f;
+		S.bOverride_AutoExposureMaxBrightness = true; S.AutoExposureMaxBrightness = bRealistic ? 2.0f : 1.5f;
 		S.bOverride_AutoExposureBias = true; S.AutoExposureBias = bRealistic ? 0.12f : 0.08f;
+		S.bOverride_AutoExposureSpeedUp = true; S.AutoExposureSpeedUp = 2.5f;
+		S.bOverride_AutoExposureSpeedDown = true; S.AutoExposureSpeedDown = 1.5f;
+		S.bOverride_BloomIntensity = true; S.BloomIntensity = bRealistic ? 0.25f : 0.40f;
+		S.bOverride_VignetteIntensity = true; S.VignetteIntensity = bRealistic ? 0.22f : 0.32f;
+		S.bOverride_AmbientOcclusionIntensity = true; S.AmbientOcclusionIntensity = bRealistic ? 0.7f : 0.6f;
+		S.bOverride_WhiteTemp = true; S.WhiteTemp = bRealistic ? 6500.f : 6000.f;
+		S.bOverride_ColorSaturation = true;
+		S.ColorSaturation = bRealistic ? FVector4(1.04, 1.02, 1.0, 1.0) : FVector4(1.08, 1.04, 0.98, 1.0);
+		S.bOverride_ColorContrast = true;
+		S.ColorContrast = bRealistic ? FVector4(1.03, 1.03, 1.03, 1.0) : FVector4(1.06, 1.05, 1.04, 1.0);
 	}
 }
 
@@ -411,24 +496,75 @@ void ACBJQMissionGameMode::SetupPresetCamera()
 	if (!W) return;
 	APlayerController* PC = W->GetFirstPlayerController();
 	if (!PC) return;
-	const FVector CamLoc = ArenaOrigin + FVector(2800.f, -3200.f, 2600.f);
-	const FVector LookAt = ArenaOrigin + FVector(0.f, 0.f, 150.f);
+	const FVector CamLoc = ArenaOrigin + GPresetShotCamOffset;
+	const FVector LookAt = ArenaOrigin + GPresetShotLookOffset;
 	const FRotator Rot = (LookAt - CamLoc).Rotation();
 	FActorSpawnParameters P;
 	P.SpawnCollisionHandlingOverride = ESpawnActorCollisionHandlingMethod::AlwaysSpawn;
 	ACameraActor* Cam = W->SpawnActor<ACameraActor>(ACameraActor::StaticClass(), FTransform(Rot, CamLoc), P);
 	if (Cam)
 	{
-		Cam->GetCameraComponent()->SetFieldOfView(65.f);
+		Cam->GetCameraComponent()->SetFieldOfView(60.f);
 		PC->SetViewTarget(Cam);
 		PresetCamera = Cam;
 		UE_LOG(LogTemp, Display, TEXT("CBJQ_M6_PRESET_CAMERA loc=%s rot=%s preset=%d"), *CamLoc.ToString(), *Rot.ToString(), LightingPreset);
 	}
 }
 
+void ACBJQMissionGameMode::PreparePresetShotScene()
+{
+	// Preset shots double as a placement check for the three operatives, their weapons and all
+	// three enemy models: spawn them on the arena floor in front of the fixed camera.
+	UWorld* W = GetWorld();
+	if (!W) return;
+	const FVector CamLoc = ArenaOrigin + GPresetShotCamOffset;
+	UCBJQTeamSubsystem* Team = W->GetSubsystem<UCBJQTeamSubsystem>();
+	if (Team)
+	{
+		Team->BenchParkLocation = ArenaOrigin + FVector(0.f, 0.f, 10.f);
+		Team->InitializeDefaultTeam();
+		Team->SpawnAndBindSlotActors(ACBJQOperativeCharacter::StaticClass());
+		ApplyTeamVisuals();
+		FText R;
+		Team->SwitchToSlot(0, R);
+		const FVector Offsets[3] = { FVector(-170.f, 30.f, 10.f), FVector(0.f, -70.f, 10.f), FVector(170.f, 30.f, 10.f) };
+		for (int32 i = 0; i < Team->SlotActors.Num() && i < 3; ++i)
+		{
+			ACBJQOperativeCharacter* Ch = Team->SlotActors[i];
+			if (!Ch) continue;
+			const FVector Loc = ArenaOrigin + Offsets[i];
+			const FRotator Face = (CamLoc - Loc).Rotation();
+			Ch->SetActorLocationAndRotation(Loc, FRotator(0.f, Face.Yaw, 0.f), false, nullptr, ETeleportType::TeleportPhysics);
+			UE_LOG(LogTemp, Display, TEXT("CBJQ_M6_PRESET_CHAR slot=%d id=%s loc=%s state=%s"), i, *Ch->BoundCharacterId, *Loc.ToString(), *Ch->VisualMeshState);
+		}
+	}
+	const FVector EnemyOffsets[3] = { FVector(320.f, 160.f, -4.f), FVector(560.f, -40.f, -4.f), FVector(760.f, 180.f, -4.f) };
+	const ECBJQEnemyType EnemyTypes[3] = { ECBJQEnemyType::Ranged, ECBJQEnemyType::Melee, ECBJQEnemyType::ShieldElite };
+	for (int32 i = 0; i < 3; ++i)
+	{
+		const FVector Loc = ArenaOrigin + EnemyOffsets[i];
+		if (ACBJQEnemy* E = SpawnEnemy(EnemyTypes[i], Loc, false))
+		{
+			const FRotator Face = (CamLoc - Loc).Rotation();
+			E->SetActorRotation(FRotator(0.f, Face.Yaw, 0.f));
+			E->SetActorTickEnabled(false);
+			UE_LOG(LogTemp, Display, TEXT("CBJQ_M6_PRESET_ENEMY idx=%d type=%d loc=%s"), i, static_cast<int32>(EnemyTypes[i]), *Loc.ToString());
+		}
+	}
+}
+
 FString ACBJQMissionGameMode::DebugGetMissionState() const
 {
-	return FString::Printf(TEXT("phase=%d elapsed=%.2f boss=%d bossDead=%d alive=%d kills=%d shots=%d hits=%d"), static_cast<int32>(Mission.Phase), Mission.Elapsed, Mission.bBossSpawned ? 1 : 0, Mission.bBossDead ? 1 : 0, GetAliveEnemyCount(), Kills, ShotsFired, ShotHits);
+	FString AliveInfo;
+	for (const ACBJQEnemy* E : Enemies)
+	{
+		if (E && !E->bDead)
+		{
+			AliveInfo += FString::Printf(TEXT("[%s loc=%s hp=%.0f sh=%.0f nav=%d]"), *E->VisualVariant,
+				*E->GetActorLocation().ToString(), E->Health, E->Shield, E->bNavProjected ? 1 : 0);
+		}
+	}
+	return FString::Printf(TEXT("phase=%d elapsed=%.2f boss=%d bossDead=%d alive=%d kills=%d shots=%d hits=%d aliveInfo=%s"), static_cast<int32>(Mission.Phase), Mission.Elapsed, Mission.bBossSpawned ? 1 : 0, Mission.bBossDead ? 1 : 0, GetAliveEnemyCount(), Kills, ShotsFired, ShotHits, *AliveInfo);
 }
 
 void ACBJQMissionGameMode::AutoPlayTick(float DeltaSeconds)
@@ -489,6 +625,17 @@ void ACBJQMissionGameMode::AutoPlayTick(float DeltaSeconds)
 				SlotState.HP = SlotState.MaxHP;
 			}
 			LastFlankTime = Now;
+			// Harness-only: any enemy still alive from the previous stage is relocated to one of
+			// the new stage's spawn points, otherwise the old checkpoint is >100m behind the
+			// teleported auto-play anchor and can never be reached/killed.
+			for (int32 EnemyIdx = 0; EnemyIdx < Enemies.Num(); ++EnemyIdx)
+			{
+				ACBJQEnemy* Leftover = Enemies[EnemyIdx];
+				if (!Leftover || Leftover->bDead) continue;
+				const FVector Reloc = DemoStageSpawnPoints[StageBegin + (EnemyIdx % StageSize)] + FVector(0.f, 0.f, 10.f);
+				Leftover->SetActorLocation(Reloc, false, nullptr, ETeleportType::TeleportPhysics);
+				UE_LOG(LogTemp, Display, TEXT("CBJQ_M6_DEMO_STAGE_ENEMY_MOVE stage=%d idx=%d variant=%s loc=%s"), Stage, EnemyIdx, *Leftover->VisualVariant, *Reloc.ToString());
+			}
 			UE_LOG(LogTemp, Display, TEXT("CBJQ_M6_DEMO_STAGE_TELEPORT stage=%d waves=%d center=%s"), Stage, WaveSpawns, *Center.ToString());
 		}
 	}
@@ -575,9 +722,39 @@ void ACBJQMissionGameMode::Tick(float DeltaSeconds)
 	{
 		const double NowW = FPlatformTime::Seconds();
 		if (!PresetCamera) SetupPresetCamera();
+		if (PresetCamera && !bPresetShotSceneReady)
+		{
+			bPresetShotSceneReady = true;
+			PreparePresetShotScene();
+		}
 		if (!bPresetShotCaptured && NowW - StartWallTime >= 5.0)
 		{
 			bPresetShotCaptured = true;
+			for (TActorIterator<ACBJQOperativeCharacter> It(W); It; ++It)
+			{
+				if (ACBJQOperativeCharacter* Ch = *It)
+				{
+					const FBoxSphereBounds MB = Ch->GetMesh() ? Ch->GetMesh()->Bounds : FBoxSphereBounds();
+					USkeletalMeshComponent* Body = Ch->GetMesh();
+					const bool bHasHandSocket = Body && Body->DoesSocketExist(TEXT("Bip001-R-Hand"));
+					const FVector HandLoc = bHasHandSocket ? Body->GetSocketLocation(TEXT("Bip001-R-Hand")) : FVector::ZeroVector;
+					const FVector WeaponLoc = Ch->WeaponMesh ? Ch->WeaponMesh->GetComponentLocation() : FVector::ZeroVector;
+					UE_LOG(LogTemp, Display, TEXT("CBJQ_M6_PRESET_CHAR_BOUNDS id=%s loc=%s actorScale=%s meshRelScale=%s meshOrigin=%s meshExtent=%s handSocket=%d handLoc=%s weaponLoc=%s weaponAttached=%d"),
+						*Ch->BoundCharacterId, *Ch->GetActorLocation().ToString(), *Ch->GetActorScale3D().ToString(),
+						*Body->GetRelativeScale3D().ToString(), *MB.Origin.ToString(), *MB.BoxExtent.ToString(),
+						bHasHandSocket ? 1 : 0, *HandLoc.ToString(), *WeaponLoc.ToString(),
+						(Ch->WeaponMesh && Ch->WeaponMesh->GetAttachParent()) ? 1 : 0);
+				}
+			}
+			for (ACBJQEnemy* E : Enemies)
+			{
+				if (!E) continue;
+				const FBoxSphereBounds MB = E->MonsterMesh ? E->MonsterMesh->Bounds : FBoxSphereBounds();
+				UE_LOG(LogTemp, Display, TEXT("CBJQ_M6_PRESET_ENEMY_BOUNDS variant=%s loc=%s meshRelScale=%s meshOrigin=%s meshExtent=%s"),
+					*E->VisualVariant, *E->GetActorLocation().ToString(),
+					E->MonsterMesh ? *E->MonsterMesh->GetRelativeScale3D().ToString() : TEXT("none"),
+					*MB.Origin.ToString(), *MB.BoxExtent.ToString());
+			}
 			FScreenshotRequest::RequestScreenshot(PresetShotPath, false, false);
 			QuitAtWall = NowW + 1.5;
 			UE_LOG(LogTemp, Display, TEXT("CBJQ_M6_PRESET_SHOT path=%s preset=%d swapped=%d failed=%d"), *PresetShotPath, LightingPreset, MaterialPresetSlotsSwapped, MaterialPresetFailedLoads);

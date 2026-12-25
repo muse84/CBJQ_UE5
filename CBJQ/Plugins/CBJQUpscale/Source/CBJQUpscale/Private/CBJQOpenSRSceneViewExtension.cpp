@@ -8,6 +8,8 @@
 #include "RHI.h"
 #include "ScreenPass.h"
 #include "SceneView.h"
+#include "SceneInterface.h"
+#include "Engine/World.h"
 #include "GlobalShader.h"
 #include "Shader.h"
 #include "ShaderParameterMacros.h"
@@ -92,9 +94,17 @@ bool FCBJQOpenSRSceneViewExtension::IsActiveThisFrame_Internal(const FSceneViewE
 	return !bShutdown.load() && Runtime.IsValid() && Runtime->IsFeatureEnabled();
 }
 
+static bool CBJQOpenSRIsGameWorld(const FSceneViewFamily& InViewFamily)
+{
+	// Editor thumbnail / asset preview render families are not game worlds; forcing TemporalAA
+	// on them trips `TemporalAA requires the view to have a valid state` inside the editor
+	// commandlet (e.g. saving assets with preview thumbnails).
+	return InViewFamily.Scene != nullptr && InViewFamily.Scene->GetWorld() != nullptr && InViewFamily.Scene->GetWorld()->IsGameWorld();
+}
+
 void FCBJQOpenSRSceneViewExtension::SetupView(FSceneViewFamily& InViewFamily, FSceneView& InView)
 {
-	if (bShutdown.load() || !Runtime.IsValid() || !Runtime->IsFeatureEnabled())
+	if (bShutdown.load() || !Runtime.IsValid() || !Runtime->IsFeatureEnabled() || !CBJQOpenSRIsGameWorld(InViewFamily))
 	{
 		return;
 	}
@@ -108,7 +118,7 @@ void FCBJQOpenSRSceneViewExtension::SetupView(FSceneViewFamily& InViewFamily, FS
 
 void FCBJQOpenSRSceneViewExtension::BeginRenderViewFamily(FSceneViewFamily& InViewFamily)
 {
-	if (bShutdown.load() || !Runtime.IsValid() || !Runtime->IsFeatureEnabled())
+	if (bShutdown.load() || !Runtime.IsValid() || !Runtime->IsFeatureEnabled() || !CBJQOpenSRIsGameWorld(InViewFamily))
 	{
 		return;
 	}
