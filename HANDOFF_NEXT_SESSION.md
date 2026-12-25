@@ -2,7 +2,17 @@
 
 > 新对话请先完整读本文，再按“下一步执行顺序”干活。**最重要原则：先复用 DSH 已验证的现成资产，不要重新解包/导出安卡，不要重复踩已解决的坑。**
 
-> **2026-12-25 M6 增量（Area01 视觉/光照基准，当前）**
+> **2026-12-25 M6 增量（Area01 完整街区/敌人贴图/VFX，当前）**
+> - 完整 Area01 接入：`m5_build_assets.py::build_map` 保留全量 501 ISM / 14,400 实例（两图 kept=507/deleted=3/showcaseRemoved=3），不加假地板/裁剪；碰撞靠 Area01 ISM 真实 profile + 4 个真实掩体；PlayerStart 回到真实出生点 `(-6700,17500,108.3)`（沿用源 yaw），NavMeshBoundsVolume scale(60,60,15)；`M_CBJQ_WorldOpaque` 补 ISM/Nanite usage flag；5 个 DSH WorldGrid 代理槽位替换为 WorldOpaque。
+> - 敌人原版贴图：导入 32 张 PNG 到 `/Game/CBJQ/Enemies/<key>/Textures`（d/n/r/a，保持默认导入设置）；新建 `M_Enemy_Textured`（d=COLOR、n=NORMAL、r/a=LINEAR_COLOR，EmissiveStrength=0）；11 个 `*_inst` MIC 改挂母材质并绑贴图；`CBJQEnemy` 不再覆写 `MonsterMesh` 槽位材质（仅空/默认回退）。`CBJQ_ENEMY_MATS` 确认三类槽位；截图确认 mon005/mon001/boss002 均带贴图（黄褐兜帽/棕红人形/深蓝机甲）。
+> - VFX：`/Game/CBJQ/VFX/M_CBJQ_VFX` + `ACBJQOperativeCharacter::SpawnVFXBurst` 枪口/命中/E/Q 环形光球，报告 `vfxSpawned`（golden run 8086）。
+> - Lumen：`DefaultEngine.ini` 加 `r.GenerateMeshDistanceFields=True`，HUD/全景图 Lumen “no ray tracing data” 警告消失；未开 HWRT（`r.Lumen.HardwareRayTracing=0`）。
+> - 机位：`-CBJQPresetWide` 宽景 offset(7000,-9000,7200) FOV72；preset Tick 每帧强制 `SetViewTarget(PresetCamera)`（修三槽生成后视角回 pawn）；普通 preset 等 12s 冷编译；三槽 `SetSlotPresentationActive(true)` 同框。`run_preset_shots.ps1 -Wide` 输出 `panorama_*`；normal swap 0/599 failed=0，wide 同样；图 `Evidence/m6/preset_shots/{realistic,original,panorama_realistic,panorama_original}.png`（实际 1423×889），HUD 图 `Evidence/m6/hud_area01/hud.png`（1600×900）。
+> - 玩法修复：完整街区下 auto-play 固定 flank 偏移全被街景遮挡，最后一只 Melee 卡住（76 kills 后 780s 超时）；改为绕被遮挡敌人 260/420cm 两圈×12 方向 `ProjectPointToNavigation` + LOS 搜索再传送（harness-only，失败回退旧偏移）。
+> - 验证：C++ 21/21；`run_m6_gate.ps1 -SkipBuild -SkipDemo -TimeScale 10 -LabelPrefix area01 -EvidenceSubdir area01` ok=True（Area02 冻结用 -SkipDemo，文档写明）：cook 22.3s assets=8669 errors=0 fallbackHits=0、main standalone 73.1s（logical 600.30 kills77 waves76 boss true/true shots4043 hits655 navFallback0 audio 14/4216 hudPaint6758 slots625/unique277/fallback0 chars3 swap0 failed0 vfx8086）、full audit 17.2s（4 图 1493 actors/1458 mesh/1660 slots/43525 instance slots/521 unique/fallback0）、manifest 重生成；demo 回归单独跑 `area01_demo_regression` ok=True wall32.4s（logical207.23 kills23 waves22 fallback0 slots464 vfx458）；`area01` 首跑中 `demolevel_build` 已通过（429.86s，保留 L_M5_DemoLevel_1021）。证据 `Evidence/m6/{area01,area01_probe,area01_demo_regression,preset_shots,hud_area01,full_audit,map_build.json,cook}`。
+> - 残留：武器 MI `MI_wp04a/wp01a_a001a_inst` 的 missing Nanite usage 警告（既有）；Realistic 街面深色水坑为 DSH 半透明近似材质（既有）；Area02 冻结未动；HWRT/录屏/性能/真实 CI 后置。
+>
+> **2026-12-25 M6 增量（上一轮：Area01 视觉/光照基准）**
 > - 清理 showcase：`m5_build_assets.py::build_map` 删除 `SkeletalMeshActor`/label 含 `showcase`/`safetyfloor` 的 actor；两图各删 3 个（Girl001_Showcase_Body/Face + Realistic_/Original_SafetyFloor；原 SafetyFloor 顶面把角色抬到 z=185）。`map_build.json` 记录 `showcaseRemovedActors`，`fixedFallbackMaterialSlots=0`。
 > - 真地板/掩体：碰撞仍为不可见 `CBJQFloor` Cube（隐藏，BlockAll）；视觉地板=2 块 Area01 `SM_dc005_07_sm`（scale2.6，NoCollision，MI_Real_/Orig_dc005_t01_inst）；4 个 `CBJQCover` 换成 `SM_ar01_wj010_08_sm`（scale 0.9/0.9/1.05，MI_Real_/Orig_ar01_wj010_t03_inst），位置不变。
 > - 模型落点：`ACBJQOperativeCharacter::ApplyOperativeVisuals` 用资产 bounds minZ 将 body mesh 贴到胶囊底（三槽 -94.5/-96.1/-99.0），武器 `Bip001-R-Hand` 实测 weaponLoc==handLoc；`ACBJQEnemy::InitEnemy` 将 boss002 从 1.15 改为 ShieldElite 0.36 / Boss 0.55（原模型 7.3m×4.8m），MonsterMesh 材质统一用 `M_Enemy_Ranged/Melee/Shield`+`Accent`（glTF 材质无贴图）。`-CBJQPresetShot` 现在同机位同时生成三槽主角与三类敌人（冻结 Tick）并输出 `CBJQ_M6_PRESET_CHAR/ENEMY_BOUNDS`。

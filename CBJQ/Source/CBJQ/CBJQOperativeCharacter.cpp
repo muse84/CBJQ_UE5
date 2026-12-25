@@ -14,8 +14,10 @@
 #include "Components/SkeletalMeshComponent.h"
 #include "Components/StaticMeshComponent.h"
 #include "Engine/StaticMesh.h"
+#include "Engine/StaticMeshActor.h"
 #include "Animation/AnimSequence.h"
 #include "Materials/MaterialInterface.h"
+#include "Materials/MaterialInstanceDynamic.h"
 #include "CBJQMissionGameMode.h"
 #include "Kismet/GameplayStatics.h"
 #include "Engine/World.h"
@@ -382,6 +384,40 @@ void ACBJQOperativeCharacter::MoveRight(float Value) { AddMovementInput(GetActor
 void ACBJQOperativeCharacter::OnTurn(float Value) { AddControllerYawInput(Value); }
 void ACBJQOperativeCharacter::OnLookUp(float Value) { AddControllerPitchInput(Value); }
 
+void ACBJQOperativeCharacter::SpawnVFXBurst(const FVector& Location, const FLinearColor& Color, float Scale, float Lifespan)
+{
+	UWorld* W = GetWorld();
+	if (!W) return;
+	UStaticMesh* Sphere = LoadObject<UStaticMesh>(nullptr, TEXT("/Engine/BasicShapes/Sphere.Sphere"));
+	UMaterialInterface* VfxMat = LoadObject<UMaterialInterface>(nullptr, TEXT("/Game/CBJQ/VFX/M_CBJQ_VFX.M_CBJQ_VFX"));
+	if (!Sphere || !VfxMat) return;
+	FActorSpawnParameters Params;
+	Params.Owner = this;
+	Params.SpawnCollisionHandlingOverride = ESpawnActorCollisionHandlingMethod::AlwaysSpawn;
+	AStaticMeshActor* A = W->SpawnActor<AStaticMeshActor>(AStaticMeshActor::StaticClass(), Location, FRotator::ZeroRotator, Params);
+	if (!A) return;
+	UStaticMeshComponent* Comp = A->GetStaticMeshComponent();
+	if (!Comp)
+	{
+		A->Destroy();
+		return;
+	}
+	Comp->SetMobility(EComponentMobility::Movable);
+	Comp->SetStaticMesh(Sphere);
+	Comp->SetCollisionEnabled(ECollisionEnabled::NoCollision);
+	Comp->SetGenerateOverlapEvents(false);
+	Comp->SetCastShadow(false);
+	if (UMaterialInstanceDynamic* MID = UMaterialInstanceDynamic::Create(VfxMat, A))
+	{
+		MID->SetVectorParameterValue(TEXT("Color"), Color);
+		MID->SetScalarParameterValue(TEXT("Intensity"), 9.f);
+		Comp->SetMaterial(0, MID);
+	}
+	A->SetActorScale3D(FVector(Scale));
+	A->SetLifeSpan(FMath::Max(0.03f, Lifespan));
+	if (ACBJQMissionGameMode* GM = Cast<ACBJQMissionGameMode>(W->GetAuthGameMode())) GM->NotifyVFXSpawned();
+}
+
 void ACBJQOperativeCharacter::OnFire()
 {
 	const double Now = GetWorld() ? GetWorld()->GetTimeSeconds() : 0.0;
@@ -424,6 +460,11 @@ void ACBJQOperativeCharacter::OnFire()
 		LastFireHitActor = HitActor;
 		LastFireHitLocation = Hit.ImpactPoint;
 		break; // 取首个遮挡命中；穿透规则不在本期原型内
+	}
+	{
+		const FVector MuzzleLoc = (WeaponMesh ? WeaponMesh->GetComponentLocation() : Start) + ShotDir * 60.f;
+		SpawnVFXBurst(MuzzleLoc, FLinearColor(1.0f, 0.55f, 0.12f), 0.07f, 0.06f);
+		SpawnVFXBurst(ImpactPoint, bLastFireHit ? FLinearColor(1.0f, 0.85f, 0.25f) : FLinearColor(0.25f, 0.65f, 1.0f), 0.08f, 0.12f);
 	}
 	if (WeaponSpec.RecoilPitchPerShot > 0.f && Controller)
 	{
@@ -476,6 +517,11 @@ void ACBJQOperativeCharacter::FireAtTargetForTest(FVector TargetLocation)
 		LastFireHitActor = HitActor;
 		LastFireHitLocation = Hit.ImpactPoint;
 		break;
+	}
+	{
+		const FVector MuzzleLoc = (WeaponMesh ? WeaponMesh->GetComponentLocation() : Start) + ShotDir * 60.f;
+		SpawnVFXBurst(MuzzleLoc, FLinearColor(1.0f, 0.55f, 0.12f), 0.07f, 0.06f);
+		SpawnVFXBurst(ImpactPoint, bLastFireHit ? FLinearColor(1.0f, 0.85f, 0.25f) : FLinearColor(0.25f, 0.65f, 1.0f), 0.08f, 0.12f);
 	}
 	if (bDrawDebugBallistics)
 	{
@@ -557,6 +603,19 @@ void ACBJQOperativeCharacter::HandleCastRequest(ECBJQSkillSlotKind Kind)
 			bSkillMoveLockApplied = true;
 			GetCharacterMovement()->DisableMovement();
 		}
+		// Skill-cast VFX: burst ring around the caster (Normal=cyan, Burst=magenta).
+		const bool bBurstCast = Kind == ECBJQSkillSlotKind::Burst;
+		const FLinearColor SkillColor = bBurstCast ? FLinearColor(1.0f, 0.42f, 0.88f) : FLinearColor(0.18f, 0.78f, 1.0f);
+		const int32 NumOrbs = bBurstCast ? 10 : 6;
+		const float RingRadius = bBurstCast ? 110.f : 75.f;
+		const FVector SkillOrigin = GetActorLocation() + FVector(0.f, 0.f, 60.f);
+		for (int32 i = 0; i < NumOrbs; ++i)
+		{
+			const float Ang = (2.f * PI * i) / static_cast<float>(NumOrbs);
+			const FVector Loc = SkillOrigin + FVector(FMath::Cos(Ang) * RingRadius, FMath::Sin(Ang) * RingRadius, 20.f);
+			SpawnVFXBurst(Loc, SkillColor, bBurstCast ? 0.16f : 0.11f, 0.35f);
+		}
+		SpawnVFXBurst(SkillOrigin, SkillColor, bBurstCast ? 0.34f : 0.22f, 0.25f);
 	}
 	ReportMessage(R.Reason);
 }

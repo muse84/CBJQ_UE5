@@ -28,6 +28,7 @@
 #include "Serialization/JsonSerializer.h"
 #include "Serialization/JsonWriter.h"
 #include "Sound/SoundBase.h"
+#include "NavigationSystem.h"
 #include "Components/MeshComponent.h"
 #include "Components/SkeletalMeshComponent.h"
 #include "Materials/MaterialInterface.h"
@@ -496,18 +497,25 @@ void ACBJQMissionGameMode::SetupPresetCamera()
 	if (!W) return;
 	APlayerController* PC = W->GetFirstPlayerController();
 	if (!PC) return;
-	const FVector CamLoc = ArenaOrigin + GPresetShotCamOffset;
-	const FVector LookAt = ArenaOrigin + GPresetShotLookOffset;
+	// -CBJQPresetWide switches the fixed preset camera to a high three-quarter panorama of the
+	// whole Area01 street block (same scene, wider lens) for overview evidence shots.
+	const bool bWideShot = FParse::Param(FCommandLine::Get(), TEXT("CBJQPresetWide"));
+	const FVector CamOffset = bWideShot ? FVector(7000.f, -9000.f, 7200.f) : GPresetShotCamOffset;
+	const FVector LookOffset = bWideShot ? FVector(0.f, 0.f, 150.f) : GPresetShotLookOffset;
+	const float Fov = bWideShot ? 72.f : 60.f;
+	const FVector CamLoc = ArenaOrigin + CamOffset;
+	const FVector LookAt = ArenaOrigin + LookOffset;
 	const FRotator Rot = (LookAt - CamLoc).Rotation();
 	FActorSpawnParameters P;
 	P.SpawnCollisionHandlingOverride = ESpawnActorCollisionHandlingMethod::AlwaysSpawn;
+	P.Name = TEXT("PresetCamera");
 	ACameraActor* Cam = W->SpawnActor<ACameraActor>(ACameraActor::StaticClass(), FTransform(Rot, CamLoc), P);
 	if (Cam)
 	{
-		Cam->GetCameraComponent()->SetFieldOfView(60.f);
+		Cam->GetCameraComponent()->SetFieldOfView(Fov);
 		PC->SetViewTarget(Cam);
 		PresetCamera = Cam;
-		UE_LOG(LogTemp, Display, TEXT("CBJQ_M6_PRESET_CAMERA loc=%s rot=%s preset=%d"), *CamLoc.ToString(), *Rot.ToString(), LightingPreset);
+		UE_LOG(LogTemp, Display, TEXT("CBJQ_M6_PRESET_CAMERA loc=%s rot=%s fov=%.0f preset=%d wide=%d"), *CamLoc.ToString(), *Rot.ToString(), Fov, LightingPreset, bWideShot ? 1 : 0);
 	}
 }
 
@@ -535,6 +543,8 @@ void ACBJQMissionGameMode::PreparePresetShotScene()
 			const FVector Loc = ArenaOrigin + Offsets[i];
 			const FRotator Face = (CamLoc - Loc).Rotation();
 			Ch->SetActorLocationAndRotation(Loc, FRotator(0.f, Face.Yaw, 0.f), false, nullptr, ETeleportType::TeleportPhysics);
+			// Preset shots show the whole squad in one frame, not just the active slot.
+			Ch->SetSlotPresentationActive(true);
 			UE_LOG(LogTemp, Display, TEXT("CBJQ_M6_PRESET_CHAR slot=%d id=%s loc=%s state=%s"), i, *Ch->BoundCharacterId, *Loc.ToString(), *Ch->VisualMeshState);
 		}
 	}
@@ -678,13 +688,43 @@ void ACBJQMissionGameMode::AutoPlayTick(float DeltaSeconds)
 	// If every living enemy is hiding behind cover, flank to a nearby open spot (auto-play only).
 	if (!NearestVisible && Nearest && Now - LastFlankTime > 1.2)
 	{
-		static const FVector2D FlankOffsets[] = { {0.f, 650.f}, {650.f, 0.f}, {0.f, -750.f}, {-650.f, 0.f}, {-520.f, 560.f}, {520.f, 560.f} };
-		const FVector2D Off = FlankOffsets[FlankIndex % UE_ARRAY_COUNT(FlankOffsets)];
+		// On the full Area01 block the fixed arena offsets can all be behind real street geometry,
+		// so first search for a navmesh spot around the blocked enemy that has clear line of sight.
+		UNavigationSystemV1* FlankNav = FNavigationSystem::GetCurrent<UNavigationSystemV1>(W);
+		const FVector EnemyLoc = Nearest->GetActorLocation();
+		bool bFlankFound = false;
+		FVector NewLoc = FVector::ZeroVector;
+		for (int32 Ring = 0; Ring < 2 && !bFlankFound; ++Ring)
+		{
+			const float Radius = Ring == 0 ? 260.f : 420.f;
+			for (int32 Step = 0; Step < 12 && !bFlankFound; ++Step)
+			{
+				const float Ang = FMath::DegreesToRadians(static_cast<float>((Step * 30 + FlankIndex * 37) % 360));
+				FVector Candidate = EnemyLoc + FVector(FMath::Cos(Ang) * Radius, FMath::Sin(Ang) * Radius, 10.f);
+				if (FlankNav)
+				{
+					FNavLocation Projected;
+					if (!FlankNav->ProjectPointToNavigation(Candidate, Projected, FVector(120.f, 120.f, 200.f))) continue;
+					Candidate = Projected.Location;
+				}
+				FHitResult FlankHit;
+				FCollisionQueryParams FQ(SCENE_QUERY_STAT(CBJQAutoFlank), false, Ch);
+				const FVector Eye = Candidate + FVector(0.f, 0.f, 60.f);
+				const bool bStillBlocked = W->LineTraceSingleByChannel(FlankHit, Eye, EnemyLoc + FVector(0.f, 0.f, 10.f), ECC_Visibility, FQ)
+					&& FlankHit.GetActor() != Nearest;
+				if (!bStillBlocked) { NewLoc = Candidate; bFlankFound = true; }
+			}
+		}
+		if (!bFlankFound)
+		{
+			static const FVector2D FlankOffsets[] = { {0.f, 650.f}, {650.f, 0.f}, {0.f, -750.f}, {-650.f, 0.f}, {-520.f, 560.f}, {520.f, 560.f} };
+			const FVector2D Off = FlankOffsets[FlankIndex % UE_ARRAY_COUNT(FlankOffsets)];
+			NewLoc = ArenaOrigin + FVector(Off.X, Off.Y, 10.f);
+		}
 		++FlankIndex;
 		LastFlankTime = Now;
-		const FVector NewLoc = ArenaOrigin + FVector(Off.X, Off.Y, 10.f);
 		Ch->SetActorLocation(NewLoc, false, nullptr, ETeleportType::TeleportPhysics);
-		UE_LOG(LogTemp, Verbose, TEXT("CBJQ_M5_FLANK %s"), *NewLoc.ToString());
+		UE_LOG(LogTemp, Display, TEXT("CBJQ_M5_FLANK loc=%s los=%d target=%s"), *NewLoc.ToString(), bFlankFound ? 1 : 0, *EnemyLoc.ToString());
 	}
 	if (Now - LastAutoSkillTime >= 2.0)
 	{
@@ -727,7 +767,15 @@ void ACBJQMissionGameMode::Tick(float DeltaSeconds)
 			bPresetShotSceneReady = true;
 			PreparePresetShotScene();
 		}
-		if (!bPresetShotCaptured && NowW - StartWallTime >= 5.0)
+		// Possessing the freshly spawned team pawns resets the view target to the pawn, so keep
+		// the dedicated preset camera active every tick until the capture.
+		if (PresetCamera)
+		{
+			if (APlayerController* PC = W->GetFirstPlayerController()) PC->SetViewTarget(PresetCamera);
+		}
+		// Wait long enough for the enemy master material's shader to finish compiling in -game
+		// (cold shader compile used to finish after the old 5s capture, leaving black silhouettes).
+		if (!bPresetShotCaptured && NowW - StartWallTime >= 12.0)
 		{
 			bPresetShotCaptured = true;
 			for (TActorIterator<ACBJQOperativeCharacter> It(W); It; ++It)
@@ -929,6 +977,7 @@ void ACBJQMissionGameMode::WriteReport()
 	Obj->SetNumberField(TEXT("materialPresetSlotsSwapped"), MaterialPresetSlotsSwapped);
 	Obj->SetNumberField(TEXT("materialPresetFailedLoads"), MaterialPresetFailedLoads);
 	Obj->SetNumberField(TEXT("visualCharactersApplied"), VisualCharactersApplied);
+	Obj->SetNumberField(TEXT("vfxSpawned"), VFXSpawnedCount);
 	Obj->SetBoolField(TEXT("hudToggleVisible"), bHudVisible);
 	TArray<TSharedPtr<FJsonValue>> VisualJson;
 	for (const FString& V : VisualCharacterStates) VisualJson.Add(MakeShared<FJsonValueString>(V));

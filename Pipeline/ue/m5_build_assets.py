@@ -10,7 +10,8 @@ ROOT = os.environ.get("CBJQ_WORK_ROOT", r"G:\CBJQ_UE5")
 EVID = os.path.dirname(os.environ.get("CBJQ_PY_REPORT", os.path.join(ROOT, "Evidence", "m5", "map_build.json")))
 os.makedirs(EVID, exist_ok=True)
 REPORT = {"ok": False, "errors": [], "warnings": [], "maps": [], "audio": [], "portraits": [],
-          "skillIcons": [], "enemyMaterials": [], "enemyModels": [], "roofBlack": {"maps": []}}
+          "skillIcons": [], "enemyMaterials": [], "enemyModels": [], "enemyTextures": [],
+          "enemyMaterialUpdates": [], "vfxMaterial": None, "roofBlack": {"maps": []}}
 
 def save_report():
     with open(os.path.join(EVID, "map_build.json"), "w", encoding="utf-8") as f:
@@ -151,6 +152,304 @@ def import_enemy_models():
         REPORT["enemyModels"].append(info)
         if key == "mon005":
             REPORT["mon005Import"] = info
+
+
+def enemy_model_specs():
+    return [
+        ("mon005", r"G:\cbjq_recon\work\asset_pilot_recon\enemy_mon005\Game\Characters\Monster\mon005", "/Game/CBJQ/Enemies/mon005"),
+        ("mon001", os.path.join(ROOT, "Evidence", "m6", "enemy_melee", "Game", "Characters", "Monster", "mon001"), "/Game/CBJQ/Enemies/mon001"),
+        ("boss002", os.path.join(ROOT, "Evidence", "m6", "enemy_shield", "Game", "Characters", "Boss", "boss002"), "/Game/CBJQ/Enemies/boss002"),
+    ]
+
+
+def _tex_kind(stem):
+    suffix = stem.rsplit("_", 1)[-1]
+    return suffix[0] if suffix else "d"
+
+
+def import_enemy_textures():
+    """Import the umodel-exported _d/_n/_r/_a PNGs next to the three enemy glTFs with stock
+    PNG import settings (_d sRGB, _n normal map, _r/_a linear); the master's sampler types
+    must match those settings exactly or the material fails to compile in -game."""
+    eal = unreal.EditorAssetLibrary
+    specs = enemy_model_specs()
+    tasks = []
+    meta = []
+    for key, src_dir, _dest in specs:
+        if not os.path.isdir(src_dir):
+            REPORT["warnings"].append("missing enemy texture dir " + src_dir)
+            continue
+        for fn in sorted(os.listdir(src_dir)):
+            if not fn.lower().endswith(".png"):
+                continue
+            stem = os.path.splitext(fn)[0]
+            kind = _tex_kind(stem)
+            dest = "/Game/CBJQ/Enemies/%s/Textures" % key
+            asset_path = dest + "/T_" + stem
+            t = unreal.AssetImportTask()
+            t.filename = os.path.join(src_dir, fn)
+            t.destination_path = dest
+            t.destination_name = "T_" + stem
+            t.automated = True
+            t.replace_existing = True
+            t.save = True
+            tasks.append(t)
+            meta.append((key, stem, asset_path, kind))
+    if tasks:
+        unreal.AssetToolsHelpers.get_asset_tools().import_asset_tasks(tasks)
+    # NOTE: do not mutate compression_settings/srgb after import. In this commandlet a
+    # post-import property change + save produced textures whose platform data sampled black
+    # in -game. Import with stock PNG defaults and match the master's sampler types to them.
+    for key, stem, path, kind in meta:
+        tex = unreal.load_asset(path)
+        item = {"key": key, "name": "T_" + stem, "path": path, "imported": tex is not None,
+                "kind": kind, "compression": None, "srgb": None, "error": None}
+        if tex is not None:
+            try:
+                cs = str(tex.get_editor_property("compression_settings"))
+                srgb = bool(tex.get_editor_property("srgb"))
+                item["compression"], item["srgb"] = cs, srgb
+            except Exception as e:
+                item["error"] = str(e)
+                REPORT["errors"].append("enemy texture %s: %s" % (path, e))
+        else:
+            REPORT["errors"].append("enemy texture import failed " + path)
+        REPORT["enemyTextures"].append(item)
+
+
+# Longest prefix first: maps imported glTF MIC names to (key, texture stem, texture suffix).
+ENEMY_MIC_MAP = [
+    ("boss002_body02_02", "boss002", "boss002_body02", "2"),
+    ("boss002_body02_01", "boss002", "boss002_body02", ""),
+    ("boss002_body01", "boss002", "boss002_body01", ""),
+    ("boss002_body03", "boss002", "boss002_body03", ""),
+    ("mon001_body01", "mon001", "mon001_body01", ""),
+    ("mon001_wp01", "mon001", "mon001_wp01", ""),
+    ("mon005_body01", "mon005", "mon005_body01", ""),
+]
+# With real Lumen GI the _a channel as emissive turned the enemy textures into glowing white
+# silhouettes at any non-zero level; the exported _a map is not a usable emissive mask here.
+ENEMY_EMISSIVE = {
+    "mon001_body01": 0.0, "mon001_wp01": 0.0, "mon005_body01": 0.0,
+    "boss002_body01": 0.0, "boss002_body02": 0.0, "boss002_body03": 0.0,
+}
+
+
+def _load_enemy_tex(key, stem, kind, suffix=""):
+    return unreal.load_asset("/Game/CBJQ/Enemies/%s/Textures/T_%s_%s%s" % (key, stem, kind, suffix))
+
+
+def _match_enemy_mic(name):
+    for prefix, key, stem, suffix in ENEMY_MIC_MAP:
+        if name.startswith(prefix):
+            return key, stem, suffix
+    return None
+
+
+def build_enemy_textured_material():
+    """Master + reparent the imported glTF MICs to real _d/_n/_r/_a textures."""
+    pkg = "/Game/CBJQ/Enemies"
+    path = pkg + "/M_Enemy_Textured"
+    tools = unreal.AssetToolsHelpers.get_asset_tools()
+    eal = unreal.EditorAssetLibrary
+    mel = unreal.MaterialEditingLibrary
+    try:
+        if eal.does_asset_exist(path):
+            mat = eal.load_asset(path)
+        else:
+            mat = tools.create_asset("M_Enemy_Textured", pkg, unreal.Material, unreal.MaterialFactoryNew())
+        if mat is None:
+            REPORT["errors"].append("create enemy textured master failed " + path)
+            return
+        mel.delete_all_material_expressions(mat)
+        mat.set_editor_property("blend_mode", unreal.BlendMode.BLEND_OPAQUE)
+        mat.set_editor_property("shading_model", unreal.MaterialShadingModel.MSM_DEFAULT_LIT)
+        mat.set_editor_property("two_sided", False)
+        for prop in ("used_with_skeletal_mesh", "bUsedWithSkeletalMesh", "b_used_with_skeletal_mesh"):
+            try:
+                mat.set_editor_property(prop, True)
+                if mat.get_editor_property(prop):
+                    break
+            except Exception:
+                continue
+
+        def find_default(kind):
+            for e in REPORT["enemyTextures"]:
+                if e.get("imported") and _tex_kind(e["name"]) == kind:
+                    return unreal.load_asset(e["path"])
+            return None
+
+        def node(cls, x, y):
+            return mel.create_material_expression(mat, cls, x, y)
+
+        def tex_param(pname, default_tex, sampler, x, y):
+            n = node(unreal.MaterialExpressionTextureSampleParameter2D, x, y)
+            n.set_editor_property("parameter_name", pname)
+            if default_tex is not None:
+                n.set_editor_property("texture", default_tex)
+            n.set_editor_property("sampler_type", sampler)
+            return n
+
+        def mask(src, r, g, b, a, x, y):
+            m = node(unreal.MaterialExpressionComponentMask, x, y)
+            for k, v in (("r", r), ("g", g), ("b", b), ("a", a)):
+                m.set_editor_property(k, v)
+            mel.connect_material_expressions(src, "RGB", m, "")
+            return m
+
+        def prop(src, out_pin, mat_prop):
+            if not mel.connect_material_property(src, out_pin, mat_prop):
+                raise RuntimeError("connect_material_property failed: %s" % mat_prop)
+
+        # Stock PNG import: _d is sRGB (COLOR), _n is TC_NORMALMAP (NORMAL), _r/_a are linear
+        # (LINEAR_COLOR). The sampler type must match the imported texture's settings or the
+        # master fails to compile and enemies fall back to the black default material.
+        base = tex_param("BaseColorTex", find_default("d"), unreal.MaterialSamplerType.SAMPLERTYPE_COLOR, -950, -360)
+        prop(base, "RGB", unreal.MaterialProperty.MP_BASE_COLOR)
+        nrm = tex_param("NormalTex", find_default("n"), unreal.MaterialSamplerType.SAMPLERTYPE_NORMAL, -950, -80)
+        prop(nrm, "RGB", unreal.MaterialProperty.MP_NORMAL)
+        packed = tex_param("PackedTex", find_default("r"), unreal.MaterialSamplerType.SAMPLERTYPE_LINEAR_COLOR, -950, 220)
+        prop(mask(packed, True, False, False, False, -700, 160), "", unreal.MaterialProperty.MP_METALLIC)
+        prop(mask(packed, False, True, False, False, -700, 260), "", unreal.MaterialProperty.MP_ROUGHNESS)
+        prop(mask(packed, False, False, True, False, -700, 360), "", unreal.MaterialProperty.MP_AMBIENT_OCCLUSION)
+        emis = tex_param("EmissiveTex", find_default("a"), unreal.MaterialSamplerType.SAMPLERTYPE_LINEAR_COLOR, -950, 520)
+        strength = node(unreal.MaterialExpressionScalarParameter, -950, 770)
+        strength.set_editor_property("parameter_name", "EmissiveStrength")
+        strength.set_editor_property("default_value", 5.0)
+        mul = node(unreal.MaterialExpressionMultiply, -620, 560)
+        mel.connect_material_expressions(emis, "RGB", mul, "A")
+        mel.connect_material_expressions(strength, "", mul, "B")
+        prop(mul, "", unreal.MaterialProperty.MP_EMISSIVE_COLOR)
+        res = mel.recompile_material(mat)
+        REPORT["enemyTexturedMaster"] = {"path": path, "compiled": not (res is False),
+                                         "compileResult": str(res)}
+        eal.save_asset(path, False)
+    except Exception as e:
+        REPORT["errors"].append("enemy textured master: %s\n%s" % (e, traceback.format_exc()))
+        return
+
+    master = eal.load_asset(path)
+    for key, _src, dest in enemy_model_specs():
+        folder = dest
+        try:
+            assets = list(eal.list_assets(folder, recursive=True, include_folder=False))
+        except Exception as e:
+            REPORT["warnings"].append("list enemy materials %s: %s" % (folder, e))
+            continue
+        for asset_path in assets:
+            mic = eal.load_asset(str(asset_path))
+            if not isinstance(mic, unreal.MaterialInstanceConstant):
+                continue
+            name = mic.get_name()
+            matched = _match_enemy_mic(name)
+            item = {"key": key, "material": name, "asset": str(asset_path), "textures": {},
+                    "parentSet": False, "saved": False, "error": None}
+            if not matched:
+                item["error"] = "no texture mapping"
+                REPORT["warnings"].append("unmapped enemy MIC " + name)
+                REPORT["enemyMaterialUpdates"].append(item)
+                continue
+            try:
+                _mkey, stem, suffix = matched
+                mel.set_material_instance_parent(mic, master)
+                parent = None
+                try:
+                    parent = mic.get_editor_property("parent")
+                except Exception:
+                    parent = None
+                item["parentSet"] = parent is not None
+                if parent is None:
+                    raise RuntimeError("set_material_instance_parent failed (parent still None)")
+                for kind, pname in (("d", "BaseColorTex"), ("n", "NormalTex"), ("r", "PackedTex"), ("a", "EmissiveTex")):
+                    tex = _load_enemy_tex(key, stem, kind, suffix)
+                    if tex is None:
+                        item["textures"][kind] = None
+                        REPORT["errors"].append("missing enemy texture %s %s %s%s" % (key, stem, kind, suffix))
+                        continue
+                    ok = bool(mel.set_material_instance_texture_parameter_value(mic, pname, tex))
+                    item["textures"][kind] = {"path": tex.get_path_name(), "ok": ok}
+                    if not ok:
+                        REPORT["errors"].append("set texture %s on %s failed" % (pname, name))
+                strength = ENEMY_EMISSIVE.get(stem, 5.0)
+                mel.set_material_instance_scalar_parameter_value(mic, "EmissiveStrength", strength)
+                item["emissiveStrength"] = strength
+                eal.save_loaded_asset(mic, False)
+                item["saved"] = True
+            except Exception as e:
+                item["error"] = str(e)
+                REPORT["errors"].append("enemy MIC %s: %s" % (name, e))
+            REPORT["enemyMaterialUpdates"].append(item)
+
+
+def fix_shared_material_usage():
+    """M_CBJQ_WorldOpaque is used on ISM components (roof fix + 5 proxy slots); add the required
+    usage flags so cooked/runtime does not silently substitute DefaultMaterial."""
+    path = "/Game/CBJQ/Generated/Materials/M_CBJQ_WorldOpaque"
+    eal = unreal.EditorAssetLibrary
+    mel = unreal.MaterialEditingLibrary
+    item = {"path": path, "flags": {}, "compiled": False}
+    try:
+        mat = eal.load_asset(path)
+        if mat is None:
+            REPORT["errors"].append("missing " + path)
+            REPORT["sharedMaterialUsage"] = item
+            return
+        for prop in ("used_with_instanced_static_meshes", "used_with_nanite"):
+            try:
+                mat.set_editor_property(prop, True)
+                item["flags"][prop] = bool(mat.get_editor_property(prop))
+            except Exception as e:
+                item["flags"][prop] = "error: %s" % e
+        res = mel.recompile_material(mat)
+        item["compiled"] = not (res is False)
+        eal.save_asset(path, False)
+        if not item["compiled"]:
+            REPORT["errors"].append("M_CBJQ_WorldOpaque recompile failed: %s" % res)
+        if not all(v is True for v in item["flags"].values()):
+            REPORT["errors"].append("M_CBJQ_WorldOpaque usage flags incomplete: %s" % item["flags"])
+        REPORT["sharedMaterialUsage"] = item
+        log("shared material usage flags %s compiled=%s" % (item["flags"], item["compiled"]))
+    except Exception as e:
+        REPORT["errors"].append("shared material usage: %s" % e)
+        REPORT["sharedMaterialUsage"] = item
+
+
+def build_vfx_material():
+    """Unlit emissive material used by short-lived muzzle/hit/skill burst actors."""
+    pkg = "/Game/CBJQ/VFX"
+    path = pkg + "/M_CBJQ_VFX"
+    tools = unreal.AssetToolsHelpers.get_asset_tools()
+    eal = unreal.EditorAssetLibrary
+    mel = unreal.MaterialEditingLibrary
+    try:
+        if eal.does_asset_exist(path):
+            mat = eal.load_asset(path)
+        else:
+            mat = tools.create_asset("M_CBJQ_VFX", pkg, unreal.Material, unreal.MaterialFactoryNew())
+        if mat is None:
+            REPORT["errors"].append("create VFX material failed " + path)
+            return
+        mel.delete_all_material_expressions(mat)
+        mat.set_editor_property("blend_mode", unreal.BlendMode.BLEND_OPAQUE)
+        mat.set_editor_property("shading_model", unreal.MaterialShadingModel.MSM_UNLIT)
+        mat.set_editor_property("two_sided", True)
+        col = mel.create_material_expression(mat, unreal.MaterialExpressionVectorParameter, -700, 0)
+        col.set_editor_property("parameter_name", "Color")
+        col.set_editor_property("default_value", unreal.LinearColor(1.0, 0.7, 0.2, 1.0))
+        inten = mel.create_material_expression(mat, unreal.MaterialExpressionScalarParameter, -700, 220)
+        inten.set_editor_property("parameter_name", "Intensity")
+        inten.set_editor_property("default_value", 8.0)
+        mul = mel.create_material_expression(mat, unreal.MaterialExpressionMultiply, -420, 80)
+        mel.connect_material_expressions(col, "RGB", mul, "A")
+        mel.connect_material_expressions(inten, "", mul, "B")
+        if not mel.connect_material_property(mul, "", unreal.MaterialProperty.MP_EMISSIVE_COLOR):
+            raise RuntimeError("connect emissive failed")
+        res = mel.recompile_material(mat)
+        eal.save_asset(path, False)
+        REPORT["vfxMaterial"] = {"path": path, "compiled": not (res is False), "compileResult": str(res)}
+        log("vfx material saved=%s compiled=%s" % (path, not (res is False)))
+    except Exception as e:
+        REPORT["errors"].append("vfx material: %s" % e)
 
 
 def build_enemy_materials():
@@ -306,9 +605,14 @@ def build_map(src_map, dst_map, lighting_name, radius=4200.0):
     world = unreal.EditorLevelLibrary.get_editor_world()
     actors = list(unreal.EditorLevelLibrary.get_all_level_actors())
     origin = unreal.Vector(-6700.0, 17500.0, 108.3)
+    ps_rot = unreal.Rotator(0.0, 0.0, 0.0)
     player_starts = [a for a in actors if isinstance(a, unreal.PlayerStart)]
     if player_starts:
-        origin = player_starts[0].get_actor_location()
+        ps_loc = player_starts[0].get_actor_location()
+        ps_rot = player_starts[0].get_actor_rotation()
+        # Full Area01 map: keep the authored street spawn but drop the old 130cm PlayerStart
+        # height to the measured PIE pawn height (ground top ~16cm, capsule bottom ~16cm).
+        origin = unreal.Vector(ps_loc.x, ps_loc.y, 108.3)
     # Destroy old game-mode related pawns/starts so only our M5 spawn point remains.
     for a in player_starts:
         unreal.EditorLevelLibrary.destroy_actor(a)
@@ -319,9 +623,9 @@ def build_map(src_map, dst_map, lighting_name, radius=4200.0):
     class_counts = {}
     ism_total = 0
     ism_kept = 0
-    actor_seq = 0
+    ism_instances_total = 0
+    ism_instances_kept = 0
     for a in actors:
-        actor_seq += 1
         if a in player_starts or not unreal.EditorLevelLibrary.get_all_level_actors():
             continue
         try:
@@ -335,43 +639,22 @@ def build_map(src_map, dst_map, lighting_name, radius=4200.0):
             label = a.get_actor_label()
         except Exception:
             pass
-        # Keep only ISM-style scattered scenery within the gameplay slice. Keep lights/fog/PP.
         try:
             ism_comps = a.get_components_by_class(unreal.InstancedStaticMeshComponent)
         except Exception:
             ism_comps = []
         if "InstancedStaticMesh" in cname or len(ism_comps) > 0:
+            # Full Area01 basemap: keep all 501 ISM actors / 14,400 instances with their real
+            # collision profiles and materials. Only showcase/safety actors are removed below.
             ism_total += 1
-            near = False
-            sampled = False
-            min_d = 1e9
+            ism_kept += 1
             for comp in ism_comps:
                 try:
-                    cnt = comp.get_instance_count()
-                    step = max(1, cnt // 24)
-                    for idx in range(0, cnt, step):
-                        try:
-                            tr = comp.get_instance_transform(idx, True)
-                            p = tr.translation
-                            sampled = True
-                            d = ((p.x - origin.x) ** 2 + (p.y - origin.y) ** 2) ** 0.5
-                            if d < min_d:
-                                min_d = d
-                        except Exception:
-                            break
+                    cnt = int(comp.get_instance_count())
                 except Exception:
-                    pass
-            # Keep a representative scenery ring as backdrop, but clear a 18m combat arena
-            # so walls/props do not block the player's firing lane or trap enemies.
-            if not sampled:
-                near = (actor_seq % 25 == 0) and (actor_seq % 25 != 0)  # fallback keeps none
-            else:
-                near = (min_d >= 1800.0 and min_d <= radius)
-            if not near:
-                unreal.EditorLevelLibrary.destroy_actor(a)
-                deleted += 1
-                continue
-            ism_kept += 1
+                    cnt = 0
+                ism_instances_total += cnt
+                ism_instances_kept += cnt
         else:
             # Remove the DSH Girl001 showcase actors (body/face SkeletalMeshActor) and the leftover
             # showcase SafetyFloor (its top sits 65cm above our arena floor and lifts characters).
@@ -385,7 +668,6 @@ def build_map(src_map, dst_map, lighting_name, radius=4200.0):
         kept += 1
         class_counts[cname] = class_counts.get(cname, 0) + 1
 
-    cube = unreal.load_asset("/Engine/BasicShapes/Cube")
     ground_mat = unreal.load_asset("/Game/CBJQ/Generated/Materials/M_CBJQ_WorldOpaque")
     style_prefix = "Real" if lighting_name == "REALISTIC" else "Orig"
     mat_dir = "/Game/Areas/Area01/Materials/%s/" % ("Realistic" if lighting_name == "REALISTIC" else "Original")
@@ -393,37 +675,17 @@ def build_map(src_map, dst_map, lighting_name, radius=4200.0):
     def area01_mesh(folder, asset):
         return unreal.load_asset("/Game/Areas/Area01/Meshes/%s/StaticMeshes/%s.%s" % (folder, asset, asset))
 
-    floor_mesh = area01_mesh("dc005_07_sm", "SM_dc005_07_sm")
-    floor_mat = unreal.load_asset(mat_dir + "MI_%s_dc005_t01_inst" % style_prefix)
     cover_mesh = area01_mesh("ar01_wj010_08_sm", "SM_ar01_wj010_08_sm")
     cover_mat = unreal.load_asset(mat_dir + "MI_%s_ar01_wj010_t03_inst" % style_prefix)
-    if floor_mesh is None:
-        REPORT["errors"].append("floor mesh missing for " + dst_map)
-    if floor_mat is None:
-        REPORT["errors"].append("floor material missing for " + dst_map)
     if cover_mesh is None:
         REPORT["errors"].append("cover mesh missing for " + dst_map)
     if cover_mat is None:
         REPORT["errors"].append("cover material missing for " + dst_map)
 
+    # Full Area01 map: no fake slab, no re-laid floor tiles. The authored 14,400 ISM instances
+    # carry the real ground/wall collision + materials; floor_top is only the visual ground line
+    # used to seat the four extra gameplay covers and the spawn point.
     floor_top = origin.z - 100.0
-    floor_z = floor_top - 50.0
-    # Invisible collision slab (fallback-safe ground for player/enemies/Nav); visual floor is real Area01 geometry below.
-    fl = unreal.EditorLevelLibrary.spawn_actor_from_class(unreal.StaticMeshActor, unreal.Vector(origin.x, origin.y, floor_z), unreal.Rotator(0, 0, 0))
-    setup_mesh_actor(fl, cube, (origin.x, origin.y, floor_z), (90.0, 90.0, 1.0), ["CBJQFloor"])
-    fl.set_actor_hidden_in_game(True)
-    set_all_materials(fl, floor_mat if floor_mat is not None else ground_mat)
-    # Real ground tiles (Area01 SM_dc005_07_sm, 35.3m x 18.2m each) cover the 90m x 90m arena.
-    floor_tiles = 0
-    if floor_mesh is not None:
-        gy_off = 2360.0
-        for dy in (-gy_off, gy_off):
-            loc = (origin.x, origin.y + dy, floor_top + 0.15)
-            g = unreal.EditorLevelLibrary.spawn_actor_from_class(unreal.StaticMeshActor, unreal.Vector(*loc), unreal.Rotator(0, 0, 0))
-            setup_mesh_actor(g, floor_mesh, loc, (2.6, 2.6, 1.0), ["CBJQFloorVisual"], collision="NoCollision")
-            set_all_materials(g, floor_mat)
-            floor_tiles += 1
-    # 4 real cover props on the south side (open firing lanes to the north/east/west for autoplay).
     cover_offsets = [(0.0, -420.0), (-520.0, -160.0), (520.0, -160.0), (-300.0, -330.0)]
     covers = []
     cover_scale = (0.9, 0.9, 1.05)
@@ -436,7 +698,7 @@ def build_map(src_map, dst_map, lighting_name, radius=4200.0):
             setup_mesh_actor(c, cover_mesh, loc, cover_scale, ["CBJQCover"])
             set_all_materials(c, cover_mat if cover_mat is not None else ground_mat)
             covers.append(c)
-    ps = unreal.EditorLevelLibrary.spawn_actor_from_class(unreal.PlayerStart, unreal.Vector(origin.x, origin.y, floor_top + 92.0 + 8.0), unreal.Rotator(0, -90.0, 0))
+    ps = unreal.EditorLevelLibrary.spawn_actor_from_class(unreal.PlayerStart, unreal.Vector(origin.x, origin.y, origin.z), ps_rot)
     nav = unreal.EditorLevelLibrary.spawn_actor_from_class(unreal.NavMeshBoundsVolume, unreal.Vector(origin.x, origin.y, origin.z + 100.0), unreal.Rotator(0, 0, 0))
     nav.set_actor_scale3d(unreal.Vector(60.0, 60.0, 15.0))
     # Override GameMode on map world settings.
@@ -454,17 +716,21 @@ def build_map(src_map, dst_map, lighting_name, radius=4200.0):
         "source": src_map, "output": dst_map, "style": lighting_name,
         "origin": [origin.x, origin.y, origin.z], "keptActors": kept, "deletedActors": deleted,
         "classCounts": class_counts, "ismTotal": ism_total, "ismKept": ism_kept,
+        "ismInstancesTotal": ism_instances_total, "ismInstancesKept": ism_instances_kept,
+        "fullMapKept": ism_total == ism_kept,
         "covers": len(covers), "playerStart": bool(ps), "navVolume": bool(nav),
         "showcaseRemoved": showcase_removed, "showcaseRemovedActors": showcase_names,
-        "floorVisualMesh": "SM_dc005_07_sm" if floor_mesh is not None else None,
-        "floorVisualMaterial": floor_mat.get_path_name() if floor_mat is not None else None,
-        "floorVisualTiles": floor_tiles,
+        "floorVisualMesh": None,
+        "floorVisualMaterial": None,
+        "floorVisualTiles": 0,
+        "floorCollisionSource": "Area01 ISM real collision (BlockAll per DSH slot mapping)",
         "coverMesh": "SM_ar01_wj010_08_sm" if cover_mesh is not None else None,
         "coverMaterial": cover_mat.get_path_name() if cover_mat is not None else None,
         "fixedFallbackMaterialSlots": fixed_fallbacks,
         "saved": ok_save, "gameMode": gm_class.get_path_name() if gm_class else None,
     })
-    log("built %s kept=%d deleted=%d saved=%s" % (dst_map, kept, deleted, ok_save))
+    log("built %s kept=%d deleted=%d ism=%d/%d instances=%d saved=%s" % (
+        dst_map, kept, deleted, ism_kept, ism_total, ism_instances_kept, ok_save))
     if not ok_save:
         REPORT["errors"].append("save_map returned false for " + dst_map)
 
@@ -490,6 +756,10 @@ try:
     import_skill_icons()
     build_enemy_materials()
     import_enemy_models()
+    import_enemy_textures()
+    build_enemy_textured_material()
+    fix_shared_material_usage()
+    build_vfx_material()
     fix_area01_broken_materials()
     build_map("/Game/Areas/Area01/Maps/Area01_Realistic", "/Game/Maps/L_M5_Mission", "REALISTIC")
     build_map("/Game/Areas/Area01/Maps/Area01_Original", "/Game/Maps/L_M5_Mission_Original", "ORIGINAL")
@@ -497,7 +767,11 @@ try:
     REPORT["ok"] = (len(REPORT["errors"]) == 0 and all(m["saved"] for m in REPORT["maps"])
                     and all(a["imported"] for a in REPORT["audio"])
                     and all(p["imported"] for p in REPORT["portraits"])
-                    and all(e.get("saved") for e in REPORT["enemyMaterials"]))
+                    and all(e.get("saved") for e in REPORT["enemyMaterials"])
+                    and all(not m.get("error") for m in REPORT["enemyModels"])
+                    and all(t.get("imported") for t in REPORT["enemyTextures"])
+                    and all(u.get("saved") for u in REPORT["enemyMaterialUpdates"])
+                    and bool(REPORT.get("vfxMaterial") and REPORT["vfxMaterial"].get("compiled")))
 except Exception:
     REPORT["errors"].append(traceback.format_exc())
 finally:

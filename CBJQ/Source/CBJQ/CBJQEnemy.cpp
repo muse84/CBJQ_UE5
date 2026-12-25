@@ -148,15 +148,34 @@ void ACBJQEnemy::InitEnemy(ECBJQEnemyType InType, bool bInBoss)
 			{
 				if (PartComp) PartComp->SetVisibility(false);
 			}
-			// The imported glTF materials carry no textures (grey / neon placeholders); use the
-			// archetype palette so each prototype reads as Ranged / Melee / ShieldElite.
+			// Imported MICs are reparented to M_Enemy_Textured by m5_build_assets.py (real _d/_n/_r/_a maps).
+			// Keep those textured materials; only fill null/default engine slots with the archetype palette.
 			const int32 NumMonsterSlots = MonsterMesh->GetNumMaterials();
 			for (int32 SlotIdx = 0; SlotIdx < NumMonsterSlots; ++SlotIdx)
 			{
-				UMaterialInterface* SlotMat = (SlotIdx == 0) ? BodyMat : AccentMat;
-				if (!SlotMat) SlotMat = BodyMat ? BodyMat : AccentMat;
-				if (SlotMat) MonsterMesh->SetMaterial(SlotIdx, SlotMat);
+				UMaterialInterface* Existing = MonsterMesh->GetMaterial(SlotIdx);
+				bool bNeedsFallback = (Existing == nullptr);
+				if (Existing)
+				{
+					const FString MatName = Existing->GetName();
+					bNeedsFallback = MatName.Contains(TEXT("WorldGridMaterial"))
+						|| MatName.Contains(TEXT("DefaultMaterial"))
+						|| MatName.Contains(TEXT("MI_Fallback"));
+				}
+				if (bNeedsFallback)
+				{
+					UMaterialInterface* SlotMat = (SlotIdx == 0) ? BodyMat : AccentMat;
+					if (!SlotMat) SlotMat = BodyMat ? BodyMat : AccentMat;
+					if (SlotMat) MonsterMesh->SetMaterial(SlotIdx, SlotMat);
+				}
 			}
+			FString SlotMatLog;
+			for (int32 SlotIdx = 0; SlotIdx < NumMonsterSlots; ++SlotIdx)
+			{
+				UMaterialInterface* M = MonsterMesh->GetMaterial(SlotIdx);
+				SlotMatLog += FString::Printf(TEXT("%d:%s "), SlotIdx, M ? *M->GetName() : TEXT("<null>"));
+			}
+			UE_LOG(LogTemp, Display, TEXT("CBJQ_ENEMY_MATS variant=%s slots=%d mats=%s"), *VisualVariant, NumMonsterSlots, *SlotMatLog);
 			const TCHAR* ModelTag = bUseMon001 ? TEXT("mon001") : (InType == ECBJQEnemyType::ShieldElite ? TEXT("boss002") : TEXT("mon005"));
 			VisualVariant = FString::Printf(TEXT("%s%s_%s"),
 				InType == ECBJQEnemyType::Melee ? TEXT("Melee") : InType == ECBJQEnemyType::ShieldElite ? TEXT("ShieldElite") : TEXT("Ranged"),

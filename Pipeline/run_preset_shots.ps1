@@ -2,7 +2,8 @@ param(
     [string]$Map = '/Game/Maps/L_M5_Mission',
     [int]$ResX = 1600,
     [int]$ResY = 1000,
-    [int]$TimeoutSec = 120
+    [int]$TimeoutSec = 120,
+    [switch]$Wide
 )
 $ErrorActionPreference = 'Stop'
 $root = 'G:\CBJQ_UE5'
@@ -11,12 +12,14 @@ New-Item -ItemType Directory -Force -Path $evid | Out-Null
 $editor = 'D:\Epic Games\UE_5.9\UE_5.9\Engine\Binaries\Win64\UnrealEditor-Cmd.exe'
 $uproj = Join-Path $root 'CBJQ\CBJQ.uproject'
 $runs = @()
+$prefix = if ($Wide) { 'panorama_' } else { '' }
+$wideArg = if ($Wide) { ' -CBJQPresetWide' } else { '' }
 foreach ($style in @(0, 1)) {
     $name = if ($style -eq 0) { 'realistic' } else { 'original' }
-    $shot = Join-Path $evid "$name.png"
-    $log = Join-Path $evid "$name.log"
+    $shot = Join-Path $evid "$prefix$name.png"
+    $log = Join-Path $evid "$prefix$name.log"
     foreach ($p in @($shot, $log)) { if (Test-Path $p) { Remove-Item -LiteralPath $p -Force } }
-    $args = "`"$uproj`" `"$Map`" -game -CBJQLighting=$style -CBJQPresetShot=`"$shot`" -windowed -ResX=$ResX -ResY=$ResY -unattended -nop4 -nosplash -DDC=NoZenLocalFallback -abslog=`"$log`""
+    $args = "`"$uproj`" `"$Map`" -game -CBJQLighting=$style -CBJQPresetShot=`"$shot`"$wideArg -windowed -ResX=$ResX -ResY=$ResY -unattended -nop4 -nosplash -DDC=NoZenLocalFallback -abslog=`"$log`""
     $started = Get-Date
     $p = Start-Process -FilePath $editor -ArgumentList $args -PassThru
     $timedOut = -not $p.WaitForExit($TimeoutSec * 1000)
@@ -26,7 +29,7 @@ foreach ($style in @(0, 1)) {
     $logFailures = @()
     foreach ($pat in @('Assertion failed', 'Fatal error', 'appError called')) { if ($logText -match [regex]::Escape($pat)) { $logFailures += $pat } }
     # UE may append .png or add no suffix; accept any produced png next to the requested name.
-    $produced = @(Get-ChildItem -LiteralPath $evid -Filter "$name*.png" -ErrorAction SilentlyContinue | Sort-Object LastWriteTime -Descending)
+    $produced = @(Get-ChildItem -LiteralPath $evid -Filter "$prefix$name*.png" -ErrorAction SilentlyContinue | Sort-Object LastWriteTime -Descending)
     $shotPath = if ($produced.Count -gt 0) { $produced[0].FullName } else { $null }
     $swap = if ($logText -match 'CBJQ_M6_PRESET_SHOT .*swapped=(\d+) failed=(\d+)') { [ordered]@{ swapped = [int]$Matches[1]; failed = [int]$Matches[2] } } else { $null }
     $ok = (-not $timedOut) -and ($exitCode -eq 0) -and [bool]$shotPath -and ($logFailures.Count -eq 0) -and ($swap -ne $null) -and ($swap.failed -eq 0)
@@ -36,7 +39,8 @@ foreach ($style in @(0, 1)) {
     Write-Output "$name ok=$ok exit=$exitCode shot=$shotPath"
 }
 $allOk = ($runs.Count -eq 2) -and (@($runs | Where-Object { -not $_.ok }).Count -eq 0)
-[ordered]@{ ok = $allOk; map = $Map; res = "$ResX x $ResY"; runs = @($runs); finishedAt = (Get-Date).ToString('s') } |
-    ConvertTo-Json -Depth 8 | Set-Content -LiteralPath (Join-Path $evid 'preset_shots_summary.json') -Encoding UTF8
+$summaryName = if ($Wide) { 'panorama_summary.json' } else { 'preset_shots_summary.json' }
+[ordered]@{ ok = $allOk; map = $Map; res = "$ResX x $ResY"; wide = [bool]$Wide; runs = @($runs); finishedAt = (Get-Date).ToString('s') } |
+    ConvertTo-Json -Depth 8 | Set-Content -LiteralPath (Join-Path $evid $summaryName) -Encoding UTF8
 if (-not $allOk) { Write-Error "preset shots failed; see $evid"; exit 1 }
 Write-Output "preset shots passed: $evid"

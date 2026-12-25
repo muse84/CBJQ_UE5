@@ -106,6 +106,7 @@ protected:
 	void OnRushPressed() { bIsRushing = true; }
 	void OnRushReleased() { bIsRushing = false; }
 	void StartReload();
+	void SpawnVFXBurst(const FVector& Location, const FLinearColor& Color, float Scale, float Lifespan);
 
 	void OnSwitchSlot0();
 	void OnSwitchSlot1();

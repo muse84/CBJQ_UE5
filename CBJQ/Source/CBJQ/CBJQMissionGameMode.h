@@ -51,6 +51,7 @@ public:
 	UPROPERTY(BlueprintReadOnly, Category="CBJQ|Mission") int32 MaterialPresetFailedLoads = 0;
 	UPROPERTY(BlueprintReadOnly, Category="CBJQ|Mission") int32 VisualCharactersApplied = 0;
 	UPROPERTY(BlueprintReadOnly, Category="CBJQ|Mission") TArray<FString> VisualCharacterStates;
+	UPROPERTY(BlueprintReadOnly, Category="CBJQ|Mission") int32 VFXSpawnedCount = 0;
 
 	UFUNCTION(BlueprintCallable, Category="CBJQ|Mission") int32 GetAliveEnemyCount() const;
 	UFUNCTION(BlueprintCallable, Category="CBJQ|Mission") void NotifyEnemyDamaged(ACBJQEnemy* Enemy, float RawDamage, float HealthLoss);
@@ -62,6 +63,7 @@ public:
 	UFUNCTION(BlueprintCallable, Category="CBJQ|Mission") int32 ApplyStylePreset(int32 Preset);
 	UFUNCTION(BlueprintCallable, Category="CBJQ|Mission") FString GetLightingPresetLabel() const;
 	UFUNCTION(BlueprintCallable, Category="CBJQ|Mission") FString DebugGetMissionState() const;
+	void NotifyVFXSpawned() { ++VFXSpawnedCount; }
 
 protected:
 	FVector ArenaOrigin = FVector(-6700.f, 17500.f, 0.f);
