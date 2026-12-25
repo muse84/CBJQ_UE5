@@ -41,6 +41,8 @@ public:
 	UPROPERTY(BlueprintReadOnly, Category="CBJQ|Mission") bool bDemoMode = false;
 	UPROPERTY(BlueprintReadOnly, Category="CBJQ|Mission") FString DemoId;
 	UPROPERTY() TArray<FVector> DemoSpawnPoints;
+	UPROPERTY() TArray<FVector> DemoStageSpawnPoints;
+	UPROPERTY() TArray<int32> DemoStagePointStarts;
 	UPROPERTY(BlueprintReadOnly, Category="CBJQ|Mission") bool bDemoConfigLoaded = false;
 	UPROPERTY(BlueprintReadOnly, Category="CBJQ|Mission") int32 MaterialSlotsChecked = 0;
 	UPROPERTY(BlueprintReadOnly, Category="CBJQ|Mission") int32 MaterialFallbackCount = 0;
@@ -83,6 +85,7 @@ protected:
 	bool bPresetShotMode = false;
 	bool bPresetShotCaptured = false;
 	bool bHudShotCaptured = false;
+	int32 CurrentDemoStage = -1;
 	UPROPERTY() TObjectPtr<ACameraActor> PresetCamera;
 	UPROPERTY() TMap<FString, TObjectPtr<USoundBase>> Sounds;
 

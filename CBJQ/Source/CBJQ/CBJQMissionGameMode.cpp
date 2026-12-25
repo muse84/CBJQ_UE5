@@ -108,7 +108,7 @@ bool ACBJQMissionGameMode::LoadDemoSliceConfig(const FString& InDemoId)
 	Mission.Configure(Duration, BossAt, Interval, MaxAlive);
 	DemoSpawnPoints.Reset();
 	const TArray<TSharedPtr<FJsonValue>>* Points = nullptr;
-	if (Root->TryGetArrayField(TEXT("spawnPoints"), Points) && Points)
+	if (Slice->TryGetArrayField(TEXT("spawnPoints"), Points) && Points)
 	{
 		for (const TSharedPtr<FJsonValue>& V : *Points)
 		{
@@ -119,6 +119,30 @@ bool ACBJQMissionGameMode::LoadDemoSliceConfig(const FString& InDemoId)
 			}
 		}
 	}
+	DemoStageSpawnPoints.Reset();
+	DemoStagePointStarts.Reset();
+	DemoStagePointStarts.Add(0);
+	const TArray<TSharedPtr<FJsonValue>>* Stages = nullptr;
+	if (Slice->TryGetArrayField(TEXT("spawnStages"), Stages) && Stages)
+	{
+		for (const TSharedPtr<FJsonValue>& StageVal : *Stages)
+		{
+			const TArray<TSharedPtr<FJsonValue>>* StagePoints = nullptr;
+			if (StageVal.IsValid() && StageVal->TryGetArray(StagePoints) && StagePoints)
+			{
+				for (const TSharedPtr<FJsonValue>& V : *StagePoints)
+				{
+					const TArray<TSharedPtr<FJsonValue>>* XYZ = nullptr;
+					if (V.IsValid() && V->TryGetArray(XYZ) && XYZ && XYZ->Num() >= 3)
+					{
+						DemoStageSpawnPoints.Add(FVector((*XYZ)[0]->AsNumber(), (*XYZ)[1]->AsNumber(), (*XYZ)[2]->AsNumber()));
+					}
+				}
+			}
+			DemoStagePointStarts.Add(DemoStageSpawnPoints.Num());
+		}
+	}
+	UE_LOG(LogTemp, Display, TEXT("CBJQ_M6_DEMO_STAGES stages=%d points=%d"), FMath::Max(0, DemoStagePointStarts.Num() - 1), DemoStageSpawnPoints.Num());
 	bDemoConfigLoaded = true;
 	UE_LOG(LogTemp, Display, TEXT("CBJQ_M6_DEMO_CONFIG id=%s path=%s duration=%.0f bossAt=%.0f interval=%.1f maxAlive=%d"), *InDemoId, *Path, Duration, BossAt, Interval, MaxAlive);
 	return true;
@@ -203,7 +227,17 @@ void ACBJQMissionGameMode::SpawnMissionWave()
 	const float Angle = FMath::DegreesToRadians(static_cast<float>((W * 73) % 360));
 	const float Radius = 850.f + (W % 3) * 220.f;
 	FVector Loc;
-	if (bDemoMode && DemoSpawnPoints.Num() > 0)
+	if (bDemoMode && DemoStageSpawnPoints.Num() > 0 && DemoStagePointStarts.Num() >= 2)
+	{
+		const int32 StageCount = DemoStagePointStarts.Num() - 1;
+		const int32 Stage = FMath::Clamp(WaveSpawns / 12, 0, StageCount - 1);
+		const int32 StageBegin = DemoStagePointStarts[Stage];
+		const int32 StageEnd = DemoStagePointStarts[Stage + 1];
+		const int32 StageSize = FMath::Max(1, StageEnd - StageBegin);
+		Loc = DemoStageSpawnPoints[StageBegin + (WaveSpawns % StageSize)];
+		Loc.Z += 10.f;
+	}
+	else if (bDemoMode && DemoSpawnPoints.Num() > 0)
 	{
 		Loc = DemoSpawnPoints[WaveSpawns % DemoSpawnPoints.Num()];
 		Loc.Z += 10.f;
@@ -428,6 +462,36 @@ void ACBJQMissionGameMode::AutoPlayTick(float DeltaSeconds)
 	AutoSlot = Team->GetActiveSlot();
 	ACBJQOperativeCharacter* Ch = Team->SlotActors.IsValidIndex(AutoSlot) ? Team->SlotActors[AutoSlot].Get() : nullptr;
 	if (!Ch) return;
+	// Auto-play follows the DemoLevel stage route: when the wave stage changes, move the
+	// active operative (and the auto-play anchor) to the next checkpoint cluster.
+	if (bDemoMode && DemoStageSpawnPoints.Num() > 0 && DemoStagePointStarts.Num() >= 2)
+	{
+		const int32 StageCount = DemoStagePointStarts.Num() - 1;
+		const int32 Stage = FMath::Clamp(WaveSpawns / 12, 0, StageCount - 1);
+		if (Stage != CurrentDemoStage)
+		{
+			CurrentDemoStage = Stage;
+			const int32 StageBegin = DemoStagePointStarts[Stage];
+			const int32 StageEnd = DemoStagePointStarts[Stage + 1];
+			FVector Center = FVector::ZeroVector;
+			const int32 StageSize = FMath::Max(1, StageEnd - StageBegin);
+			for (int32 i = StageBegin; i < StageEnd; ++i) Center += DemoStageSpawnPoints[i];
+			Center /= static_cast<float>(StageSize);
+			ArenaOrigin = Center;
+			// Keep the auto-play checkpoint position on the arena floor and away from the
+			// stage spawn cluster so enemies do not materialise on top of the active operative.
+			const FVector SafeLoc = ArenaOrigin + FVector(0.f, -1000.f, 10.f);
+			Team->BenchParkLocation = SafeLoc;
+			Ch->SetActorLocation(SafeLoc, false, nullptr, ETeleportType::TeleportPhysics);
+			// Auto-play checkpoint rest: the stage anchor is a gate harness, not a player mechanic.
+			for (FCBJQOperativePersistentState& SlotState : Team->TeamState.Slots)
+			{
+				SlotState.HP = SlotState.MaxHP;
+			}
+			LastFlankTime = Now;
+			UE_LOG(LogTemp, Display, TEXT("CBJQ_M6_DEMO_STAGE_TELEPORT stage=%d waves=%d center=%s"), Stage, WaveSpawns, *Center.ToString());
+		}
+	}
 	if (Now - LastAutoSwitchTime >= 4.0f)
 	{
 		LastAutoSwitchTime = Now;

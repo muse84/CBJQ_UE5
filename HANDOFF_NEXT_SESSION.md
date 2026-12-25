@@ -2,6 +2,14 @@
 
 > 新对话请先完整读本文，再按“下一步执行顺序”干活。**最重要原则：先复用 DSH 已验证的现成资产，不要重新解包/导出安卡，不要重复踩已解决的坑。**
 
+> **2026-12-25 M6 增量（一）：真实武器命中音 / area02 原版几何 / Demo 三阶段 / 一键门禁**
+> - 真实命中拟音：`Pipeline/ue/voice_src/SFX_Hit.wav` 改为 `Character_Common.bnk` 的 `Character_Common_Weapon_Hit_A`（mediaId 36590721，DIDX+DATA 切 WEM 经 vgmstream 解码，44.1k mono 0.531s / 46882B），`m5_build_assets.py` 重导 14 个音频；备用 Hit_B/C 已切出。
+> - area02 原版几何：`GeoExtract` 从只读 PAK 提取 9 个 area02 流关卡（2059 actors / 12509 instances / 396 meshes / 264426 verts / 630405 indices / 2.18M placed tris / 0 errors，`Evidence/m6/area02_work/area02_world.sbgeo`）；`Pipeline/make_area02_glb.py` 输出 396 GLB + manifest；`Pipeline/ue/m6_import_area02_demolevel.py` 导入 `/Game/CBJQ/Areas/Area02/Meshes`、4 个占位材质 `M_Area02_*`，在 `L_M5_Mission` 基础上重建 `/Game/Maps/L_M5_DemoLevel_1021`（396 ISM actor / 12509 实例、原版 PlayerStart、50 个 CBJQCover、地板与 NavMesh）。视觉网格 `NoCollision`，碰撞靠地板 + 掩体；原版 cooked `.umap` 材质/贴图/Blueprint 逻辑未导入。
+> - Demo 三阶段：`DemoLevel_1021_Slice.json` 新增 `spawnStages`（east courtyard 8 点 / north checkpoint 6 点 / mixed approach 3 点）与 `stageRule`；`CBJQMissionGameMode` 从 `slice` 读 `spawnPoints`/`spawnStages`，按 `WaveSpawns/12` 选阶段；auto-play 切阶段时 teleport 到阶段点簇中心 (0,-1000,10) 安全锚点并回满三槽 HP（仅 harness）；`FCBJQMissionRules::ShouldSpawnWave` 在 `Elapsed >= DurationSeconds` 后停刷怪。
+> - 门禁：新增 `Pipeline/run_m6_demolevel_build.ps1`（修 Start-Process 引号丢 `py` 命令导致 600s 超时）；`Pipeline/run_m6_gate.ps1` 现依次 build → demolevel_build → cook → main standalone → demo standalone（`L_M5_DemoLevel_1021 -Demo DemoLevel_1021` 180s 10×）→ full_material_audit → manifest，支持 `-SkipDemo`/`-SkipAudit`。
+> - 验证：C++ 21/21；Cook ok=True exit0 assets=2390 errors=0 fallbackHits=0；完整 gate（`-SkipBuild -TimeScale 10 -LabelPrefix gate_m6 -EvidenceSubdir gate_m6 -StandaloneTimeoutSec 200 -DemoTimeoutSec 220 -BuildDemoTimeoutSec 300 -CookTimeoutSec 600`）全过：demolevel_build 30.6s、cook 18.1s、main standalone 71.5s、demo1021 30.5s、full audit 16s、manifest 43741B/138 tracked files；`Evidence/m6/gate_m6/gate_summary.json` ok=True；证据 `Evidence/m6/gate_m6/`、`gate_m6_demo/`、`demolevel_area02/`。
+> - 仍未做：preload 18 依赖逐个导入、原版蓝图任务逻辑、area02 真实贴图/碰撞、录屏/性能/真实 CI（后置）。
+
 > **2026-12-25 M6 增量（真实音频 / 原版 HUD 图标 / Melee+Shield 原版模型 / DemoLevel_1021 布局切片）**
 > - 真实音频：新增 `Pipeline/ue/voice_src` 10 条 WAV（`SFX_Hit.wav` 取自真实受击事件 `Play_Mo_jiaolang_N_male_hit02_01` 的 0.6s 片段；girl001/002/007 各 E/Q/语音，girl002/007 由 `anka_pack\voice\wem` 的 6 个媒体 wem 经 vgmstream 解码）。`m5_build_assets.py::import_audio()` 现在导入 14 个 `/Game/CBJQ/Audio` 资产（Fire/Hit/Skill/Burst/Voice + 9 个 `_Slot0/1/2`），`PlayCue` 对 Skill/Burst/Voice 按当前槽位选 `_SlotN`。`SFX_Hit` 是真实受击语音，不是武器命中拟音；`Character_Common.bnk`/`Weapon.bnk` 的媒体 ID 未解析成功。
 > - 原版 HUD 图标：用 `ue4tool.exe cutsprite` 从 `PAK_Game_UI_80` 的 `UI/Icon/Skill/Skill/Frames` 导出 196 张 Paper2D 技能图标（`Evidence/m6/icon_src`）；将 girl001/002/007 的 `icon_skill_*_001`/`_003`（E/Q）覆盖到 `Pipeline/ue/hud_src/Skill_*_{E,Q}.png`。HUD 截图 `Evidence/m6/hud_visual_icons/hud.png` 已看图确认原版白色技能图标显示。

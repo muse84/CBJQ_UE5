@@ -10,7 +10,11 @@ param(
     [string]$EvidenceSubdir = 'gate',
     [int]$ExpectedMinTests = 21,
     [int]$CookTimeoutSec = 1800,
-    [int]$StandaloneTimeoutSec = 780
+    [int]$StandaloneTimeoutSec = 780,
+    [switch]$SkipDemo,
+    [switch]$SkipAudit,
+    [int]$DemoTimeoutSec = 300,
+    [int]$BuildDemoTimeoutSec = 900
 )
 $ErrorActionPreference = 'Stop'
 $root = Split-Path -Parent $PSScriptRoot
@@ -28,6 +32,8 @@ $gate = [ordered]@{
         res = $Res
         labelPrefix = $LabelPrefix
         evidenceSubdir = $EvidenceSubdir
+        skipDemo = [bool]$SkipDemo
+        skipAudit = [bool]$SkipAudit
     }
     steps = @()
     ok = $false
@@ -56,6 +62,9 @@ try {
     if (-not $SkipBuild) {
         Run-Step -Name 'build_and_test_cpp' -Script 'build_and_test_cpp.ps1' -ScriptArgs @('-ExpectedMinTests', $ExpectedMinTests.ToString())
     }
+    if (-not $SkipDemo) {
+        Run-Step -Name 'demolevel_build' -Script 'run_m6_demolevel_build.ps1' -ScriptArgs @('-TimeoutSec', $BuildDemoTimeoutSec.ToString())
+    }
     if (-not $SkipCook) {
         Run-Step -Name 'cook' -Script 'run_cook_m6.ps1' -ScriptArgs @('-TimeoutSec', $CookTimeoutSec.ToString())
     }
@@ -65,6 +74,18 @@ try {
             '-TimeoutSec', $StandaloneTimeoutSec.ToString())
         if (-not $NoCookedContent) { $sa += '-UseCookedContent' }
         Run-Step -Name 'standalone' -Script 'run_standalone_m6.ps1' -ScriptArgs $sa
+    }
+    if ((-not $SkipDemo) -and (-not $SkipStandalone)) {
+        $da = @('-RunCount', '1', '-TimeScale', '10', '-Res', $Res,
+            '-Map', '/Game/Maps/L_M5_DemoLevel_1021', '-Demo', 'DemoLevel_1021',
+            '-MinLogicalSeconds', '180', '-LabelPrefix', 'demo1021',
+            '-EvidenceSubdir', ($EvidenceSubdir + '_demo'),
+            '-TimeoutSec', $DemoTimeoutSec.ToString())
+        if (-not $NoCookedContent) { $da += '-UseCookedContent' }
+        Run-Step -Name 'demolevel_standalone' -Script 'run_standalone_m6.ps1' -ScriptArgs $da
+    }
+    if (-not $SkipAudit) {
+        Run-Step -Name 'full_material_audit' -Script 'run_m6_full_audit.ps1' -ScriptArgs @('-TimeoutSec', '300')
     }
 } catch {
     $failed = $true

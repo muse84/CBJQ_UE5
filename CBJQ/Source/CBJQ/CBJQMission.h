@@ -49,6 +49,9 @@ struct FCBJQMissionRules
 	bool ShouldSpawnWave(int32 AliveEnemies, float DeltaSeconds)
 	{
 		if (Phase != EPhase::Active) return false;
+		// Wave spawning stops at the mission duration so the remaining enemies + boss can be
+		// cleared and the mission can settle into Cleared instead of spawning forever.
+		if (Elapsed >= DurationSeconds) return false;
 		if (AliveEnemies >= MaxAliveLimit) return false;
 		if (Elapsed + DeltaSeconds < NextWaveTime) return false;
 		NextWaveTime = FMath::Max(NextWaveTime + WaveIntervalSeconds, Elapsed + DeltaSeconds);
