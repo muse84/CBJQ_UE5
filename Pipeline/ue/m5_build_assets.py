@@ -414,42 +414,117 @@ def fix_shared_material_usage():
         REPORT["sharedMaterialUsage"] = item
 
 
+VFX_TEXTURES = [
+    ("T_VFX_Glow", "vfx_glow.png"),
+    ("T_VFX_Spark", "vfx_spark.png"),
+    ("T_VFX_Smoke", "vfx_smoke.png"),
+    ("T_VFX_Ring", "vfx_ring.png"),
+]
+
+
+def _vfx_texture_asset(name):
+    return "/Game/CBJQ/VFX/Textures/%s.%s" % (name, name)
+
+
 def build_vfx_material():
-    """Unlit emissive material used by short-lived muzzle/hit/skill burst actors."""
+    """Import soft-edge sprite textures and build textured VFX materials.
+
+    Replaces the old BasicShapes pure-colour orb look: muzzle flash / hit sparks use the
+    additive glow & spark sprites, smoke uses a translucent soft puff, and skill casts use
+    a billboard ring + glow + spark burst.  Textures are imported with stock PNG defaults
+    (post-import property mutation previously produced black platform data in -game).
+    """
     pkg = "/Game/CBJQ/VFX"
-    path = pkg + "/M_CBJQ_VFX"
+    tex_pkg = pkg + "/Textures"
     tools = unreal.AssetToolsHelpers.get_asset_tools()
     eal = unreal.EditorAssetLibrary
     mel = unreal.MaterialEditingLibrary
     try:
-        if eal.does_asset_exist(path):
-            mat = eal.load_asset(path)
-        else:
-            mat = tools.create_asset("M_CBJQ_VFX", pkg, unreal.Material, unreal.MaterialFactoryNew())
-        if mat is None:
-            REPORT["errors"].append("create VFX material failed " + path)
-            return
-        mel.delete_all_material_expressions(mat)
-        mat.set_editor_property("blend_mode", unreal.BlendMode.BLEND_OPAQUE)
-        mat.set_editor_property("shading_model", unreal.MaterialShadingModel.MSM_UNLIT)
-        mat.set_editor_property("two_sided", True)
-        col = mel.create_material_expression(mat, unreal.MaterialExpressionVectorParameter, -700, 0)
-        col.set_editor_property("parameter_name", "Color")
-        col.set_editor_property("default_value", unreal.LinearColor(1.0, 0.7, 0.2, 1.0))
-        inten = mel.create_material_expression(mat, unreal.MaterialExpressionScalarParameter, -700, 220)
-        inten.set_editor_property("parameter_name", "Intensity")
-        inten.set_editor_property("default_value", 8.0)
-        mul = mel.create_material_expression(mat, unreal.MaterialExpressionMultiply, -420, 80)
-        mel.connect_material_expressions(col, "RGB", mul, "A")
-        mel.connect_material_expressions(inten, "", mul, "B")
-        if not mel.connect_material_property(mul, "", unreal.MaterialProperty.MP_EMISSIVE_COLOR):
-            raise RuntimeError("connect emissive failed")
-        res = mel.recompile_material(mat)
-        eal.save_asset(path, False)
-        REPORT["vfxMaterial"] = {"path": path, "compiled": not (res is False), "compileResult": str(res)}
-        log("vfx material saved=%s compiled=%s" % (path, not (res is False)))
+        src_dir = os.path.join(ROOT, "Pipeline", "ue", "vfx_src")
+        tasks = []
+        for tex_name, fname in VFX_TEXTURES:
+            src = os.path.join(src_dir, fname)
+            if not os.path.exists(src):
+                raise RuntimeError("missing VFX source texture " + src)
+            task = unreal.AssetImportTask()
+            task.filename = src
+            task.destination_path = tex_pkg
+            task.destination_name = tex_name
+            task.automated = True
+            task.replace_existing = True
+            task.save = True
+            tasks.append(task)
+        tools.import_asset_tasks(tasks)
+        textures = {}
+        REPORT["vfxTextures"] = []
+        for tex_name, fname in VFX_TEXTURES:
+            tex = eal.load_asset(os.path.join(tex_pkg, tex_name))
+            if tex is None:
+                raise RuntimeError("VFX texture import failed " + tex_name)
+            textures[tex_name] = tex
+            REPORT["vfxTextures"].append({"name": tex_name, "path": os.path.join(tex_pkg, tex_name),
+                                          "source": fname, "imported": True})
+
+        def build_mat(name, blend, default_tex, default_color, default_intensity, with_opacity):
+            path = pkg + "/" + name
+            if eal.does_asset_exist(path):
+                mat = eal.load_asset(path)
+            else:
+                mat = tools.create_asset(name, pkg, unreal.Material, unreal.MaterialFactoryNew())
+            if mat is None:
+                raise RuntimeError("create VFX material failed " + path)
+            mel.delete_all_material_expressions(mat)
+            mat.set_editor_property("blend_mode", blend)
+            mat.set_editor_property("shading_model", unreal.MaterialShadingModel.MSM_UNLIT)
+            mat.set_editor_property("two_sided", True)
+            tex = mel.create_material_expression(mat, unreal.MaterialExpressionTextureSampleParameter2D, -1080, 40)
+            tex.set_editor_property("parameter_name", "Tex")
+            tex.set_editor_property("texture", default_tex)
+            tex.set_editor_property("sampler_type", unreal.MaterialSamplerType.SAMPLERTYPE_COLOR)
+            col = mel.create_material_expression(mat, unreal.MaterialExpressionVectorParameter, -1080, -220)
+            col.set_editor_property("parameter_name", "Color")
+            col.set_editor_property("default_value", default_color)
+            inten = mel.create_material_expression(mat, unreal.MaterialExpressionScalarParameter, -1080, -400)
+            inten.set_editor_property("parameter_name", "Intensity")
+            inten.set_editor_property("default_value", default_intensity)
+            m_c1 = mel.create_material_expression(mat, unreal.MaterialExpressionMultiply, -760, -180)
+            mel.connect_material_expressions(col, "RGB", m_c1, "A")
+            mel.connect_material_expressions(inten, "", m_c1, "B")
+            # VFX sprite PNGs are alpha-premultiplied (RGB carries the soft shape) so additive
+            # sprites fade at the edges even though additive blend ignores the alpha channel.
+            m_c2 = mel.create_material_expression(mat, unreal.MaterialExpressionMultiply, -520, 0)
+            mel.connect_material_expressions(m_c1, "", m_c2, "A")
+            mel.connect_material_expressions(tex, "RGB", m_c2, "B")
+            if not mel.connect_material_property(m_c2, "", unreal.MaterialProperty.MP_EMISSIVE_COLOR):
+                raise RuntimeError("connect emissive failed " + name)
+            if with_opacity:
+                op = mel.create_material_expression(mat, unreal.MaterialExpressionScalarParameter, -760, 320)
+                op.set_editor_property("parameter_name", "Opacity")
+                op.set_editor_property("default_value", 0.55)
+                m_op = mel.create_material_expression(mat, unreal.MaterialExpressionMultiply, -480, 300)
+                mel.connect_material_expressions(tex, "A", m_op, "A")
+                mel.connect_material_expressions(op, "", m_op, "B")
+                if not mel.connect_material_property(m_op, "", unreal.MaterialProperty.MP_OPACITY):
+                    raise RuntimeError("connect opacity failed " + name)
+            res = mel.recompile_material(mat)
+            eal.save_asset(path, False)
+            item = {"path": path, "compiled": not (res is False), "compileResult": str(res)}
+            log("vfx material saved=%s compiled=%s" % (path, not (res is False)))
+            return item
+
+        mats = []
+        mats.append(build_mat("M_CBJQ_VFX", unreal.BlendMode.BLEND_ADDITIVE, textures["T_VFX_Glow"],
+                              unreal.LinearColor(1.0, 0.62, 0.25, 1.0), 7.0, False))
+        mats.append(build_mat("M_CBJQ_VFX_Smoke", unreal.BlendMode.BLEND_TRANSLUCENT, textures["T_VFX_Smoke"],
+                              unreal.LinearColor(0.62, 0.62, 0.64, 1.0), 0.42, True))
+        mats.append(build_mat("M_CBJQ_VFX_Ring", unreal.BlendMode.BLEND_ADDITIVE, textures["T_VFX_Ring"],
+                              unreal.LinearColor(0.3, 0.8, 1.0, 1.0), 5.0, False))
+        REPORT["vfxMaterials"] = mats
+        REPORT["vfxMaterial"] = mats[0]
+        if not all(m["compiled"] for m in mats):
+            REPORT["errors"].append("one or more VFX materials failed to compile: %s" % [m["path"] for m in mats if not m["compiled"]])
     except Exception as e:
-        REPORT["errors"].append("vfx material: %s" % e)
+        REPORT["errors"].append("vfx materials: %s" % e)
 
 
 def build_enemy_materials():
@@ -488,14 +563,296 @@ def build_enemy_materials():
             REPORT["errors"].append("enemy material %s: %s" % (name, e))
 
 
+A01_PLAN_JSON = r"G:\cbjq_recon\work\ue_area01\import_src\ue_import_plan.json"
+_A01_TEX_CACHE = {}
+
+
+def _a01_tex(path):
+    if path not in _A01_TEX_CACHE:
+        _A01_TEX_CACHE[path] = unreal.load_asset(path) if path else None
+    return _A01_TEX_CACHE[path]
+
+
+def _a01_mi_tex(mi, pname):
+    try:
+        return unreal.MaterialEditingLibrary.get_material_instance_texture_parameter_value(mi, pname)
+    except Exception:
+        return None
+
+
+def _a01_set_scalar(mi, name, value, changes):
+    try:
+        if unreal.MaterialEditingLibrary.set_material_instance_scalar_parameter_value(mi, name, float(value)):
+            changes.append("%s=%s" % (name, round(float(value), 4)))
+            return True
+    except Exception as e:
+        REPORT["warnings"].append("MI scalar %s failed: %s" % (name, e))
+    return False
+
+
+def _a01_set_tint(mi, rgb, changes):
+    try:
+        c = unreal.LinearColor(float(rgb[0]), float(rgb[1]), float(rgb[2]), 1.0)
+        if unreal.MaterialEditingLibrary.set_material_instance_vector_parameter_value(mi, "Tint", c):
+            changes.append("Tint=[%.2f,%.2f,%.2f]" % (rgb[0], rgb[1], rgb[2]))
+            return True
+    except Exception as e:
+        REPORT["warnings"].append("MI tint failed: %s" % e)
+    return False
+
+
+def _a01_set_vec(mi, name, rgb, changes):
+    try:
+        c = unreal.LinearColor(float(rgb[0]), float(rgb[1]), float(rgb[2]), 1.0)
+        if unreal.MaterialEditingLibrary.set_material_instance_vector_parameter_value(mi, name, c):
+            changes.append("%s=[%.2f,%.2f,%.2f]" % (name, rgb[0], rgb[1], rgb[2]))
+            return True
+    except Exception as e:
+        REPORT["warnings"].append("MI vector %s failed: %s" % (name, e))
+    return False
+
+
+def _a01_set_tex(mi, name, path, changes):
+    t = _a01_tex(path)
+    if t is None:
+        REPORT["warnings"].append("MI tex missing %s for %s" % (path, name))
+        return False
+    try:
+        if unreal.MaterialEditingLibrary.set_material_instance_texture_parameter_value(mi, name, t):
+            changes.append("%s=%s" % (name, path.rsplit("/", 1)[-1]))
+            return True
+    except Exception as e:
+        REPORT["warnings"].append("MI tex %s failed: %s" % (name, e))
+    return False
+
+
+def tune_area01_mis():
+    """Re-tune the DSH-approx Area01 material instances in our project copy only.
+    DSH's spec left every pbr roughness at 1.0 (Realistic *0.84), terrain/foliage/mask roughness
+    maps mostly white, translucency 0.55 over dark puddles, proxies flat dark grey and the broken
+    roof MI with flat normal + white roughness. All values are absolute and idempotent."""
+    profiles = {}
+    try:
+        with open(A01_PLAN_JSON, "r", encoding="utf-8") as f:
+            for m in json.load(f).get("materials", []):
+                profiles[str(m.get("name", ""))] = str(m.get("profile", ""))
+    except Exception as e:
+        REPORT["warnings"].append("area01 plan read failed: %s" % e)
+    stats = {}
+    saved_all = True
+    changed_total = 0
+    errors_before = len(REPORT["errors"])
+    for style, prefix in (("Realistic", "MI_Real_"), ("Original", "MI_Orig_")):
+        is_real = (style == "Realistic")
+        # style-specific base colour sources for proxy slots
+        base_lookup = {}
+        for key in ("ar01_jz001_t01_inst", "gr001_t02_inst"):
+            try:
+                ref = unreal.load_asset("/Game/Areas/Area01/Materials/%s/%s%s" % (style, prefix, key))
+                bt = _a01_mi_tex(ref, "BaseColorTex") if ref else None
+                if bt is not None:
+                    base_lookup[key] = bt.get_path_name().split(".")[0]
+            except Exception:
+                pass
+        concrete_base = base_lookup.get("ar01_jz001_t01_inst")
+        cycle_base = base_lookup.get("gr001_t02_inst")
+        concrete_n = "/Game/Areas/Area01/Textures/T_ar01_jz001_t01_n"
+        concrete_r = "/Game/Areas/Area01/Textures/T_ar01_jz001_t01_r"
+        cycle_n = "/Game/Areas/Area01/Textures/T_gr001_t02_n"
+        cycle_r = "/Game/Areas/Area01/Textures/T_gr001_t02_r"
+        try:
+            assets = unreal.EditorAssetLibrary.list_assets("/Game/Areas/Area01/Materials/%s" % style, recursive=False, include_folder=False)
+        except Exception as e:
+            REPORT["errors"].append("list %s MIs failed: %s" % (style, e))
+            continue
+        for ap in assets:
+            name = str(ap).split("/")[-1].split(".")[0]
+            if not name.startswith(prefix) or "fallback" in name.lower():
+                continue
+            base = name[len(prefix):]
+            bl = base.lower()
+            try:
+                mi = unreal.load_asset(ap)
+                if mi is None or not isinstance(mi, unreal.MaterialInstanceConstant):
+                    continue
+                parent = mi.get_editor_property("parent")
+                parent_name = parent.get_name().lower() if parent else ""
+                prof = profiles.get(base, "")
+                if not prof:
+                    if "translucent" in parent_name:
+                        prof = "translucent"
+                    elif "masked" in parent_name:
+                        prof = "mask"
+                    elif "sky" in parent_name:
+                        prof = "sky"
+                    else:
+                        prof = "pbr"
+                rough_tex = _a01_mi_tex(mi, "RoughnessTex")
+                rough_name = rough_tex.get_name() if rough_tex else ""
+                flat_rough = "LinearWhite" in rough_name
+                try:
+                    cur_rough = float(unreal.MaterialEditingLibrary.get_material_instance_scalar_parameter_value(mi, "RoughnessScale"))
+                except Exception:
+                    cur_rough = 0.84
+                cat = None
+                ch = []
+                if "broken" in bl:
+                    cat = "broken_roof"
+                    _a01_set_tex(mi, "NormalTex", concrete_n, ch)
+                    _a01_set_tex(mi, "RoughnessTex", concrete_r, ch)
+                    _a01_set_scalar(mi, "RoughnessScale", 0.88 if is_real else 0.94, ch)
+                    _a01_set_scalar(mi, "Specular", 0.34 if is_real else 0.30, ch)
+                    _a01_set_scalar(mi, "NormalStrength", 1.45 if is_real else 1.35, ch)
+                    # The broken chunks are mostly seen from their shadowed side in the panorama,
+                    # so keep them light warm concrete (not charcoal) to avoid a dead black slab.
+                    _a01_set_tint(mi, (1.25, 1.18, 1.08) if is_real else (0.85, 0.80, 0.78), ch)
+                    # Backlit rubble faces sit almost fully in shadow under Lumen; a small self-lit
+                    # concrete floor keeps them dark grey instead of pure black without lifting sunlit faces.
+                    _a01_set_vec(mi, "EmissiveTint", (0.62, 0.58, 0.54) if is_real else (0.46, 0.46, 0.52), ch)
+                    _a01_set_scalar(mi, "EmissiveStrength", 0.22 if is_real else 0.14, ch)
+                    # The baked broken-building mesh shows its interior faces: backface culling leaves
+                    # black holes from this camera. Render it two-sided so the concrete shader covers both sides.
+                    try:
+                        ov = mi.get_editor_property("base_property_overrides")
+                        ov.set_editor_property("override_two_sided", True)
+                        ov.set_editor_property("two_sided", True)
+                        mi.set_editor_property("base_property_overrides", ov)
+                        ch.append("two_sided=True")
+                    except Exception as exc:
+                        REPORT["warnings"].append("broken two_sided failed: %s" % exc)
+                elif "create008" in bl:
+                    cat = "brand"
+                    _a01_set_scalar(mi, "RoughnessScale", 0.58 if is_real else 0.66, ch)
+                    _a01_set_scalar(mi, "OpacityScale", 0.46 if is_real else 0.50, ch)
+                    _a01_set_scalar(mi, "EmissiveStrength", 0.20 if is_real else 0.16, ch)
+                    _a01_set_tint(mi, (0.84, 0.88, 0.94) if is_real else (0.90, 0.88, 0.84), ch)
+                elif prof == "translucent" or "translucent" in parent_name:
+                    cat = "translucent_puddle_glass"
+                    _a01_set_scalar(mi, "OpacityScale", 0.34 if is_real else 0.46, ch)
+                    _a01_set_scalar(mi, "RoughnessScale", 0.10 if is_real else 0.14, ch)
+                    _a01_set_scalar(mi, "Specular", 0.84 if is_real else 0.80, ch)
+                    _a01_set_scalar(mi, "NormalStrength", 1.40 if is_real else 1.25, ch)
+                    _a01_set_tint(mi, (0.72, 0.78, 0.84) if is_real else (0.58, 0.60, 0.68), ch)
+                elif prof == "proxy" or bl.startswith("worldgridmaterial") or bl.startswith("ditheropacity") or bl.startswith("cyclefloor"):
+                    cat = "proxy_surfaces"
+                    if bl.startswith("cyclefloor"):
+                        if cycle_base:
+                            _a01_set_tex(mi, "BaseColorTex", cycle_base, ch)
+                        _a01_set_tex(mi, "NormalTex", cycle_n, ch)
+                        _a01_set_tex(mi, "RoughnessTex", cycle_r, ch)
+                    else:
+                        if concrete_base:
+                            _a01_set_tex(mi, "BaseColorTex", concrete_base, ch)
+                        _a01_set_tex(mi, "NormalTex", concrete_n, ch)
+                        _a01_set_tex(mi, "RoughnessTex", concrete_r, ch)
+                    _a01_set_scalar(mi, "RoughnessScale", 0.84 if is_real else 0.90, ch)
+                    _a01_set_scalar(mi, "Specular", 0.32, ch)
+                    _a01_set_scalar(mi, "NormalStrength", 1.30 if is_real else 1.20, ch)
+                    _a01_set_tint(mi, (0.58, 0.57, 0.55) if is_real else (0.40, 0.39, 0.40), ch)
+                elif prof == "board":
+                    cat = "board"
+                    _a01_set_scalar(mi, "RoughnessScale", 0.58 if is_real else 0.66, ch)
+                    _a01_set_scalar(mi, "Specular", 0.45, ch)
+                    _a01_set_tint(mi, (0.93, 0.92, 0.90) if is_real else (0.82, 0.78, 0.74), ch)
+                elif bl.startswith("gr001_t02"):
+                    cat = "road_wet"
+                    _a01_set_scalar(mi, "RoughnessScale", 0.60 if is_real else 0.72, ch)
+                    _a01_set_scalar(mi, "Specular", 0.48, ch)
+                    _a01_set_scalar(mi, "NormalStrength", 1.35 if is_real else 1.25, ch)
+                elif prof == "terrain" or bl.startswith("gr00") or bl.startswith("ar01_t") or bl.startswith("ar00_wj001"):
+                    cat = "terrain"
+                    _a01_set_scalar(mi, "RoughnessScale", 0.68 if is_real else 0.78, ch)
+                    _a01_set_scalar(mi, "Specular", 0.42, ch)
+                    _a01_set_scalar(mi, "NormalStrength", 1.36 if is_real else 1.26, ch)
+                elif prof == "foliage":
+                    cat = "foliage"
+                    _a01_set_scalar(mi, "RoughnessScale", 0.66 if is_real else 0.78, ch)
+                    _a01_set_scalar(mi, "Specular", 0.30, ch)
+                    _a01_set_scalar(mi, "NormalStrength", 1.20 if is_real else 1.10, ch)
+                elif prof == "mask":
+                    cat = "mask"
+                    _a01_set_scalar(mi, "RoughnessScale", 0.76 if is_real else 0.86, ch)
+                    _a01_set_scalar(mi, "Specular", 0.38, ch)
+                    _a01_set_scalar(mi, "NormalStrength", 1.30 if is_real else 1.20, ch)
+                elif prof == "pbr":
+                    if bl.startswith("ar01_jz004"):
+                        cat = "pbr_facade_dominant"
+                        _a01_set_scalar(mi, "RoughnessScale", 0.80 if is_real else 0.88, ch)
+                        _a01_set_scalar(mi, "Specular", 0.46, ch)
+                        _a01_set_scalar(mi, "NormalStrength", 1.36 if is_real else 1.28, ch)
+                    elif flat_rough:
+                        cat = "pbr_flat_roughness"
+                        _a01_set_scalar(mi, "RoughnessScale", 0.78 if is_real else 0.86, ch)
+                        _a01_set_scalar(mi, "Specular", 0.42, ch)
+                        _a01_set_scalar(mi, "NormalStrength", 1.30 if is_real else 1.22, ch)
+                    elif bl.startswith("ar01_wj") or bl.startswith("ar01_jz") or bl.startswith("dc01") or bl.startswith("dc009"):
+                        cat = "pbr_dominant"
+                        _a01_set_scalar(mi, "RoughnessScale", round(cur_rough * 0.955, 4), ch)
+                        _a01_set_scalar(mi, "Specular", 0.46 if is_real else 0.45, ch)
+                        if cur_rough > 0:
+                            _a01_set_scalar(mi, "NormalStrength", max(1.30 if is_real else 1.22, 1.30 if is_real else 1.22), ch)
+                if cat and ch:
+                    ok = bool(unreal.EditorAssetLibrary.save_loaded_asset(mi, True))
+                    if not ok:
+                        saved_all = False
+                        REPORT["errors"].append("save tuned MI failed: " + name)
+                    changed_total += 1
+                    stats[cat] = stats.get(cat, 0) + 1
+            except Exception:
+                REPORT["errors"].append("tune MI %s: %s" % (name, traceback.format_exc()))
+    REPORT["materialTuning"] = {"changed": changed_total, "byCategory": stats, "saved": saved_all and len(REPORT["errors"]) == errors_before,
+                                "values": {"realistic": {"puddle_opacity": 0.34, "puddle_rough": 0.10, "puddle_spec": 0.84, "broken_rough": 0.88, "terrain_rough": 0.68, "road_rough": 0.60, "foliage_rough": 0.66, "mask_rough": 0.76, "proxy_rough": 0.84},
+                                           "original": {"puddle_opacity": 0.46, "puddle_rough": 0.14, "puddle_spec": 0.80, "broken_rough": 0.94, "terrain_rough": 0.78, "road_rough": 0.72, "foliage_rough": 0.78, "mask_rough": 0.86, "proxy_rough": 0.90}}}
+    log("area01 MI tuning changed=%d byCategory=%s saved=%s" % (changed_total, stats, REPORT["materialTuning"]["saved"]))
+
+
+def fix_weapon_nanite_usage():
+    """Weapon MIs log 'missing usage flag Nanite' at runtime; enable the flag on their parents."""
+    mel = unreal.MaterialEditingLibrary
+    eal = unreal.EditorAssetLibrary
+    mi_paths = ["/Game/CBJQ/Operators/Materials/MI_wp04a_a001a_inst",
+                "/Game/CBJQ/Operators/Materials/MI_wp01a_a001a_inst"]
+    items = []
+    for p in mi_paths:
+        mi = unreal.load_asset(p)
+        if not mi:
+            REPORT["warnings"].append("weapon MI missing: " + p)
+            items.append({"mi": p, "ok": False, "error": "missing"})
+            continue
+        try:
+            parent = mi.get_editor_property("parent")
+            pname = parent.get_path_name() if parent else ""
+            if not parent or not isinstance(parent, unreal.Material):
+                REPORT["warnings"].append("weapon MI has no Material parent: " + p)
+                items.append({"mi": p, "parent": pname, "ok": False, "error": "no_material_parent"})
+                continue
+            before = bool(parent.get_editor_property("used_with_nanite"))
+            if not before:
+                parent.set_editor_property("used_with_nanite", True)
+            res = mel.recompile_material(parent)
+            saved = bool(eal.save_loaded_asset(parent, True))
+            after = bool(parent.get_editor_property("used_with_nanite"))
+            items.append({"mi": p, "parent": pname, "before": before, "after": after,
+                          "compiled": not (res is False), "saved": saved})
+            log("weapon nanite usage %s parent=%s before=%s after=%s saved=%s" % (p, pname, before, after, saved))
+        except Exception:
+            REPORT["errors"].append("weapon nanite usage failed for %s:\n%s" % (p, traceback.format_exc()))
+            items.append({"mi": p, "ok": False, "error": "exception"})
+    REPORT["weaponNanite"] = items
+
+
 def fix_area01_broken_materials():
     """Roof black-face root cause: DSH's approx material for ar01_broken_T01_inst lost the
     original crack/UV detail shader, leaving huge dark destroyed-roof chunks in the hero view.
-    In our project copy only, remap those slots to neutral concrete; source stays read-only."""
-    mat = unreal.load_asset("/Game/CBJQ/Generated/Materials/M_CBJQ_WorldOpaque")
-    for src in ["/Game/Areas/Area01/Maps/Area01_Realistic", "/Game/Areas/Area01/Maps/Area01_Original"]:
+    In our project copy only, assign the tuned textured broken-roof MI (concrete normal+rough,
+    charred tint) of the matching style; source stays read-only."""
+    for src, mat_path in (("/Game/Areas/Area01/Maps/Area01_Realistic", "/Game/Areas/Area01/Materials/Realistic/MI_Real_ar01_broken_T01_inst"),
+                          ("/Game/Areas/Area01/Maps/Area01_Original", "/Game/Areas/Area01/Materials/Original/MI_Orig_ar01_broken_T01_inst")):
+        mat = unreal.load_asset(mat_path)
+        if mat is None:
+            REPORT["errors"].append("broken roof MI missing: " + mat_path)
         item = {"map": src, "brokenMeshNames": [], "beforeMaterials": [], "replacedSlots": 0,
-                "replacedComponents": 0, "fixMaterial": "/Game/CBJQ/Generated/Materials/M_CBJQ_WorldOpaque", "saved": False}
+                "replacedComponents": 0, "fixMaterial": mat_path, "saved": False}
         try:
             unreal.EditorLevelLibrary.load_level(src)
             world = unreal.EditorLevelLibrary.get_editor_world()
@@ -760,6 +1117,8 @@ try:
     build_enemy_textured_material()
     fix_shared_material_usage()
     build_vfx_material()
+    tune_area01_mis()
+    fix_weapon_nanite_usage()
     fix_area01_broken_materials()
     build_map("/Game/Areas/Area01/Maps/Area01_Realistic", "/Game/Maps/L_M5_Mission", "REALISTIC")
     build_map("/Game/Areas/Area01/Maps/Area01_Original", "/Game/Maps/L_M5_Mission_Original", "ORIGINAL")

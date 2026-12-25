@@ -2,6 +2,7 @@
 
 #include "CBJQTeamSubsystem.h"
 #include "Camera/CameraComponent.h"
+#include "Camera/PlayerCameraManager.h"
 #include "GameFramework/SpringArmComponent.h"
 #include "GameFramework/CharacterMovementComponent.h"
 #include "GameFramework/DamageType.h"
@@ -159,8 +160,8 @@ bool ACBJQOperativeCharacter::ApplyOperativeVisuals()
 	{
 		Spec = { TEXT("/Game/Girl001/Library/girl001_anim_library/SkeletalMeshes/Girl001AnimLibrary"),
 			TEXT("/Game/Girl001/Upgrade/Face/girl001_face01_skm/SkeletalMeshes/Girl001FaceUpgrade"),
-			TEXT("/Game/Girl001/Library/girl001_anim_library/SkeletalMeshes/Girl001AnimLibrarygirl001_ui_stand01"),
-			TEXT("/Game/Girl001/Upgrade/Face/Animations/FA_ui_stand01"),
+			TEXT("/Game/Girl001/Library/girl001_anim_library/SkeletalMeshes/Girl001AnimLibrarygirl001_wp04a_aim_stand"),
+			TEXT("/Game/Girl001/Upgrade/Face/Animations/FA_a_stand01"),
 			TEXT("/Game/Girl001/ColorLookdev/Materials"), TEXT("MI_UpgradePBR_"), TEXT("MI_UpgradeFace_"),
 			TEXT("/Game/CBJQ/Operators/girl001/Weapons/SM_girl001_Weapon"),
 			TEXT("/Game/CBJQ/Operators/Materials/MI_wp04a_a001a_inst"),
@@ -170,7 +171,7 @@ bool ACBJQOperativeCharacter::ApplyOperativeVisuals()
 	{
 		Spec = { TEXT("/Game/CBJQ/Operators/girl002/Meshes/girl002_Body"),
 			TEXT("/Game/CBJQ/Operators/girl002/Meshes/girl002_Face"),
-			TEXT("/Game/CBJQ/Operators/girl002/Animations/Body/girl002_ui_stand01"),
+			TEXT("/Game/CBJQ/Operators/girl002/Animations/Body/girl002_wp01a_aim_stand"),
 			TEXT("/Game/CBJQ/Operators/girl002/Animations/Face/girl002_a_stand01"),
 			TEXT("/Game/CBJQ/Operators/Materials"), TEXT("MI_"), TEXT("MI_"),
 			TEXT("/Game/CBJQ/Operators/girl002/Weapons/SM_girl002_Weapon"),
@@ -181,7 +182,7 @@ bool ACBJQOperativeCharacter::ApplyOperativeVisuals()
 	{
 		Spec = { TEXT("/Game/CBJQ/Operators/girl007/Meshes/girl007_Body"),
 			TEXT("/Game/CBJQ/Operators/girl007/Meshes/girl007_Face"),
-			TEXT("/Game/CBJQ/Operators/girl007/Animations/Body/girl007_ui_stand01"),
+			TEXT("/Game/CBJQ/Operators/girl007/Animations/Body/girl007_wp01a_aim_stand"),
 			TEXT("/Game/CBJQ/Operators/girl007/Animations/Face/girl007_a_stand01"),
 			TEXT("/Game/CBJQ/Operators/Materials"), TEXT("MI_"), TEXT("MI_"),
 			TEXT("/Game/CBJQ/Operators/girl007/Weapons/SM_girl007_Weapon"),
@@ -384,17 +385,52 @@ void ACBJQOperativeCharacter::MoveRight(float Value) { AddMovementInput(GetActor
 void ACBJQOperativeCharacter::OnTurn(float Value) { AddControllerYawInput(Value); }
 void ACBJQOperativeCharacter::OnLookUp(float Value) { AddControllerPitchInput(Value); }
 
-void ACBJQOperativeCharacter::SpawnVFXBurst(const FVector& Location, const FLinearColor& Color, float Scale, float Lifespan)
+void ACBJQOperativeCharacter::SpawnVFXSprite(const FVector& Location, const FLinearColor& Color, float Scale, float Lifespan, int32 Kind)
 {
 	UWorld* W = GetWorld();
 	if (!W) return;
-	UStaticMesh* Sphere = LoadObject<UStaticMesh>(nullptr, TEXT("/Engine/BasicShapes/Sphere.Sphere"));
-	UMaterialInterface* VfxMat = LoadObject<UMaterialInterface>(nullptr, TEXT("/Game/CBJQ/VFX/M_CBJQ_VFX.M_CBJQ_VFX"));
-	if (!Sphere || !VfxMat) return;
+	UStaticMesh* Plane = LoadObject<UStaticMesh>(nullptr, TEXT("/Engine/BasicShapes/Plane.Plane"));
+	const TCHAR* MatPath = TEXT("/Game/CBJQ/VFX/M_CBJQ_VFX.M_CBJQ_VFX");
+	const TCHAR* TexPath = TEXT("/Game/CBJQ/VFX/Textures/T_VFX_Glow.T_VFX_Glow");
+	float Intensity = 7.0f;
+	float Opacity = 1.0f;
+	switch (Kind)
+	{
+	case 1:
+		TexPath = TEXT("/Game/CBJQ/VFX/Textures/T_VFX_Spark.T_VFX_Spark");
+		Intensity = 9.0f;
+		break;
+	case 2:
+		MatPath = TEXT("/Game/CBJQ/VFX/M_CBJQ_VFX_Smoke.M_CBJQ_VFX_Smoke");
+		TexPath = TEXT("/Game/CBJQ/VFX/Textures/T_VFX_Smoke.T_VFX_Smoke");
+		Intensity = 0.42f;
+		Opacity = 0.55f;
+		break;
+	case 3:
+		MatPath = TEXT("/Game/CBJQ/VFX/M_CBJQ_VFX_Ring.M_CBJQ_VFX_Ring");
+		TexPath = TEXT("/Game/CBJQ/VFX/Textures/T_VFX_Ring.T_VFX_Ring");
+		Intensity = 5.0f;
+		break;
+	default:
+		break;
+	}
+	UMaterialInterface* VfxMat = LoadObject<UMaterialInterface>(nullptr, MatPath);
+	UTexture* SpriteTex = LoadObject<UTexture>(nullptr, TexPath);
+	if (!Plane || !VfxMat || !SpriteTex) return;
+
+	// Billboard the plane (+Z normal) toward the active camera; ring keeps an upright roll.
+	FVector CamLoc = Location + FVector(0.f, 0.f, 50.f);
+	if (APlayerController* PC = W->GetFirstPlayerController())
+	{
+		if (PC->PlayerCameraManager) CamLoc = PC->PlayerCameraManager->GetCameraLocation();
+	}
+	FRotator Rot = FRotationMatrix::MakeFromZ((CamLoc - Location).GetSafeNormal()).Rotator();
+	if (Kind != 3) Rot.Roll = FMath::FRandRange(0.f, 360.f);
+
 	FActorSpawnParameters Params;
 	Params.Owner = this;
 	Params.SpawnCollisionHandlingOverride = ESpawnActorCollisionHandlingMethod::AlwaysSpawn;
-	AStaticMeshActor* A = W->SpawnActor<AStaticMeshActor>(AStaticMeshActor::StaticClass(), Location, FRotator::ZeroRotator, Params);
+	AStaticMeshActor* A = W->SpawnActor<AStaticMeshActor>(AStaticMeshActor::StaticClass(), Location, Rot, Params);
 	if (!A) return;
 	UStaticMeshComponent* Comp = A->GetStaticMeshComponent();
 	if (!Comp)
@@ -403,17 +439,19 @@ void ACBJQOperativeCharacter::SpawnVFXBurst(const FVector& Location, const FLine
 		return;
 	}
 	Comp->SetMobility(EComponentMobility::Movable);
-	Comp->SetStaticMesh(Sphere);
+	Comp->SetStaticMesh(Plane);
 	Comp->SetCollisionEnabled(ECollisionEnabled::NoCollision);
 	Comp->SetGenerateOverlapEvents(false);
 	Comp->SetCastShadow(false);
 	if (UMaterialInstanceDynamic* MID = UMaterialInstanceDynamic::Create(VfxMat, A))
 	{
 		MID->SetVectorParameterValue(TEXT("Color"), Color);
-		MID->SetScalarParameterValue(TEXT("Intensity"), 9.f);
+		MID->SetScalarParameterValue(TEXT("Intensity"), Intensity);
+		MID->SetScalarParameterValue(TEXT("Opacity"), Opacity);
+		MID->SetTextureParameterValue(TEXT("Tex"), SpriteTex);
 		Comp->SetMaterial(0, MID);
 	}
-	A->SetActorScale3D(FVector(Scale));
+	A->SetActorScale3D(FVector(Scale, Scale, 1.f));
 	A->SetLifeSpan(FMath::Max(0.03f, Lifespan));
 	if (ACBJQMissionGameMode* GM = Cast<ACBJQMissionGameMode>(W->GetAuthGameMode())) GM->NotifyVFXSpawned();
 }
@@ -463,8 +501,13 @@ void ACBJQOperativeCharacter::OnFire()
 	}
 	{
 		const FVector MuzzleLoc = (WeaponMesh ? WeaponMesh->GetComponentLocation() : Start) + ShotDir * 60.f;
-		SpawnVFXBurst(MuzzleLoc, FLinearColor(1.0f, 0.55f, 0.12f), 0.07f, 0.06f);
-		SpawnVFXBurst(ImpactPoint, bLastFireHit ? FLinearColor(1.0f, 0.85f, 0.25f) : FLinearColor(0.25f, 0.65f, 1.0f), 0.08f, 0.12f);
+		// Textured billboard sprites: muzzle glow + spark + short smoke puff, impact spark/glow/dust.
+		SpawnVFXSprite(MuzzleLoc, FLinearColor(1.0f, 0.58f, 0.18f), 0.34f, 0.07f, 0);
+		SpawnVFXSprite(MuzzleLoc + ShotDir * 8.f, FLinearColor(1.0f, 0.82f, 0.45f), 0.42f, 0.08f, 1);
+		SpawnVFXSprite(MuzzleLoc + ShotDir * 14.f, FLinearColor(0.62f, 0.62f, 0.64f), 0.30f, 0.24f, 2);
+		SpawnVFXSprite(ImpactPoint, bLastFireHit ? FLinearColor(1.0f, 0.78f, 0.22f) : FLinearColor(0.25f, 0.62f, 1.0f), 0.26f, 0.10f, 1);
+		SpawnVFXSprite(ImpactPoint, bLastFireHit ? FLinearColor(1.0f, 0.62f, 0.18f) : FLinearColor(0.22f, 0.55f, 1.0f), 0.20f, 0.09f, 0);
+		SpawnVFXSprite(ImpactPoint, FLinearColor(0.58f, 0.57f, 0.56f), 0.22f, 0.28f, 2);
 	}
 	if (WeaponSpec.RecoilPitchPerShot > 0.f && Controller)
 	{
@@ -474,7 +517,7 @@ void ACBJQOperativeCharacter::OnFire()
 	}
 	if (bDrawDebugBallistics)
 	{
-		DrawDebugLine(W, Start, ImpactPoint, FColor::Yellow, false, 1.5f, 0, 2.f);
+		DrawDebugLine(W, Start, ImpactPoint, FColor::Yellow, false, 1.5f, 0, 0.05f);
 		DrawDebugPoint(W, ImpactPoint, 10.f, FColor::Red, false, 2.f);
 	}
 	// 记录本次弹道所有权快照，外部投射物/持续效果可复用同一结构。
@@ -520,12 +563,17 @@ void ACBJQOperativeCharacter::FireAtTargetForTest(FVector TargetLocation)
 	}
 	{
 		const FVector MuzzleLoc = (WeaponMesh ? WeaponMesh->GetComponentLocation() : Start) + ShotDir * 60.f;
-		SpawnVFXBurst(MuzzleLoc, FLinearColor(1.0f, 0.55f, 0.12f), 0.07f, 0.06f);
-		SpawnVFXBurst(ImpactPoint, bLastFireHit ? FLinearColor(1.0f, 0.85f, 0.25f) : FLinearColor(0.25f, 0.65f, 1.0f), 0.08f, 0.12f);
+		// Textured billboard sprites: muzzle glow + spark + short smoke puff, impact spark/glow/dust.
+		SpawnVFXSprite(MuzzleLoc, FLinearColor(1.0f, 0.58f, 0.18f), 0.34f, 0.07f, 0);
+		SpawnVFXSprite(MuzzleLoc + ShotDir * 8.f, FLinearColor(1.0f, 0.82f, 0.45f), 0.42f, 0.08f, 1);
+		SpawnVFXSprite(MuzzleLoc + ShotDir * 14.f, FLinearColor(0.62f, 0.62f, 0.64f), 0.30f, 0.24f, 2);
+		SpawnVFXSprite(ImpactPoint, bLastFireHit ? FLinearColor(1.0f, 0.78f, 0.22f) : FLinearColor(0.25f, 0.62f, 1.0f), 0.26f, 0.10f, 1);
+		SpawnVFXSprite(ImpactPoint, bLastFireHit ? FLinearColor(1.0f, 0.62f, 0.18f) : FLinearColor(0.22f, 0.55f, 1.0f), 0.20f, 0.09f, 0);
+		SpawnVFXSprite(ImpactPoint, FLinearColor(0.58f, 0.57f, 0.56f), 0.22f, 0.28f, 2);
 	}
 	if (bDrawDebugBallistics)
 	{
-		DrawDebugLine(W, Start, ImpactPoint, FColor::Cyan, false, 1.5f, 0, 1.5f);
+		DrawDebugLine(W, Start, ImpactPoint, FColor::Cyan, false, 1.5f, 0, 0.05f);
 		DrawDebugPoint(W, ImpactPoint, 8.f, FColor::Red, false, 1.5f);
 	}
 	if (UCBJQTeamSubsystem* Team = W->GetSubsystem<UCBJQTeamSubsystem>()) Team->RecordCastOwnership(MakeCurrentOwnership());
@@ -603,19 +651,20 @@ void ACBJQOperativeCharacter::HandleCastRequest(ECBJQSkillSlotKind Kind)
 			bSkillMoveLockApplied = true;
 			GetCharacterMovement()->DisableMovement();
 		}
-		// Skill-cast VFX: burst ring around the caster (Normal=cyan, Burst=magenta).
+		// Skill-cast VFX: billboard energy ring + glow core + orbiting sparks (Normal=cyan, Burst=magenta).
 		const bool bBurstCast = Kind == ECBJQSkillSlotKind::Burst;
 		const FLinearColor SkillColor = bBurstCast ? FLinearColor(1.0f, 0.42f, 0.88f) : FLinearColor(0.18f, 0.78f, 1.0f);
-		const int32 NumOrbs = bBurstCast ? 10 : 6;
-		const float RingRadius = bBurstCast ? 110.f : 75.f;
 		const FVector SkillOrigin = GetActorLocation() + FVector(0.f, 0.f, 60.f);
-		for (int32 i = 0; i < NumOrbs; ++i)
+		SpawnVFXSprite(SkillOrigin, SkillColor, bBurstCast ? 2.6f : 1.8f, 0.32f, 3);
+		SpawnVFXSprite(SkillOrigin, SkillColor, bBurstCast ? 1.3f : 0.9f, 0.26f, 0);
+		const int32 NumSparks = bBurstCast ? 12 : 8;
+		const float RingRadius = bBurstCast ? 110.f : 75.f;
+		for (int32 i = 0; i < NumSparks; ++i)
 		{
-			const float Ang = (2.f * PI * i) / static_cast<float>(NumOrbs);
-			const FVector Loc = SkillOrigin + FVector(FMath::Cos(Ang) * RingRadius, FMath::Sin(Ang) * RingRadius, 20.f);
-			SpawnVFXBurst(Loc, SkillColor, bBurstCast ? 0.16f : 0.11f, 0.35f);
+			const float Ang = (2.f * PI * i) / static_cast<float>(NumSparks);
+			const FVector Loc = SkillOrigin + FVector(FMath::Cos(Ang) * RingRadius, FMath::Sin(Ang) * RingRadius, 18.f);
+			SpawnVFXSprite(Loc, SkillColor, bBurstCast ? 0.24f : 0.18f, 0.34f, 1);
 		}
-		SpawnVFXBurst(SkillOrigin, SkillColor, bBurstCast ? 0.34f : 0.22f, 0.25f);
 	}
 	ReportMessage(R.Reason);
 }

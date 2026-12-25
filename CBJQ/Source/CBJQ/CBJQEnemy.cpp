@@ -143,6 +143,11 @@ void ACBJQEnemy::InitEnemy(ECBJQEnemyType InType, bool bInBoss)
 			const float ModelScale = bUseBoss002 ? (bBoss ? 0.55f : 0.36f) : (bUseMon001 ? 0.85f : 0.95f);
 			MonsterMesh->SetRelativeScale3D(FVector(ModelScale));
 			MonsterMesh->SetRelativeLocation(FVector(0.f, 0.f, bBoss ? -100.f : (bUseBoss002 ? -89.f : -92.f)));
+			MonsterBaseRelLoc = MonsterMesh->GetRelativeLocation();
+			MonsterBaseRelRot = FRotator::ZeroRotator;
+			MonsterBaseScale = ModelScale;
+			WalkPhase = 0.f;
+			HitReactUntil = 0.0;
 			MonsterMesh->SetVisibility(true);
 			for (UStaticMeshComponent* PartComp : { VisualComp.Get(), HeadComp.Get(), LegsComp.Get(), WeaponComp.Get(), ShieldComp.Get(), AccentComp.Get() })
 			{
@@ -190,6 +195,7 @@ float ACBJQEnemy::TakeDamage(float DamageAmount, FDamageEvent const& DamageEvent
 	if (bDead || DamageAmount <= 0.f) return 0.f;
 	const float Applied = FCBJQEnemyRules::ApplyDamage(Health, Shield, DamageAmount);
 	HitCount++;
+	if (Health > 0.f && GetWorld()) HitReactUntil = GetWorld()->GetTimeSeconds() + 0.22;
 	if (const ACBJQOperativeCharacter* Ch = Cast<ACBJQOperativeCharacter>(DamageCauser)) LastHitSlot = Ch->BoundSlotIndex;
 	if (ACBJQMissionGameMode* GM = GetWorld() ? Cast<ACBJQMissionGameMode>(GetWorld()->GetAuthGameMode()) : nullptr)
 	{
@@ -251,12 +257,14 @@ void ACBJQEnemy::Tick(float DeltaSeconds)
 	}
 
 	const bool bMelee = EnemyType == ECBJQEnemyType::Melee;
+	bool bMovedThisTick = false;
 	if (bMelee || EnemyType == ECBJQEnemyType::ShieldElite || Dist > Rules.PreferredRange)
 	{
 		if (Dist > (bMelee ? 120.f : 260.f))
 		{
 			const FVector NewLoc = MyLoc + MoveDir * Rules.MoveSpeed * DeltaSeconds;
 			SetActorLocation(NewLoc, true);
+			bMovedThisTick = true;
 		}
 	}
 	// Face the player for readability.
@@ -281,5 +289,31 @@ void ACBJQEnemy::Tick(float DeltaSeconds)
 				GM->ApplyPlayerDamage(Rules.AttackDamage * (bBoss ? 1.25f : 1.f), MyLoc, EnemyType);
 			}
 		}
+	}
+
+	// Visual-only presentation: the imported glTF monster meshes have no skeletal animation clips, so
+	// add a light walk bob/sway while advancing and a brief lean/scale pop when hit. This never feeds
+	// back into movement, targeting or collision.
+	if (MonsterMesh && MonsterMesh->IsVisible())
+	{
+		FVector RelLoc = MonsterBaseRelLoc;
+		FRotator RelRot = MonsterBaseRelRot;
+		float Scale = MonsterBaseScale;
+		if (bMovedThisTick)
+		{
+			WalkPhase += DeltaSeconds * 8.5f;
+			RelLoc.Z += FMath::Sin(WalkPhase * 2.f) * 1.8f;
+			RelRot.Roll = FMath::Sin(WalkPhase) * 3.0f;
+			RelRot.Pitch = FMath::Sin(WalkPhase * 2.f) * 1.5f;
+		}
+		const float HitAlpha = HitReactUntil > Now ? FMath::Clamp(static_cast<float>((HitReactUntil - Now) / 0.22), 0.f, 1.f) : 0.f;
+		if (HitAlpha > 0.f)
+		{
+			RelRot.Pitch -= 6.f * HitAlpha;
+			RelRot.Roll += 8.f * HitAlpha;
+			Scale *= 1.f + 0.03f * HitAlpha;
+		}
+		MonsterMesh->SetRelativeLocationAndRotation(RelLoc, RelRot);
+		MonsterMesh->SetRelativeScale3D(FVector(Scale));
 	}
 }

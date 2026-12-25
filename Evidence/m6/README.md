@@ -203,3 +203,50 @@ powershell -ExecutionPolicy Bypass -File Pipeline\run_m6_gate.ps1 -TimeScale 10 
   - `map_build.json`：ok=True errors=[] warnings=[]；enemyTextures=32，enemyMaterialUpdates=11，vfxMaterial compiled，sharedMaterialUsage compiled。
 - **改动文件**：`Pipeline/ue/m5_build_assets.py`、`Pipeline/run_preset_shots.ps1`、`CBJQ/Source/CBJQ/CBJQEnemy.cpp`、`CBJQMissionGameMode.cpp/.h`、`CBJQOperativeCharacter.cpp/.h`、`CBJQ/Config/DefaultEngine.ini`、`Evidence/m6/README.md`、`HANDOFF_NEXT_SESSION.md`、master plan。未提交任何 Content 下 uasset/umap/大二进制/大 Evidence；`Evidence/m6/README.md` 用 `git add -f`。
 - **仍未做/边界**：Area02 深化（冻结，按用户要求本轮不动）；HWRT 光追未试点；真实 1440p live 性能/录屏/真实 CI 继续后置；武器 MI 的 Nanite usage 警告与街面深色半透明水坑为既有表现；固定机位图实际输出 1423×889 为窗口/DPI 限制，与 1600×1000 请求不同。
+
+## 12. 2026-12-25 M6 增量（Area01 画面逼真感收口：材质调参、贴图化 VFX、DSH 灯光对齐、角色/敌人表现、HWRT 单机位试点）
+
+- **先诊断**：`Evidence/m6/visual_gap.md`（11 项按影响排序的差距清单 + DSH `ue_build_level.py` / `ue_build_materials.py` 原始参数）；UE 探针 `Evidence/m6/area01_probe.json`（`L_M5_Mission` 514 actors / 505 mesh actors / 15,482 材质槽 / 259 材质 / 955 张贴图）与 `Evidence/m6/area01_mi_probe.json`（两风格各 261 个 MI 的父级、标量/向量/贴图参数）。贴图导入核查：506 TC_DEFAULT+230 NORMALMAP+219 MASKS，mip 全开、LODGroup WORLD，**不存在导入导致的系统性远景发糊**；发糊/发灰主因是运行时雾与曝光覆盖了 DSH 基准。
+- **材质（G2/G3/G5/G6）**：`Pipeline/ue/m5_build_assets.py::tune_area01_mis()` 对两风格共 **416 个 MI** 落盘调参（`materialTuning.changed=416, saved=true`）：terrain 44、broken_roof 2、pbr_dominant 270、pbr_facade_dominant 10、foliage 22、mask 28、translucent_puddle_glass 24、board 4、brand 2、proxy_surfaces 6、pbr_flat_roughness 2、road_wet 2。
+  - 半透明水坑/玻璃：`OpacityScale` 0.55→**0.34/0.46**，`RoughnessScale` .22→**0.10/0.14**，`Specular` .7→**.84/.80**，`Tint` 提亮偏中性，`NormalStrength` 1.40/1.25；湿面不再是大块死黑。
+  - 破损屋顶 `ar01_broken`：不再赋纯色 `M_CBJQ_WorldOpaque`；`fix_area01_broken_materials()` 改为把 `Area01_Realistic/Original` 两张源图的 2 槽位赋 `MI_Real_ar01_broken_T01_inst` / `MI_Orig_ar01_broken_T01_inst`，MI 补真实 `T_ar01_jz001_t01_n` / `T_ar01_jz001_t01_r`，tint 提亮到 (1.25,1.18,1.08)/(0.85,0.80,0.78)，加 `EmissiveTint`+`EmissiveStrength` .22/.14 与 `two_sided=True` 兜底背光面。
+  - 代理槽：`WorldGridMaterial`/`DitherOpacity`/`CycleFloor` 改用真实混凝土/地砖的 Base/Normal/Rough 贴图与 tint，不再是平涂深灰。
+  - 地形/道路/植被/mask/建筑主 MI：按 DSH 风格与类别重设 roughness/specular/normal，消除统一 ×0.84 的均一反射。
+  - **武器 Nanite 警告修复**：新增 `fix_weapon_nanite_usage()`，对 `MI_wp04a_a001a_inst`/`MI_wp01a_a001a_inst` 的母材质 `M_CBJQ_Character` 设 `used_with_nanite=True` 并重编译保存（`weaponNanite` 两项 after=true/compiled/saved）；运行日志 `missing usage flag` 计数为 0。
+- **VFX 贴图化（G4）**：新增 `Pipeline/make_vfx_textures.py` 生成 4 张 256×256 RGBA（`Pipeline/ue/vfx_src/vfx_{glow,spark,smoke,ring}.png`，RGB 已按 alpha 预乘避免纯色方块），导入 `/Game/CBJQ/VFX/Textures/T_VFX_*`；新建 3 个 Unlit 母材质 `/Game/CBJQ/VFX/M_CBJQ_VFX`（Additive）、`M_CBJQ_VFX_Smoke`（Translucent）、`M_CBJQ_VFX_Ring`（Additive），参数 `Tex/Color/Intensity/Opacity`。`ACBJQOperativeCharacter::SpawnVFXSprite()` 用 `/Engine/BasicShapes/Plane` 朝向相机 billboard：枪口软边火光+火花+短烟、命中点金/蓝火花+光晕+烟、E/Q 技能环+光晕+8–12 个火花，生命周期 0.07–0.34s，NoCollision/无阴影，计数写入 `vfxSpawned`（10× 主线 golden **24,276**）。
+  - 同时修掉一个显眼 bug：`DrawDebugLine` 厚度参数在 UE5 是世界单位，旧 `bDrawDebugBallistics` 默认 true + 厚度 2 会在开火时画出一根 2m 宽的黄色光柱；现默认 `false`、厚度改 0.05，HUD 实机图已无黄柱。
+- **灯光/大气（G1/G7/G8）**：`CBJQMissionGameMode::ApplyLightingPreset` 对齐 DSH 已调基准：Realistic Sun 5.0/(1,.95,.89)/angle1.6°、Fill 1.3、Sky 2.35；Original Sun 4.4/(1,.84,.74)/angle2.2°、Fill .60、Sky .80；雾密度 **0.0018/0.0024**（旧 0.012/0.020）、height falloff .12、max opacity .28/.60、体积雾 extinction .35/.50；SkyLight `SetRealTimeCapture(true)` + 低半球色；PostProcess 还原 BloomThreshold .75/.35、Vignette .08/.38、Original FilmGrain .18、EV 范围收窄到 **-1.5..2.2 / -1.6..1.6**、bias .16/.10；`ASkyAtmosphere` 设 Mie/Rayleigh 散射与色调（Realistic 轻霭、Original 暖紫黄昏）。Lumen GI/Reflections、VSM 继续开启，`r.Lumen.HardwareRayTracing=0` 默认不改。
+  - **饱和度回调**：去雾后近景白/灰立面变中性，裁黑边统计显示近景饱和度掉到 .102/.169（DSH 区间 .128–.156 / .284–.333）。确认主因是内容/机位（近景无霓虹，旧版蓝雾是假色度）而非曝光；`ApplyLightingPreset` 增加 `-CBJQPresetWide` 判定：全景保持 Realistic 1.34 / Original 1.65，**近景（普通机位/HUD）改为 Realistic 1.85 / Original 3.20**。
+- **角色/敌人/武器表现（G9）**：
+  - 三槽主角动画路径由 `ui_stand01` 换成持枪瞄准待机：girl001 `Girl001AnimLibrarygirl001_wp04a_aim_stand` + 脸 `FA_a_stand01`；girl002 `girl002_wp01a_aim_stand` + 脸 `girl002_a_stand01`；girl007 `girl007_wp01a_aim_stand` + 脸 `girl007_a_stand01`。武器仍 attach `Bip001-R-Hand`，落点/缩放不变。
+  - 敌人 glTF 模型没有骨骼动画资产（缺口已确认），`CBJQEnemy` 增加纯视觉程序化表现：移动时 `MonsterMesh` 轻微上下 bob + roll/pitch 摆动，受击 0.22s 内前倾/侧倾 + 3% 缩放弹一下；不参与移动、瞄准、碰撞或伤害结算。
+- **裁黑边后的亮度/饱和度统计**（`Evidence/m6/visual_after/stats.{json,md}`；本机截图裁 y45..844，DSH 参考为完整画面）：
+  - realistic：before meanL .457/p95 .744/std .187/**sat .192** → after **.487/.742/.183/.138**（DSH bright_play .491/.907/.266/.128；bright_hero .481/.803/.202/.156）
+  - original：before .431/.739/.187/**.199** → after **.416/.725/.188/.294**（DSH hero_original .417/.790/.249/.333；play_original .322/.447/.072/.284）
+  - panorama_realistic：before .465/.811/.202/.173 → after **.487/.809/.210/.177**；panorama_original：before .417/.648/.147/.237 → after **.400/.672/.171/.290**
+  - hud：before .472/.915/.279/.209 → after **.489/.921/.237/.209**；全部 after 图 hi 过曝像素 ≤0.006（仅 panorama_realistic 0.0060），均落在 DSH 区间或略优，没有整体变暗/过曝。
+- **HWRT 单机位试点（G10）**：RX 9070 XT 暴露 DXR tier 1.1（`D3D12 ray tracing tier 1.1 and bindless resources are supported`），但 `r.RayTracing` 在 RHI 启动期即被读取，运行时设 CVar 无效。`run_preset_shots.ps1 -Hwrt` 仅对本次进程追加 `-CBJQHWRT -ini:Engine:[/Script/Engine.RendererSettings]:r.RayTracing=True -ini:Engine:[/Script/Engine.RendererSettings]:r.SkinCache.CompileShaders=1`（**DefaultEngine.ini 默认值未改**）。Lumen 硬件 RT PSO 编译约 10–18s/个，冷启动每图约 +2 分钟。
+  - 首次试点：`hwrt_original.png` 正常、与软件 Lumen 同机位 MAE≈5.01；`hwrt_realistic.png` **破图**（上半黑块/缺瓦/蓝黑天空，MAE≈53.4）。
+  - 本轮收口复跑（材质/VFX/动作修复后）：`hwrt_realistic.png` 与 `hwrt_original.png` 均已查看，画面完整无破图；但既有破图记录与冷编译成本仍在，**结论：DXR 可用、Original 可用；Realistic 早期试点出现破图、复跑正常但不作为默认；HWRT 保持 `-CBJQHWRT`/`-Hwrt` opt-in，不全局开启**。
+- **验证（全部通过）**：
+  - `Pipeline/build_and_test_cpp.ps1 -ExpectedMinTests 21` → `CPP build and automation checks succeeded.`（21/21）。
+  - `Pipeline/run_m6_gate.ps1 -SkipBuild -SkipDemo -TimeScale 10 -LabelPrefix area01_vis -EvidenceSubdir area01_vis` → `gate_summary.json ok=True`：cook ok=True exit0 wall 23.3s **assets=8673 errors=0 fallbackHits=0**；standalone `area01_vis` ok=True exit0 wall 73.4s（报告 logicalSeconds 600.33 / wallSeconds 60.54 / kills 77 / waves 76 / bossSpawned+bossDead true / shots 4046 / hits 655 / navFallbackEnemies 0 / audioCuesLoaded 14 / audioEvents 4218 / hudPaintCount 6446 / visualCharactersApplied 3 / materialSlotsChecked 638 / materialUniqueCount 291 / **materialFallbackCount 0** / vfxSpawned 24276 / lightingPreset `LIGHT: REALISTIC / MAT: REALISTIC` / swap 0 / failed 0）；full audit ok=True 18.5s；manifest 92305B/141 tracked files（提交前）。
+  - `run_m6_full_audit.ps1`（4 图）：ok=True errors=0 actorsTotal 1493 / meshActors 1458 / hiddenMeshActors 0 / materialSlots 1660 / instanceSlots 43525 / uniqueMaterials 523 / **materialFallbackCount 0**。
+  - gate 日志 `Evidence/m6/area01_vis/area01_vis.log`：`missing usage flag`、`Lumen is enabled, but has no ray tracing`、`Failed to compile Material`、`Fatal error` 命中数 **0**；`CBJQ_ENEMY_MATS` 三类敌人槽位均为带贴图 `*_inst`。
+  - Demo 回归（Area02 代码/地图零改动，只跑不改）：`run_standalone_m6.ps1 -RunCount 1 -TimeScale 10 -Map /Game/Maps/L_M5_DemoLevel_1021 -Demo DemoLevel_1021 -MinLogicalSeconds 180 -LabelPrefix demo1021 -EvidenceSubdir area01_vis_demo_regression -UseCookedContent -TimeoutSec 220` → ok=True exit0 wall 33.1s。
+  - 图：`Evidence/m6/visual_after/after/{realistic,original,panorama_realistic,panorama_original,hwrt_realistic,hwrt_original,hud}.png`；并排对比 `visual_after/compare/{realistic,original,panorama_realistic,panorama_original,hud}_compare.png`；before 基线 `visual_after/before/`（5c016d7）。6 张固定机位图（含 HWRT 复跑）均为最新构建重拍。
+- **复跑命令**：
+```powershell
+cd G:\CBJQ_UE5
+powershell -ExecutionPolicy Bypass -File Pipeline\build_and_test_cpp.ps1 -ExpectedMinTests 21
+# 重建 Area01 主图与材质/VFX/武器修复（Editor commandlet）
+$env:CBJQ_PY_REPORT='G:\CBJQ_UE5\Evidence\m6\map_build.json'
+& 'D:\Epic Games\UE_5.9\UE_5.9\Engine\Binaries\Win64\UnrealEditor-Cmd.exe' 'G:\CBJQ_UE5\CBJQ\CBJQ.uproject' -ExecCmds="py G:/CBJQ_UE5/Pipeline/ue/m5_build_assets.py" -unattended -nop4 -nosplash -windowed -ResX=1280 -ResY=720 -DDC=NoZenLocalFallback -abslog="G:\CBJQ_UE5\Evidence\m6\map_rebuild.log"
+powershell -ExecutionPolicy Bypass -File Pipeline\run_preset_shots.ps1 -TimeoutSec 180
+powershell -ExecutionPolicy Bypass -File Pipeline\run_preset_shots.ps1 -Wide -TimeoutSec 180
+powershell -ExecutionPolicy Bypass -File Pipeline\run_preset_shots.ps1 -Hwrt -TimeoutSec 420
+powershell -ExecutionPolicy Bypass -File Pipeline\run_m6_gate.ps1 -SkipBuild -SkipDemo -TimeScale 10 -LabelPrefix area01_vis -EvidenceSubdir area01_vis
+powershell -ExecutionPolicy Bypass -File Pipeline\run_standalone_m6.ps1 -RunCount 1 -TimeScale 10 -Map /Game/Maps/L_M5_DemoLevel_1021 -Demo DemoLevel_1021 -MinLogicalSeconds 180 -LabelPrefix demo1021 -EvidenceSubdir area01_vis_demo_regression -UseCookedContent -TimeoutSec 220
+python Pipeline\make_build_manifest.py
+```
+- **残留/边界**：① 4 个真实掩体位置按用户要求未移动，固定机位里仍贴在挡墙外侧（写进残留）；② `ar01_broken_*` 已修（真实法线/粗糙度 + 提亮 + emissive/two_sided + 赋专用 MI），但 Realistic 全景中近景那堆黑色碎板经探针确认不是 broken 命名网格（附近 75 个 ISM 里无 broken；最暗候选 `ar01_wj026_03_sm` 15 实例等），疑似废墟网格背光/法线问题，本轮未定位到具体材质，保留为残留；③ 敌人无骨骼动画资产，移动/受击为程序化视觉表现而非原版动画；④ HWRT 仅 opt-in，不默认开启；⑤ 录屏/性能/真实 CI 继续后置；⑥ 未提交任何 Content uasset/umap/大图证据。

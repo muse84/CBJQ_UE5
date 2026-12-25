@@ -3,7 +3,8 @@ param(
     [int]$ResX = 1600,
     [int]$ResY = 1000,
     [int]$TimeoutSec = 120,
-    [switch]$Wide
+    [switch]$Wide,
+    [switch]$Hwrt
 )
 $ErrorActionPreference = 'Stop'
 $root = 'G:\CBJQ_UE5'
@@ -12,8 +13,11 @@ New-Item -ItemType Directory -Force -Path $evid | Out-Null
 $editor = 'D:\Epic Games\UE_5.9\UE_5.9\Engine\Binaries\Win64\UnrealEditor-Cmd.exe'
 $uproj = Join-Path $root 'CBJQ\CBJQ.uproject'
 $runs = @()
-$prefix = if ($Wide) { 'panorama_' } else { '' }
+$prefix = if ($Hwrt) { 'hwrt_' } elseif ($Wide) { 'panorama_' } else { '' }
 $wideArg = if ($Wide) { ' -CBJQPresetWide' } else { '' }
+# HWRT pilot only: override the project setting on this process command line so the default ini
+# stays untouched; r.RayTracing is consumed once during RHI startup, before BeginPlay CVar calls.
+if ($Hwrt) { $wideArg += ' -CBJQHWRT -ini:Engine:[/Script/Engine.RendererSettings]:r.RayTracing=True -ini:Engine:[/Script/Engine.RendererSettings]:r.SkinCache.CompileShaders=1' }
 foreach ($style in @(0, 1)) {
     $name = if ($style -eq 0) { 'realistic' } else { 'original' }
     $shot = Join-Path $evid "$prefix$name.png"
@@ -39,8 +43,8 @@ foreach ($style in @(0, 1)) {
     Write-Output "$name ok=$ok exit=$exitCode shot=$shotPath"
 }
 $allOk = ($runs.Count -eq 2) -and (@($runs | Where-Object { -not $_.ok }).Count -eq 0)
-$summaryName = if ($Wide) { 'panorama_summary.json' } else { 'preset_shots_summary.json' }
-[ordered]@{ ok = $allOk; map = $Map; res = "$ResX x $ResY"; wide = [bool]$Wide; runs = @($runs); finishedAt = (Get-Date).ToString('s') } |
+$summaryName = if ($Hwrt) { 'hwrt_summary.json' } elseif ($Wide) { 'panorama_summary.json' } else { 'preset_shots_summary.json' }
+[ordered]@{ ok = $allOk; map = $Map; res = "$ResX x $ResY"; wide = [bool]$Wide; hwrt = [bool]$Hwrt; runs = @($runs); finishedAt = (Get-Date).ToString('s') } |
     ConvertTo-Json -Depth 8 | Set-Content -LiteralPath (Join-Path $evid $summaryName) -Encoding UTF8
 if (-not $allOk) { Write-Error "preset shots failed; see $evid"; exit 1 }
 Write-Output "preset shots passed: $evid"

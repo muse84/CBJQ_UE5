@@ -89,6 +89,12 @@ protected:
 	double NextNavTime = 0.0;
 	int32 PathIndex = 0;
 	TArray<FVector> PathPoints;
+	// Visual-only presentation state for the textured glTF monster mesh (no skeletal animation assets exist).
+	FVector MonsterBaseRelLoc = FVector(0.f, 0.f, -92.f);
+	FRotator MonsterBaseRelRot = FRotator::ZeroRotator;
+	float MonsterBaseScale = 0.95f;
+	float WalkPhase = 0.f;
+	double HitReactUntil = 0.0;
 
 	void BuildPath(const FVector& Goal, double Now);
 };

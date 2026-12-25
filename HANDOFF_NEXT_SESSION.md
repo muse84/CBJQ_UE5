@@ -2,7 +2,17 @@
 
 > 新对话请先完整读本文，再按“下一步执行顺序”干活。**最重要原则：先复用 DSH 已验证的现成资产，不要重新解包/导出安卡，不要重复踩已解决的坑。**
 
-> **2026-12-25 M6 增量（Area01 完整街区/敌人贴图/VFX，当前）**
+> **2026-12-25 M6 增量（Area01 画面逼真感收口：材质调参/贴图化 VFX/DSH 灯光/动作/HWRT 试点，当前）**
+> - 诊断：`Evidence/m6/visual_gap.md`（11 项差距清单）+ `area01_probe.json`/`area01_mi_probe.json`；贴图导入无系统性问题（955 张、mip 全开），发灰主因是运行时雾/曝光覆盖 DSH 基准。
+> - 材质：`m5_build_assets.py::tune_area01_mis()` 调 416 个 MI（水坑半透明 opacity .34/.46、rough .10/.14、spec .84/.80；代理槽换真实混凝土/地砖贴图；terrain/foliage/mask/主 PBR 按类调 roughness/specular/normal）；`ar01_broken` 改赋专用 `MI_Real_/Orig_ar01_broken_T01_inst`（真实法线/粗糙度 + tint 1.25/0.85 + EmissiveStrength .22/.14 + two_sided），不再用纯色 WorldOpaque；`fix_weapon_nanite_usage()` 给 `MI_wp04a/wp01a_a001a_inst` 母材质 `M_CBJQ_Character` 开 `used_with_nanite=True`，运行时 `missing usage flag`=0。
+> - VFX：`Pipeline/make_vfx_textures.py` 生成 4 张预乘 RGBA 贴图；`M_CBJQ_VFX`/`M_CBJQ_VFX_Smoke`/`M_CBJQ_VFX_Ring` 三套 Unlit 材质；`SpawnVFXSprite()` Plane 朝向相机 billboard（枪口火光/火花/烟、命中火花/光晕/烟、E/Q 技能环+火花）；修掉 `DrawDebugLine` 厚 2m 黄色光柱（`bDrawDebugBallistics=false`、厚度 0.05）；10× 主线 `vfxSpawned=24276`。
+> - 灯光/大气：`ApplyLightingPreset` 对齐 DSH（Sun 5.0/4.4、Fill 1.3/.60、Sky 2.35/.80、Fog 0.0018/0.0024、max opacity .28/.60、EV -1.5..2.2 / -1.6..1.6、BloomThreshold .75/.35、Original film grain .18、SkyAtmosphere Mie/Rayleigh）；饱和度按机位条件回调：全景 1.34/1.65，近景+HUD 1.85/3.20。裁黑边后 realistic .487/.742/.183/sat .138、original .416/.725/.188/sat .294、pano .177/.290，均入 DSH 区间（详见 `visual_after/stats.md`）。
+> - 角色/敌人：三槽主角换持枪 `aim_stand`（girl001 `...wp04a_aim_stand` + `FA_a_stand01`；girl002/007 `..._wp01a_aim_stand` + `*_a_stand01`）；敌人无骨骼动画资产，`CBJQEnemy` 加纯视觉 bob/sway 行走 + 受击 0.22s 倾斜/缩放弹动。
+> - HWRT：RX 9070 XT 支持 DXR 1.1；`run_preset_shots.ps1 -Hwrt` 以进程级 `-ini:Engine:[/Script/Engine.RendererSettings]:r.RayTracing=True` + `r.SkinCache.CompileShaders=1` 开启（**DefaultEngine.ini 未改**）。首次试点 Realistic 破图、Original 正常；本轮收口复跑两图均正常；结论按“DXR 可用、Original 可用；Realistic 早期试点破图、复跑正常但不作默认；保持 opt-in”。
+> - 验证：C++ 21/21；`run_m6_gate.ps1 -SkipBuild -SkipDemo -TimeScale 10 -LabelPrefix area01_vis -EvidenceSubdir area01_vis` ok=True：cook 23.3s assets=8673 errors0 fallbackHits0；standalone wall 73.4s（logical 600.33、kills77、waves76、boss true/true、shots4046/hits655、navFallback0、audio14/4218、hudPaint6446、visualChars3、materialSlots638/unique291/fallback0、vfx24276、swap0/failed0）；full audit 18.5s（4 图 1493 actors/1458 mesh/1660 slots/43525 instance slots/523 unique/fallback0）；日志 warning 命中 0；demo 回归（Area02 未改）ok=True wall 33.1s；manifest 92305B/141 tracked（提交前）。图：`visual_after/after/*`（6 机位+HUD）、`visual_after/compare/*_compare.png`、before 在 `visual_after/before/`。
+> - 残留：4 个真实掩体未移动、固定机位里贴墙；`ar01_broken_*` 已修但 Realistic 全景近景那堆黑色碎板不是 broken 命名网格（探针 75 个附近 ISM 无 broken，疑似废墟背光/法线），未定位到具体材质；敌人无骨骼动画；HWRT 仅 opt-in；录屏/性能/真实 CI 后置。
+>
+> **上一轮：2026-12-25 M6 增量（Area01 完整街区/敌人贴图/VFX）**
 > - 完整 Area01 接入：`m5_build_assets.py::build_map` 保留全量 501 ISM / 14,400 实例（两图 kept=507/deleted=3/showcaseRemoved=3），不加假地板/裁剪；碰撞靠 Area01 ISM 真实 profile + 4 个真实掩体；PlayerStart 回到真实出生点 `(-6700,17500,108.3)`（沿用源 yaw），NavMeshBoundsVolume scale(60,60,15)；`M_CBJQ_WorldOpaque` 补 ISM/Nanite usage flag；5 个 DSH WorldGrid 代理槽位替换为 WorldOpaque。
 > - 敌人原版贴图：导入 32 张 PNG 到 `/Game/CBJQ/Enemies/<key>/Textures`（d/n/r/a，保持默认导入设置）；新建 `M_Enemy_Textured`（d=COLOR、n=NORMAL、r/a=LINEAR_COLOR，EmissiveStrength=0）；11 个 `*_inst` MIC 改挂母材质并绑贴图；`CBJQEnemy` 不再覆写 `MonsterMesh` 槽位材质（仅空/默认回退）。`CBJQ_ENEMY_MATS` 确认三类槽位；截图确认 mon005/mon001/boss002 均带贴图（黄褐兜帽/棕红人形/深蓝机甲）。
 > - VFX：`/Game/CBJQ/VFX/M_CBJQ_VFX` + `ACBJQOperativeCharacter::SpawnVFXBurst` 枪口/命中/E/Q 环形光球，报告 `vfxSpawned`（golden run 8086）。

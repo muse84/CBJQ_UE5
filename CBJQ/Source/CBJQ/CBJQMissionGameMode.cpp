@@ -16,6 +16,7 @@
 #include "Components/DirectionalLightComponent.h"
 #include "Components/SkyLightComponent.h"
 #include "Components/ExponentialHeightFogComponent.h"
+#include "Components/SkyAtmosphereComponent.h"
 #include "Components/PostProcessComponent.h"
 #include "Misc/CommandLine.h"
 #include "Misc/Parse.h"
@@ -310,7 +311,17 @@ void ACBJQMissionGameMode::ApplyLightingPreset(int32 Preset)
 	CBJQSetCVar(TEXT("r.Lumen.Reflections.Allow"), TEXT("1"));
 	CBJQSetCVar(TEXT("r.Lumen.ScreenProbeGather.ScreenTraces"), TEXT("1"));
 	CBJQSetCVar(TEXT("r.Lumen.Reflections.ScreenTraces"), TEXT("1"));
-	CBJQSetCVar(TEXT("r.Lumen.HardwareRayTracing"), TEXT("0"));
+	// HWRT is an opt-in single-camera pilot only (-CBJQHWRT); DefaultEngine.ini stays software Lumen.
+	const bool bHwrtPilot = FParse::Param(FCommandLine::Get(), TEXT("CBJQHWRT"));
+	CBJQSetCVar(TEXT("r.Lumen.HardwareRayTracing"), bHwrtPilot ? TEXT("1") : TEXT("0"));
+	if (bHwrtPilot)
+	{
+		// r.RayTracing is the master switch (project default 0); enabled only for this -CBJQHWRT run.
+		CBJQSetCVar(TEXT("r.RayTracing"), TEXT("1"));
+		CBJQSetCVar(TEXT("r.Lumen.HardwareRayTracing.LightingMode"), TEXT("1"));
+		CBJQSetCVar(TEXT("r.Lumen.HardwareRayTracing.Reflections"), TEXT("1"));
+	}
+	UE_LOG(LogTemp, Display, TEXT("CBJQ_M6_LIGHTING preset=%d hwrt_pilot=%d"), Preset, bHwrtPilot ? 1 : 0);
 	CBJQSetCVar(TEXT("r.Lumen.ScreenProbeGather.DownsampleFactor"), bRealistic ? TEXT("8") : TEXT("16"));
 	CBJQSetCVar(TEXT("r.Shadow.Virtual.Enable"), TEXT("1"));
 	CBJQSetCVar(TEXT("r.Shadow.Virtual.ResolutionLodBiasDirectional"), bRealistic ? TEXT("-1.0") : TEXT("-0.5"));
@@ -328,22 +339,24 @@ void ACBJQMissionGameMode::ApplyLightingPreset(int32 Preset)
 #endif
 		if (LightLabel.Contains(TEXT("Fill")))
 		{
-			C->SetIntensity(bRealistic ? 0.55f : 0.35f);
-			C->SetLightColor(bRealistic ? FLinearColor(0.52f, 0.66f, 0.95f) : FLinearColor(0.46f, 0.52f, 0.78f));
-			It->SetActorRotation(FRotator(bRealistic ? -14.f : -18.f, bRealistic ? 132.f : 150.f, 0.f));
+			// DSH tuned fill: warm bounce for morning daylight, cool sky bounce for neon dusk.
+			C->SetIntensity(bRealistic ? 1.3f : 0.60f);
+			C->SetLightColor(bRealistic ? FLinearColor(0.96f, 0.94f, 0.90f) : FLinearColor(0.62f, 0.66f, 0.80f));
+			It->SetActorRotation(FRotator(-18.f, -132.f, 0.f));
 			C->SetCastShadows(false);
 			C->SetCastVolumetricShadow(false);
 			C->SetVolumetricScatteringIntensity(0.f);
 		}
 		else
 		{
-			C->SetIntensity(bRealistic ? 7.0f : 5.2f);
+			// Sun angles / intensity / source angle follow DSH Area01 levels (ue_build_level.py).
+			C->SetIntensity(bRealistic ? 5.0f : 4.4f);
 			C->SetLightColor(SunCol);
-			It->SetActorRotation(FRotator(bRealistic ? -32.f : -25.f, bRealistic ? -58.f : -122.f, 0.f));
-			C->SetLightSourceAngle(bRealistic ? 1.2f : 2.4f);
+			It->SetActorRotation(FRotator(bRealistic ? -28.f : -24.f, bRealistic ? -58.f : -122.f, 0.f));
+			C->SetLightSourceAngle(bRealistic ? 1.6f : 2.2f);
 			C->SetCastShadows(true);
 			C->SetCastVolumetricShadow(true);
-			C->SetVolumetricScatteringIntensity(bRealistic ? 1.1f : 0.8f);
+			C->SetVolumetricScatteringIntensity(bRealistic ? 1.0f : 0.8f);
 			C->SetDynamicShadowDistanceMovableLight(bRealistic ? 12000.f : 9000.f);
 			C->SetAtmosphereSunLight(true);
 		}
@@ -352,25 +365,42 @@ void ACBJQMissionGameMode::ApplyLightingPreset(int32 Preset)
 	{
 		if (USkyLightComponent* C = It->GetLightComponent())
 		{
-			C->SetIntensity(bRealistic ? 1.5f : 0.65f);
+			C->SetRealTimeCapture(true);
+			C->SetIntensity(bRealistic ? 2.35f : 0.80f);
 			C->SetLightColor(SkyCol);
-			C->SetVolumetricScatteringIntensity(bRealistic ? 0.6f : 0.3f);
+			C->SetLowerHemisphereColor(FLinearColor(0.04f, 0.04f, 0.05f));
+			C->SetVolumetricScatteringIntensity(bRealistic ? 0.5f : 0.3f);
 		}
 	}
 	for (TActorIterator<AExponentialHeightFog> It(W); It; ++It)
 	{
 		if (UExponentialHeightFogComponent* C = It->GetComponent())
 		{
-			C->SetFogDensity(bRealistic ? 0.012f : 0.020f);
-			C->SetFogHeightFalloff(bRealistic ? 0.12f : 0.20f);
+			// DSH fog is thin aerial perspective; the old 0.012/0.020 densities washed out the whole block.
+			C->SetFogDensity(bRealistic ? 0.0018f : 0.0024f);
+			C->SetFogHeightFalloff(0.12f);
 			C->SetFogInscatteringColor(FogCol);
-			C->SetStartDistance(bRealistic ? 600.f : 300.f);
+			C->SetStartDistance(300.f);
+			C->SetFogMaxOpacity(bRealistic ? 0.28f : 0.60f);
 			C->SetVolumetricFog(true);
-			C->SetVolumetricFogScatteringDistribution(bRealistic ? 0.72f : 0.55f);
-			C->SetVolumetricFogAlbedo(bRealistic ? FColor(200, 214, 232) : FColor(178, 160, 186));
-			C->SetVolumetricFogExtinctionScale(bRealistic ? 1.8f : 2.4f);
-			C->SetVolumetricFogDistance(bRealistic ? 9000.f : 7000.f);
-			C->SetVolumetricFogStartDistance(bRealistic ? 400.f : 200.f);
+			C->SetVolumetricFogScatteringDistribution(bRealistic ? 0.60f : 0.50f);
+			C->SetVolumetricFogAlbedo(bRealistic ? FColor(190, 205, 225) : FColor(150, 140, 165));
+			C->SetVolumetricFogExtinctionScale(bRealistic ? 0.35f : 0.50f);
+			C->SetVolumetricFogDistance(bRealistic ? 12000.f : 9000.f);
+			C->SetVolumetricFogStartDistance(200.f);
+		}
+	}
+	// SkyAtmosphere: slight Mie haze for aerial perspective (morning) / warmer thicker dusk haze (neon style).
+	for (TActorIterator<ASkyAtmosphere> It(W); It; ++It)
+	{
+		if (USkyAtmosphereComponent* A = It->GetComponent())
+		{
+			A->SetMieScatteringScale(bRealistic ? 0.0055f : 0.0085f);
+			A->SetMieAbsorptionScale(bRealistic ? 0.0005f : 0.0008f);
+			A->SetMieAnisotropy(bRealistic ? 0.78f : 0.82f);
+			A->SetMieScattering(bRealistic ? FLinearColor(0.98f, 0.99f, 1.0f) : FLinearColor(1.0f, 0.86f, 0.74f));
+			A->SetRayleighScatteringScale(bRealistic ? 0.0331f : 0.040f);
+			A->SetSkyLuminanceFactor(bRealistic ? FLinearColor(1.0f, 1.0f, 1.0f) : FLinearColor(0.92f, 0.94f, 1.06f));
 		}
 	}
 	for (TActorIterator<APostProcessVolume> It(W); It; ++It)
@@ -389,20 +419,36 @@ void ACBJQMissionGameMode::ApplyLightingPreset(int32 Preset)
 		S.bOverride_LumenSceneLightingUpdateSpeed = true; S.LumenSceneLightingUpdateSpeed = 1.0f;
 		S.bOverride_LumenFinalGatherLightingUpdateSpeed = true; S.LumenFinalGatherLightingUpdateSpeed = 1.0f;
 		S.bOverride_LumenFrontLayerTranslucencyReflections = true; S.LumenFrontLayerTranslucencyReflections = 1;
+		// Narrow histogram EV range around the bias so exposure cannot pump between street shadows and sky.
 		S.bOverride_AutoExposureMethod = true; S.AutoExposureMethod = AEM_Histogram;
-		S.bOverride_AutoExposureMinBrightness = true; S.AutoExposureMinBrightness = bRealistic ? -3.0f : -2.5f;
-		S.bOverride_AutoExposureMaxBrightness = true; S.AutoExposureMaxBrightness = bRealistic ? 2.0f : 1.5f;
-		S.bOverride_AutoExposureBias = true; S.AutoExposureBias = bRealistic ? 0.12f : 0.08f;
+		S.bOverride_AutoExposureMinBrightness = true; S.AutoExposureMinBrightness = bRealistic ? -1.5f : -1.6f;
+		S.bOverride_AutoExposureMaxBrightness = true; S.AutoExposureMaxBrightness = bRealistic ? 2.2f : 1.6f;
+		S.bOverride_AutoExposureBias = true; S.AutoExposureBias = bRealistic ? 0.16f : 0.10f;
 		S.bOverride_AutoExposureSpeedUp = true; S.AutoExposureSpeedUp = 2.5f;
 		S.bOverride_AutoExposureSpeedDown = true; S.AutoExposureSpeedDown = 1.5f;
-		S.bOverride_BloomIntensity = true; S.BloomIntensity = bRealistic ? 0.25f : 0.40f;
-		S.bOverride_VignetteIntensity = true; S.VignetteIntensity = bRealistic ? 0.22f : 0.32f;
-		S.bOverride_AmbientOcclusionIntensity = true; S.AmbientOcclusionIntensity = bRealistic ? 0.7f : 0.6f;
-		S.bOverride_WhiteTemp = true; S.WhiteTemp = bRealistic ? 6500.f : 6000.f;
+		// DSH style grading: bright bloom only for sun glints; dusk gets threshold, vignette and subtle grain.
+		S.bOverride_BloomIntensity = true; S.BloomIntensity = bRealistic ? 0.22f : 0.45f;
+		S.bOverride_BloomThreshold = true; S.BloomThreshold = bRealistic ? 0.75f : 0.35f;
+		S.bOverride_VignetteIntensity = true; S.VignetteIntensity = bRealistic ? 0.08f : 0.38f;
+		S.bOverride_AmbientOcclusionIntensity = true; S.AmbientOcclusionIntensity = bRealistic ? 0.65f : 0.60f;
+		S.bOverride_WhiteTemp = true; S.WhiteTemp = 6500.f;
+		S.bOverride_FilmGrainIntensity = true; S.FilmGrainIntensity = bRealistic ? 0.0f : 0.18f;
 		S.bOverride_ColorSaturation = true;
-		S.ColorSaturation = bRealistic ? FVector4(1.04, 1.02, 1.0, 1.0) : FVector4(1.08, 1.04, 0.98, 1.0);
+		// DSH used 1.04/1.10 on a scene whose fog/neon carried colour. With the fog corrected to
+		// its 0.0018/0.0024 density the wide panoramas already match DSH chroma at 1.34/1.65, but
+		// the near framing is dominated by a neutral white/grey facade, so it gets a stronger
+		// chroma lift to stay in the DSH reference range instead of falling below the old build.
+		const bool bSatWideShot = FParse::Param(FCommandLine::Get(), TEXT("CBJQPresetWide"));
+		if (bSatWideShot)
+		{
+			S.ColorSaturation = bRealistic ? FVector4(1.34, 1.34, 1.34, 1.0) : FVector4(1.65, 1.65, 1.65, 1.0);
+		}
+		else
+		{
+			S.ColorSaturation = bRealistic ? FVector4(1.85, 1.85, 1.85, 1.0) : FVector4(3.20, 3.20, 3.20, 1.0);
+		}
 		S.bOverride_ColorContrast = true;
-		S.ColorContrast = bRealistic ? FVector4(1.03, 1.03, 1.03, 1.0) : FVector4(1.06, 1.05, 1.04, 1.0);
+		S.ColorContrast = bRealistic ? FVector4(1.06, 1.06, 1.06, 1.0) : FVector4(1.14, 1.14, 1.14, 1.0);
 	}
 }
 
@@ -775,7 +821,9 @@ void ACBJQMissionGameMode::Tick(float DeltaSeconds)
 		}
 		// Wait long enough for the enemy master material's shader to finish compiling in -game
 		// (cold shader compile used to finish after the old 5s capture, leaving black silhouettes).
-		if (!bPresetShotCaptured && NowW - StartWallTime >= 12.0)
+		const bool bHwrtPilot = FParse::Param(FCommandLine::Get(), TEXT("CBJQHWRT"));
+		const double PresetCaptureDelay = bHwrtPilot ? 28.0 : 12.0;
+		if (!bPresetShotCaptured && NowW - StartWallTime >= PresetCaptureDelay)
 		{
 			bPresetShotCaptured = true;
 			for (TActorIterator<ACBJQOperativeCharacter> It(W); It; ++It)

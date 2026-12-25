@@ -40,7 +40,7 @@ public:
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category="CBJQ|Move") float DodgeFightPowerCost = 50.f; // 候选证据默认，可配置覆盖
 
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category="CBJQ|Weapon") FCBJQWeaponSpec WeaponSpec;
-	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category="CBJQ|Weapon") bool bDrawDebugBallistics = true; // 开发开关：弹着点+弹道线
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category="CBJQ|Weapon") bool bDrawDebugBallistics = false; // 开发开关：默认关闭（UE5 调试线 Thickness 是世界单位，厚度 2 会在实机里变成巨型黄色柱）
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category="CBJQ|Weapon") bool bDrawFallbackCapsule = true;
 
 	UPROPERTY(BlueprintReadOnly, Category="CBJQ|State") int32 BoundSlotIndex = 0;
@@ -106,7 +106,8 @@ protected:
 	void OnRushPressed() { bIsRushing = true; }
 	void OnRushReleased() { bIsRushing = false; }
 	void StartReload();
-	void SpawnVFXBurst(const FVector& Location, const FLinearColor& Color, float Scale, float Lifespan);
+	// Kind: 0=soft glow, 1=spark, 2=smoke puff, 3=energy ring (all textured billboard sprites).
+	void SpawnVFXSprite(const FVector& Location, const FLinearColor& Color, float Scale, float Lifespan, int32 Kind);
 
 	void OnSwitchSlot0();
 	void OnSwitchSlot1();
