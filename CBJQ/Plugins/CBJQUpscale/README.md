@@ -2,7 +2,7 @@
 
 面向 UE 5.9 的 D3D12 自定义时域超分插件源码。通过引擎正式的第三方时域超分接口 `UE::Renderer::Private::ITemporalUpscaler` 替换 TAA/TSR 的低分辨率输入 → 全分辨率输出路径，而不是对已经放大好的 SceneColor 再超分一次。
 
-**当前状态：未编译、未启动 UE 验证。** 已做的离线验证只有 `Tests/test_source_structure.py`（通过）。默认 `bEnableOpenSR=false`，未显式开启时 TSR/TAA 保持默认行为。`CBJQ.uproject` 按要求未修改，待首次编译通过后再启用插件。
+**当前状态（2026-12-27）：已编译并在 UE 5.9 / RX 9070 XT 实机跑通。** OpenSR 为默认时域超分（预设 K），`Tests/test_source_structure.py` 与项目 C++ 自动化 21/21 通过；`run_m6_gate.ps1` 回归 `Evidence/m6/area01_ups/` 通过。另新增 `r.CBJQ.Upscaler` 后端仲裁层，见第 9 节。
 
 ## 1. 许可证与本地私用
 
@@ -102,9 +102,20 @@ python Plugins/CBJQUpscale/Tests/test_source_structure.py
 
 ## 8. 已知未验证点（实机验证清单）
 
-1. **整份 C++ 尚未经 UBT 编译**（按要求未启动 UE）。虽然核对了 5.9 头文件签名，仍可能存在个别 include/UHT 编译细节需微调。
-2. **MV 方向与单位**：`opensr_api.h` 要求 `motion` 为 current → previous，`mv_scale_*` 把运动矢量换算到 render pixels；UE `SceneVelocity` 在 RG16F 里的精确尺度/符号未经本机画面序列验证。用 `r.CBJQ.OpenSR.MvScaleX/Y = ±1` 和 `MvFlipX/Y` 在横移镜头、接近/远离镜头上验证残影方向。
+> 编译/实机接入已通过；以下保留仍需逐项调参/验收的渲染细节。
+
+1. **MV 方向与单位**：`opensr_api.h` 要求 `motion` 为 current → previous，`mv_scale_*` 把运动矢量换算到 render pixels；UE `SceneVelocity` 在 RG16F 里的精确尺度/符号未经本机画面序列验证。用 `r.CBJQ.OpenSR.MvScaleX/Y = ±1` 和 `MvFlipX/Y` 在横移镜头、接近/远离镜头上验证残影方向。
 3. **Jitter 符号**：当前直接传 `TemporalJitterPixels.X/Y`；若画面锐度异常或抖动，核对 NGX/OpenSR jitter 与 UE Y 轴约定。
 4. **`pre_exposure` 语义**：头文件注释本身标注了 wiring 未读（“colour is divided by it (suposto...)”）。本实现按接口约定传 `Inputs.PreExposure` 且不开 K 的 AUTO_EXPOSURE；L/M 内部自行计算曝光。若 HDR 亮度漂移，对比 `0`（=1）与显式 `PreExposure` 的结果。
 5. **Depth/Velocity 子矩形与格式**：依赖 `Inputs.SceneDepth/SceneVelocity.ViewRect` 与 color 对齐；非零 `ViewRect.Min`、D24S8/R16_TYPELESS 深度在 OpenSR 内部 copy 路径上的行为需实机覆盖（特别是非全屏 viewport / PIE 多视口）。
 6. **Context 切换/阻塞**：初次 Create 或频繁改分辨率时，渲染线程会阻塞等 worker 的 `Create` 完成。动态分辨率若频繁改变 render 尺寸会触发重建，测试期建议固定 `r.CBJQ.OpenSR.ScreenPercentage` 并关动态分辨率。
+
+## 9. 超分后端仲裁层（Stage A）
+
+- CVar：`r.CBJQ.Upscaler` = `auto|tsr|opensr|fsr|dlss`，默认 `opensr`；也可用命令行 `-CBJQUpscaler=<值>` 覆盖（进程级测试，不改 ini）。
+- 仲裁时机：`OnPostEngineInit` 先禁用全部外部后端并注册 `SceneViewExtension`，首帧 core tick 执行选择；`CreateExtensionDeferred` 之后的 OpenSR context 不会抢跑。
+- 可用性探测：DLSS=`r.NGX.DLSS.Enable` 存在；FSR=`r.FidelityFX.FSR.Enabled` 或 `r.FidelityFX.FSR3.Enabled` 存在；OpenSR=`IsRuntimeAvailable()`；DLSS 未安装时 `auto` 会选 FSR（已安装）或 OpenSR。
+- 切换顺序：先 `r.CBJQ.OpenSR.Enabled=0`、`r.FidelityFX.FSR.Enabled=0`、`r.FidelityFX.FSR3.Enabled=0`、`r.NGX.DLSS.Enable=0`，再启用目标；FSR/DLSS 目标同时设 `r.TemporalAA.Upsampling=1`、`r.AntiAliasingMethod=4`。
+- 日志：`CBJQ_UPSCALER backend=<...> requested=<...> available_dlss=<> available_fsr=<> available_opensr=<>`；显式请求不可用时 warning 并回退 TSR。
+- FSR 4.1.2 需本机源码重编 + 5.9 版本头补丁（详见 `Evidence/m6/upscale_backends/README.md`）；引擎 Marketplace 插件不进 Git，`CBJQ.uproject` 不启用 FSR，测试用 `-EnablePlugins=FSR` 进程级加载。
+- 限制：首帧一次性仲裁，运行中改 CVar 不保证完整热切换；DLSS 未安装未实测；TSR 为最终回退。

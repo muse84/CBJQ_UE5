@@ -46,6 +46,8 @@ public:
 	void Shutdown();
 
 	bool IsFeatureEnabled() const;
+	/** True when the runtime DLL/API is loaded and the process can actually run OpenSR (independent of the enable switch). */
+	bool IsRuntimeAvailable() const;
 	float GetScreenPercentageFraction() const;
 	int32 GetEffectivePreset() const;
 	bool IsStrictFailure() const;

@@ -251,6 +251,15 @@ bool FCBJQOpenSRRuntime::IsFeatureEnabled() const
 #endif
 }
 
+bool FCBJQOpenSRRuntime::IsRuntimeAvailable() const
+{
+#if PLATFORM_WINDOWS
+	return !bShuttingDown.load() && !bRuntimeFailed.load() && bApiResolved && IsRHID3D12();
+#else
+	return false;
+#endif
+}
+
 float FCBJQOpenSRRuntime::GetScreenPercentageFraction() const
 {
 	return FMath::Clamp(CVarOpenSRScreenPercentage.GetValueOnAnyThread(), 25.0f, 100.0f) * 0.01f;
