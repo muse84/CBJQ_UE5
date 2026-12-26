@@ -88,6 +88,16 @@ protected:
 	bool bPresetShotCaptured = false;
 	bool bPresetShotSceneReady = false;
 	bool bHudShotCaptured = false;
+	// Experimental face/head close-up modifier for -CBJQPresetShot (-CBJQPresetCloseup=...).
+	FString CloseupTarget;
+	bool bCloseupMode = false;
+	double CloseupSceneWall = 0.0;
+	bool bCloseupAnimsFrozen = false;
+	bool bCloseupCameraReady = false;
+	bool bCloseupPixelsLogged = false;
+	FVector CloseupFaceCenter = FVector::ZeroVector;
+	float CloseupFaceHeight = 0.f;
+	FString CloseupLabel;
 	int32 CurrentDemoStage = -1;
 	UPROPERTY() TObjectPtr<ACameraActor> PresetCamera;
 	UPROPERTY() TMap<FString, TObjectPtr<USoundBase>> Sounds;
@@ -96,6 +106,9 @@ protected:
 	void ApplyTeamVisuals();
 	void SetupPresetCamera();
 	void PreparePresetShotScene();
+	void FreezeCloseupAnims();
+	void SetupCloseupCamera();
+	void LogCloseupPixels();
 	bool LoadDemoSliceConfig(const FString& InDemoId);
 	void SpawnMissionWave();
 	void PlayCue(const FString& Name, bool bCount = true);

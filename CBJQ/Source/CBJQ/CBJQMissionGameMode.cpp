@@ -5,6 +5,8 @@
 #include "Camera/CameraComponent.h"
 #include "Camera/CameraActor.h"
 #include "UnrealClient.h"
+#include "Engine/Engine.h"
+#include "Engine/GameViewportClient.h"
 #include "Kismet/GameplayStatics.h"
 #include "EngineUtils.h"
 #include "GameFramework/PlayerStart.h"
@@ -86,6 +88,20 @@ void ACBJQMissionGameMode::BeginPlay()
 		bPresetShotMode = true;
 		bAutoPlay = false;
 		bHudVisible = false;
+	}
+	// Experimental close-up camera only exists as a modifier of -CBJQPresetShot. Without a shot path
+	// (and without the switch) the preset path and all gameplay code are unchanged.
+	FParse::Value(FCommandLine::Get(), TEXT("CBJQPresetCloseup="), CloseupTarget);
+	CloseupTarget.TrimStartAndEndInline();
+	bCloseupMode = bPresetShotMode && !CloseupTarget.IsEmpty();
+	if (bCloseupMode)
+	{
+		UE_LOG(LogTemp, Display, TEXT("CBJQ_M6_CLOSEUP_ARMED target=%s preset=%d"), *CloseupTarget, LightingPreset);
+	}
+	else if (!CloseupTarget.IsEmpty())
+	{
+		UE_LOG(LogTemp, Warning, TEXT("CBJQ_M6_CLOSEUP_IGNORED target=%s reason=needs_CBJQPresetShot"), *CloseupTarget);
+		CloseupTarget.Reset();
 	}
 	ApplyStylePreset(LightingPreset);
 	if (bAutoPlay && TimeScale > 0.f) UGameplayStatics::SetGlobalTimeDilation(W, TimeScale);
@@ -565,6 +581,177 @@ void ACBJQMissionGameMode::SetupPresetCamera()
 	}
 }
 
+void ACBJQMissionGameMode::FreezeCloseupAnims()
+{
+	UWorld* W = GetWorld();
+	if (!W) return;
+	for (TActorIterator<ACBJQOperativeCharacter> It(W); It; ++It)
+	{
+		ACBJQOperativeCharacter* Ch = *It;
+		if (!Ch) continue;
+		if (USkeletalMeshComponent* Body = Ch->GetMesh()) Body->bPauseAnims = true;
+		if (Ch->FaceMesh) Ch->FaceMesh->bPauseAnims = true;
+	}
+	for (ACBJQEnemy* E : Enemies)
+	{
+		if (E && E->MonsterMesh) E->MonsterMesh->bPauseAnims = true;
+	}
+	UE_LOG(LogTemp, Display, TEXT("CBJQ_M6_CLOSEUP_ANIMS_FROZEN t_scene=%.2f"), FPlatformTime::Seconds() - CloseupSceneWall);
+}
+
+void ACBJQMissionGameMode::SetupCloseupCamera()
+{
+	UWorld* W = GetWorld();
+	if (!W || !PresetCamera) return;
+	APlayerController* PC = W->GetFirstPlayerController();
+	if (!PC) return;
+
+	int32 TargetSlot = -1;
+	int32 TargetEnemy = -1;
+	const FString T = CloseupTarget.ToLower();
+	if (T == TEXT("slot0") || T == TEXT("0") || T == TEXT("girl001")) TargetSlot = 0;
+	else if (T == TEXT("slot1") || T == TEXT("1") || T == TEXT("girl002")) TargetSlot = 1;
+	else if (T == TEXT("slot2") || T == TEXT("2") || T == TEXT("girl007")) TargetSlot = 2;
+	else if (T == TEXT("enemy0") || T == TEXT("e0") || T == TEXT("mon005")) TargetEnemy = 0;
+	else if (T == TEXT("enemy1") || T == TEXT("e1") || T == TEXT("mon001")) TargetEnemy = 1;
+	else if (T == TEXT("enemy2") || T == TEXT("e2") || T == TEXT("boss002")) TargetEnemy = 2;
+	if (TargetSlot < 0 && TargetEnemy < 0)
+	{
+		UE_LOG(LogTemp, Warning, TEXT("CBJQ_M6_CLOSEUP_INVALID target=%s"), *CloseupTarget);
+		return;
+	}
+
+	ACBJQOperativeCharacter* TargetCh = nullptr;
+	ACBJQEnemy* TargetE = nullptr;
+	UCBJQTeamSubsystem* Team = W->GetSubsystem<UCBJQTeamSubsystem>();
+	FVector FaceCenter = FVector::ZeroVector;
+	float FaceHeight = 0.2f;
+	FBoxSphereBounds FaceBounds(ForceInit);
+	FString Kind;
+	FString IdLabel;
+
+	if (TargetSlot >= 0)
+	{
+		if (!Team || !Team->SlotActors.IsValidIndex(TargetSlot)) { UE_LOG(LogTemp, Warning, TEXT("CBJQ_M6_CLOSEUP_MISSING slot=%d"), TargetSlot); return; }
+		TargetCh = Team->SlotActors[TargetSlot];
+		if (!TargetCh) { UE_LOG(LogTemp, Warning, TEXT("CBJQ_M6_CLOSEUP_MISSING slot=%d"), TargetSlot); return; }
+		for (TActorIterator<ACBJQOperativeCharacter> It(W); It; ++It)
+		{
+			if (*It) It->SetActorHiddenInGame(*It != TargetCh);
+		}
+		for (ACBJQEnemy* E : Enemies) if (E) E->SetActorHiddenInGame(true);
+		if (TargetCh->WeaponMesh) TargetCh->WeaponMesh->SetVisibility(false);
+		Kind = TEXT("slot");
+		IdLabel = FString::Printf(TEXT("slot%d_%s"), TargetSlot, *TargetCh->BoundCharacterId);
+		if (TargetCh->FaceMesh)
+		{
+			FaceBounds = TargetCh->FaceMesh->Bounds;
+			FaceCenter = FaceBounds.Origin;
+			FaceHeight = FMath::Max(0.04f, static_cast<float>(FaceBounds.BoxExtent.Z) * 2.f);
+			FaceBounds = FBoxSphereBounds(FaceCenter, FVector(FaceBounds.BoxExtent), FaceBounds.SphereRadius);
+		}
+		else if (TargetCh->GetMesh())
+		{
+			const FBoxSphereBounds FB = TargetCh->GetMesh()->Bounds;
+			FaceCenter = FB.Origin + FVector(0.f, 0.f, FB.BoxExtent.Z * 0.62f);
+			FaceHeight = static_cast<float>(FB.BoxExtent.Z) * 2.f * 0.22f;
+			FaceBounds = FBoxSphereBounds(FaceCenter, FVector(FaceHeight * 0.5f), FaceHeight * 0.5f);
+		}
+		if (TargetCh->GetMesh() && TargetCh->GetMesh()->DoesSocketExist(TEXT("Bip001-Head")))
+		{
+			UE_LOG(LogTemp, Display, TEXT("CBJQ_M6_CLOSEUP_HEAD kind=slot id=%s head_bone=%s actor_loc=%s actor_rot=%s"),
+				*IdLabel, *TargetCh->GetMesh()->GetSocketLocation(TEXT("Bip001-Head")).ToString(),
+				*TargetCh->GetActorLocation().ToString(), *TargetCh->GetActorRotation().ToString());
+		}
+	}
+	else
+	{
+		if (!Enemies.IsValidIndex(TargetEnemy) || !Enemies[TargetEnemy]) { UE_LOG(LogTemp, Warning, TEXT("CBJQ_M6_CLOSEUP_MISSING enemy=%d"), TargetEnemy); return; }
+		TargetE = Enemies[TargetEnemy];
+		for (TActorIterator<ACBJQOperativeCharacter> It(W); It; ++It) if (*It) (*It)->SetActorHiddenInGame(true);
+		for (ACBJQEnemy* E : Enemies) if (E) E->SetActorHiddenInGame(E != TargetE);
+		Kind = TEXT("enemy");
+		IdLabel = FString::Printf(TEXT("enemy%d_%s"), TargetEnemy, *TargetE->VisualVariant);
+		if (!TargetE->MonsterMesh || !TargetE->MonsterMesh->GetSkeletalMeshAsset())
+		{
+			UE_LOG(LogTemp, Warning, TEXT("CBJQ_M6_CLOSEUP_MISSING enemy=%d mesh=none"), TargetEnemy);
+			return;
+		}
+		// Enemies keep their preset spawn spots for the wide shot, but some of those spots sit behind
+		// street crates at portrait distance. Move only the target into the clear portrait spot used by
+		// the operative close-ups, facing the original preset camera.
+		const FVector WideCamLoc = ArenaOrigin + GPresetShotCamOffset;
+		const FVector PortraitLoc = ArenaOrigin + FVector(0.f, 0.f, -4.f);
+		const FRotator PortraitRot(0.f, (WideCamLoc - PortraitLoc).Rotation().Yaw, 0.f);
+		TargetE->SetActorLocationAndRotation(PortraitLoc, PortraitRot, false, nullptr, ETeleportType::TeleportPhysics);
+		USkeletalMeshComponent* MM = TargetE->MonsterMesh;
+		MM->UpdateBounds();
+		const FBoxSphereBounds MB = MM->Bounds;
+		const float TotalH = static_cast<float>(MB.BoxExtent.Z) * 2.f;
+		if (MM->DoesSocketExist(TEXT("Bip001-Head")))
+		{
+			const FVector HeadBone = MM->GetSocketLocation(TEXT("Bip001-Head"));
+			FaceCenter = HeadBone + FVector(0.f, 0.f, TotalH * 0.04f);
+			FaceHeight = TotalH * 0.22f;
+			UE_LOG(LogTemp, Display, TEXT("CBJQ_M6_CLOSEUP_HEAD kind=enemy id=%s head_bone=%s actor_loc=%s actor_rot=%s total_h=%.1f"),
+				*IdLabel, *HeadBone.ToString(), *TargetE->GetActorLocation().ToString(), *TargetE->GetActorRotation().ToString(), TotalH);
+		}
+		else
+		{
+			// No head bone (e.g. boss002 mech): use the upper part of the mesh bounds.
+			FaceCenter = MB.Origin + FVector(0.f, 0.f, MB.BoxExtent.Z * 0.62f);
+			FaceHeight = TotalH * 0.20f;
+		}
+		FaceBounds = FBoxSphereBounds(FaceCenter, FVector(0.f, 0.f, FaceHeight * 0.5f), FaceHeight * 0.5f);
+	}
+
+	AActor* TargetActor = TargetSlot >= 0 ? static_cast<AActor*>(TargetCh) : static_cast<AActor*>(TargetE);
+	int32 VpW = 1600, VpH = 900;
+	if (GEngine && GEngine->GameViewport && GEngine->GameViewport->Viewport)
+	{
+		const FIntPoint SZ = GEngine->GameViewport->Viewport->GetSizeXY();
+		if (SZ.X > 0 && SZ.Y > 0) { VpW = SZ.X; VpH = SZ.Y; }
+	}
+	const float FovH = 35.f;
+	const float TargetFrac = TargetSlot >= 0 ? 0.48f : 0.42f;
+	const float TargetPx = TargetFrac * static_cast<float>(VpH);
+	const float TanH = FMath::Tan(FMath::DegreesToRadians(FovH * 0.5f));
+	const float TanV = TanH * (static_cast<float>(VpH) / static_cast<float>(FMath::Max(1, VpW)));
+	const float Dist = FMath::Clamp((FaceHeight * static_cast<float>(VpH)) / (2.f * TargetPx * FMath::Max(0.0001f, TanV)), 20.f, 3000.f);
+	const float PredictedPx = FaceHeight * static_cast<float>(VpH) / (2.f * Dist * FMath::Max(0.0001f, TanV));
+	const FVector Fwd = TargetActor->GetActorForwardVector();
+	const FVector CamLoc = FaceCenter + Fwd * Dist;
+	const FRotator CamRot = (FaceCenter - CamLoc).Rotation();
+	PresetCamera->SetActorLocationAndRotation(CamLoc, CamRot);
+	if (UCameraComponent* CamComp = PresetCamera->GetCameraComponent()) CamComp->SetFieldOfView(FovH);
+	CloseupFaceCenter = FaceCenter;
+	CloseupFaceHeight = FaceHeight;
+	CloseupLabel = IdLabel;
+	UE_LOG(LogTemp, Display, TEXT("CBJQ_M6_CLOSEUP target=%s kind=%s id=%s face_center=%s face_extent=%s face_h=%.3f fov=%.1f dist=%.3f viewport=%dx%d target_px=%.0f predicted_px=%.0f actor_loc=%s actor_fwd=%s cam_loc=%s cam_rot=%s"),
+		*CloseupTarget, *Kind, *IdLabel, *FaceCenter.ToString(), *FaceBounds.BoxExtent.ToString(), FaceHeight, FovH, Dist, VpW, VpH, TargetPx, PredictedPx,
+		*TargetActor->GetActorLocation().ToString(), *Fwd.ToString(), *CamLoc.ToString(), *CamRot.ToString());
+}
+
+void ACBJQMissionGameMode::LogCloseupPixels()
+{
+	UWorld* W = GetWorld();
+	if (!W) return;
+	APlayerController* PC = W->GetFirstPlayerController();
+	if (!PC) return;
+	FVector2D Top, Bottom;
+	const bool bTop = PC->ProjectWorldLocationToScreen(CloseupFaceCenter + FVector(0.f, 0.f, CloseupFaceHeight * 0.5f), Top, true);
+	const bool bBot = PC->ProjectWorldLocationToScreen(CloseupFaceCenter - FVector(0.f, 0.f, CloseupFaceHeight * 0.5f), Bottom, true);
+	const float Px = (bTop && bBot) ? FMath::Abs(static_cast<float>(Top.Y - Bottom.Y)) : -1.f;
+	int32 VpW = 0, VpH = 0;
+	if (GEngine && GEngine->GameViewport && GEngine->GameViewport->Viewport)
+	{
+		const FIntPoint SZ = GEngine->GameViewport->Viewport->GetSizeXY();
+		VpW = SZ.X; VpH = SZ.Y;
+	}
+	UE_LOG(LogTemp, Display, TEXT("CBJQ_M6_CLOSEUP_PIXELS target=%s id=%s face_px=%.1f top_y=%.1f bottom_y=%.1f viewport=%dx%d bTop=%d bBot=%d"),
+		*CloseupTarget, *CloseupLabel, Px, static_cast<float>(Top.Y), static_cast<float>(Bottom.Y), VpW, VpH, bTop ? 1 : 0, bBot ? 1 : 0);
+}
+
 void ACBJQMissionGameMode::PreparePresetShotScene()
 {
 	// Preset shots double as a placement check for the three operatives, their weapons and all
@@ -812,6 +999,17 @@ void ACBJQMissionGameMode::Tick(float DeltaSeconds)
 		{
 			bPresetShotSceneReady = true;
 			PreparePresetShotScene();
+			CloseupSceneWall = NowW;
+		}
+		if (bCloseupMode && bPresetShotSceneReady && CloseupSceneWall > 0.0)
+		{
+			// Let the idle animation settle for ~0.8s after the scene has actually spawned, then freeze
+			// and move to the face/head close-up. Timed from scene spawn so the first stalled tick after
+			// map load cannot collapse all stages into one frame (which sampled stale mesh bounds).
+			const double CloseupAge = NowW - CloseupSceneWall;
+			if (!bCloseupAnimsFrozen && CloseupAge >= 0.8) { FreezeCloseupAnims(); bCloseupAnimsFrozen = true; }
+			if (bCloseupAnimsFrozen && !bCloseupCameraReady && CloseupAge >= 1.0) { SetupCloseupCamera(); bCloseupCameraReady = true; }
+			if (bCloseupCameraReady && !bCloseupPixelsLogged && CloseupAge >= 1.6) { LogCloseupPixels(); bCloseupPixelsLogged = true; }
 		}
 		// Possessing the freshly spawned team pawns resets the view target to the pawn, so keep
 		// the dedicated preset camera active every tick until the capture.
