@@ -26,7 +26,7 @@ def clean(p):
 
 def run():
     try:
-        state = json.load(open(STATE, encoding='utf-8'))
+        state = json.load(open(STATE, encoding='utf-8-sig'))
         for path, st in state.items():
             mi = unreal.load_asset(path)
             if mi is None:

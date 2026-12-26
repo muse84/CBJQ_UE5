@@ -103,6 +103,32 @@ void ACBJQMissionGameMode::BeginPlay()
 		UE_LOG(LogTemp, Warning, TEXT("CBJQ_M6_CLOSEUP_IGNORED target=%s reason=needs_CBJQPresetShot"), *CloseupTarget);
 		CloseupTarget.Reset();
 	}
+	// Eye-level close-up modifier: -CBJQPresetCloseupEye=<deg> (bare flag = 30 deg) leans the
+	// selected slot operative backward around the feet so the down-turned aim pose presents the
+	// face/eyes to the camera. Only valid together with -CBJQPresetCloseup=slotN.
+	if (bCloseupMode)
+	{
+		FString EyeLiftStr;
+		if (FParse::Value(FCommandLine::Get(), TEXT("CBJQPresetCloseupEye="), EyeLiftStr))
+		{
+			CloseupEyeLiftDeg = FCString::Atof(*EyeLiftStr);
+		}
+		else if (FParse::Param(FCommandLine::Get(), TEXT("CBJQPresetCloseupEye")))
+		{
+			CloseupEyeLiftDeg = 30.f;
+		}
+		if (CloseupEyeLiftDeg != 0.f)
+		{
+			UE_LOG(LogTemp, Display, TEXT("CBJQ_M6_CLOSEUP_EYE_ARMED target=%s lift_deg=%.2f"), *CloseupTarget, CloseupEyeLiftDeg);
+		}
+	}
+	// Preset-mode frame-time log (one wall-clock delta in ms per line). Off unless requested.
+	if (bPresetShotMode)
+	{
+		FParse::Value(FCommandLine::Get(), TEXT("CBJQPresetFrameLog="), FrameLogPath);
+		FrameLogPath.TrimStartAndEndInline();
+		bFrameLogEnabled = !FrameLogPath.IsEmpty();
+	}
 	ApplyStylePreset(LightingPreset);
 	if (bAutoPlay && TimeScale > 0.f) UGameplayStatics::SetGlobalTimeDilation(W, TimeScale);
 	for (const TCHAR* Name : { TEXT("SFX_Fire"), TEXT("SFX_Hit"), TEXT("SFX_Skill"), TEXT("SFX_Burst"), TEXT("SFX_Voice"),
@@ -657,6 +683,13 @@ void ACBJQMissionGameMode::SetupCloseupCamera()
 			FaceHeight = static_cast<float>(FB.BoxExtent.Z) * 2.f * 0.22f;
 			FaceBounds = FBoxSphereBounds(FaceCenter, FVector(FaceHeight * 0.5f), FaceHeight * 0.5f);
 		}
+		if (CloseupEyeLiftDeg != 0.f)
+		{
+			// Diagnostic eye shot: hide the Body mesh (hair, bangs, raised hands) so the FaceMesh
+			// (skin + eye material slots) is unobstructed. The value is only a non-zero enable flag.
+			if (TargetCh->GetMesh()) TargetCh->GetMesh()->SetVisibility(false, false);
+			UE_LOG(LogTemp, Display, TEXT("CBJQ_M6_CLOSEUP_EYE_FACE id=%s face_center=%s face_h=%.3f body_hidden=1"), *IdLabel, *FaceCenter.ToString(), FaceHeight);
+		}
 		if (TargetCh->GetMesh() && TargetCh->GetMesh()->DoesSocketExist(TEXT("Bip001-Head")))
 		{
 			UE_LOG(LogTemp, Display, TEXT("CBJQ_M6_CLOSEUP_HEAD kind=slot id=%s head_bone=%s actor_loc=%s actor_rot=%s"),
@@ -750,6 +783,25 @@ void ACBJQMissionGameMode::LogCloseupPixels()
 	}
 	UE_LOG(LogTemp, Display, TEXT("CBJQ_M6_CLOSEUP_PIXELS target=%s id=%s face_px=%.1f top_y=%.1f bottom_y=%.1f viewport=%dx%d bTop=%d bBot=%d"),
 		*CloseupTarget, *CloseupLabel, Px, static_cast<float>(Top.Y), static_cast<float>(Bottom.Y), VpW, VpH, bTop ? 1 : 0, bBot ? 1 : 0);
+}
+
+void ACBJQMissionGameMode::WriteFrameLog()
+{
+	if (!bFrameLogEnabled || FrameLogSamplesMs.Num() == 0) return;
+	TArray<float> Sorted = FrameLogSamplesMs;
+	Sorted.Sort();
+	const int32 N = Sorted.Num();
+	double Sum = 0.0;
+	for (const float V : Sorted) Sum += V;
+	const float Mean = static_cast<float>(Sum / FMath::Max(1, N));
+	const float P50 = Sorted[FMath::Clamp(N / 2, 0, N - 1)];
+	const float P95 = Sorted[FMath::Clamp(FMath::CeilToInt(N * 0.95f) - 1, 0, N - 1)];
+	FString Csv;
+	Csv.Reserve(N * 8);
+	for (const float V : FrameLogSamplesMs) { Csv += FString::Printf(TEXT("%.3f\n"), V); }
+	const bool bSaved = FFileHelper::SaveStringToFile(Csv, *FrameLogPath, FFileHelper::EEncodingOptions::ForceUTF8WithoutBOM);
+	UE_LOG(LogTemp, Display, TEXT("CBJQ_M6_FRAME_LOG path=%s saved=%d frames=%d mean_ms=%.2f p50_ms=%.2f p95_ms=%.2f max_ms=%.2f"),
+		*FrameLogPath, bSaved ? 1 : 0, N, Mean, P50, P95, Sorted.Last());
 }
 
 void ACBJQMissionGameMode::PreparePresetShotScene()
@@ -994,12 +1046,18 @@ void ACBJQMissionGameMode::Tick(float DeltaSeconds)
 	if (bPresetShotMode)
 	{
 		const double NowW = FPlatformTime::Seconds();
+		if (bFrameLogEnabled && bPresetShotSceneReady && !bPresetShotCaptured)
+		{
+			if (FrameLogLastWall > 0.0) FrameLogSamplesMs.Add(static_cast<float>((NowW - FrameLogLastWall) * 1000.0));
+			FrameLogLastWall = NowW;
+		}
 		if (!PresetCamera) SetupPresetCamera();
 		if (PresetCamera && !bPresetShotSceneReady)
 		{
 			bPresetShotSceneReady = true;
 			PreparePresetShotScene();
 			CloseupSceneWall = NowW;
+			FrameLogLastWall = NowW;
 		}
 		if (bCloseupMode && bPresetShotSceneReady && CloseupSceneWall > 0.0)
 		{
@@ -1049,6 +1107,7 @@ void ACBJQMissionGameMode::Tick(float DeltaSeconds)
 					E->MonsterMesh ? *E->MonsterMesh->GetRelativeScale3D().ToString() : TEXT("none"),
 					*MB.Origin.ToString(), *MB.BoxExtent.ToString());
 			}
+			WriteFrameLog();
 			FScreenshotRequest::RequestScreenshot(PresetShotPath, false, false);
 			QuitAtWall = NowW + 1.5;
 			UE_LOG(LogTemp, Display, TEXT("CBJQ_M6_PRESET_SHOT path=%s preset=%d swapped=%d failed=%d"), *PresetShotPath, LightingPreset, MaterialPresetSlotsSwapped, MaterialPresetFailedLoads);

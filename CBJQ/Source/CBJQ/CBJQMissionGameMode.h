@@ -98,6 +98,13 @@ protected:
 	FVector CloseupFaceCenter = FVector::ZeroVector;
 	float CloseupFaceHeight = 0.f;
 	FString CloseupLabel;
+	// Experimental eye-level close-up (degrees of backward actor pitch, 0 = off) and
+	// preset-mode frame-time log (-CBJQPresetFrameLog=<path>, off by default).
+	float CloseupEyeLiftDeg = 0.f;
+	bool bFrameLogEnabled = false;
+	FString FrameLogPath;
+	double FrameLogLastWall = 0.0;
+	TArray<float> FrameLogSamplesMs;
 	int32 CurrentDemoStage = -1;
 	UPROPERTY() TObjectPtr<ACameraActor> PresetCamera;
 	UPROPERTY() TMap<FString, TObjectPtr<USoundBase>> Sounds;
@@ -109,6 +116,7 @@ protected:
 	void FreezeCloseupAnims();
 	void SetupCloseupCamera();
 	void LogCloseupPixels();
+	void WriteFrameLog();
 	bool LoadDemoSliceConfig(const FString& InDemoId);
 	void SpawnMissionWave();
 	void PlayCue(const FString& Name, bool bCount = true);
