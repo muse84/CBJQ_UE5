@@ -1091,11 +1091,16 @@ void ACBJQMissionGameMode::Tick(float DeltaSeconds)
 					const bool bHasHandSocket = Body && Body->DoesSocketExist(TEXT("Bip001-R-Hand"));
 					const FVector HandLoc = bHasHandSocket ? Body->GetSocketLocation(TEXT("Bip001-R-Hand")) : FVector::ZeroVector;
 					const FVector WeaponLoc = Ch->WeaponMesh ? Ch->WeaponMesh->GetComponentLocation() : FVector::ZeroVector;
-					UE_LOG(LogTemp, Display, TEXT("CBJQ_M6_PRESET_CHAR_BOUNDS id=%s loc=%s actorScale=%s meshRelScale=%s meshOrigin=%s meshExtent=%s handSocket=%d handLoc=%s weaponLoc=%s weaponAttached=%d"),
+					const FVector FaceLoc = Ch->FaceMesh ? Ch->FaceMesh->GetComponentLocation() : FVector::ZeroVector;
+					const bool bHasHeadSocket = Body && Body->DoesSocketExist(TEXT("Bip001-Head"));
+					const FVector HeadLoc = bHasHeadSocket ? Body->GetSocketLocation(TEXT("Bip001-Head")) : FVector::ZeroVector;
+					UE_LOG(LogTemp, Display, TEXT("CBJQ_M6_PRESET_CHAR_BOUNDS id=%s loc=%s actorScale=%s meshRelScale=%s meshOrigin=%s meshExtent=%s handSocket=%d handLoc=%s weaponLoc=%s weaponAttached=%d faceLoc=%s faceAttached=%d headSocket=%d headLoc=%s"),
 						*Ch->BoundCharacterId, *Ch->GetActorLocation().ToString(), *Ch->GetActorScale3D().ToString(),
 						*Body->GetRelativeScale3D().ToString(), *MB.Origin.ToString(), *MB.BoxExtent.ToString(),
 						bHasHandSocket ? 1 : 0, *HandLoc.ToString(), *WeaponLoc.ToString(),
-						(Ch->WeaponMesh && Ch->WeaponMesh->GetAttachParent()) ? 1 : 0);
+						(Ch->WeaponMesh && Ch->WeaponMesh->GetAttachParent()) ? 1 : 0,
+						*FaceLoc.ToString(), (Ch->FaceMesh && Ch->FaceMesh->GetAttachParent()) ? 1 : 0,
+						bHasHeadSocket ? 1 : 0, *HeadLoc.ToString());
 				}
 			}
 			for (ACBJQEnemy* E : Enemies)

@@ -3,6 +3,7 @@
 #include "CBJQTypes.h"
 #include "CBJQMission.h"
 #include "CBJQEnemy.h"
+#include "CBJQCharacterLife.h"
 
 #if WITH_DEV_AUTOMATION_TESTS
 
@@ -341,6 +342,49 @@ CBJQ_SIMPLE_TEST(FCBJQM6DemoPacingTest, "CBJQ.M6.Mission.ConfigureOverridesPacin
 	M.NotifyBossDead();
 	M.Tick(60.f, 0);
 	TestTrue(TEXT("cleared at 180s after boss and no alive enemies"), M.IsCleared());
+	return true;
+}
+
+CBJQ_SIMPLE_TEST(FCBJQM6CharacterIdlePoseTest, "CBJQ.M6.Character.IdlePose")
+{
+	using namespace CBJQCharacterLife;
+	for (int32 Slot = 0; Slot < 3; ++Slot)
+	{
+		const FIdlePose P0 = EvaluateIdle(0.f, Slot);
+		TestTrue(TEXT("idle t=0 is exactly neutral"), P0.IsNearlyZero());
+	}
+	const FIdlePose P0 = EvaluateIdle(0.85f, 0);
+	const FIdlePose P1 = EvaluateIdle(0.85f, 1);
+	const FIdlePose P2 = EvaluateIdle(0.85f, 2);
+	TestTrue(TEXT("breathing reaches expected amplitude"), FMath::Abs(P0.Breath) > 0.5f);
+	TestTrue(TEXT("slots use different periods (not synchronised)"), FMath::Abs(P0.Breath - P1.Breath) > 0.01f || FMath::Abs(P0.Sway - P1.Sway) > 0.01f);
+	TestTrue(TEXT("slot 2 differs from slot 0"), FMath::Abs(P2.Breath - P0.Breath) > 0.01f || FMath::Abs(P2.Sway - P0.Sway) > 0.01f);
+	TestTrue(TEXT("spine pitch stays under 1 degree"), FMath::Abs(P0.SpinePitchDeg) <= 0.56f && FMath::Abs(P0.ChestPitchDeg) <= 0.36f);
+	TestTrue(TEXT("weight shift stays sub-centimetre"), FMath::Abs(P0.SwayCm) <= 0.66f && FMath::Abs(P0.BreathCm) <= 0.16f);
+	// Blink schedule: deterministic intervals in [3,6), 90ms close, no overlap between slots.
+	for (int32 Slot = 0; Slot < 3; ++Slot)
+	{
+		float Prev = -1.f;
+		for (int32 i = 0; i < 8; ++i)
+		{
+			const float Iv = BlinkInterval(Slot, i);
+			TestTrue(TEXT("blink interval within 3-6s"), Iv >= BlinkMinInterval && Iv < BlinkMaxInterval);
+			if (Prev > 0.f) TestTrue(TEXT("consecutive intervals vary"), FMath::Abs(Iv - Prev) > 0.005f);
+			Prev = Iv;
+		}
+	}
+	const float Start = BlinkInterval(2, 0);
+	const FBlinkState Peak = EvaluateBlink(Start + BlinkDuration * 0.5f, 2);
+	TestTrue(TEXT("mid-blink is closed"), Peak.Close > 0.95f && Peak.IsClosed());
+	TestEqual(TEXT("first blink index is 0"), Peak.Index, 0);
+	const FBlinkState Before = EvaluateBlink(Start - 0.1f, 2);
+	TestTrue(TEXT("before blink is open"), Before.Close == 0.f && Before.Index == -1);
+	const FBlinkState After = EvaluateBlink(Start + BlinkDuration + 0.01f, 2);
+	TestTrue(TEXT("after blink reopens"), After.Close == 0.f);
+	const FBlinkState DetA = EvaluateBlink(Start + 0.03f, 2);
+	const FBlinkState DetB = EvaluateBlink(Start + 0.03f, 2);
+	TestTrue(TEXT("blink evaluation is deterministic"), FMath::Abs(DetA.Close - DetB.Close) < 1e-6f && DetA.Index == DetB.Index);
+	TestTrue(TEXT("closed duration is 60-100ms"), BlinkDuration >= 0.06f && BlinkDuration <= 0.10f);
 	return true;
 }
 

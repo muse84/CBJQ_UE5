@@ -64,6 +64,7 @@ public:
 	UFUNCTION(BlueprintCallable, Category="CBJQ|Mission") FString GetLightingPresetLabel() const;
 	UFUNCTION(BlueprintCallable, Category="CBJQ|Mission") FString DebugGetMissionState() const;
 	void NotifyVFXSpawned() { ++VFXSpawnedCount; }
+	bool IsPresetShotMode() const { return bPresetShotMode; }
 
 protected:
 	FVector ArenaOrigin = FVector(-6700.f, 17500.f, 0.f);

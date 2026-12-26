@@ -1,5 +1,6 @@
 #include "CBJQOperativeCharacter.h"
 
+#include "CBJQCharacterLife.h"
 #include "CBJQTeamSubsystem.h"
 #include "Camera/CameraComponent.h"
 #include "Camera/PlayerCameraManager.h"
@@ -49,6 +50,8 @@ ACBJQOperativeCharacter::ACBJQOperativeCharacter()
 	WeaponMesh = CreateDefaultSubobject<UStaticMeshComponent>(TEXT("WeaponMesh"));
 	WeaponMesh->SetupAttachment(GetMesh());
 	WeaponMesh->SetCollisionEnabled(ECollisionEnabled::NoCollision);
+	AddTickPrerequisiteComponent(GetMesh());
+	AddTickPrerequisiteComponent(FaceMesh);
 
 	GetCharacterMovement()->MaxWalkSpeed = BaseMoveSpeed;
 	GetCharacterMovement()->bOrientRotationToMovement = true;
@@ -57,6 +60,14 @@ ACBJQOperativeCharacter::ACBJQOperativeCharacter()
 	WeaponSpec.Provenance.SourceKind = TEXT("sandbox_placeholder");
 	WeaponSpec.Provenance.Verification = ECBJQVerification::Placeholder;
 	WeaponSpec.Provenance.SourcePath = TEXT("DefaultGame.ini仅有ScatterSigma/AutoReloadDelay/PreFireTime，FireInterval/ReloadDuration/弹匣未证");
+}
+
+void ACBJQOperativeCharacter::PostInitializeComponents()
+{
+	Super::PostInitializeComponents();
+	// Ensure actor Tick (procedural idle/blink) runs after skeletal pose evaluation/finalization.
+	if (GetMesh()) AddTickPrerequisiteComponent(GetMesh());
+	if (FaceMesh) AddTickPrerequisiteComponent(FaceMesh);
 }
 
 void ACBJQOperativeCharacter::BindOperativeSlot(int32 SlotIndex, const FString& CharacterId)
@@ -218,6 +229,7 @@ bool ACBJQOperativeCharacter::ApplyOperativeVisuals()
 		const float MeshMinZ = MB.Origin.Z - MB.BoxExtent.Z;
 		const float HalfHeight = GetCapsuleComponent()->GetUnscaledCapsuleHalfHeight();
 		GetMesh()->SetRelativeLocation(FVector(0.f, 0.f, -HalfHeight - MeshMinZ));
+		BaseMeshRelLocation = GetMesh()->GetRelativeLocation();
 	}
 	BindMeshMaterials(GetMesh(), Spec.MatDir, Spec.BodyPrefix);
 	if (UAnimSequence* BodyAnim = LoadObject<UAnimSequence>(nullptr, Spec.BodyAnim))
@@ -341,6 +353,33 @@ void ACBJQOperativeCharacter::Tick(float DeltaSeconds)
 	{
 		DrawDebugCapsule(GetWorld(), GetActorLocation(), GetCapsuleComponent()->GetScaledCapsuleHalfHeight(), GetCapsuleComponent()->GetScaledCapsuleRadius(), FQuat::Identity, FColor::Cyan, false, -1.f, 0, 1.5f);
 	}
+
+	UpdateCharacterLife(Now);
+}
+
+void ACBJQOperativeCharacter::UpdateCharacterLife(double Now)
+{
+	if (!GetMesh() || !GetMesh()->GetSkeletalMeshAsset())
+	{
+		return;
+	}
+	bool bPresetFrozen = false;
+	if (ACBJQMissionGameMode* GM = GetWorld() ? Cast<ACBJQMissionGameMode>(GetWorld()->GetAuthGameMode()) : nullptr)
+	{
+		bPresetFrozen = GM->IsPresetShotMode();
+	}
+	const bool bBlinkHold = CBJQCharacterLife::IsBlinkHoldForDebug();
+	const float EffectiveTime = bPresetFrozen ? CBJQCharacterLife::GetFrozenIdleTime() : static_cast<float>(Now);
+	if (!bLifePresetLogged)
+	{
+		bLifePresetLogged = true;
+		UE_LOG(LogTemp, Display, TEXT("CBJQ_CHARACTER_LIFE slot=%d id=%s idle=%d blink=%d preset_frozen=%d frozen_t=%.3f blink_hold=%d"),
+			BoundSlotIndex, *BoundCharacterId, CBJQCharacterLife::IsIdleEnabled() ? 1 : 0,
+			CBJQCharacterLife::IsBlinkEnabled() ? 1 : 0, bPresetFrozen ? 1 : 0,
+			bPresetFrozen ? EffectiveTime : 0.f, bBlinkHold ? 1 : 0);
+	}
+	CBJQCharacterLife::ApplyToCharacter(GetMesh(), FaceMesh, BoundSlotIndex, EffectiveTime, bPresetFrozen, bBlinkHold,
+		BaseMeshRelLocation, GetActorRightVector(), GetActorUpVector());
 }
 
 void ACBJQOperativeCharacter::SetupPlayerInputComponent(UInputComponent* PlayerInputComponent)

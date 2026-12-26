@@ -94,6 +94,8 @@ protected:
 	FRotator MonsterBaseRelRot = FRotator::ZeroRotator;
 	float MonsterBaseScale = 0.95f;
 	float WalkPhase = 0.f;
+	float BreathPhase = 0.f;
+	float IdleSwayPhase = 0.f;
 	double HitReactUntil = 0.0;
 
 	void BuildPath(const FVector& Goal, double Now);

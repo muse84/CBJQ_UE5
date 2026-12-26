@@ -306,6 +306,20 @@ void ACBJQEnemy::Tick(float DeltaSeconds)
 			RelRot.Roll = FMath::Sin(WalkPhase) * 3.0f;
 			RelRot.Pitch = FMath::Sin(WalkPhase * 2.f) * 1.5f;
 		}
+		else
+		{
+			// Stationary breathing / weight shift (component-level only; glTF enemies have no anim clips).
+			// Shield elites breathe slower with a smaller, more planted sway.
+			const bool bElite = EnemyType == ECBJQEnemyType::ShieldElite;
+			BreathPhase += DeltaSeconds * (bElite ? 1.85f : 2.15f);
+			IdleSwayPhase += DeltaSeconds * (bElite ? 0.72f : 0.95f);
+			const float BreathAmp = bElite ? 0.42f : 0.70f;
+			const float SwayAmp = bElite ? 0.55f : 0.95f;
+			RelLoc.Z += FMath::Sin(BreathPhase) * BreathAmp;
+			RelRot.Roll += FMath::Sin(IdleSwayPhase) * SwayAmp;
+			RelRot.Pitch += FMath::Sin(BreathPhase * 0.93f + 0.4f) * (bElite ? 0.30f : 0.50f);
+			RelLoc.Y += FMath::Sin(IdleSwayPhase * 0.87f) * (bElite ? 0.25f : 0.55f);
+		}
 		const float HitAlpha = HitReactUntil > Now ? FMath::Clamp(static_cast<float>((HitReactUntil - Now) / 0.22), 0.f, 1.f) : 0.f;
 		if (HitAlpha > 0.f)
 		{

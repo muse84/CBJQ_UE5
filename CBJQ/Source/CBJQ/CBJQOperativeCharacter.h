@@ -19,6 +19,7 @@ public:
 	ACBJQOperativeCharacter();
 
 	virtual void Tick(float DeltaSeconds) override;
+	virtual void PostInitializeComponents() override;
 	virtual void SetupPlayerInputComponent(class UInputComponent* PlayerInputComponent) override;
 
 	UPROPERTY(VisibleAnywhere, BlueprintReadOnly, Category="CBJQ|Camera") TObjectPtr<USpringArmComponent> CameraBoom;
@@ -65,6 +66,10 @@ public:
 	UPROPERTY(BlueprintReadOnly, Category="CBJQ|Cover") bool bInCover = false;
 	UPROPERTY(BlueprintReadOnly, Category="CBJQ|Cover") TObjectPtr<AActor> AttachedCoverActor = nullptr;
 	UPROPERTY(BlueprintReadOnly, Category="CBJQ|Cover") FVector CoverAnchorLocation = FVector::ZeroVector;
+	/** Visual-only base mesh offset (after capsule seating); procedural idle adds small offsets on top. */
+	FVector BaseMeshRelLocation = FVector::ZeroVector;
+	bool bLifePresetLogged = false;
+	void UpdateCharacterLife(double Now);
 
 	void BindOperativeSlot(int32 SlotIndex, const FString& CharacterId);
 	bool LoadWeaponStatsForCharacter(const FString& CharacterId);
