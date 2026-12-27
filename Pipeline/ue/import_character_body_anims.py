@@ -7,6 +7,7 @@ AnimSequences under /Game/CBJQ/Characters/<girl>/Anims/Body/<girl>_<anim>.
 Never touches meshes/skeletons/materials. Report: import_report.json; log: import.log.
 """
 import json
+import math
 import os
 import struct
 import time
@@ -53,6 +54,25 @@ def parse_psa(path):
     return names, nf, rate, arr
 
 
+def is_hair_track_name(name):
+    n = name.lower()
+    if 'lod0_hair' in n or 'bone_hair' in n or n == 'hair_bone':
+        return True
+    return ('_hair' in n) and not n.startswith('bip001')
+
+
+def is_collapsed_hair_track(arr, names, bi, nf):
+    """True when all keys are zero-position + identity-rotation (hair skeleton collapsed to parent)."""
+    nb = len(names)
+    for f in range(nf):
+        k = arr[f * nb * 8 + bi * 8:f * nb * 8 + bi * 8 + 7]
+        if math.sqrt(k[0] * k[0] + k[1] * k[1] + k[2] * k[2]) > 0.01:
+            return False
+        if abs(k[6]) < 0.999 or abs(k[3]) > 0.01 or abs(k[4]) > 0.01 or abs(k[5]) > 0.01:
+            return False
+    return True
+
+
 def import_clip(girl, target, clip, skel, mesh, skeleton_bone_names):
     asset = clip['assetName']
     asset_path = clip['assetPath']
@@ -84,7 +104,13 @@ def import_clip(girl, target, clip, skel, mesh, skeleton_bone_names):
         ctrl.set_frame_rate(frame_rate, False)
         ctrl.set_number_of_frames(unreal.FrameNumber(value=ue_frames), False)
         added = 0
-        for bn in names:
+        skipped_hair = []
+        for bi, bn in enumerate(names):
+            # PSA clips without hair-sim data store hair-skeleton bones as zero pos + identity rot;
+            # importing those collapses the hair mesh to the head. Skip them so UE keeps the ref pose.
+            if is_hair_track_name(bn) and is_collapsed_hair_track(arr, names, bi, nf):
+                skipped_hair.append(bn)
+                continue
             try:
                 if ctrl.add_bone_curve(bn, False):
                     added += 1
@@ -92,6 +118,8 @@ def import_clip(girl, target, clip, skel, mesh, skeleton_bone_names):
                 arec.setdefault('add_errors', []).append([bn, repr(exc)])
         tracked = 0
         for bi, bn in enumerate(names):
+            if bn in skipped_hair:
+                continue
             pos, rot = [], []
             for f in range(nf):
                 k = arr[f * len(names) * 8 + bi * 8:f * len(names) * 8 + bi * 8 + 8]
@@ -103,6 +131,8 @@ def import_clip(girl, target, clip, skel, mesh, skeleton_bone_names):
                     tracked += 1
             except Exception as exc:
                 arec.setdefault('track_errors', []).append([bn, repr(exc)])
+        arec['skippedCollapsedHair'] = len(skipped_hair)
+        arec['skippedCollapsedHairSample'] = skipped_hair[:8]
         ctrl.close_bracket(False)
         try:
             seq.set_preview_skeletal_mesh(mesh)
@@ -127,9 +157,9 @@ def import_clip(girl, target, clip, skel, mesh, skeleton_bone_names):
     except Exception:
         arec['error'] = traceback.format_exc()
         REPORT['errors'].append('%s: %s' % (asset, arec['error'].splitlines()[-1]))
-    log('%s ok=%s srcBones=%s inSkel=%s added=%s tracked=%s frames=%s dur=%s playLen=%s asset=%s' % (
+    log('%s ok=%s srcBones=%s inSkel=%s added=%s tracked=%s skippedHair=%s frames=%s dur=%s playLen=%s asset=%s' % (
         asset, arec['ok'], arec.get('sourceBones'), arec.get('tracksInSkeleton'), arec.get('added'), arec.get('tracked'),
-        arec.get('frames'), arec.get('durationSec'), arec.get('playLength'), asset_path))
+        arec.get('skippedCollapsedHair'), arec.get('frames'), arec.get('durationSec'), arec.get('playLength'), asset_path))
     return arec
 
 
