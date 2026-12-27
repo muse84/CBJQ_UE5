@@ -4,6 +4,7 @@
 #include "GameFramework/Character.h"
 #include "CBJQTypes.h"
 #include "CBJQFaceExpr.h"
+#include "CBJQBodyAnim.h"
 #include "CBJQOperativeCharacter.generated.h"
 
 class USpringArmComponent;
@@ -73,6 +74,7 @@ public:
 	bool bLifePresetLogged = false;
 	void UpdateCharacterLife(double Now);
 	void UpdateFaceExpression(double Now);
+	void UpdateBodyAnimation(double Now);
 public:
 	/** Hit reaction: active slot plays a short complain/doubt one-shot, then returns to its mission state. */
 	void NotifyFaceHit();
@@ -118,6 +120,14 @@ protected:
 	int32 FaceExprLightVariant = -1;
 	int32 FaceExprHitSerial = 0;
 	FRandomStream FaceExprRng;
+
+	TMap<FString, TObjectPtr<UAnimSequence>> BodyAnimCache;
+	ECBJQBodyAnimState BodyAnimState = ECBJQBodyAnimState::Off;
+	FString BodyAnimAssetPath;
+	bool bBodyProg = true;
+	bool bBodyAnimLogged = false;
+	bool bBodyAnimInvalidLogged = false;
+	double BodyShootUntil = 0.0;
 
 	void MoveForward(float Value);
 	void MoveRight(float Value);

@@ -5,6 +5,7 @@
 #include "CBJQEnemy.h"
 #include "CBJQCharacterLife.h"
 #include "CBJQFaceExpr.h"
+#include "CBJQBodyAnim.h"
 
 #if WITH_DEV_AUTOMATION_TESTS
 
@@ -444,6 +445,54 @@ CBJQ_SIMPLE_TEST(FCBJQM6CharacterFaceExprTest, "CBJQ.M6.Character.FaceExpr")
 		FString(TEXT("/Game/CBJQ/Characters/girl002/Anims/Face/girl002_dlg_rest_idle01")));
 	TestEqual(TEXT("gacha path"), ExpressionAssetPath(TEXT("girl007"), TEXT("gacha_show03"), false),
 		FString(TEXT("/Game/CBJQ/Characters/girl007/Anims/Face/girl007_gacha_show03")));
+	return true;
+}
+
+CBJQ_SIMPLE_TEST(FCBJQM6CharacterBodyAnimTest, "CBJQ.M6.Character.BodyAnim")
+{
+	using namespace CBJQBodyAnim;
+	TestTrue(TEXT("preset wins"), DetermineState(true, true, true, true, true, true, true) == ECBJQBodyAnimState::Preset);
+	TestTrue(TEXT("reload before shoot"), DetermineState(false, true, true, true, true, true, true) == ECBJQBodyAnimState::Reload);
+	TestTrue(TEXT("shoot before victory"), DetermineState(false, false, true, true, true, true, true) == ECBJQBodyAnimState::Shoot);
+	TestTrue(TEXT("victory before opening"), DetermineState(false, false, false, true, true, true, true) == ECBJQBodyAnimState::Victory);
+	TestTrue(TEXT("opening window"), DetermineState(false, false, false, false, true, true, true) == ECBJQBodyAnimState::Opening);
+	TestTrue(TEXT("boss"), DetermineState(false, false, false, false, false, true, true) == ECBJQBodyAnimState::Boss);
+	TestTrue(TEXT("combat"), DetermineState(false, false, false, false, false, false, true) == ECBJQBodyAnimState::Combat);
+	TestTrue(TEXT("idle"), DetermineState(false, false, false, false, false, false, false) == ECBJQBodyAnimState::Idle);
+
+	const FCBJQBodyAnimDecision I0 = Decide(ECBJQBodyAnimState::Idle, 0, 0);
+	const FCBJQBodyAnimDecision I1 = Decide(ECBJQBodyAnimState::Idle, 0, 1);
+	TestTrue(TEXT("idle alternates base_idle01/02"), (I0.Suffix == TEXT("base_idle01") && I1.Suffix == TEXT("base_idle02")) || (I0.Suffix == TEXT("base_idle02") && I1.Suffix == TEXT("base_idle01")));
+	TestTrue(TEXT("real idle disables procedural body idle"), !I0.bBodyProg && I0.bLoop && !I0.bLegacy);
+	const FCBJQBodyAnimDecision C = Decide(ECBJQBodyAnimState::Combat, 0, 0);
+	TestTrue(TEXT("combat aim_stand + procedural body micro-motion"), C.Suffix == TEXT("aim_stand") && C.bBodyProg && C.bLoop && !C.bLegacy);
+	const FCBJQBodyAnimDecision B = Decide(ECBJQBodyAnimState::Boss, 0, 0);
+	TestTrue(TEXT("boss aim_stand"), B.Suffix == TEXT("aim_stand") && B.bBodyProg);
+	const FCBJQBodyAnimDecision S = Decide(ECBJQBodyAnimState::Shoot, 0, 0);
+	TestTrue(TEXT("shoot uses shoot_stand and bodyProg off"), S.Suffix == TEXT("shoot_stand") && !S.bBodyProg && S.bLoop);
+	const FCBJQBodyAnimDecision R = Decide(ECBJQBodyAnimState::Reload, 0, 0);
+	TestTrue(TEXT("reload uses reloadstand and bodyProg off"), R.Suffix == TEXT("reloadstand") && !R.bBodyProg && R.bLoop);
+	const FCBJQBodyAnimDecision V = Decide(ECBJQBodyAnimState::Victory, 0, 0);
+	TestTrue(TEXT("victory uses show_victory_stand"), V.Suffix == TEXT("show_victory_stand") && V.bLoop && !V.bBodyProg && !V.bLegacy);
+	const FCBJQBodyAnimDecision P = Decide(ECBJQBodyAnimState::Preset, 0, 0);
+	TestTrue(TEXT("preset keeps legacy aim_stand frozen"), P.Suffix == TEXT("aim_stand") && P.bLegacy && !P.bBodyProg && P.bLoop);
+	const FCBJQBodyAnimDecision O = Decide(ECBJQBodyAnimState::Opening, 0, 0);
+	TestTrue(TEXT("opening keeps legacy aim_stand with bodyProg"), O.Suffix == TEXT("aim_stand") && O.bLegacy && O.bBodyProg && O.bLoop);
+	const FCBJQBodyAnimDecision Off = Decide(ECBJQBodyAnimState::Off, 0, 0);
+	TestTrue(TEXT("off legacy aim_stand bodyProg on"), Off.Suffix == TEXT("aim_stand") && Off.bLegacy && Off.bBodyProg);
+
+	FCBJQBodyAnimDecision F;
+	TestTrue(TEXT("forced show_idle01"), ResolveForced(TEXT("show_idle01"), F) && F.Suffix == TEXT("show_idle01") && !F.bBodyProg && F.bLoop);
+	TestTrue(TEXT("forced ui_shy01 valid name"), ResolveForced(TEXT("ui_shy01"), F) && F.Suffix == TEXT("ui_shy01"));
+	TestTrue(TEXT("forced aim_stand"), ResolveForced(TEXT("aim_stand"), F) && F.Suffix == TEXT("aim_stand"));
+	TestFalse(TEXT("unknown forced rejected"), ResolveForced(TEXT("rest_idle01"), F));
+
+	TestEqual(TEXT("legacy path girl001"), LegacyAssetPath(TEXT("girl001")),
+		FString(TEXT("/Game/Girl001/Library/girl001_anim_library/SkeletalMeshes/Girl001AnimLibrarygirl001_wp04a_aim_stand")));
+	TestEqual(TEXT("legacy path girl002"), LegacyAssetPath(TEXT("girl002")),
+		FString(TEXT("/Game/CBJQ/Operators/girl002/Animations/Body/girl002_wp01a_aim_stand")));
+	TestEqual(TEXT("new body path"), BodyAssetPath(TEXT("girl007"), TEXT("base_idle01"), false),
+		FString(TEXT("/Game/CBJQ/Characters/girl007/Anims/Body/girl007_base_idle01")));
 	return true;
 }
 

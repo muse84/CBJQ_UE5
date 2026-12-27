@@ -87,6 +87,13 @@ void ACBJQOperativeCharacter::BindOperativeSlot(int32 SlotIndex, const FString& 
 	FaceExprLightVariant = -1;
 	FaceExprHitSerial = 0;
 	FaceExprAnimCache.Reset();
+	BodyAnimCache.Reset();
+	BodyAnimState = ECBJQBodyAnimState::Off;
+	BodyAnimAssetPath.Reset();
+	bBodyProg = true;
+	bBodyAnimLogged = false;
+	bBodyAnimInvalidLogged = false;
+	BodyShootUntil = 0.0;
 	if (LoadWeaponStatsForCharacter(CharacterId))
 	{
 		LastActionMessage = FString::Printf(TEXT("已加载角色真实武器参数：%s（Interval %.4fs / Mag %d / Reload %.2fs）"),
@@ -249,6 +256,7 @@ bool ACBJQOperativeCharacter::ApplyOperativeVisuals()
 	{
 		GetMesh()->SetAnimationMode(EAnimationMode::AnimationSingleNode);
 		GetMesh()->PlayAnimation(BodyAnim, true);
+		bBodyAnimLogged = false;
 	}
 
 	bool bFace = false;
@@ -384,6 +392,7 @@ void ACBJQOperativeCharacter::UpdateCharacterLife(double Now)
 	}
 	const bool bBlinkHold = CBJQCharacterLife::IsBlinkHoldForDebug();
 	UpdateFaceExpression(Now);
+	UpdateBodyAnimation(Now);
 	const float EffectiveTime = bPresetFrozen ? CBJQCharacterLife::GetFrozenIdleTime() : static_cast<float>(Now);
 	if (!bLifePresetLogged)
 	{
@@ -394,7 +403,7 @@ void ACBJQOperativeCharacter::UpdateCharacterLife(double Now)
 			bPresetFrozen ? EffectiveTime : 0.f, bBlinkHold ? 1 : 0);
 	}
 	CBJQCharacterLife::ApplyToCharacter(GetMesh(), FaceMesh, BoundSlotIndex, EffectiveTime, bPresetFrozen, bBlinkHold,
-		bFaceBlinkProg, BaseMeshRelLocation, GetActorRightVector(), GetActorUpVector());
+		bFaceBlinkProg, bBodyProg, BaseMeshRelLocation, GetActorRightVector(), GetActorUpVector());
 }
 
 void ACBJQOperativeCharacter::NotifyFaceHit()
@@ -528,6 +537,114 @@ void ACBJQOperativeCharacter::UpdateFaceExpression(double Now)
 		Plan.bLoop ? 1 : 0, Plan.bOneShot ? 1 : 0, bForced ? 1 : 0, *AssetPath);
 }
 
+void ACBJQOperativeCharacter::UpdateBodyAnimation(double Now)
+{
+	USkeletalMeshComponent* BodyMesh = GetMesh();
+	if (!BodyMesh) return;
+	ACBJQMissionGameMode* GM = GetWorld() ? Cast<ACBJQMissionGameMode>(GetWorld()->GetAuthGameMode()) : nullptr;
+	const bool bPreset = GM && GM->IsPresetShotMode();
+
+	auto LoadBodyAnim = [this](const FString& AssetPath) -> UAnimSequence*
+	{
+		UAnimSequence* Anim = BodyAnimCache.FindRef(AssetPath);
+		if (!Anim)
+		{
+			Anim = LoadObject<UAnimSequence>(nullptr, *AssetPath);
+			if (Anim) BodyAnimCache.Add(AssetPath, Anim);
+		}
+		return Anim;
+	};
+
+	if (!CBJQBodyAnim::IsEnabled())
+	{
+		bBodyProg = !bPreset;
+		if (!bBodyAnimLogged || BodyAnimState != ECBJQBodyAnimState::Off)
+		{
+			BodyAnimState = ECBJQBodyAnimState::Off;
+			BodyAnimAssetPath = CBJQBodyAnim::LegacyAssetPath(BoundCharacterId);
+			bBodyAnimLogged = true;
+			UE_LOG(LogTemp, Display, TEXT("CBJQ_BODY_ANIM slot=%d id=%s state=off anim=aim_stand bodyProg=%d loop=1 forced=0 asset=%s"),
+				BoundSlotIndex, *BoundCharacterId, bBodyProg ? 1 : 0, *BodyAnimAssetPath);
+		}
+		return;
+	}
+
+	const FString Forced = CBJQBodyAnim::GetForcedName();
+	bool bForced = false;
+	ECBJQBodyAnimState NewState = ECBJQBodyAnimState::Idle;
+	FCBJQBodyAnimDecision Plan;
+	FString AssetPath;
+	UAnimSequence* PreloadedForced = nullptr;
+	if (!Forced.IsEmpty())
+	{
+		FCBJQBodyAnimDecision FPlan;
+		if (CBJQBodyAnim::ResolveForced(Forced, FPlan))
+		{
+			const FString FPath = CBJQBodyAnim::BodyAssetPath(BoundCharacterId, FPlan.Suffix, false);
+			UAnimSequence* FAnim = LoadBodyAnim(FPath);
+			if (FAnim)
+			{
+				bForced = true;
+				NewState = bPreset ? ECBJQBodyAnimState::PresetForced : ECBJQBodyAnimState::Forced;
+				Plan = FPlan;
+				Plan.State = NewState;
+				AssetPath = FPath;
+				PreloadedForced = FAnim;
+				bBodyAnimInvalidLogged = false;
+			}
+			else if (!bBodyAnimInvalidLogged)
+			{
+				bBodyAnimInvalidLogged = true;
+				UE_LOG(LogTemp, Warning, TEXT("CBJQ_BODY_ANIM_ANIM_MISSING slot=%d id=%s forced=%s asset=%s; using normal state"),
+					BoundSlotIndex, *BoundCharacterId, *Forced, *FPath);
+			}
+		}
+		else if (!bBodyAnimInvalidLogged)
+		{
+			bBodyAnimInvalidLogged = true;
+			UE_LOG(LogTemp, Warning, TEXT("CBJQ_BODY_ANIM_INVALID slot=%d id=%s forced=%s; using normal state"),
+				BoundSlotIndex, *BoundCharacterId, *Forced);
+		}
+	}
+
+	if (!bForced)
+	{
+		const bool bVictory = GM && GM->Mission.IsCleared();
+		const bool bBoss = GM && GM->Mission.bBossSpawned && !GM->Mission.bBossDead;
+		const bool bCombat = GM && GM->GetAliveEnemyCount() > 0;
+		const bool bOpening = GM && GM->Mission.Elapsed < 2.0f;
+		const bool bReload = bIsReloading;
+		const bool bShoot = Now < BodyShootUntil;
+		NewState = CBJQBodyAnim::DetermineState(bPreset, bReload, bShoot, bVictory, bOpening, bBoss, bCombat);
+		const int32 Variant = FMath::FloorToInt(Now / 12.0) + BoundSlotIndex;
+		Plan = CBJQBodyAnim::Decide(NewState, BoundSlotIndex, Variant);
+		Plan.State = NewState;
+		AssetPath = CBJQBodyAnim::BodyAssetPath(BoundCharacterId, Plan.Suffix, Plan.bLegacy);
+	}
+
+	const bool bChanged = !bBodyAnimLogged || BodyAnimState != NewState || BodyAnimAssetPath != AssetPath || bBodyProg != Plan.bBodyProg;
+	if (!bChanged) return;
+
+	UAnimSequence* Anim = PreloadedForced ? PreloadedForced : LoadBodyAnim(AssetPath);
+	if (Anim)
+	{
+		BodyMesh->SetAnimationMode(EAnimationMode::AnimationSingleNode);
+		BodyMesh->PlayAnimation(Anim, Plan.bLoop);
+	}
+	else
+	{
+		UE_LOG(LogTemp, Warning, TEXT("CBJQ_BODY_ANIM_ANIM_MISSING slot=%d id=%s state=%s asset=%s"),
+			BoundSlotIndex, *BoundCharacterId, CBJQBodyAnim::StateName(NewState), *AssetPath);
+	}
+	BodyAnimState = NewState;
+	BodyAnimAssetPath = AssetPath;
+	bBodyProg = Plan.bBodyProg;
+	bBodyAnimLogged = true;
+	UE_LOG(LogTemp, Display, TEXT("CBJQ_BODY_ANIM slot=%d id=%s state=%s anim=%s bodyProg=%d loop=%d forced=%d asset=%s"),
+		BoundSlotIndex, *BoundCharacterId, CBJQBodyAnim::StateName(NewState), *Plan.Suffix, bBodyProg ? 1 : 0,
+		Plan.bLoop ? 1 : 0, bForced ? 1 : 0, *AssetPath);
+}
+
 void ACBJQOperativeCharacter::SetupPlayerInputComponent(UInputComponent* PlayerInputComponent)
 {
 	Super::SetupPlayerInputComponent(PlayerInputComponent);
@@ -651,7 +768,8 @@ void ACBJQOperativeCharacter::OnFire()
 	UWorld* W = GetWorld();
 	if (!W) return;
 	--AmmoInMagazine;
-	NextFireWorldTime = Now + WeaponSpec.FireInterval; // PreFireTime=0.04 不冒充射速间隔
+	NextFireWorldTime = Now + WeaponSpec.FireInterval;
+	BodyShootUntil = Now + 0.35; // PreFireTime=0.04 不冒充射速间隔
 
 	const FVector Start = CameraComponent->GetComponentLocation();
 	FVector ShotDir = CameraComponent->GetForwardVector();
@@ -723,6 +841,7 @@ void ACBJQOperativeCharacter::FireAtTargetForTest(FVector TargetLocation)
 	if (!W) return;
 	--AmmoInMagazine;
 	NextFireWorldTime = Now + WeaponSpec.FireInterval;
+	BodyShootUntil = Now + 0.35;
 	const FVector Start = GetActorLocation() + FVector(0.f, 0.f, 60.f);
 	const FVector ShotDir = (TargetLocation - Start).GetSafeNormal();
 	const FVector End = Start + ShotDir * WeaponSpec.Range;

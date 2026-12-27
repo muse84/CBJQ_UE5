@@ -5,6 +5,7 @@ param(
     [switch]$BlinkHold,
     [string]$IdleTime = '',
     [string]$FaceExpr = '',
+    [string]$BodyAnim = '',
     [switch]$Wide,
     [switch]$Hwrt,
     [switch]$Hq,
@@ -55,6 +56,7 @@ if ($EyeDiag) { $argsList += '-CBJQPresetCloseupEye=30' }
 if ($BlinkHold) { $argsList += '-CBJQCharacterBlinkHold' }
 if ($IdleTime) { $argsList += "-CBJQCharacterIdleTime=$IdleTime" }
 if ($FaceExpr) { $argsList += "-CBJQFaceExpr=$FaceExpr" }
+if ($BodyAnim) { $argsList += "-CBJQBodyAnim=$BodyAnim" }
 if ($Wide) { $argsList += '-CBJQPresetWide' }
 if ($Hwrt) {
     $argsList += @('-CBJQHWRT', '-ini:Engine:[/Script/Engine.RendererSettings]:r.RayTracing=True',
@@ -86,7 +88,7 @@ if (Test-Path -LiteralPath $shot) {
 }
 $out = [ordered]@{
     ok = $ok; name = $Name; style = $Style; closeup = $Closeup; eyeDiag = [bool]$EyeDiag; blinkHold = [bool]$BlinkHold
-    idleTime = $IdleTime; faceExpr = $FaceExpr; wide = [bool]$Wide; hwrt = [bool]$Hwrt; hq = [bool]$Hq; res = $res
+    idleTime = $IdleTime; faceExpr = $FaceExpr; bodyAnim = $BodyAnim; wide = [bool]$Wide; hwrt = [bool]$Hwrt; hq = [bool]$Hq; res = $res
     exit = $exitCode; timedOut = $timedOut; wallSeconds = [math]::Round($sw.Elapsed.TotalSeconds, 1)
     shot = $shot; log = $log; logFailures = @($logFailures); life = $life; upscaler = $upscaler
 }

@@ -199,10 +199,10 @@ namespace CBJQCharacterLife
 	}
 
 	void ApplyToCharacter(USkeletalMeshComponent* BodyMesh, USkeletalMeshComponent* FaceMesh, int32 SlotIndex,
-		float TimeSeconds, bool bPresetFrozen, bool bBlinkHold, bool bAllowProceduralBlink, const FVector& BaseMeshRelLoc,
-		const FVector& RightAxisWorld, const FVector& UpAxisWorld)
+		float TimeSeconds, bool bPresetFrozen, bool bBlinkHold, bool bAllowProceduralBlink, bool bAllowBodyProcedural,
+		const FVector& BaseMeshRelLoc, const FVector& RightAxisWorld, const FVector& UpAxisWorld)
 	{
-		const bool bIdle = IsIdleEnabled();
+		const bool bIdle = bAllowBodyProcedural && IsIdleEnabled();
 		FIdlePose Pose;
 		if (bIdle)
 		{
