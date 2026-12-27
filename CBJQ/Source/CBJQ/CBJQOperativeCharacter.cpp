@@ -2,6 +2,9 @@
 
 #include "CBJQCharacterLife.h"
 #include "CBJQEyeV3.h"
+#include "CBJQAnimBlend.h"
+#include "Misc/CommandLine.h"
+#include "Misc/Parse.h"
 #include "CBJQTeamSubsystem.h"
 #include "Camera/CameraComponent.h"
 #include "Camera/PlayerCameraManager.h"
@@ -99,6 +102,18 @@ void ACBJQOperativeCharacter::BindOperativeSlot(int32 SlotIndex, const FString& 
 	bEyeSaccadeLogged = false;
 	EyeSaccadeYaw = 0.f;
 	EyeSaccadePitch = 0.f;
+	FaceBlendSnapshot.Reset();
+	FaceLastPose.Reset();
+	FaceBlendStart = 0.0;
+	FaceBlendDuration = 0.f;
+	bFaceBlendActive = false;
+	bFaceProbeFromDone = false;
+	BodyBlendSnapshot.Reset();
+	BodyLastPose.Reset();
+	BodyBlendStart = 0.0;
+	BodyBlendDuration = 0.f;
+	bBodyBlendActive = false;
+	bBodyProbeFromDone = false;
 	if (LoadWeaponStatsForCharacter(CharacterId))
 	{
 		LastActionMessage = FString::Printf(TEXT("已加载角色真实武器参数：%s（Interval %.4fs / Mag %d / Reload %.2fs）"),
@@ -426,9 +441,51 @@ void ACBJQOperativeCharacter::UpdateCharacterLife(double Now)
 			BoundSlotIndex, *BoundCharacterId, bAllowSaccade ? 1 : 0, SaccadeYaw, SaccadePitch,
 			CBJQFaceExpr::StateName(FaceExprState), *FaceExprSuffix, Saccade.Index, Saccade.Interval);
 	}
+	ApplyAnimBlends(Now);
 	CBJQCharacterLife::ApplyToCharacter(GetMesh(), FaceMesh, BoundSlotIndex, EffectiveTime, bPresetFrozen, bBlinkHold,
 		bFaceBlinkProg, bBodyProg, bAllowSaccade, SaccadeYaw, SaccadePitch,
 		BaseMeshRelLocation, GetActorRightVector(), GetActorUpVector());
+}
+
+void ACBJQOperativeCharacter::ApplyAnimBlends(double Now)
+{
+	const float ProbeAlpha = CBJQAnimBlend::GetProbeAlpha();
+	auto Apply = [this, Now, ProbeAlpha](const TCHAR* Kind, USkeletalMeshComponent* Comp, bool& bActive, TArray<FTransform>& Snapshot,
+		TArray<FTransform>& LastPose, double& Start, float& Duration)
+	{
+		if (!Comp) return;
+		TArray<FTransform>& CS = const_cast<TArray<FTransform>&>(Comp->GetComponentSpaceTransforms());
+		if (bActive)
+		{
+			if (CS.Num() == 0 || CS.Num() != Snapshot.Num())
+			{
+				bActive = false;
+				Snapshot.Reset();
+			}
+			else
+			{
+				const float Alpha = (ProbeAlpha >= 0.f) ? ProbeAlpha : CBJQAnimBlend::EvaluateAlpha(Now, Start, Duration);
+				if (ProbeAlpha >= 0.f) Comp->SetPosition(0.3f, false);
+				if (Alpha < 1.f || ProbeAlpha >= 0.f)
+				{
+					CBJQAnimBlend::BlendPose(CS, Snapshot, Alpha);
+					Comp->MarkRenderDynamicDataDirty();
+					Comp->UpdateChildTransforms(EUpdateTransformFlags::OnlyUpdateIfUsingSocket);
+				}
+				if (ProbeAlpha < 0.f && Alpha >= 1.f)
+				{
+					bActive = false;
+					Snapshot.Reset();
+					const FString ToAsset = (FCString::Strcmp(Kind, TEXT("face")) == 0) ? FaceExprAssetPath : BodyAnimAssetPath;
+					UE_LOG(LogTemp, Display, TEXT("CBJQ_ANIM_BLEND slot=%d id=%s kind=%s phase=end to=%s alpha=1.00 duration=%.2f"),
+						BoundSlotIndex, *BoundCharacterId, Kind, *ToAsset, Duration);
+				}
+			}
+		}
+		LastPose = Comp->GetComponentSpaceTransforms();
+	};
+	Apply(TEXT("face"), FaceMesh, bFaceBlendActive, FaceBlendSnapshot, FaceLastPose, FaceBlendStart, FaceBlendDuration);
+	Apply(TEXT("body"), GetMesh(), bBodyBlendActive, BodyBlendSnapshot, BodyLastPose, BodyBlendStart, BodyBlendDuration);
 }
 
 void ACBJQOperativeCharacter::NotifyFaceHit()
@@ -443,6 +500,7 @@ void ACBJQOperativeCharacter::UpdateFaceExpression(double Now)
 	if (!FaceMesh) return;
 	ACBJQMissionGameMode* GM = GetWorld() ? Cast<ACBJQMissionGameMode>(GetWorld()->GetAuthGameMode()) : nullptr;
 	const bool bPreset = GM && GM->IsPresetShotMode();
+	const float ProbeAlpha = CBJQAnimBlend::GetProbeAlpha();
 
 	if (!CBJQFaceExpr::IsEnabled())
 	{
@@ -474,6 +532,20 @@ void ACBJQOperativeCharacter::UpdateFaceExpression(double Now)
 			Plan = FPlan;
 			Plan.State = NewState;
 			bFaceExprInvalidLogged = false;
+			// Evidence-only probe: -CBJQFaceExprProbeFrom=<expr> + -CBJQAnimBlendProbe=<alpha>; plays source for one tick then switches
+			// to the target through the normal blend path frozen at <alpha>.
+			FString ProbeFrom;
+			if (ProbeAlpha >= 0.f && !bFaceProbeFromDone && FParse::Value(FCommandLine::Get(), TEXT("CBJQFaceExprProbeFrom="), ProbeFrom))
+			{
+				ProbeFrom.TrimStartAndEndInline();
+				FCBJQFaceExprDecision FromPlan;
+				if (CBJQFaceExpr::ResolveForced(ProbeFrom, FromPlan))
+				{
+					Plan = FromPlan;
+					Plan.State = NewState;
+					bFaceProbeFromDone = true;
+				}
+			}
 		}
 		else if (!bFaceExprInvalidLogged)
 		{
@@ -537,11 +609,36 @@ void ACBJQOperativeCharacter::UpdateFaceExpression(double Now)
 	const bool bChanged = !bFaceExprLogged || FaceExprState != NewState || FaceExprAssetPath != AssetPath || bFaceBlinkProg != Plan.bBlinkProg;
 	if (!bChanged) return;
 
+	const FString OldAsset = FaceExprAssetPath;
 	UAnimSequence* Anim = FaceExprAnimCache.FindRef(AssetPath);
 	if (!Anim)
 	{
 		Anim = LoadObject<UAnimSequence>(nullptr, *AssetPath);
 		if (Anim) FaceExprAnimCache.Add(AssetPath, Anim);
+	}
+	const bool bProbeSwitch = (ProbeAlpha >= 0.f) && bForced && bFaceProbeFromDone && (OldAsset != AssetPath);
+	const bool bNormalEligible = CBJQAnimBlend::IsEnabled() && !bForced && !bPreset && bFaceExprLogged && (OldAsset != AssetPath)
+		&& FaceExprState != ECBJQFaceExprState::Preset && FaceExprState != ECBJQFaceExprState::PresetForced && FaceExprState != ECBJQFaceExprState::Forced;
+	bool bStartBlend = false;
+	if (Anim && (bProbeSwitch || bNormalEligible))
+	{
+		const TArray<FTransform>& CS = FaceMesh->GetComponentSpaceTransforms();
+		const TArray<FTransform>* Src = &CS;
+		if (!bProbeSwitch && FaceLastPose.Num() == CS.Num() && CS.Num() > 0) Src = &FaceLastPose;
+		if (CS.Num() > 0 && Src->Num() == CS.Num())
+		{
+			FaceBlendSnapshot = *Src;
+			FaceBlendStart = Now;
+			FaceBlendDuration = CBJQAnimBlend::FaceBlendSeconds;
+			bFaceBlendActive = true;
+			bStartBlend = true;
+		}
+	}
+	if (!bStartBlend && OldAsset != AssetPath)
+	{
+		bFaceBlendActive = false;
+		FaceBlendSnapshot.Reset();
+		FaceBlendDuration = 0.f;
 	}
 	if (Anim)
 	{
@@ -557,9 +654,14 @@ void ACBJQOperativeCharacter::UpdateFaceExpression(double Now)
 	FaceExprSuffix = Plan.Suffix;
 	bFaceBlinkProg = Plan.bBlinkProg;
 	bFaceExprLogged = true;
-	UE_LOG(LogTemp, Display, TEXT("CBJQ_FACE_EXPR slot=%d id=%s state=%s anim=%s blinkProg=%d loop=%d oneShot=%d forced=%d asset=%s"),
+	if (bStartBlend)
+	{
+		UE_LOG(LogTemp, Display, TEXT("CBJQ_ANIM_BLEND slot=%d id=%s kind=face phase=begin from=%s to=%s duration=%.2f alpha=0.00"),
+			BoundSlotIndex, *BoundCharacterId, *OldAsset, *AssetPath, FaceBlendDuration);
+	}
+	UE_LOG(LogTemp, Display, TEXT("CBJQ_FACE_EXPR slot=%d id=%s state=%s anim=%s blinkProg=%d loop=%d oneShot=%d forced=%d asset=%s blend=%.2f"),
 		BoundSlotIndex, *BoundCharacterId, CBJQFaceExpr::StateName(NewState), *Plan.Suffix, bFaceBlinkProg ? 1 : 0,
-		Plan.bLoop ? 1 : 0, Plan.bOneShot ? 1 : 0, bForced ? 1 : 0, *AssetPath);
+		Plan.bLoop ? 1 : 0, Plan.bOneShot ? 1 : 0, bForced ? 1 : 0, *AssetPath, bStartBlend ? FaceBlendDuration : 0.f);
 }
 
 void ACBJQOperativeCharacter::UpdateBodyAnimation(double Now)
@@ -568,6 +670,7 @@ void ACBJQOperativeCharacter::UpdateBodyAnimation(double Now)
 	if (!BodyMesh) return;
 	ACBJQMissionGameMode* GM = GetWorld() ? Cast<ACBJQMissionGameMode>(GetWorld()->GetAuthGameMode()) : nullptr;
 	const bool bPreset = GM && GM->IsPresetShotMode();
+	const float ProbeAlpha = CBJQAnimBlend::GetProbeAlpha();
 
 	auto LoadBodyAnim = [this](const FString& AssetPath) -> UAnimSequence*
 	{
@@ -616,6 +719,24 @@ void ACBJQOperativeCharacter::UpdateBodyAnimation(double Now)
 				AssetPath = FPath;
 				PreloadedForced = FAnim;
 				bBodyAnimInvalidLogged = false;
+				FString ProbeFrom;
+				if (ProbeAlpha >= 0.f && !bBodyProbeFromDone && FParse::Value(FCommandLine::Get(), TEXT("CBJQBodyAnimProbeFrom="), ProbeFrom))
+				{
+					ProbeFrom.TrimStartAndEndInline();
+					FCBJQBodyAnimDecision FromPlan;
+					if (CBJQBodyAnim::ResolveForced(ProbeFrom, FromPlan))
+					{
+						const FString FromPath = CBJQBodyAnim::BodyAssetPath(BoundCharacterId, FromPlan.Suffix, false);
+						if (UAnimSequence* FromAnim = LoadBodyAnim(FromPath))
+						{
+							Plan = FromPlan;
+							Plan.State = NewState;
+							AssetPath = FromPath;
+							PreloadedForced = FromAnim;
+							bBodyProbeFromDone = true;
+						}
+					}
+				}
 			}
 			else if (!bBodyAnimInvalidLogged)
 			{
@@ -650,7 +771,32 @@ void ACBJQOperativeCharacter::UpdateBodyAnimation(double Now)
 	const bool bChanged = !bBodyAnimLogged || BodyAnimState != NewState || BodyAnimAssetPath != AssetPath || bBodyProg != Plan.bBodyProg;
 	if (!bChanged) return;
 
+	const FString OldAsset = BodyAnimAssetPath;
 	UAnimSequence* Anim = PreloadedForced ? PreloadedForced : LoadBodyAnim(AssetPath);
+	const bool bProbeSwitch = (ProbeAlpha >= 0.f) && bForced && bBodyProbeFromDone && (OldAsset != AssetPath);
+	const bool bNormalEligible = CBJQAnimBlend::IsEnabled() && !bForced && !bPreset && bBodyAnimLogged && (OldAsset != AssetPath)
+		&& BodyAnimState != ECBJQBodyAnimState::Preset && BodyAnimState != ECBJQBodyAnimState::PresetForced && BodyAnimState != ECBJQBodyAnimState::Forced;
+	bool bStartBlend = false;
+	if (Anim && (bProbeSwitch || bNormalEligible))
+	{
+		const TArray<FTransform>& CS = BodyMesh->GetComponentSpaceTransforms();
+		const TArray<FTransform>* Src = &CS;
+		if (!bProbeSwitch && BodyLastPose.Num() == CS.Num() && CS.Num() > 0) Src = &BodyLastPose;
+		if (CS.Num() > 0 && Src->Num() == CS.Num())
+		{
+			BodyBlendSnapshot = *Src;
+			BodyBlendStart = Now;
+			BodyBlendDuration = CBJQAnimBlend::BodyBlendSeconds;
+			bBodyBlendActive = true;
+			bStartBlend = true;
+		}
+	}
+	if (!bStartBlend && OldAsset != AssetPath)
+	{
+		bBodyBlendActive = false;
+		BodyBlendSnapshot.Reset();
+		BodyBlendDuration = 0.f;
+	}
 	if (Anim)
 	{
 		BodyMesh->SetAnimationMode(EAnimationMode::AnimationSingleNode);
@@ -665,9 +811,14 @@ void ACBJQOperativeCharacter::UpdateBodyAnimation(double Now)
 	BodyAnimAssetPath = AssetPath;
 	bBodyProg = Plan.bBodyProg;
 	bBodyAnimLogged = true;
-	UE_LOG(LogTemp, Display, TEXT("CBJQ_BODY_ANIM slot=%d id=%s state=%s anim=%s bodyProg=%d loop=%d forced=%d asset=%s"),
+	if (bStartBlend)
+	{
+		UE_LOG(LogTemp, Display, TEXT("CBJQ_ANIM_BLEND slot=%d id=%s kind=body phase=begin from=%s to=%s duration=%.2f alpha=0.00"),
+			BoundSlotIndex, *BoundCharacterId, *OldAsset, *AssetPath, BodyBlendDuration);
+	}
+	UE_LOG(LogTemp, Display, TEXT("CBJQ_BODY_ANIM slot=%d id=%s state=%s anim=%s bodyProg=%d loop=%d forced=%d asset=%s blend=%.2f"),
 		BoundSlotIndex, *BoundCharacterId, CBJQBodyAnim::StateName(NewState), *Plan.Suffix, bBodyProg ? 1 : 0,
-		Plan.bLoop ? 1 : 0, bForced ? 1 : 0, *AssetPath);
+		Plan.bLoop ? 1 : 0, bForced ? 1 : 0, *AssetPath, bStartBlend ? BodyBlendDuration : 0.f);
 }
 
 void ACBJQOperativeCharacter::SetupPlayerInputComponent(UInputComponent* PlayerInputComponent)

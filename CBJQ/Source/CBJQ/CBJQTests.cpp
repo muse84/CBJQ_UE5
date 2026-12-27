@@ -7,6 +7,7 @@
 #include "CBJQFaceExpr.h"
 #include "CBJQBodyAnim.h"
 #include "CBJQEyeV3.h"
+#include "CBJQAnimBlend.h"
 
 #if WITH_DEV_AUTOMATION_TESTS
 
@@ -551,3 +552,42 @@ CBJQ_SIMPLE_TEST(FCBJQM6CharacterEyeSaccadeTest, "CBJQ.M6.Character.EyeSaccade")
 }
 
 #endif
+
+CBJQ_SIMPLE_TEST(FCBJQM6CharacterAnimBlendTest, "CBJQ.M6.Character.AnimBlend")
+{
+	using namespace CBJQAnimBlend;
+	TestTrue(TEXT("AnimBlend CVar default enabled"), IsEnabled());
+	TestTrue(TEXT("face blend within 0.15-0.25s"), FaceBlendSeconds >= 0.15f && FaceBlendSeconds <= 0.25f);
+	TestTrue(TEXT("body blend around 0.2s"), BodyBlendSeconds >= 0.18f && BodyBlendSeconds <= 0.24f);
+	TestTrue(TEXT("alpha at start is 0"), FMath::IsNearlyEqual(EvaluateAlpha(100.0, 100.0, 0.2f), 0.f, 1e-4f));
+	TestTrue(TEXT("alpha at t=0.1 is 0.5"), FMath::IsNearlyEqual(EvaluateAlpha(100.1, 100.0, 0.2f), 0.5f, 1e-4f));
+	TestTrue(TEXT("alpha at t=0.2 is 1"), FMath::IsNearlyEqual(EvaluateAlpha(100.2, 100.0, 0.2f), 1.f, 1e-4f));
+	TestTrue(TEXT("alpha clamps after end"), FMath::IsNearlyEqual(EvaluateAlpha(101.0, 100.0, 0.2f), 1.f, 1e-4f));
+	TestTrue(TEXT("zero duration snaps"), FMath::IsNearlyEqual(EvaluateAlpha(100.0, 100.0, 0.f), 1.f, 1e-4f));
+	TestTrue(TEXT("probe alpha off by default"), GetProbeAlpha() < 0.f);
+
+	const FTransform A(FQuat(FRotator(0.f, 0.f, 0.f)), FVector(0.f, 0.f, 0.f), FVector(1.f));
+	const FTransform B(FQuat(FRotator(0.f, 90.f, 0.f)), FVector(10.f, 0.f, 0.f), FVector(2.f));
+	const FTransform Mid = BlendTransform(A, B, 0.5f);
+	TestTrue(TEXT("blend translation lerp"), FMath::IsNearlyEqual(Mid.GetTranslation().X, 5.0, 1e-3));
+	TestTrue(TEXT("blend rotation slerp ~45deg"), FMath::IsNearlyEqual(Mid.GetRotation().Rotator().Yaw, 45.f, 0.5f));
+	TestTrue(TEXT("blend scale lerp"), FMath::IsNearlyEqual(Mid.GetScale3D().X, 1.5, 1e-4));
+	const FTransform F0 = BlendTransform(A, B, 0.f);
+	const FTransform F1 = BlendTransform(A, B, 1.f);
+	TestTrue(TEXT("blend alpha0 = from"), F0.GetTranslation().X == 0.0 && F0.GetScale3D().X == 1.0);
+	TestTrue(TEXT("blend alpha1 = to"), F1.GetTranslation().X == 10.0 && F1.GetScale3D().X == 2.0);
+
+	TArray<FTransform> CS; CS.Add(B); CS.Add(B);
+	TArray<FTransform> Snap; Snap.Add(A); Snap.Add(A);
+	BlendPose(CS, Snap, 1.f);
+	TestTrue(TEXT("BlendPose alpha1 keeps current"), CS[1].GetTranslation().X == 10.0);
+	BlendPose(CS, Snap, 0.5f);
+	TestTrue(TEXT("BlendPose mid"), FMath::IsNearlyEqual(CS[1].GetTranslation().X, 5.0, 1e-3));
+	BlendPose(CS, Snap, 0.f);
+	TestTrue(TEXT("BlendPose alpha0 uses snapshot"), CS[0].GetTranslation().X == 0.0 && CS[1].GetScale3D().X == 1.0);
+	TArray<FTransform> CS2; CS2.Add(B);
+	BlendPose(CS2, Snap, 0.5f);
+	TestTrue(TEXT("BlendPose size mismatch no-op"), CS2[0].GetTranslation().X == 10.0);
+	return true;
+}
+

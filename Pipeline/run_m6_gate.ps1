@@ -8,7 +8,7 @@ param(
     [string]$Res = '1280x720',
     [string]$LabelPrefix = 'gate',
     [string]$EvidenceSubdir = 'gate',
-    [int]$ExpectedMinTests = 25,
+    [int]$ExpectedMinTests = 26,
     [int]$CookTimeoutSec = 1800,
     [int]$StandaloneTimeoutSec = 780,
     [switch]$SkipDemo,

@@ -134,6 +134,21 @@ protected:
 	float EyeSaccadeYaw = 0.f;
 	float EyeSaccadePitch = 0.f;
 
+	// M6 task1: component-space pose snapshot crossfade (face/body). Snapshot = pose shown at switch; blend toward freshly evaluated pose.
+	TArray<FTransform> FaceBlendSnapshot;
+	TArray<FTransform> FaceLastPose;
+	double FaceBlendStart = 0.0;
+	float FaceBlendDuration = 0.f;
+	bool bFaceBlendActive = false;
+	bool bFaceProbeFromDone = false;
+	TArray<FTransform> BodyBlendSnapshot;
+	TArray<FTransform> BodyLastPose;
+	double BodyBlendStart = 0.0;
+	float BodyBlendDuration = 0.f;
+	bool bBodyBlendActive = false;
+	bool bBodyProbeFromDone = false;
+	void ApplyAnimBlends(double Now);
+
 	void MoveForward(float Value);
 	void MoveRight(float Value);
 	void OnTurn(float Value);
