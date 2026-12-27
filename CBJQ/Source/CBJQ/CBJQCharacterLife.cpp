@@ -200,6 +200,7 @@ namespace CBJQCharacterLife
 
 	void ApplyToCharacter(USkeletalMeshComponent* BodyMesh, USkeletalMeshComponent* FaceMesh, int32 SlotIndex,
 		float TimeSeconds, bool bPresetFrozen, bool bBlinkHold, bool bAllowProceduralBlink, bool bAllowBodyProcedural,
+		bool bAllowEyeSaccade, float EyeYawDeg, float EyePitchDeg,
 		const FVector& BaseMeshRelLoc, const FVector& RightAxisWorld, const FVector& UpAxisWorld)
 	{
 		const bool bIdle = bAllowBodyProcedural && IsIdleEnabled();
@@ -247,23 +248,25 @@ namespace CBJQCharacterLife
 		}
 
 		const bool bBlink = bAllowProceduralBlink && IsBlinkEnabled();
-		if (FaceMesh && (bBlink || bBlinkHold))
+		const bool bSaccade = bAllowEyeSaccade && (FMath::Abs(EyeYawDeg) > 1e-4f || FMath::Abs(EyePitchDeg) > 1e-4f);
+		if (FaceMesh && (bBlink || bBlinkHold || bSaccade))
 		{
 			float Close = 0.f;
 			if (bBlinkHold)
 			{
 				Close = 1.f;
 			}
-			else if (!bPresetFrozen)
+			else if (bBlink && !bPresetFrozen)
 			{
 				Close = EvaluateBlink(TimeSeconds, SlotIndex).Close;
 			}
-			if (Close > 0.f)
+			if (const FReferenceSkeleton* FRef = GetRefSkeleton(FaceMesh))
 			{
-				if (const FReferenceSkeleton* FRef = GetRefSkeleton(FaceMesh))
+				TArray<FTransform>& FCS = const_cast<TArray<FTransform>&>(FaceMesh->GetComponentSpaceTransforms());
+				if (FCS.Num() > 0)
 				{
-					TArray<FTransform>& FCS = const_cast<TArray<FTransform>&>(FaceMesh->GetComponentSpaceTransforms());
-					if (FCS.Num() > 0)
+					bool bModified = false;
+					if (Close > 0.f)
 					{
 						const FVector LidAxisCS = FaceMesh->GetComponentTransform().InverseTransformVectorNoScale(RightAxisWorld).GetSafeNormal();
 						if (!LidAxisCS.IsNearlyZero())
@@ -275,15 +278,32 @@ namespace CBJQCharacterLife
 								if (Name.StartsWith(TEXT("upperLidMain")))
 								{
 									RotateSubtree(FCS, *FRef, i, FQuat(LidAxisCS, FMath::DegreesToRadians(-AngleDeg)));
+									bModified = true;
 								}
 								else if (Name.StartsWith(TEXT("lowerLidMain")))
 								{
 									RotateSubtree(FCS, *FRef, i, FQuat(LidAxisCS, FMath::DegreesToRadians(AngleDeg)));
+									bModified = true;
 								}
 							}
-							FaceMesh->MarkRenderDynamicDataDirty();
 						}
 					}
+					if (bSaccade)
+					{
+						const FTransform& CT = FaceMesh->GetComponentTransform();
+						const FVector RightCS = CT.InverseTransformVectorNoScale(RightAxisWorld).GetSafeNormal();
+						const FVector UpCS = CT.InverseTransformVectorNoScale(UpAxisWorld).GetSafeNormal();
+						if (!RightCS.IsNearlyZero() && !UpCS.IsNearlyZero())
+						{
+							// Conjugate gaze: both EyeJoint subtrees get the same yaw/pitch delta; iris/pupil follow as children.
+							const FQuat Delta = FQuat(UpCS, FMath::DegreesToRadians(EyeYawDeg))
+								* FQuat(RightCS, FMath::DegreesToRadians(EyePitchDeg));
+							RotateBone(FCS, *FRef, TEXT("EyeJoint_L"), Delta);
+							RotateBone(FCS, *FRef, TEXT("EyeJoint_R"), Delta);
+							bModified = true;
+						}
+					}
+					if (bModified) FaceMesh->MarkRenderDynamicDataDirty();
 				}
 			}
 		}

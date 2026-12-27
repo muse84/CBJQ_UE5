@@ -6,6 +6,7 @@
 #include "CBJQCharacterLife.h"
 #include "CBJQFaceExpr.h"
 #include "CBJQBodyAnim.h"
+#include "CBJQEyeV3.h"
 
 #if WITH_DEV_AUTOMATION_TESTS
 
@@ -493,6 +494,59 @@ CBJQ_SIMPLE_TEST(FCBJQM6CharacterBodyAnimTest, "CBJQ.M6.Character.BodyAnim")
 		FString(TEXT("/Game/CBJQ/Operators/girl002/Animations/Body/girl002_wp01a_aim_stand")));
 	TestEqual(TEXT("new body path"), BodyAssetPath(TEXT("girl007"), TEXT("base_idle01"), false),
 		FString(TEXT("/Game/CBJQ/Characters/girl007/Anims/Body/girl007_base_idle01")));
+	return true;
+}
+
+CBJQ_SIMPLE_TEST(FCBJQM6CharacterEyeSaccadeTest, "CBJQ.M6.Character.EyeSaccade")
+{
+	using namespace CBJQEyeV3;
+	TestTrue(TEXT("EyeSaccade CVar default enabled"), IsSaccadeEnabled());
+	for (int32 Slot = 0; Slot < 3; ++Slot)
+	{
+		for (int32 i = 0; i < 8; ++i)
+		{
+			const float Iv = SaccadeInterval(Slot, i);
+			TestTrue(TEXT("saccade interval within 1-4s"), Iv >= SaccadeMinInterval && Iv < SaccadeMaxInterval);
+		}
+		const FCBJQEyeSaccadeState Z = EvaluateSaccade(0.f, Slot);
+		TestTrue(TEXT("saccade t=0 neutral"), Z.Index == 0 && Z.YawDeg == 0.f && Z.PitchDeg == 0.f);
+	}
+	// Find a non-zero target from deterministic intervals and verify angle bounds + zero-return intervals.
+	bool bSawNonZero = false;
+	float Cursor = 0.f;
+	for (int32 k = 0; k < 10; ++k)
+	{
+		const float Dur = SaccadeInterval(1, k);
+		const FCBJQEyeSaccadeState S = EvaluateSaccade(Cursor + Dur * 0.5f, 1);
+		TestEqual(FString::Printf(TEXT("interval index %d"), k), S.Index, k);
+		TestTrue(TEXT("conjugate target magnitude within limits"), FMath::Abs(S.YawDeg) <= SaccadeMaxYawDeg + 1e-4f && FMath::Abs(S.PitchDeg) <= SaccadeMaxPitchDeg + 1e-4f);
+		if (k == 0 || (k % 3) == 2) TestTrue(TEXT("every third interval returns to zero"), S.YawDeg == 0.f && S.PitchDeg == 0.f);
+		if (FMath::Abs(S.YawDeg) > 0.1f || FMath::Abs(S.PitchDeg) > 0.1f) bSawNonZero = true;
+		Cursor += Dur;
+	}
+	TestTrue(TEXT("micro-saccade produces a non-zero target"), bSawNonZero);
+	const float T = SaccadeInterval(2, 1) * 1.5f;
+	const FCBJQEyeSaccadeState A = EvaluateSaccade(T, 2);
+	const FCBJQEyeSaccadeState B = EvaluateSaccade(T, 2);
+	TestTrue(TEXT("saccade evaluation deterministic"), A.YawDeg == B.YawDeg && A.PitchDeg == B.PitchDeg && A.Index == B.Index);
+
+	// Conflict rules from probe_character_eye_v3: rest_idle01 safe all; light clips only where eye motion <=0.5 deg.
+	TestTrue(TEXT("girl001 rest_idle allowed"), IsSuffixAllowedForSaccade(TEXT("girl001"), TEXT("rest_idle01")));
+	TestTrue(TEXT("girl001 light clips allowed"), IsSuffixAllowedForSaccade(TEXT("girl001"), TEXT("smile01")) && IsSuffixAllowedForSaccade(TEXT("girl001"), TEXT("stand01")));
+	TestFalse(TEXT("girl001 dlg serious disallowed"), IsSuffixAllowedForSaccade(TEXT("girl001"), TEXT("serious01")));
+	TestTrue(TEXT("girl002 happy allowed"), IsSuffixAllowedForSaccade(TEXT("girl002"), TEXT("happy01")));
+	TestFalse(TEXT("girl002 smile drives eye -> disallowed"), IsSuffixAllowedForSaccade(TEXT("girl002"), TEXT("smile01")));
+	TestFalse(TEXT("girl007 light drives eye -> disallowed"), IsSuffixAllowedForSaccade(TEXT("girl007"), TEXT("smile01")));
+	TestTrue(TEXT("girl007 rest allowed"), IsSuffixAllowedForSaccade(TEXT("girl007"), TEXT("rest_idle01")));
+	TestFalse(TEXT("a_stand01 drives eye -> disallowed"), IsSuffixAllowedForSaccade(TEXT("girl001"), TEXT("a_stand01")));
+	TestTrue(TEXT("idle rest state allowed"), IsSaccadeAllowedForFaceState(ECBJQFaceExprState::Idle, TEXT("girl002"), TEXT("rest_idle01"), false));
+	TestTrue(TEXT("idle_light happy girl002 allowed"), IsSaccadeAllowedForFaceState(ECBJQFaceExprState::IdleLight, TEXT("girl002"), TEXT("happy01"), false));
+	TestFalse(TEXT("idle_light smile girl002 disallowed"), IsSaccadeAllowedForFaceState(ECBJQFaceExprState::IdleLight, TEXT("girl002"), TEXT("smile01"), false));
+	TestFalse(TEXT("combat serious disallowed"), IsSaccadeAllowedForFaceState(ECBJQFaceExprState::Combat, TEXT("girl001"), TEXT("serious01"), false));
+	TestFalse(TEXT("hit disallowed"), IsSaccadeAllowedForFaceState(ECBJQFaceExprState::Hit, TEXT("girl001"), TEXT("rest_idle01"), false));
+	TestFalse(TEXT("forced disallowed"), IsSaccadeAllowedForFaceState(ECBJQFaceExprState::Forced, TEXT("girl001"), TEXT("rest_idle01"), false));
+	TestFalse(TEXT("preset frozen disallowed"), IsSaccadeAllowedForFaceState(ECBJQFaceExprState::Idle, TEXT("girl001"), TEXT("rest_idle01"), true));
+	TestFalse(TEXT("preset state disallowed"), IsSaccadeAllowedForFaceState(ECBJQFaceExprState::Preset, TEXT("girl001"), TEXT("rest_idle01"), false));
 	return true;
 }
 

@@ -1,6 +1,7 @@
 #include "CBJQOperativeCharacter.h"
 
 #include "CBJQCharacterLife.h"
+#include "CBJQEyeV3.h"
 #include "CBJQTeamSubsystem.h"
 #include "Camera/CameraComponent.h"
 #include "Camera/PlayerCameraManager.h"
@@ -94,6 +95,10 @@ void ACBJQOperativeCharacter::BindOperativeSlot(int32 SlotIndex, const FString& 
 	bBodyAnimLogged = false;
 	bBodyAnimInvalidLogged = false;
 	BodyShootUntil = 0.0;
+	bEyeSaccadeActive = false;
+	bEyeSaccadeLogged = false;
+	EyeSaccadeYaw = 0.f;
+	EyeSaccadePitch = 0.f;
 	if (LoadWeaponStatsForCharacter(CharacterId))
 	{
 		LastActionMessage = FString::Printf(TEXT("已加载角色真实武器参数：%s（Interval %.4fs / Mag %d / Reload %.2fs）"),
@@ -402,8 +407,28 @@ void ACBJQOperativeCharacter::UpdateCharacterLife(double Now)
 			CBJQCharacterLife::IsBlinkEnabled() ? 1 : 0, bPresetFrozen ? 1 : 0,
 			bPresetFrozen ? EffectiveTime : 0.f, bBlinkHold ? 1 : 0);
 	}
+	const bool bAllowSaccade = CBJQEyeV3::IsSaccadeAllowedForFaceState(FaceExprState, BoundCharacterId, FaceExprSuffix, bPresetFrozen);
+	FCBJQEyeSaccadeState Saccade;
+	if (bAllowSaccade)
+	{
+		Saccade = CBJQEyeV3::EvaluateSaccade(static_cast<float>(Now), BoundSlotIndex);
+	}
+	const float SaccadeYaw = bAllowSaccade ? Saccade.YawDeg : 0.f;
+	const float SaccadePitch = bAllowSaccade ? Saccade.PitchDeg : 0.f;
+	if (!bEyeSaccadeLogged || bEyeSaccadeActive != bAllowSaccade
+		|| FMath::Abs(SaccadeYaw - EyeSaccadeYaw) > 1e-3f || FMath::Abs(SaccadePitch - EyeSaccadePitch) > 1e-3f)
+	{
+		bEyeSaccadeLogged = true;
+		bEyeSaccadeActive = bAllowSaccade;
+		EyeSaccadeYaw = SaccadeYaw;
+		EyeSaccadePitch = SaccadePitch;
+		UE_LOG(LogTemp, Display, TEXT("CBJQ_EYE_SACCADE slot=%d id=%s enabled=%d yaw=%.2f pitch=%.2f faceState=%s suffix=%s index=%d interval=%.2f"),
+			BoundSlotIndex, *BoundCharacterId, bAllowSaccade ? 1 : 0, SaccadeYaw, SaccadePitch,
+			CBJQFaceExpr::StateName(FaceExprState), *FaceExprSuffix, Saccade.Index, Saccade.Interval);
+	}
 	CBJQCharacterLife::ApplyToCharacter(GetMesh(), FaceMesh, BoundSlotIndex, EffectiveTime, bPresetFrozen, bBlinkHold,
-		bFaceBlinkProg, bBodyProg, BaseMeshRelLocation, GetActorRightVector(), GetActorUpVector());
+		bFaceBlinkProg, bBodyProg, bAllowSaccade, SaccadeYaw, SaccadePitch,
+		BaseMeshRelLocation, GetActorRightVector(), GetActorUpVector());
 }
 
 void ACBJQOperativeCharacter::NotifyFaceHit()

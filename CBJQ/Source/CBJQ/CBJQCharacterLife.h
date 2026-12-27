@@ -64,5 +64,6 @@ namespace CBJQCharacterLife
 	 */
 	void ApplyToCharacter(USkeletalMeshComponent* BodyMesh, USkeletalMeshComponent* FaceMesh, int32 SlotIndex,
 		float TimeSeconds, bool bPresetFrozen, bool bBlinkHold, bool bAllowProceduralBlink, bool bAllowBodyProcedural,
+		bool bAllowEyeSaccade, float EyeYawDeg, float EyePitchDeg,
 		const FVector& BaseMeshRelLoc, const FVector& RightAxisWorld, const FVector& UpAxisWorld);
 }

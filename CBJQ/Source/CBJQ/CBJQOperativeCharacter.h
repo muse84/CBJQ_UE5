@@ -129,6 +129,11 @@ protected:
 	bool bBodyAnimInvalidLogged = false;
 	double BodyShootUntil = 0.0;
 
+	bool bEyeSaccadeActive = false;
+	bool bEyeSaccadeLogged = false;
+	float EyeSaccadeYaw = 0.f;
+	float EyeSaccadePitch = 0.f;
+
 	void MoveForward(float Value);
 	void MoveRight(float Value);
 	void OnTurn(float Value);
