@@ -275,12 +275,13 @@ namespace CBJQCharacterLife
 							for (int32 i = 0; i < FRef->GetRawBoneNum(); ++i)
 							{
 								const FString Name = FRef->GetBoneName(i).ToString();
-								if (Name.StartsWith(TEXT("upperLidMain")))
+								// girl001/002/007 use upperLidMain*/lowerLidMain*; girl020 (Bone_face020) uses Eye_uppereyelid*/Eye_lowereyelid*.
+								if (Name.StartsWith(TEXT("upperLidMain")) || Name.StartsWith(TEXT("Eye_uppereyelid")))
 								{
 									RotateSubtree(FCS, *FRef, i, FQuat(LidAxisCS, FMath::DegreesToRadians(-AngleDeg)));
 									bModified = true;
 								}
-								else if (Name.StartsWith(TEXT("lowerLidMain")))
+								else if (Name.StartsWith(TEXT("lowerLidMain")) || Name.StartsWith(TEXT("Eye_lowereyelid")))
 								{
 									RotateSubtree(FCS, *FRef, i, FQuat(LidAxisCS, FMath::DegreesToRadians(AngleDeg)));
 									bModified = true;

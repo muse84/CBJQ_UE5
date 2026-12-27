@@ -252,7 +252,7 @@ void ACBJQMissionGameMode::ApplyPlayerDamage(float Amount, FVector SourceLocatio
 		if (Slot->HP <= 0.f)
 		{
 			int32 Next = -1;
-			for (int32 i = 0; i < 3; ++i)
+			for (int32 i = 0; i < Team->TeamState.Slots.Num(); ++i)
 			{
 				const FCBJQOperativePersistentState* S = Team->GetSlotState(i);
 				if (S && S->HP > 0.f) { Next = i; break; }
@@ -645,6 +645,7 @@ void ACBJQMissionGameMode::SetupCloseupCamera()
 	if (T == TEXT("slot0") || T == TEXT("0") || T == TEXT("girl001")) TargetSlot = 0;
 	else if (T == TEXT("slot1") || T == TEXT("1") || T == TEXT("girl002")) TargetSlot = 1;
 	else if (T == TEXT("slot2") || T == TEXT("2") || T == TEXT("girl007")) TargetSlot = 2;
+	else if (T == TEXT("slot3") || T == TEXT("3") || T == TEXT("girl020")) TargetSlot = 3;
 	else if (T == TEXT("enemy0") || T == TEXT("e0") || T == TEXT("mon005")) TargetEnemy = 0;
 	else if (T == TEXT("enemy1") || T == TEXT("e1") || T == TEXT("mon001")) TargetEnemy = 1;
 	else if (T == TEXT("enemy2") || T == TEXT("e2") || T == TEXT("boss002")) TargetEnemy = 2;
@@ -837,8 +838,9 @@ void ACBJQMissionGameMode::PreparePresetShotScene()
 		ApplyTeamVisuals();
 		FText R;
 		Team->SwitchToSlot(0, R);
-		const FVector Offsets[3] = { FVector(-170.f, 30.f, 10.f), FVector(0.f, -70.f, 10.f), FVector(170.f, 30.f, 10.f) };
-		for (int32 i = 0; i < Team->SlotActors.Num() && i < 3; ++i)
+		const FVector Offsets[4] = { FVector(-330.f, 30.f, 10.f), FVector(-110.f, -70.f, 10.f), FVector(110.f, 30.f, 10.f), FVector(330.f, -70.f, 10.f) };
+		const int32 LineupCount = FMath::Min(Team->SlotActors.Num(), 4);
+		for (int32 i = 0; i < LineupCount; ++i)
 		{
 			ACBJQOperativeCharacter* Ch = Team->SlotActors[i];
 			if (!Ch) continue;
@@ -955,7 +957,7 @@ void ACBJQMissionGameMode::AutoPlayTick(float DeltaSeconds)
 	{
 		LastAutoSwitchTime = Now;
 		FText R;
-		const int32 Next = (AutoSlot + 1) % 3;
+		const int32 Next = (AutoSlot + 1) % FMath::Max(1, Team->TeamState.Slots.Num());
 		if (Team->SwitchToSlot(Next, R)) { ++SwitchCount; PlayCue(TEXT("SFX_Voice")); AutoSlot = Team->GetActiveSlot(); Ch = Team->SlotActors[AutoSlot].Get(); }
 	}
 	// Aim at nearest living enemy from the camera pivot.

@@ -261,7 +261,8 @@ struct CBJQ_API FCBJQTeamStateCore
 	// 已发射投射物/领域/技能的归属与伤害快照；切人只改ActiveSlot，绝不改写此数组。
 	UPROPERTY(EditAnywhere, BlueprintReadWrite) TArray<FCBJQCastOwnership> SpawnedOwnerships;
 
-	void InitializeDefaultTeam();
+	/** bIncludeFourthSlot adds girl020 as slot index 3 (default; -CBJQNoFourthSlot disables it). */
+	void InitializeDefaultTeam(bool bIncludeFourthSlot = true);
 	void InitializeSlots(const TArray<FCBJQOperativeRuntimeConfig>& Configs);
 	bool SwitchToSlot(int32 TargetSlot, const FString& Reason, double Now, FString& OutReason);
 	float GetResource(int32 SlotIndex, ECBJQResourceKind Kind) const;
@@ -289,4 +290,6 @@ struct CBJQ_API FCBJQTeamStateCore
 
 CBJQ_API TArray<FCBJQSkillDef> BuildDefaultCBJQSkillDefs();
 CBJQ_API bool LoadCBJQSkillDefsFromJson(const FString& JsonPath, TArray<FCBJQSkillDef>& OutDefs, FString& OutError);
-CBJQ_API void MakeDefaultThreeOperatorConfigs(TArray<FCBJQOperativeRuntimeConfig>& OutConfigs);
+CBJQ_API void MakeDefaultThreeOperatorConfigs(TArray<FCBJQOperativeRuntimeConfig>& OutConfigs, bool bIncludeFourthSlot = false);
+/** True unless the process was started with -CBJQNoFourthSlot (falls back to the three base slots). */
+CBJQ_API bool CBJQIsFourthSlotEnabled();

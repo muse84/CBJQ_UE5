@@ -2,7 +2,14 @@
 
 > 新对话请先完整读本文，再按“下一步执行顺序”干活。**最重要原则：先复用 DSH 已验证的现成资产，不要重新解包/导出安卡，不要重复踩已解决的坑。**
 
-> **2026-12-28 M6 任务一 接入选装（三槽 21 个时装变体 + 运行时切换 + 展示板，当前）**
+> **2026-12-28 M6 任务二 接入第 4 槽「卜卜」girl020（当前）**
+> - **盘点**（`Evidence/m6/character_girl020/gap.md`）：girl020 base body 223 骨 + face 44 骨（命名体系不同：`Bone_face020`/`Eye_uppereyelid*`/`Eye_lowereyelid*`/`EyeJoint_L/R` 等）；16 贴图 + 170 PSA；无武器 skm；无 SkillInfo（第 4 槽技能为 Placeholder 1008201/1008301/1008401）；表情取自 `girl020_01/AnimPart00/girl020_01_house_dialogue_*.psa`（44 骨可绑 base 脸）；girl020 时装变体未接入。
+> - **导入**：`Pipeline/ue/import_girl020.py`（回滚 `rollback_girl020.py`）→ `Operators/girl020/Meshes/girl020_{Body,Face}`、`Textures` 16、`Characters/girl020/Derived` 7（`Pipeline/make_girl020_derived.py`）、Body 6 条 + legacy aim_stand、Face 15 条（每条 44/44 骨命中）+ legacy a_stand01；`Pipeline/ue/character_girl020_materials.py` 12 MI `MI_girl020_*`（Skin_V2/Cloth/Hair_V2/Eye_V3，shadow 用父 MI 继承）；`make_girl020_hud.py` + `import_girl020_ui.py` → `UI/T_Portrait_Girl020`。
+> - **第 4 槽**：默认 4 槽（`InitializeDefaultTeam(bool)`；`-CBJQNoFourthSlot` 退回三槽）；`Switch_D`=键 4（`DefaultInput.ini` + `OnSwitchSlot3`，Switch_D→3）；`CBJQOperativeCharacter` girl020 外观分支（武器沿用 girl001 wp04a，HeadConj 同 girl001）；眨眼兼容 `Eye_uppereyelid*/Eye_lowereyelid*`；预设 4 人站位 X=-330/-110/110/330；`-CBJQPresetCloseup=slot3`；HUD 4 卡自适应 + 头像 + 提示 `1/2/3/4 switch`。
+> - **展示**（`Evidence/m6/character_girl020/raw/`，24 张全 ok）：s0/s1 近景、team4×2、team3_nofourth、body aim/idle/shoot/reload/victory、8 个表情、blinkhold、`girl020_hud.png`（HUD 实机 4 卡）。
+> - **回归**：C++ **29/29**；gate `area01_girl020` ok=True：standalone 74.0s logical 603.27s kills 77 waves 76 boss true+true shots 3631 hits 635 visualCharactersApplied **4** audio 3805 hudPaint 6687 vfx 21786；audit 1493/1458/1660/43525/523/**fallback 0**；`Failed to compile` 0、FACE 866、BODY_ANIM 1174、ANIM_BLEND 3941、LIFE 4、EYE_SACCADE 1090、MISSING/INVALID 0；manifest 103,301 B/197 tracked。
+
+> **2026-12-28 M6 任务一 接入选装（三槽 21 个时装变体 + 运行时切换 + 展示板）**
 > - **盘点**（`Evidence/m6/character_skins/gap.md`）：24 skin = 3 base + 21 变体；skin id ↔ 变体目录为推断（skin 序 + resource.json `icon_<unit>_fashionNN`）；所有变体独立 body 骨架（157–334 骨）；face01 除 girl001b（48 骨）/girl001b_02 外均 44；变体无武器 skm（沿用 base）；7 个不全变体（girl001_03、girl002_02/03/04、girl002a_04、girl002b_03、girl007a_04）的 `fight_base_idle0N.psa` 仅 1 骨 `RootBone`，无整身动画。
 > - **导入**：`Pipeline/ue/import_character_skins.py`（回滚 `Pipeline/ue/rollback_character_skins.py`；`CBJQ_SKINS_FILTER` 可局部重跑并合并报告）：21/21 ok、245 MI、305 贴图，落点 `/Game/CBJQ/Characters/<girl>/Skins/<variant>/{Meshes,Textures,Materials,Anims}`；MI 母材质同三槽口径（Skin_V2/Hair_V2/Eye_V3/Outfit_Cloth|V2|Metal，shadow 槽以 base 同名 MI 为父）；动画用变体自有 Skeleton（body 6 片 + face a_stand01/gacha_show0N/dlg_*）。
 > - **运行时**：`CBJQCharacterSkin.{h,cpp}` + `CBJQOperativeCharacter` 改动：`r.CBJQ.Skin` / `-CBJQSkin=<0|base|索引1..N|skin id|变体名>`；无效/跨角色/越界警告一次回退 base；`UpdateCharacterLife` 每帧检测变化重装（不打断玩法）；缺片回退：body 变体 base_idle01→base，face 变体 a_stand01/stand01→base；新增 `-CBJQPresetBody` 全身机位，`run_character_life_shots.ps1` 增 `-Skin`/`-Body`。

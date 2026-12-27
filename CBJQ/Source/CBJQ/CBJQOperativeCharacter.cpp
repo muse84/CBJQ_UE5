@@ -241,6 +241,18 @@ bool ACBJQOperativeCharacter::ApplyOperativeVisuals()
 			TEXT("/Game/CBJQ/Operators/Materials/MI_wp01a_a001a_inst"),
 			FQuat(-0.538793462f, 0.457932793f, -0.457932679f, 0.538792005f) };
 	}
+	else if (BoundCharacterId.Contains(TEXT("girl020")))
+	{
+		// 第 4 槽 girl020（卜卜）：wp04a 武器沿用 girl001 的 wp04a 武器网格与 MI（变体/角色武器未单独解包）。
+		Spec = { TEXT("/Game/CBJQ/Operators/girl020/Meshes/girl020_Body"),
+			TEXT("/Game/CBJQ/Operators/girl020/Meshes/girl020_Face"),
+			TEXT("/Game/CBJQ/Operators/girl020/Animations/Body/girl020_wp01a_aim_stand"),
+			TEXT("/Game/CBJQ/Operators/girl020/Animations/Face/girl020_a_stand01"),
+			TEXT("/Game/CBJQ/Operators/Materials"), TEXT("MI_"), TEXT("MI_"),
+			TEXT("/Game/CBJQ/Operators/girl001/Weapons/SM_girl001_Weapon"),
+			TEXT("/Game/CBJQ/Operators/Materials/MI_wp04a_a001a_inst"),
+			FQuat(0.530714775f, -0.467106201f, 0.466269193f, -0.531739282f) };
+	}
 	else
 	{
 		VisualMeshState = TEXT("unknown_character");
@@ -957,6 +969,7 @@ void ACBJQOperativeCharacter::SetupPlayerInputComponent(UInputComponent* PlayerI
 	PlayerInputComponent->BindAction(TEXT("Switch_F"), IE_Pressed, this, &ACBJQOperativeCharacter::OnSwitchSlot0);
 	PlayerInputComponent->BindAction(TEXT("Switch_B"), IE_Pressed, this, &ACBJQOperativeCharacter::OnSwitchSlot1);
 	PlayerInputComponent->BindAction(TEXT("Switch_C"), IE_Pressed, this, &ACBJQOperativeCharacter::OnSwitchSlot2);
+	PlayerInputComponent->BindAction(TEXT("Switch_D"), IE_Pressed, this, &ACBJQOperativeCharacter::OnSwitchSlot3);
 	PlayerInputComponent->BindAction(TEXT("BackSkill1"), IE_Pressed, this, &ACBJQOperativeCharacter::OnBackSkill1);
 	PlayerInputComponent->BindAction(TEXT("BackSkill2"), IE_Pressed, this, &ACBJQOperativeCharacter::OnBackSkill2);
 	PlayerInputComponent->BindAction(TEXT("BackSkill3"), IE_Pressed, this, &ACBJQOperativeCharacter::OnBackSkill3);
@@ -1206,6 +1219,7 @@ void ACBJQOperativeCharacter::OnDodge()
 void ACBJQOperativeCharacter::OnSwitchSlot0() { FText Reason; if (UCBJQTeamSubsystem* T = GetWorld()->GetSubsystem<UCBJQTeamSubsystem>()) { T->SwitchToSlot(0, Reason); ReportMessage(Reason.ToString()); } }
 void ACBJQOperativeCharacter::OnSwitchSlot1() { FText Reason; if (UCBJQTeamSubsystem* T = GetWorld()->GetSubsystem<UCBJQTeamSubsystem>()) { T->SwitchToSlot(1, Reason); ReportMessage(Reason.ToString()); } }
 void ACBJQOperativeCharacter::OnSwitchSlot2() { FText Reason; if (UCBJQTeamSubsystem* T = GetWorld()->GetSubsystem<UCBJQTeamSubsystem>()) { T->SwitchToSlot(2, Reason); ReportMessage(Reason.ToString()); } }
+void ACBJQOperativeCharacter::OnSwitchSlot3() { FText Reason; if (UCBJQTeamSubsystem* T = GetWorld()->GetSubsystem<UCBJQTeamSubsystem>()) { T->SwitchToSlot(3, Reason); ReportMessage(Reason.ToString()); } }
 void ACBJQOperativeCharacter::OnSkill2Normal() { HandleCastRequest(ECBJQSkillSlotKind::Normal); }
 void ACBJQOperativeCharacter::OnSkill3Burst() { HandleCastRequest(ECBJQSkillSlotKind::Burst); }
 

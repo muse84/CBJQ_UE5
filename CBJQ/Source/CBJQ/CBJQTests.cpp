@@ -27,8 +27,8 @@ CBJQ_SIMPLE_TEST(FCBJQSwitchMappingTest, "CBJQ.Team.SwitchActionMapsToSlot0_1_2"
 
 CBJQ_SIMPLE_TEST(FCBJQInitialSlotIsolationTest, "CBJQ.Team.InitialThreeSlotsAreIsolated")
 {
-	FCBJQTeamStateCore Core; Core.InitializeDefaultTeam();
-	TestEqual(TEXT("3槽"), Core.Slots.Num(), 3);
+	FCBJQTeamStateCore Core; Core.InitializeDefaultTeam(false);
+	TestEqual(TEXT("3槽(NoFourthSlot模式)"), Core.Slots.Num(), 3);
 	TestEqual(TEXT("槽0 girl001"), Core.Slots[0].CharacterId, FString(TEXT("girl001")));
 	TestEqual(TEXT("槽1 girl002"), Core.Slots[1].CharacterId, FString(TEXT("girl002")));
 	TestEqual(TEXT("槽2 girl007"), Core.Slots[2].CharacterId, FString(TEXT("girl007")));
@@ -611,6 +611,7 @@ CBJQ_SIMPLE_TEST(FCBJQM6CharacterSkinResolveTest, "CBJQ.M6.Character.SkinResolve
 	TestEqual(TEXT("match girl002"), FCBJQCharacterSkin::MatchGirl(TEXT("girl002")), FString(TEXT("girl002")));
 	TestEqual(TEXT("match girl007"), FCBJQCharacterSkin::MatchGirl(TEXT("girl007")), FString(TEXT("girl007")));
 	TestEqual(TEXT("no match girl999"), FCBJQCharacterSkin::MatchGirl(TEXT("girl999")), FString());
+	TestEqual(TEXT("girl020 is not part of the three-slot skin table"), FCBJQCharacterSkin::MatchGirl(TEXT("girl020")), FString());
 
 	TestEqual(TEXT("skin id -> variant"), FCBJQCharacterSkin::ResolveTokenForGirl(TEXT("girl001"), TEXT("skin01201"), false), FString(TEXT("girl001a")));
 	TestEqual(TEXT("variant -> itself"), FCBJQCharacterSkin::ResolveTokenForGirl(TEXT("girl001"), TEXT("girl001b_02"), false), FString(TEXT("girl001b_02")));
@@ -656,6 +657,53 @@ CBJQ_SIMPLE_TEST(FCBJQM6CharacterSkinFallbackTest, "CBJQ.M6.Character.SkinFallba
 		const FString FaceBase = TEXT("/Game/CBJQ/Characters/girl001/Anims/Face/girl001_a_stand01.girl001_a_stand01");
 		TestEqual(TEXT("base token keeps face base path"), FCBJQCharacterSkin::RemapFacePath(TEXT("girl001"), FaceBase, TEXT("a_stand01"), false), FaceBase);
 	}
+	return true;
+}
+
+CBJQ_SIMPLE_TEST(FCBJQM6FourthSlotTeamTest, "CBJQ.Team.FourthSlotGirl020AndNoFourthFallback")
+{
+	// 4th slot config (default): girl020 appended after the three base operators.
+	TArray<FCBJQOperativeRuntimeConfig> C4;
+	MakeDefaultThreeOperatorConfigs(C4, true);
+	TestEqual(TEXT("4 slot configs"), C4.Num(), 4);
+	TestEqual(TEXT("slot0 girl001"), C4[0].CharacterId, FString(TEXT("girl001")));
+	TestEqual(TEXT("slot1 girl002"), C4[1].CharacterId, FString(TEXT("girl002")));
+	TestEqual(TEXT("slot2 girl007"), C4[2].CharacterId, FString(TEXT("girl007")));
+	TestEqual(TEXT("slot3 girl020"), C4[3].CharacterId, FString(TEXT("girl020")));
+	TestEqual(TEXT("slot3 index"), C4[3].SlotIndex, 3);
+	TestEqual(TEXT("girl020 normal skill id"), C4[3].NormalSkill.SkillId, 1008201);
+	TestEqual(TEXT("girl020 burst skill id"), C4[3].BurstSkill.SkillId, 1008301);
+	TestEqual(TEXT("girl020 support skill id"), C4[3].SupportSkill.SkillId, 1008401);
+	TestTrue(TEXT("girl020 skill values are marked placeholder"), C4[3].NormalSkill.Provenance.Verification == ECBJQVerification::Placeholder);
+	TestTrue(TEXT("girl020 burst uses shared character energy"), C4[3].BurstSkill.SkillCost.ResourceKind == ECBJQResourceKind::CharacterEnergy);
+	TestTrue(TEXT("girl020 burst applies team cost flag"), C4[3].BurstSkill.SkillCost.bApplyTeam);
+	TestTrue(TEXT("girl020 support row is data-only"), C4[3].SupportSkill.bIsSupportDataOnly);
+	TestEqual(TEXT("base slots unchanged: girl001 normal id"), C4[0].NormalSkill.SkillId, 1001101);
+
+	// 3-slot fallback (-CBJQNoFourthSlot path).
+	TArray<FCBJQOperativeRuntimeConfig> C3;
+	MakeDefaultThreeOperatorConfigs(C3, false);
+	TestEqual(TEXT("3 slot configs"), C3.Num(), 3);
+
+	FCBJQTeamStateCore Core4; Core4.InitializeDefaultTeam(true);
+	TestEqual(TEXT("core 4 slots"), Core4.Slots.Num(), 4);
+	TestEqual(TEXT("core slot3 id"), Core4.Slots[3].CharacterId, FString(TEXT("girl020")));
+	TestEqual(TEXT("core slot3 hp"), Core4.Slots[3].HP, 100.f);
+	FString Reason;
+	TestTrue(TEXT("switch to slot3"), Core4.SwitchToSlot(3, TEXT("key4"), 1.0, Reason));
+	TestEqual(TEXT("active slot is 3"), Core4.ActiveSlot, 3);
+	TestFalse(TEXT("switch to slot4 rejected"), Core4.SwitchToSlot(4, TEXT("x"), 2.0, Reason));
+	TestTrue(TEXT("reject reason mentions 0..3"), Reason.Contains(TEXT("0..3")));
+	TestTrue(TEXT("switch back to slot2 still works"), Core4.SwitchToSlot(2, TEXT("key3"), 3.0, Reason));
+
+	// 3-slot fallback: slot 3 does not exist and is rejected.
+	FCBJQTeamStateCore Core3; Core3.InitializeDefaultTeam(false);
+	TestEqual(TEXT("core 3 slots"), Core3.Slots.Num(), 3);
+	TestFalse(TEXT("slot3 rejected in 3-slot mode"), Core3.SwitchToSlot(3, TEXT("key4"), 1.0, Reason));
+
+	// Input mapping: key 4 maps to slot index 3.
+	TestEqual(TEXT("Switch_D=Four->slot3"), FCBJQTeamStateCore::MapSwitchActionToSlot(TEXT("Switch_D")), 3);
+	TestEqual(TEXT("Switch_F still slot0"), FCBJQTeamStateCore::MapSwitchActionToSlot(TEXT("Switch_F")), 0);
 	return true;
 }
 

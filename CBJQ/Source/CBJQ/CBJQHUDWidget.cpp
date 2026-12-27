@@ -65,6 +65,9 @@ int32 UCBJQHUDWidget::NativePaint(const FPaintArgs& Args, const FGeometry& Allot
 		Self->SkillQ0 = LoadObject<UTexture2D>(nullptr, TEXT("/Game/CBJQ/UI/T_Skill_girl001_Q.T_Skill_girl001_Q"));
 		Self->SkillQ1 = LoadObject<UTexture2D>(nullptr, TEXT("/Game/CBJQ/UI/T_Skill_girl002_Q.T_Skill_girl002_Q"));
 		Self->SkillQ2 = LoadObject<UTexture2D>(nullptr, TEXT("/Game/CBJQ/UI/T_Skill_girl007_Q.T_Skill_girl007_Q"));
+		Self->Portrait3 = LoadObject<UTexture2D>(nullptr, TEXT("/Game/CBJQ/UI/T_Portrait_Girl020.T_Portrait_Girl020"));
+		Self->SkillE3 = LoadObject<UTexture2D>(nullptr, TEXT("/Game/CBJQ/UI/T_Skill_girl020_E.T_Skill_girl020_E"));
+		Self->SkillQ3 = LoadObject<UTexture2D>(nullptr, TEXT("/Game/CBJQ/UI/T_Skill_girl020_Q.T_Skill_girl020_Q"));
 	}
 
 	const FVector2D S = AllottedGeometry.GetLocalSize();
@@ -95,12 +98,16 @@ int32 UCBJQHUDWidget::NativePaint(const FPaintArgs& Args, const FGeometry& Allot
 	}
 	L += 2;
 
-	// Left bottom: three squad cards with portraits, HP bar, E charge pips and Q cooldown.
-	for (int32 i = 0; i < Team->TeamState.Slots.Num() && i < 3; ++i)
+	// Left bottom: squad cards with portraits, HP bar, E charge pips and Q cooldown.
+	// Layout adapts to the slot count (3 cards normally, 4 with girl020; 3 again with -CBJQNoFourthSlot).
+	const int32 CardCount = FMath::Clamp(Team->TeamState.Slots.Num(), 1, 4);
+	const float CardPitch = 70.f;
+	const float CardStackTop = S.Y - 26.f - CardPitch * CardCount;
+	for (int32 i = 0; i < Team->TeamState.Slots.Num() && i < 4; ++i)
 	{
 		const FCBJQOperativePersistentState& SlotState = Team->TeamState.Slots[i];
 		const bool bActive = i == Team->TeamState.ActiveSlot;
-		const FVector2D P(22.f, S.Y - 236.f + i * 70.f);
+		const FVector2D P(22.f, FMath::Max(60.f, CardStackTop) + i * CardPitch);
 		const FLinearColor Fill = bActive ? FLinearColor(0.06f, 0.16f, 0.26f, 0.90f) : FLinearColor(0.02f, 0.03f, 0.05f, 0.76f);
 		const FLinearColor Border = bActive ? FLinearColor(0.35f, 0.82f, 1.0f, 1.f) : FLinearColor(0.22f, 0.28f, 0.36f, 0.9f);
 		CBJQDrawFrame(OutDrawElements, L, AllottedGeometry, P, FVector2D(404.f, 62.f), Fill, Border, 2.f);
@@ -108,10 +115,15 @@ int32 UCBJQHUDWidget::NativePaint(const FPaintArgs& Args, const FGeometry& Allot
 		{
 			CBJQDrawBox(OutDrawElements, L + 2, AllottedGeometry, P + FVector2D(4.f, 8.f), FVector2D(4.f, 46.f), FLinearColor(1.f, 0.72f, 0.18f, 1.f));
 		}
-		UTexture2D* Portrait = i == 1 ? Self->Portrait1 : i == 2 ? Self->Portrait2 : Self->Portrait0;
+		UTexture2D* Portrait = i == 1 ? Self->Portrait1 : i == 2 ? Self->Portrait2 : i == 3 ? Self->Portrait3 : Self->Portrait0;
 		CBJQDrawBox(OutDrawElements, L + 2, AllottedGeometry, P + FVector2D(12.f, 7.f), FVector2D(48.f, 48.f), FLinearColor(0.01f, 0.02f, 0.03f, 1.f));
 		CBJQDrawImage(OutDrawElements, L + 3, AllottedGeometry, P + FVector2D(12.f, 7.f), FVector2D(48.f, 48.f), Portrait,
 			bActive ? FLinearColor::White : FLinearColor(0.72f, 0.76f, 0.82f, 1.f));
+		if (!Portrait)
+		{
+			// No portrait art: keep the slot identifiable with a short tag instead of a blank tile.
+			CBJQDrawText(OutDrawElements, L + 3, AllottedGeometry, P + FVector2D(20.f, 18.f), SlotState.CharacterId.Right(3).ToUpper(), 14, FLinearColor(0.80f, 0.86f, 0.92f, 1.f));
+		}
 		CBJQDrawFrame(OutDrawElements, L + 4, AllottedGeometry, P + FVector2D(12.f, 7.f), FVector2D(48.f, 48.f),
 			FLinearColor(0.f, 0.f, 0.f, 0.f), bActive ? FLinearColor(0.9f, 0.75f, 0.35f, 1.f) : FLinearColor(0.28f, 0.34f, 0.42f, 1.f), 1.5f);
 
@@ -125,8 +137,10 @@ int32 UCBJQHUDWidget::NativePaint(const FPaintArgs& Args, const FGeometry& Allot
 		CBJQDrawBox(OutDrawElements, L + 3, AllottedGeometry, P + FVector2D(68.f, 46.f), FVector2D(210.f * HpFrac, 7.f), FLinearColor(0.20f, 0.85f, 0.45f, 1.f));
 
 		// E skill icon + charge pips (up to 3).
-		UTexture2D* EIcon = i == 1 ? Self->SkillE1 : i == 2 ? Self->SkillE2 : Self->SkillE0;
-		UTexture2D* QIcon = i == 1 ? Self->SkillQ1 : i == 2 ? Self->SkillQ2 : Self->SkillQ0;
+		UTexture2D* EIcon = i == 1 ? Self->SkillE1 : i == 2 ? Self->SkillE2 : i == 3 ? Self->SkillE3 : Self->SkillE0;
+		UTexture2D* QIcon = i == 1 ? Self->SkillQ1 : i == 2 ? Self->SkillQ2 : i == 3 ? Self->SkillQ3 : Self->SkillQ0;
+		if (!EIcon) CBJQDrawBox(OutDrawElements, L + 2, AllottedGeometry, P + FVector2D(68.f, 21.f), FVector2D(20.f, 20.f), FLinearColor(0.10f, 0.14f, 0.19f, 1.f));
+		if (!QIcon) CBJQDrawBox(OutDrawElements, L + 2, AllottedGeometry, P + FVector2D(150.f, 21.f), FVector2D(20.f, 20.f), FLinearColor(0.14f, 0.11f, 0.10f, 1.f));
 		CBJQDrawImage(OutDrawElements, L + 2, AllottedGeometry, P + FVector2D(68.f, 21.f), FVector2D(20.f, 20.f), EIcon,
 			bActive ? FLinearColor::White : FLinearColor(0.70f, 0.76f, 0.84f, 1.f));
 		const int32 Charges = FMath::Clamp(SlotState.NormalRuntime.Charges, 0, 3);
@@ -165,6 +179,6 @@ int32 UCBJQHUDWidget::NativePaint(const FPaintArgs& Args, const FGeometry& Allot
 	CBJQDrawText(OutDrawElements, L + 2, AllottedGeometry, P + FVector2D(12.f, 6.f), Res, 14, FLinearColor(1.f, 0.9f, 0.55f, 1.f));
 	CBJQDrawText(OutDrawElements, L + 2, AllottedGeometry, P + FVector2D(12.f, 32.f), Res2, 11, FLinearColor(0.86f, 0.9f, 0.95f, 1.f));
 	CBJQDrawText(OutDrawElements, L + 2, AllottedGeometry, P + FVector2D(12.f, 50.f), Res3, 11, FLinearColor(0.7f, 0.86f, 1.f, 1.f));
-	CBJQDrawText(OutDrawElements, L + 2, AllottedGeometry, P + FVector2D(12.f, 68.f), TEXT("1/2/3 switch  E/Q skill  T cover  H hide UI"), 9, FLinearColor(0.55f, 0.60f, 0.68f, 1.f));
+	CBJQDrawText(OutDrawElements, L + 2, AllottedGeometry, P + FVector2D(12.f, 68.f), TEXT("1/2/3/4 switch  E/Q skill  T cover  H hide UI"), 9, FLinearColor(0.55f, 0.60f, 0.68f, 1.f));
 	return L + 4;
 }

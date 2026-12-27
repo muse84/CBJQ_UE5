@@ -1,7 +1,9 @@
 #include "CBJQTypes.h"
 #include <initializer_list>
 
+#include "Misc/CommandLine.h"
 #include "Misc/FileHelper.h"
+#include "Misc/Parse.h"
 #include "Serialization/JsonReader.h"
 #include "Serialization/JsonSerializer.h"
 #include "Dom/JsonObject.h"
@@ -51,7 +53,17 @@ TArray<FCBJQSkillDef> BuildDefaultCBJQSkillDefs()
 	};
 }
 
-void MakeDefaultThreeOperatorConfigs(TArray<FCBJQOperativeRuntimeConfig>& OutConfigs)
+bool CBJQIsFourthSlotEnabled()
+{
+	static int32 Cached = -1;
+	if (Cached < 0)
+	{
+		Cached = FParse::Param(FCommandLine::Get(), TEXT("CBJQNoFourthSlot")) ? 0 : 1;
+	}
+	return Cached != 0;
+}
+
+void MakeDefaultThreeOperatorConfigs(TArray<FCBJQOperativeRuntimeConfig>& OutConfigs, bool bIncludeFourthSlot)
 {
 	OutConfigs.Reset();
 	const TArray<FCBJQSkillDef> All = BuildDefaultCBJQSkillDefs();
@@ -64,6 +76,25 @@ void MakeDefaultThreeOperatorConfigs(TArray<FCBJQOperativeRuntimeConfig>& OutCon
 		C.NormalSkill = All[i * 3];
 		C.BurstSkill = All[i * 3 + 1];
 		C.SupportSkill = All[i * 3 + 2]; // 仅存数据，不自动绑键盘
+		OutConfigs.Add(C);
+	}
+	if (bIncludeFourthSlot)
+	{
+		// 第 4 槽 girl020（卜卜）：recon 中未找到 girl020 的 SkillInfo 行，技能为沙盒占位定义（数值沿用三槽同型行的量级），
+		// 标注 Placeholder，不作为原作数据宣称。
+		FCBJQOperativeRuntimeConfig C;
+		C.CharacterId = TEXT("girl020");
+		C.SlotIndex = 3;
+		C.NormalSkill = MakeSkillDef(1008201, TEXT("卜卜·普攻(占位)"), {15}, TEXT("ECDType::CastSuccess"), ECBJQResourceKind::NormalEnergy, {-20}, false, 1, false, true, TEXT("ESkillTurn::FaceToAim"), TEXT("/Game/Blueprints/Character/Hero/girl020/Montage/AM_girl020_skill02.AM_girl020_skill02"), false, false);
+		C.BurstSkill = MakeSkillDef(1008301, TEXT("卜卜·爆发(占位)"), {30}, TEXT("ECDType::MarkedRunning"), ECBJQResourceKind::CharacterEnergy, {-100}, true, 1, false, false, TEXT("ESkillTurn::FaceToAim"), TEXT("/Game/Blueprints/Character/Hero/girl020/Montage/AM_girl020_skill03.AM_girl020_skill03"), false, false, 2.5);
+		C.SupportSkill = MakeSkillDef(1008401, TEXT("支援1008401(占位)"), {25}, TEXT("ECDType::Begin"), ECBJQResourceKind::NormalEnergy, {-25}, false, 1, false, false, TEXT("ESkillTurn::FaceToAim"), TEXT(""), true, false);
+		FCBJQSkillDef* Defs[3] = { &C.NormalSkill, &C.BurstSkill, &C.SupportSkill };
+		for (FCBJQSkillDef* D : Defs)
+		{
+			D->Provenance.Verification = ECBJQVerification::Placeholder;
+			D->Provenance.SourceKind = TEXT("sandbox_placeholder_girl020");
+			D->LevelProvenanceNote = TEXT("girl020_placeholder_no_skillinfo");
+		}
 		OutConfigs.Add(C);
 	}
 }
@@ -133,10 +164,10 @@ bool LoadCBJQSkillDefsFromJson(const FString& JsonPath, TArray<FCBJQSkillDef>& O
 	return true;
 }
 
-void FCBJQTeamStateCore::InitializeDefaultTeam()
+void FCBJQTeamStateCore::InitializeDefaultTeam(bool bIncludeFourthSlot)
 {
 	TArray<FCBJQOperativeRuntimeConfig> Configs;
-	MakeDefaultThreeOperatorConfigs(Configs);
+	MakeDefaultThreeOperatorConfigs(Configs, bIncludeFourthSlot);
 	InitializeSlots(Configs);
 }
 
@@ -160,12 +191,12 @@ void FCBJQTeamStateCore::InitializeSlots(const TArray<FCBJQOperativeRuntimeConfi
 	ActiveSlot = Slots.Num() ? 0 : -1;
 	SharedCharacterEnergy = 0.f;
 	SwitchCount = 0;
-	LastSwitchReason = TEXT("初始化3槽");
+	LastSwitchReason = FString::Printf(TEXT("初始化%d槽"), Slots.Num());
 }
 
 bool FCBJQTeamStateCore::SwitchToSlot(int32 TargetSlot, const FString& Reason, double Now, FString& OutReason)
 {
-	if (!Slots.IsValidIndex(TargetSlot)) { OutReason = TEXT("切槽失败：槽索引必须在0..2"); return false; }
+	if (!Slots.IsValidIndex(TargetSlot)) { OutReason = FString::Printf(TEXT("切槽失败：槽索引必须在0..%d"), Slots.Num() - 1); return false; }
 	if (Slots[TargetSlot].HP <= 0.f) { OutReason = TEXT("切槽失败：目标槽位角色HP<=0（死亡/不可用）"); return false; }
 	const int32 Previous = ActiveSlot;
 	if (Previous != TargetSlot && Slots.IsValidIndex(Previous) && bSwitchCancelsActiveCast)
@@ -324,5 +355,6 @@ int32 FCBJQTeamStateCore::MapSwitchActionToSlot(const FString& ActionName)
 	if (ActionName == TEXT("Switch_F")) return 0; // One -> 切换1号位 -> 内部0
 	if (ActionName == TEXT("Switch_B")) return 1; // Two -> 切换2号位 -> 内部1
 	if (ActionName == TEXT("Switch_C")) return 2; // Three -> 切换3号位 -> 内部2
+	if (ActionName == TEXT("Switch_D")) return 3; // Four -> 切换4号位（girl020 卜卜）-> 内部3
 	return INDEX_NONE;
 }

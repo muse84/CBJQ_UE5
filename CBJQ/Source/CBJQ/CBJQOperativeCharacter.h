@@ -169,6 +169,7 @@ protected:
 	void OnSwitchSlot0();
 	void OnSwitchSlot1();
 	void OnSwitchSlot2();
+	void OnSwitchSlot3();
 	void OnSkill2Normal();
 	void OnSkill3Burst();
 	void OnBackSkillKey(int32 BackSkillIndex0To2);

@@ -26,7 +26,7 @@ void UCBJQTeamSubsystem::InitializeDefaultTeam()
 {
 	TeamState.bSwitchCancelsActiveCast = bSwitchCancelsActiveCast;
 	TeamState.bSandboxIgnoreMarkedRunning = bSandboxIgnoreMarkedRunning;
-	TeamState.InitializeDefaultTeam();
+	TeamState.InitializeDefaultTeam(CBJQIsFourthSlotEnabled());
 	FString InitJsonReason;
 	ReloadSkillDefinitionsFromContentJson(InitJsonReason);
 }
@@ -159,7 +159,7 @@ bool UCBJQTeamSubsystem::SwitchToSlot(int32 TargetSlot, FText& OutReason)
 	const double Now = GetNow();
 	TeamState.bSwitchCancelsActiveCast = bSwitchCancelsActiveCast;
 	TeamState.bSandboxIgnoreMarkedRunning = bSandboxIgnoreMarkedRunning;
-	if (!TeamState.SwitchToSlot(TargetSlot, TEXT("数字键1/2/3切人"), Now, Reason))
+	if (!TeamState.SwitchToSlot(TargetSlot, TEXT("数字键1/2/3/4切人"), Now, Reason))
 	{
 		OutReason = FText::FromString(Reason);
 		return false;
