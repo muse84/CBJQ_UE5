@@ -637,6 +637,8 @@ void ACBJQMissionGameMode::SetupCloseupCamera()
 	APlayerController* PC = W->GetFirstPlayerController();
 	if (!PC) return;
 
+	// -CBJQPresetBody (with -CBJQPresetCloseup=slotN): frame the whole operative instead of the face.
+	const bool bBodyShot = FParse::Param(FCommandLine::Get(), TEXT("CBJQPresetBody"));
 	int32 TargetSlot = -1;
 	int32 TargetEnemy = -1;
 	const FString T = CloseupTarget.ToLower();
@@ -687,6 +689,16 @@ void ACBJQMissionGameMode::SetupCloseupCamera()
 			FaceCenter = FB.Origin + FVector(0.f, 0.f, FB.BoxExtent.Z * 0.62f);
 			FaceHeight = static_cast<float>(FB.BoxExtent.Z) * 2.f * 0.22f;
 			FaceBounds = FBoxSphereBounds(FaceCenter, FVector(FaceHeight * 0.5f), FaceHeight * 0.5f);
+		}
+		if (bBodyShot && TargetCh->GetMesh())
+		{
+			if (TargetCh->WeaponMesh) TargetCh->WeaponMesh->SetVisibility(true);
+			const FBoxSphereBounds BB = TargetCh->GetMesh()->Bounds;
+			const float BodyH = static_cast<float>(BB.BoxExtent.Z) * 2.f;
+			FaceCenter = BB.Origin;
+			FaceHeight = BodyH * 1.04f;
+			FaceBounds = FBoxSphereBounds(FaceCenter, FVector(0.f, 0.f, FaceHeight * 0.5f), FaceHeight * 0.5f);
+			Kind = TEXT("bodyshot");
 		}
 		if (CloseupEyeLiftDeg != 0.f)
 		{
@@ -751,7 +763,7 @@ void ACBJQMissionGameMode::SetupCloseupCamera()
 		if (SZ.X > 0 && SZ.Y > 0) { VpW = SZ.X; VpH = SZ.Y; }
 	}
 	const float FovH = 35.f;
-	const float TargetFrac = TargetSlot >= 0 ? 0.48f : 0.42f;
+	const float TargetFrac = TargetSlot >= 0 ? (bBodyShot ? 0.84f : 0.48f) : 0.42f;
 	const float TargetPx = TargetFrac * static_cast<float>(VpH);
 	const float TanH = FMath::Tan(FMath::DegreesToRadians(FovH * 0.5f));
 	const float TanV = TanH * (static_cast<float>(VpH) / static_cast<float>(FMath::Max(1, VpW)));

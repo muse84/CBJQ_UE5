@@ -8,6 +8,7 @@
 #include "CBJQBodyAnim.h"
 #include "CBJQEyeV3.h"
 #include "CBJQAnimBlend.h"
+#include "CBJQCharacterSkin.h"
 
 #if WITH_DEV_AUTOMATION_TESTS
 
@@ -588,6 +589,73 @@ CBJQ_SIMPLE_TEST(FCBJQM6CharacterAnimBlendTest, "CBJQ.M6.Character.AnimBlend")
 	TArray<FTransform> CS2; CS2.Add(B);
 	BlendPose(CS2, Snap, 0.5f);
 	TestTrue(TEXT("BlendPose size mismatch no-op"), CS2[0].GetTranslation().X == 10.0);
+	return true;
+}
+
+CBJQ_SIMPLE_TEST(FCBJQM6CharacterSkinResolveTest, "CBJQ.M6.Character.SkinResolve")
+{
+	int32 N1 = 0, N2 = 0, N7 = 0;
+	for (const FCBJQSkinEntry& E : FCBJQCharacterSkin::Entries())
+	{
+		const FString G(E.Girl);
+		if (G == TEXT("girl001")) ++N1; else if (G == TEXT("girl002")) ++N2; else if (G == TEXT("girl007")) ++N7;
+	}
+	TestEqual(TEXT("girl001 skin variants = 7"), N1, 7);
+	TestEqual(TEXT("girl002 skin variants = 10"), N2, 10);
+	TestEqual(TEXT("girl007 skin variants = 4"), N7, 4);
+	TestEqual(TEXT("total skins = 21"), FCBJQCharacterSkin::Entries().Num(), 21);
+
+	TestEqual(TEXT("normalize trims+lowercases"), FCBJQCharacterSkin::NormalizeToken(TEXT("  Skin01201 ")), FString(TEXT("skin01201")));
+	TestEqual(TEXT("normalize base -> 0"), FCBJQCharacterSkin::NormalizeToken(TEXT("base")), FString(TEXT("0")));
+	TestEqual(TEXT("match girl001"), FCBJQCharacterSkin::MatchGirl(TEXT("girl001")), FString(TEXT("girl001")));
+	TestEqual(TEXT("match girl002"), FCBJQCharacterSkin::MatchGirl(TEXT("girl002")), FString(TEXT("girl002")));
+	TestEqual(TEXT("match girl007"), FCBJQCharacterSkin::MatchGirl(TEXT("girl007")), FString(TEXT("girl007")));
+	TestEqual(TEXT("no match girl999"), FCBJQCharacterSkin::MatchGirl(TEXT("girl999")), FString());
+
+	TestEqual(TEXT("skin id -> variant"), FCBJQCharacterSkin::ResolveTokenForGirl(TEXT("girl001"), TEXT("skin01201"), false), FString(TEXT("girl001a")));
+	TestEqual(TEXT("variant -> itself"), FCBJQCharacterSkin::ResolveTokenForGirl(TEXT("girl001"), TEXT("girl001b_02"), false), FString(TEXT("girl001b_02")));
+	TestEqual(TEXT("case-insensitive skin id"), FCBJQCharacterSkin::ResolveTokenForGirl(TEXT("girl001"), TEXT("SKIN01201"), false), FString(TEXT("girl001a")));
+	TestEqual(TEXT("index 0 -> base"), FCBJQCharacterSkin::ResolveTokenForGirl(TEXT("girl001"), TEXT("0"), false), FString());
+	TestEqual(TEXT("index 1 -> first table entry"), FCBJQCharacterSkin::ResolveTokenForGirl(TEXT("girl001"), TEXT("1"), false), FString(TEXT("girl001_02")));
+	TestEqual(TEXT("index 3 -> girl001a"), FCBJQCharacterSkin::ResolveTokenForGirl(TEXT("girl001"), TEXT("3"), false), FString(TEXT("girl001a")));
+	TestEqual(TEXT("index maps per girl"), FCBJQCharacterSkin::ResolveTokenForGirl(TEXT("girl007"), TEXT("1"), false), FString(TEXT("girl007a")));
+	TestEqual(TEXT("girl002 last skin"), FCBJQCharacterSkin::ResolveTokenForGirl(TEXT("girl002"), TEXT("skin02303"), false), FString(TEXT("girl002b_03")));
+	TestEqual(TEXT("girl007 last skin"), FCBJQCharacterSkin::ResolveTokenForGirl(TEXT("girl007"), TEXT("skin07204"), false), FString(TEXT("girl007a_05")));
+	TestEqual(TEXT("variant index"), FCBJQCharacterSkin::VariantIndexForGirl(TEXT("girl001"), TEXT("skin01201")), 3);
+	TestEqual(TEXT("base index"), FCBJQCharacterSkin::VariantIndexForGirl(TEXT("girl001"), TEXT("0")), 0);
+	TestEqual(TEXT("variant for index 0 empty"), FCBJQCharacterSkin::VariantForIndex(TEXT("girl001"), 0), FString());
+	return true;
+}
+
+CBJQ_SIMPLE_TEST(FCBJQM6CharacterSkinFallbackTest, "CBJQ.M6.Character.SkinFallback")
+{
+	// Unknown / foreign / out-of-range tokens resolve to empty (= base fallback) and are rejected by the validator.
+	TestEqual(TEXT("foreign girl skin rejected"), FCBJQCharacterSkin::ResolveTokenForGirl(TEXT("girl001"), TEXT("skin02102"), false), FString());
+	TestFalse(TEXT("foreign skin invalid"), FCBJQCharacterSkin::IsValidTokenForGirl(TEXT("girl001"), TEXT("skin02102")));
+	TestEqual(TEXT("unknown variant rejected"), FCBJQCharacterSkin::ResolveTokenForGirl(TEXT("girl001"), TEXT("nosuchskin"), false), FString());
+	TestEqual(TEXT("unknown variant index"), FCBJQCharacterSkin::VariantIndexForGirl(TEXT("girl001"), TEXT("nosuchskin")), INDEX_NONE);
+	TestEqual(TEXT("index out of range rejected"), FCBJQCharacterSkin::ResolveTokenForGirl(TEXT("girl007"), TEXT("99"), false), FString());
+	TestEqual(TEXT("index out of range"), FCBJQCharacterSkin::VariantIndexForGirl(TEXT("girl007"), TEXT("99")), INDEX_NONE);
+	TestEqual(TEXT("negative index rejected"), FCBJQCharacterSkin::VariantIndexForGirl(TEXT("girl007"), TEXT("-1")), INDEX_NONE);
+	TestEqual(TEXT("unknown girl id rejected"), FCBJQCharacterSkin::ResolveTokenForGirl(TEXT("girl999"), TEXT("skin01201"), false), FString());
+
+	// Asset path layout produced by Pipeline/ue/import_character_skins.py.
+	TestEqual(TEXT("skin dir"), FCBJQCharacterSkin::SkinDir(TEXT("girl001"), TEXT("girl001a")), FString(TEXT("/Game/CBJQ/Characters/girl001/Skins/girl001a")));
+	TestEqual(TEXT("body mesh object path"), FCBJQCharacterSkin::BodyMeshPath(TEXT("girl001"), TEXT("girl001a")), FString(TEXT("/Game/CBJQ/Characters/girl001/Skins/girl001a/Meshes/girl001a_Body.girl001a_Body")));
+	TestEqual(TEXT("face mesh object path"), FCBJQCharacterSkin::FaceMeshPath(TEXT("girl002"), TEXT("girl002a")), FString(TEXT("/Game/CBJQ/Characters/girl002/Skins/girl002a/Meshes/girl002a_Face.girl002a_Face")));
+	TestEqual(TEXT("body anim path"), FCBJQCharacterSkin::BodyAnimPath(TEXT("girl001"), TEXT("girl001a"), TEXT("aim_stand")), FString(TEXT("/Game/CBJQ/Characters/girl001/Skins/girl001a/Anims/Body/girl001a_aim_stand.girl001a_aim_stand")));
+	TestEqual(TEXT("face a_stand01 path"), FCBJQCharacterSkin::FaceAnimPath(TEXT("girl001"), TEXT("girl001a"), TEXT("a_stand01")), FString(TEXT("/Game/CBJQ/Characters/girl001/Skins/girl001a/Anims/Face/girl001a_a_stand01.girl001a_a_stand01")));
+	TestEqual(TEXT("face dlg path"), FCBJQCharacterSkin::FaceAnimPath(TEXT("girl001"), TEXT("girl001a"), TEXT("rest_idle01")), FString(TEXT("/Game/CBJQ/Characters/girl001/Skins/girl001a/Anims/Face/girl001a_dlg_rest_idle01.girl001a_dlg_rest_idle01")));
+	TestEqual(TEXT("face gacha path"), FCBJQCharacterSkin::FaceAnimPath(TEXT("girl001"), TEXT("girl001a"), TEXT("gacha_show01")), FString(TEXT("/Game/CBJQ/Characters/girl001/Skins/girl001a/Anims/Face/girl001a_gacha_show01.girl001a_gacha_show01")));
+
+	// With the default token (base outfit) remapping keeps the base path unchanged.
+	if (FCBJQCharacterSkin::GetActiveToken() == TEXT("0"))
+	{
+		const FString Base = TEXT("/Game/CBJQ/Characters/girl001/Anims/Body/girl001_aim_stand.girl001_aim_stand");
+		TestEqual(TEXT("base token keeps body base path"), FCBJQCharacterSkin::RemapBodyPath(TEXT("girl001"), Base, TEXT("aim_stand"), false), Base);
+		const FString FaceBase = TEXT("/Game/CBJQ/Characters/girl001/Anims/Face/girl001_a_stand01.girl001_a_stand01");
+		TestEqual(TEXT("base token keeps face base path"), FCBJQCharacterSkin::RemapFacePath(TEXT("girl001"), FaceBase, TEXT("a_stand01"), false), FaceBase);
+	}
 	return true;
 }
 

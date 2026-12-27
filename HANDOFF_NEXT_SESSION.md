@@ -2,7 +2,15 @@
 
 > 新对话请先完整读本文，再按“下一步执行顺序”干活。**最重要原则：先复用 DSH 已验证的现成资产，不要重新解包/导出安卡，不要重复踩已解决的坑。**
 
-> **2026-12-28 M6 修复（girl002 Body 动画长发塌陷，当前）**
+> **2026-12-28 M6 任务一 接入选装（三槽 21 个时装变体 + 运行时切换 + 展示板，当前）**
+> - **盘点**（`Evidence/m6/character_skins/gap.md`）：24 skin = 3 base + 21 变体；skin id ↔ 变体目录为推断（skin 序 + resource.json `icon_<unit>_fashionNN`）；所有变体独立 body 骨架（157–334 骨）；face01 除 girl001b（48 骨）/girl001b_02 外均 44；变体无武器 skm（沿用 base）；7 个不全变体（girl001_03、girl002_02/03/04、girl002a_04、girl002b_03、girl007a_04）的 `fight_base_idle0N.psa` 仅 1 骨 `RootBone`，无整身动画。
+> - **导入**：`Pipeline/ue/import_character_skins.py`（回滚 `Pipeline/ue/rollback_character_skins.py`；`CBJQ_SKINS_FILTER` 可局部重跑并合并报告）：21/21 ok、245 MI、305 贴图，落点 `/Game/CBJQ/Characters/<girl>/Skins/<variant>/{Meshes,Textures,Materials,Anims}`；MI 母材质同三槽口径（Skin_V2/Hair_V2/Eye_V3/Outfit_Cloth|V2|Metal，shadow 槽以 base 同名 MI 为父）；动画用变体自有 Skeleton（body 6 片 + face a_stand01/gacha_show0N/dlg_*）。
+> - **运行时**：`CBJQCharacterSkin.{h,cpp}` + `CBJQOperativeCharacter` 改动：`r.CBJQ.Skin` / `-CBJQSkin=<0|base|索引1..N|skin id|变体名>`；无效/跨角色/越界警告一次回退 base；`UpdateCharacterLife` 每帧检测变化重装（不打断玩法）；缺片回退：body 变体 base_idle01→base，face 变体 a_stand01/stand01→base；新增 `-CBJQPresetBody` 全身机位，`run_character_life_shots.ps1` 增 `-Skin`/`-Body`。
+> - **展示**（`Evidence/m6/character_skins/`）：`Pipeline/run_skin_shots.ps1 -IncludeBase` 72 张 1600×900 HQ 全 ok；`Pipeline/build_skin_boards.py` → `girl00X_skins_board.jpg`、`skins_all_girls.jpg`。
+> - **回归**：C++ **28/28**；gate `area01_skins` ok=True：cook 25.17s assets=8673/0；standalone 74.12s logical 601.85s kills 77 waves 76 boss true+true shots 4039 hits 655 visual 3 audio 4211 hudPaint 6619 vfx 24234（三槽 skin=base）；audit 1493/1458/1660/43525/523/fallback 0；manifest 101,777 B/191 tracked。
+> - **边界**：未改玩法/HUD/灯光/ini/OpenSR/FSR/Area02/`L_M5_DemoLevel_1021`；不全变体战斗中靠 base 动画回退。详见 `Evidence/m6/character_skins/gap.md`。
+
+> **2026-12-28 M6 修复（girl002 Body 动画长发塌陷）**
 > - **根因**：girl002 新导入 Body 资产（`girl002a_wp01a_*`，300 tracks）中 **80 条头发骨 track（79 `Bone_lod0_hair*` + `hair_bone`）整段零位**（pos=0、quat=(0,0,0,-1)）；旧导入把零位 track 写入 `AnimSequence` → 80 根长发骨被压到头骨 → 只剩短蓝发。preset 长发正常因 preset 用旧 FBX 路线 `girl002_wp01a_aim_stand`。骨架 331 vs 源 300（31 骨架骨不在 PSA、58 源 track 未知，仅接受 242）；头发相关 106（79 lod0_hair + 26 Head_* + hair_bone）；`show_idle01/show_stand01` 与 `a_stand01/b_stand01/b1_stand01/001_base_reloadstand` 的 hair track 有真实值；其他变体 `girl002_wp01a_*`(332)/`girl002a_02`(357)/`girl002a_03`(217)/`girl002b` 骨架不匹配未用。girl001 hair 名 41 仅 1 条在骨架、girl007 hair 名 106 未接受；两者 base_run_pose_b_add 33/35 条零位。
 > - **修法**：`Pipeline/ue/import_character_body_anims.py` 新增 `is_hair_track_name()` + `is_collapsed_hair_track()`（全帧 pos≤0.01 且 |w|≥0.999、|x,y,z|≤0.01）→ 跳过塌陷 hair track 让骨架保持 ref pose；重导 34/34 ok/errors 0：girl002 主 clip skippedHair=80 → added/tracked 162（原 242）、show_idle01/show_stand01 241；girl001 base_run_pose_b_add 33→108；girl007 35→99。备份 `import_report_before.json`/`import_before.log`。新增 `probe_character_hair_fix.py`、`analyze_hairfix.py`。
 > - **验证**（`Evidence/m6/character_hairfix/`）：21 张 1600×900 HQ 对照（Realistic 三槽×4 状态 + team×2；Original 三槽×{aim_stand,base_idle01} + team）全 ok=True；girl002 hair ROI 蓝色占比 aim 基线 **0.4748**、修前 **0.4089/0.4154/0.4396** → 修后 **0.4804/0.4801/0.4897**；slot0 0.2908/0.2645/0.2964、slot2 0.3552/0.4000/0.3658、Original slot1 0.3748；目视 `compare/girl002_old3_baseline_fixed3.jpg` 长发恢复与基线一致。

@@ -1,6 +1,7 @@
 #include "CBJQOperativeCharacter.h"
 
 #include "CBJQCharacterLife.h"
+#include "CBJQCharacterSkin.h"
 #include "CBJQEyeV3.h"
 #include "CBJQAnimBlend.h"
 #include "Misc/CommandLine.h"
@@ -195,15 +196,15 @@ bool ACBJQOperativeCharacter::ApplyOperativeVisuals()
 {
 	struct FOperativeVisualSpec
 	{
-		const TCHAR* Body;
-		const TCHAR* Face;
-		const TCHAR* BodyAnim;
-		const TCHAR* FaceAnim;
-		const TCHAR* MatDir;
-		const TCHAR* BodyPrefix;
-		const TCHAR* FacePrefix;
-		const TCHAR* WeaponMesh;
-		const TCHAR* WeaponMat;
+		FString Body;
+		FString Face;
+		FString BodyAnim;
+		FString FaceAnim;
+		FString MatDir;
+		FString BodyPrefix;
+		FString FacePrefix;
+		FString WeaponMesh;
+		FString WeaponMat;
 		FQuat HeadConj;
 	};
 	FOperativeVisualSpec Spec{};
@@ -245,6 +246,37 @@ bool ACBJQOperativeCharacter::ApplyOperativeVisuals()
 		VisualMeshState = TEXT("unknown_character");
 		return false;
 	}
+
+	// Outfit/skin variant (r.CBJQ.Skin / -CBJQSkin): override visuals when the variant assets exist, else keep base.
+	AppliedSkinVariant = FString();
+	{
+		const FString WantVariant = FCBJQCharacterSkin::GetVariantForGirl(BoundCharacterId);
+		AppliedSkinVariant = WantVariant;
+		if (!WantVariant.IsEmpty())
+		{
+			const FString Girl = FCBJQCharacterSkin::MatchGirl(BoundCharacterId);
+			const FString SkinBody = FCBJQCharacterSkin::BodyMeshPath(Girl, WantVariant);
+			const FString SkinFace = FCBJQCharacterSkin::FaceMeshPath(Girl, WantVariant);
+			if (LoadObject<USkeletalMesh>(nullptr, *SkinBody) && LoadObject<USkeletalMesh>(nullptr, *SkinFace))
+			{
+				Spec.Body = SkinBody;
+				Spec.Face = SkinFace;
+				Spec.BodyAnim = FCBJQCharacterSkin::BodyAnimPath(Girl, WantVariant, TEXT("aim_stand"));
+				Spec.FaceAnim = FCBJQCharacterSkin::FaceAnimPath(Girl, WantVariant, TEXT("a_stand01"));
+				Spec.MatDir = FCBJQCharacterSkin::MatDir(Girl, WantVariant);
+				Spec.BodyPrefix = TEXT("");
+				Spec.FacePrefix = TEXT("");
+				UE_LOG(LogTemp, Display, TEXT("CBJQ_SKIN slot=%d id=%s variant=%s body=%s face=%s"), BoundSlotIndex, *BoundCharacterId, *WantVariant, *Spec.Body, *Spec.Face);
+			}
+			else
+			{
+				UE_LOG(LogTemp, Warning, TEXT("CBJQ_SKIN_MISSING slot=%d id=%s variant=%s body=%s face=%s; keeping base outfit"), BoundSlotIndex, *BoundCharacterId, *WantVariant, *SkinBody, *SkinFace);
+			}
+		}
+	}
+	// New skeleton/mesh invalidates any in-flight crossfade snapshot.
+	bFaceBlendActive = false; FaceBlendSnapshot.Reset();
+	bBodyBlendActive = false; BodyBlendSnapshot.Reset();
 
 	auto BindMeshMaterials = [](USkeletalMeshComponent* Comp, const FString& MatDir, const FString& Prefix)
 	{
@@ -313,7 +345,8 @@ bool ACBJQOperativeCharacter::ApplyOperativeVisuals()
 		}
 	}
 
-	VisualMeshState = FString::Printf(TEXT("body=1 face=%d weapon=%d char=%s"), bFace ? 1 : 0, bWeapon ? 1 : 0, *BoundCharacterId);
+	VisualMeshState = FString::Printf(TEXT("body=1 face=%d weapon=%d char=%s skin=%s"), bFace ? 1 : 0, bWeapon ? 1 : 0, *BoundCharacterId,
+		AppliedSkinVariant.IsEmpty() ? TEXT("base") : *AppliedSkinVariant);
 	LastActionMessage = TEXT("已装配角色外观：") + VisualMeshState;
 	return true;
 }
@@ -404,6 +437,13 @@ void ACBJQOperativeCharacter::UpdateCharacterLife(double Now)
 	if (!GetMesh() || !GetMesh()->GetSkeletalMeshAsset())
 	{
 		return;
+	}
+	// Runtime skin switch (r.CBJQ.Skin console variable / -CBJQSkin): reapply visuals when the resolved variant changes.
+	if (FCBJQCharacterSkin::GetVariantForGirl(BoundCharacterId) != AppliedSkinVariant)
+	{
+		bFaceExprLogged = false;
+		bBodyAnimLogged = false;
+		ApplyOperativeVisuals();
 	}
 	bool bPresetFrozen = false;
 	if (ACBJQMissionGameMode* GM = GetWorld() ? Cast<ACBJQMissionGameMode>(GetWorld()->GetAuthGameMode()) : nullptr)
@@ -509,7 +549,7 @@ void ACBJQOperativeCharacter::UpdateFaceExpression(double Now)
 		{
 			FaceExprState = ECBJQFaceExprState::Off;
 			FaceExprSuffix = TEXT("a_stand01");
-			FaceExprAssetPath = CBJQFaceExpr::LegacyAssetPath(BoundCharacterId);
+			FaceExprAssetPath = FCBJQCharacterSkin::RemapFacePath(BoundCharacterId, CBJQFaceExpr::LegacyAssetPath(BoundCharacterId), TEXT("a_stand01"), true);
 			bFaceBlinkProg = bPresetBlink;
 			bFaceExprLogged = true;
 			UE_LOG(LogTemp, Display, TEXT("CBJQ_FACE_EXPR slot=%d id=%s state=off anim=a_stand01 blinkProg=%d loop=1 oneShot=0 forced=0 asset=%s"),
@@ -605,7 +645,8 @@ void ACBJQOperativeCharacter::UpdateFaceExpression(double Now)
 		}
 	}
 
-	const FString AssetPath = CBJQFaceExpr::ExpressionAssetPath(BoundCharacterId, Plan.Suffix, Plan.bLegacy);
+	const FString BaseAssetPath = CBJQFaceExpr::ExpressionAssetPath(BoundCharacterId, Plan.Suffix, Plan.bLegacy);
+	FString AssetPath = FCBJQCharacterSkin::RemapFacePath(BoundCharacterId, BaseAssetPath, Plan.Suffix, Plan.bLegacy);
 	const bool bChanged = !bFaceExprLogged || FaceExprState != NewState || FaceExprAssetPath != AssetPath || bFaceBlinkProg != Plan.bBlinkProg;
 	if (!bChanged) return;
 
@@ -615,6 +656,41 @@ void ACBJQOperativeCharacter::UpdateFaceExpression(double Now)
 	{
 		Anim = LoadObject<UAnimSequence>(nullptr, *AssetPath);
 		if (Anim) FaceExprAnimCache.Add(AssetPath, Anim);
+	}
+	if (!Anim && AssetPath != BaseAssetPath)
+	{
+		// partial outfit variants may lack this face clip: try the variant's neutral a_stand01, then the base clip.
+		const FString Girl = FCBJQCharacterSkin::MatchGirl(BoundCharacterId);
+		const FString Variant = FCBJQCharacterSkin::GetVariantForGirl(BoundCharacterId);
+		if (!Girl.IsEmpty() && !Variant.IsEmpty())
+		{
+			// neutral face fallbacks shipped with the variant, in order of preference
+			const TCHAR* Fallbacks[] = { TEXT("a_stand01"), TEXT("stand01") };
+			for (const TCHAR* Fb : Fallbacks)
+			{
+				if (Anim) break;
+				if (Plan.Suffix.Equals(Fb, ESearchCase::IgnoreCase)) continue;
+				const FString StandPath = FCBJQCharacterSkin::FaceAnimPath(Girl, Variant, Fb);
+				if (StandPath == AssetPath) continue;
+				Anim = FaceExprAnimCache.FindRef(StandPath);
+				if (!Anim)
+				{
+					Anim = LoadObject<UAnimSequence>(nullptr, *StandPath);
+					if (Anim) FaceExprAnimCache.Add(StandPath, Anim);
+				}
+				if (Anim) AssetPath = StandPath;
+			}
+		}
+		if (!Anim)
+		{
+			AssetPath = BaseAssetPath;
+			Anim = FaceExprAnimCache.FindRef(AssetPath);
+			if (!Anim)
+			{
+				Anim = LoadObject<UAnimSequence>(nullptr, *AssetPath);
+				if (Anim) FaceExprAnimCache.Add(AssetPath, Anim);
+			}
+		}
 	}
 	const bool bProbeSwitch = (ProbeAlpha >= 0.f) && bForced && bFaceProbeFromDone && (OldAsset != AssetPath);
 	const bool bNormalEligible = CBJQAnimBlend::IsEnabled() && !bForced && !bPreset && bFaceExprLogged && (OldAsset != AssetPath)
@@ -682,6 +758,37 @@ void ACBJQOperativeCharacter::UpdateBodyAnimation(double Now)
 		}
 		return Anim;
 	};
+	// Skin-aware body anim loader: try the active skin variant path, fall back to the base path when missing.
+	auto ResolveBody = [this, &LoadBodyAnim](const FString& BasePath, const FString& Suffix, bool bLegacy, UAnimSequence*& OutAnim) -> FString
+	{
+		FString P = FCBJQCharacterSkin::RemapBodyPath(BoundCharacterId, BasePath, Suffix, bLegacy);
+		UAnimSequence* A = LoadBodyAnim(P);
+		if (!A && P != BasePath)
+		{
+			// partial outfit variants lack some clips: use the variant's own idle, then the base clip.
+			if (!Suffix.Equals(TEXT("base_idle01")))
+			{
+				const FString Girl = FCBJQCharacterSkin::MatchGirl(BoundCharacterId);
+				const FString Variant = FCBJQCharacterSkin::GetVariantForGirl(BoundCharacterId);
+				if (!Girl.IsEmpty() && !Variant.IsEmpty())
+				{
+					const FString IdlePath = FCBJQCharacterSkin::BodyAnimPath(Girl, Variant, TEXT("base_idle01"));
+					if (IdlePath != P)
+					{
+						if (UAnimSequence* IdleAnim = LoadBodyAnim(IdlePath))
+						{
+							OutAnim = IdleAnim;
+							return IdlePath;
+						}
+					}
+				}
+			}
+			P = BasePath;
+			A = LoadBodyAnim(P);
+		}
+		OutAnim = A;
+		return P;
+	};
 
 	if (!CBJQBodyAnim::IsEnabled())
 	{
@@ -689,7 +796,7 @@ void ACBJQOperativeCharacter::UpdateBodyAnimation(double Now)
 		if (!bBodyAnimLogged || BodyAnimState != ECBJQBodyAnimState::Off)
 		{
 			BodyAnimState = ECBJQBodyAnimState::Off;
-			BodyAnimAssetPath = CBJQBodyAnim::LegacyAssetPath(BoundCharacterId);
+			BodyAnimAssetPath = FCBJQCharacterSkin::RemapBodyPath(BoundCharacterId, CBJQBodyAnim::LegacyAssetPath(BoundCharacterId), TEXT("aim_stand"), true);
 			bBodyAnimLogged = true;
 			UE_LOG(LogTemp, Display, TEXT("CBJQ_BODY_ANIM slot=%d id=%s state=off anim=aim_stand bodyProg=%d loop=1 forced=0 asset=%s"),
 				BoundSlotIndex, *BoundCharacterId, bBodyProg ? 1 : 0, *BodyAnimAssetPath);
@@ -708,8 +815,8 @@ void ACBJQOperativeCharacter::UpdateBodyAnimation(double Now)
 		FCBJQBodyAnimDecision FPlan;
 		if (CBJQBodyAnim::ResolveForced(Forced, FPlan))
 		{
-			const FString FPath = CBJQBodyAnim::BodyAssetPath(BoundCharacterId, FPlan.Suffix, false);
-			UAnimSequence* FAnim = LoadBodyAnim(FPath);
+			UAnimSequence* FAnim = nullptr;
+			const FString FPath = ResolveBody(CBJQBodyAnim::BodyAssetPath(BoundCharacterId, FPlan.Suffix, false), FPlan.Suffix, false, FAnim);
 			if (FAnim)
 			{
 				bForced = true;
@@ -726,8 +833,9 @@ void ACBJQOperativeCharacter::UpdateBodyAnimation(double Now)
 					FCBJQBodyAnimDecision FromPlan;
 					if (CBJQBodyAnim::ResolveForced(ProbeFrom, FromPlan))
 					{
-						const FString FromPath = CBJQBodyAnim::BodyAssetPath(BoundCharacterId, FromPlan.Suffix, false);
-						if (UAnimSequence* FromAnim = LoadBodyAnim(FromPath))
+						UAnimSequence* FromAnim = nullptr;
+						const FString FromPath = ResolveBody(CBJQBodyAnim::BodyAssetPath(BoundCharacterId, FromPlan.Suffix, false), FromPlan.Suffix, false, FromAnim);
+						if (FromAnim)
 						{
 							Plan = FromPlan;
 							Plan.State = NewState;
@@ -768,11 +876,18 @@ void ACBJQOperativeCharacter::UpdateBodyAnimation(double Now)
 		AssetPath = CBJQBodyAnim::BodyAssetPath(BoundCharacterId, Plan.Suffix, Plan.bLegacy);
 	}
 
+	if (!PreloadedForced)
+	{
+		// Remap the base path to the active skin variant; fall back to the base clip when missing.
+		UAnimSequence* Resolved = nullptr;
+		AssetPath = ResolveBody(AssetPath, Plan.Suffix, Plan.bLegacy, Resolved);
+		PreloadedForced = Resolved;
+	}
 	const bool bChanged = !bBodyAnimLogged || BodyAnimState != NewState || BodyAnimAssetPath != AssetPath || bBodyProg != Plan.bBodyProg;
 	if (!bChanged) return;
 
 	const FString OldAsset = BodyAnimAssetPath;
-	UAnimSequence* Anim = PreloadedForced ? PreloadedForced : LoadBodyAnim(AssetPath);
+	UAnimSequence* Anim = PreloadedForced;
 	const bool bProbeSwitch = (ProbeAlpha >= 0.f) && bForced && bBodyProbeFromDone && (OldAsset != AssetPath);
 	const bool bNormalEligible = CBJQAnimBlend::IsEnabled() && !bForced && !bPreset && bBodyAnimLogged && (OldAsset != AssetPath)
 		&& BodyAnimState != ECBJQBodyAnimState::Preset && BodyAnimState != ECBJQBodyAnimState::PresetForced && BodyAnimState != ECBJQBodyAnimState::Forced;

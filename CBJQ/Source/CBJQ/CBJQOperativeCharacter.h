@@ -124,6 +124,8 @@ protected:
 	TMap<FString, TObjectPtr<UAnimSequence>> BodyAnimCache;
 	ECBJQBodyAnimState BodyAnimState = ECBJQBodyAnimState::Off;
 	FString BodyAnimAssetPath;
+	/** Outfit/skin variant currently applied by ApplyOperativeVisuals (empty = base; also holds the requested token when its assets are missing). */
+	FString AppliedSkinVariant;
 	bool bBodyProg = true;
 	bool bBodyAnimLogged = false;
 	bool bBodyAnimInvalidLogged = false;

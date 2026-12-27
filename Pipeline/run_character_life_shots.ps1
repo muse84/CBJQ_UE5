@@ -13,6 +13,8 @@ param(
     [int]$ResY = 900,
     [string]$OutDir = 'Evidence\m6\character_life\raw',
     [string]$Name = '',
+    [string]$Skin = '',
+    [switch]$Body,
     [string]$ExtraArgs = '',
     [int]$TimeoutSec = 150
 )
@@ -58,6 +60,8 @@ if ($IdleTime) { $argsList += "-CBJQCharacterIdleTime=$IdleTime" }
 if ($FaceExpr) { $argsList += "-CBJQFaceExpr=$FaceExpr" }
 if ($BodyAnim) { $argsList += "-CBJQBodyAnim=$BodyAnim" }
 if ($Wide) { $argsList += '-CBJQPresetWide' }
+if ($Skin) { $argsList += "-CBJQSkin=$Skin" }
+if ($Body) { $argsList += '-CBJQPresetBody' }
 if ($Hwrt) {
     $argsList += @('-CBJQHWRT', '-ini:Engine:[/Script/Engine.RendererSettings]:r.RayTracing=True',
         '-ini:Engine:[/Script/Engine.RendererSettings]:r.SkinCache.CompileShaders=1')
