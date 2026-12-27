@@ -240,6 +240,11 @@ void ACBJQMissionGameMode::ApplyPlayerDamage(float Amount, FVector SourceLocatio
 	++DamageEvents;
 	DamageTaken += Amount;
 	const int32 Active = Team->GetActiveSlot();
+	if (Team->SlotActors.IsValidIndex(Active) && Team->SlotActors[Active])
+	{
+		// Visual-only face hit reaction; the state machine returns to the mission state afterwards.
+		Team->SlotActors[Active]->NotifyFaceHit();
+	}
 	FCBJQOperativePersistentState* Slot = Team->GetSlotState(Active);
 	if (Slot)
 	{

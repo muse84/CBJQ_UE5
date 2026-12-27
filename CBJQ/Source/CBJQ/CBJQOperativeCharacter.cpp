@@ -74,6 +74,19 @@ void ACBJQOperativeCharacter::BindOperativeSlot(int32 SlotIndex, const FString& 
 {
 	BoundSlotIndex = SlotIndex;
 	BoundCharacterId = CharacterId;
+	FaceExprRng.Initialize(0xCB10 + SlotIndex * 7919);
+	FaceExprState = ECBJQFaceExprState::Off;
+	FaceExprAssetPath.Reset();
+	FaceExprSuffix.Reset();
+	bFaceBlinkProg = true;
+	bFaceExprLogged = false;
+	bFaceExprInvalidLogged = false;
+	FaceExprHitUntil = 0.0;
+	FaceExprNextLightTime = -1.0;
+	FaceExprLightEnd = -1.0;
+	FaceExprLightVariant = -1;
+	FaceExprHitSerial = 0;
+	FaceExprAnimCache.Reset();
 	if (LoadWeaponStatsForCharacter(CharacterId))
 	{
 		LastActionMessage = FString::Printf(TEXT("已加载角色真实武器参数：%s（Interval %.4fs / Mag %d / Reload %.2fs）"),
@@ -253,6 +266,7 @@ bool ACBJQOperativeCharacter::ApplyOperativeVisuals()
 			{
 				FaceMesh->SetAnimationMode(EAnimationMode::AnimationSingleNode);
 				FaceMesh->PlayAnimation(FaceAnim, true);
+				bFaceExprLogged = false;
 			}
 			bFace = true;
 		}
@@ -369,6 +383,7 @@ void ACBJQOperativeCharacter::UpdateCharacterLife(double Now)
 		bPresetFrozen = GM->IsPresetShotMode();
 	}
 	const bool bBlinkHold = CBJQCharacterLife::IsBlinkHoldForDebug();
+	UpdateFaceExpression(Now);
 	const float EffectiveTime = bPresetFrozen ? CBJQCharacterLife::GetFrozenIdleTime() : static_cast<float>(Now);
 	if (!bLifePresetLogged)
 	{
@@ -379,7 +394,138 @@ void ACBJQOperativeCharacter::UpdateCharacterLife(double Now)
 			bPresetFrozen ? EffectiveTime : 0.f, bBlinkHold ? 1 : 0);
 	}
 	CBJQCharacterLife::ApplyToCharacter(GetMesh(), FaceMesh, BoundSlotIndex, EffectiveTime, bPresetFrozen, bBlinkHold,
-		BaseMeshRelLocation, GetActorRightVector(), GetActorUpVector());
+		bFaceBlinkProg, BaseMeshRelLocation, GetActorRightVector(), GetActorUpVector());
+}
+
+void ACBJQOperativeCharacter::NotifyFaceHit()
+{
+	if (!GetWorld()) return;
+	FaceExprHitUntil = GetWorld()->GetTimeSeconds() + 2.1;
+	++FaceExprHitSerial;
+}
+
+void ACBJQOperativeCharacter::UpdateFaceExpression(double Now)
+{
+	if (!FaceMesh) return;
+	ACBJQMissionGameMode* GM = GetWorld() ? Cast<ACBJQMissionGameMode>(GetWorld()->GetAuthGameMode()) : nullptr;
+	const bool bPreset = GM && GM->IsPresetShotMode();
+
+	if (!CBJQFaceExpr::IsEnabled())
+	{
+		const bool bPresetBlink = !bPreset && CBJQCharacterLife::IsBlinkEnabled();
+		if (!bFaceExprLogged || FaceExprState != ECBJQFaceExprState::Off)
+		{
+			FaceExprState = ECBJQFaceExprState::Off;
+			FaceExprSuffix = TEXT("a_stand01");
+			FaceExprAssetPath = CBJQFaceExpr::LegacyAssetPath(BoundCharacterId);
+			bFaceBlinkProg = bPresetBlink;
+			bFaceExprLogged = true;
+			UE_LOG(LogTemp, Display, TEXT("CBJQ_FACE_EXPR slot=%d id=%s state=off anim=a_stand01 blinkProg=%d loop=1 oneShot=0 forced=0 asset=%s"),
+				BoundSlotIndex, *BoundCharacterId, bFaceBlinkProg ? 1 : 0, *FaceExprAssetPath);
+		}
+		return;
+	}
+
+	const FString Forced = CBJQFaceExpr::GetForcedName();
+	bool bForced = false;
+	ECBJQFaceExprState NewState = ECBJQFaceExprState::Idle;
+	FCBJQFaceExprDecision Plan;
+	if (!Forced.IsEmpty())
+	{
+		FCBJQFaceExprDecision FPlan;
+		if (CBJQFaceExpr::ResolveForced(Forced, FPlan))
+		{
+			bForced = true;
+			NewState = bPreset ? ECBJQFaceExprState::PresetForced : ECBJQFaceExprState::Forced;
+			Plan = FPlan;
+			Plan.State = NewState;
+			bFaceExprInvalidLogged = false;
+		}
+		else if (!bFaceExprInvalidLogged)
+		{
+			bFaceExprInvalidLogged = true;
+			UE_LOG(LogTemp, Warning, TEXT("CBJQ_FACE_EXPR_INVALID slot=%d id=%s forced=%s; using normal state"), BoundSlotIndex, *BoundCharacterId, *Forced);
+		}
+	}
+
+	if (!bForced)
+	{
+		if (bPreset)
+		{
+			NewState = ECBJQFaceExprState::Preset;
+			Plan = CBJQFaceExpr::Decide(NewState, BoundSlotIndex, 0);
+		}
+		else
+		{
+			const bool bVictory = GM && GM->Mission.IsCleared();
+			const bool bBoss = GM && GM->Mission.bBossSpawned && !GM->Mission.bBossDead;
+			const bool bCombat = GM && GM->GetAliveEnemyCount() > 0;
+			const bool bOpening = GM && GM->Mission.Elapsed < 2.0f;
+			const bool bHit = Now < FaceExprHitUntil;
+			const bool bIdleCandidate = !(bVictory || bBoss || bCombat || bOpening || bHit);
+			if (!bIdleCandidate)
+			{
+				// Cancel an in-flight light expression, but keep the absolute next-switch clock so a
+				// quiet window after combat can still surface a light idle expression.
+				FaceExprLightEnd = -1.0;
+			}
+			else
+			{
+				if (FaceExprNextLightTime < 0.0)
+				{
+					FaceExprNextLightTime = Now + static_cast<double>(FaceExprRng.FRandRange(8.f, 15.f));
+				}
+				if (FaceExprLightEnd > 0.0 && Now >= FaceExprLightEnd)
+				{
+					FaceExprLightEnd = -1.0;
+				}
+				if (FaceExprLightEnd <= 0.0 && Now >= FaceExprNextLightTime)
+				{
+					int32 V = FaceExprRng.RandRange(0, 3);
+					if (V == FaceExprLightVariant) V = (V + 1) % 4;
+					FaceExprLightVariant = V;
+					FaceExprLightEnd = Now + 4.2;
+					FaceExprNextLightTime = Now + static_cast<double>(FaceExprRng.FRandRange(8.f, 15.f));
+				}
+			}
+			const bool bLight = FaceExprLightEnd > Now;
+			NewState = CBJQFaceExpr::DetermineState(bPreset, bVictory, bBoss, bCombat, bOpening, bHit, bLight);
+			int32 Variant = 0;
+			if (NewState == ECBJQFaceExprState::IdleLight) Variant = FaceExprLightVariant;
+			else if (NewState == ECBJQFaceExprState::Hit) Variant = FaceExprHitSerial + BoundSlotIndex;
+			else if (NewState == ECBJQFaceExprState::Victory) Variant = BoundSlotIndex;
+			Plan = CBJQFaceExpr::Decide(NewState, BoundSlotIndex, Variant);
+			Plan.State = NewState;
+		}
+	}
+
+	const FString AssetPath = CBJQFaceExpr::ExpressionAssetPath(BoundCharacterId, Plan.Suffix, Plan.bLegacy);
+	const bool bChanged = !bFaceExprLogged || FaceExprState != NewState || FaceExprAssetPath != AssetPath || bFaceBlinkProg != Plan.bBlinkProg;
+	if (!bChanged) return;
+
+	UAnimSequence* Anim = FaceExprAnimCache.FindRef(AssetPath);
+	if (!Anim)
+	{
+		Anim = LoadObject<UAnimSequence>(nullptr, *AssetPath);
+		if (Anim) FaceExprAnimCache.Add(AssetPath, Anim);
+	}
+	if (Anim)
+	{
+		FaceMesh->SetAnimationMode(EAnimationMode::AnimationSingleNode);
+		FaceMesh->PlayAnimation(Anim, Plan.bLoop);
+	}
+	else
+	{
+		UE_LOG(LogTemp, Warning, TEXT("CBJQ_FACE_EXPR_ANIM_MISSING slot=%d id=%s anim=%s asset=%s"), BoundSlotIndex, *BoundCharacterId, *Plan.Suffix, *AssetPath);
+	}
+	FaceExprState = NewState;
+	FaceExprAssetPath = AssetPath;
+	FaceExprSuffix = Plan.Suffix;
+	bFaceBlinkProg = Plan.bBlinkProg;
+	bFaceExprLogged = true;
+	UE_LOG(LogTemp, Display, TEXT("CBJQ_FACE_EXPR slot=%d id=%s state=%s anim=%s blinkProg=%d loop=%d oneShot=%d forced=%d asset=%s"),
+		BoundSlotIndex, *BoundCharacterId, CBJQFaceExpr::StateName(NewState), *Plan.Suffix, bFaceBlinkProg ? 1 : 0,
+		Plan.bLoop ? 1 : 0, Plan.bOneShot ? 1 : 0, bForced ? 1 : 0, *AssetPath);
 }
 
 void ACBJQOperativeCharacter::SetupPlayerInputComponent(UInputComponent* PlayerInputComponent)

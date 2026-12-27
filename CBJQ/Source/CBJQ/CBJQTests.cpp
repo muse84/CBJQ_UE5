@@ -4,6 +4,7 @@
 #include "CBJQMission.h"
 #include "CBJQEnemy.h"
 #include "CBJQCharacterLife.h"
+#include "CBJQFaceExpr.h"
 
 #if WITH_DEV_AUTOMATION_TESTS
 
@@ -385,6 +386,64 @@ CBJQ_SIMPLE_TEST(FCBJQM6CharacterIdlePoseTest, "CBJQ.M6.Character.IdlePose")
 	const FBlinkState DetB = EvaluateBlink(Start + 0.03f, 2);
 	TestTrue(TEXT("blink evaluation is deterministic"), FMath::Abs(DetA.Close - DetB.Close) < 1e-6f && DetA.Index == DetB.Index);
 	TestTrue(TEXT("closed duration is 60-100ms"), BlinkDuration >= 0.06f && BlinkDuration <= 0.10f);
+	return true;
+}
+
+CBJQ_SIMPLE_TEST(FCBJQM6CharacterFaceExprTest, "CBJQ.M6.Character.FaceExpr")
+{
+	using namespace CBJQFaceExpr;
+	// State priority and mapping (pure, no world).
+	TestTrue(TEXT("preset wins over everything"), DetermineState(true, true, true, true, true, true, true) == ECBJQFaceExprState::Preset);
+	TestTrue(TEXT("hit wins over victory/combat"), DetermineState(false, true, true, true, true, true, true) == ECBJQFaceExprState::Hit);
+	TestTrue(TEXT("victory after hit"), DetermineState(false, true, true, true, true, false, true) == ECBJQFaceExprState::Victory);
+	TestTrue(TEXT("opening keeps a_stand01 window"), DetermineState(false, false, true, true, true, false, true) == ECBJQFaceExprState::Opening);
+	TestTrue(TEXT("boss before combat"), DetermineState(false, false, true, true, false, false, true) == ECBJQFaceExprState::Boss);
+	TestTrue(TEXT("combat"), DetermineState(false, false, false, true, false, false, true) == ECBJQFaceExprState::Combat);
+	TestTrue(TEXT("light idle"), DetermineState(false, false, false, false, false, false, true) == ECBJQFaceExprState::IdleLight);
+	TestTrue(TEXT("plain idle"), DetermineState(false, false, false, false, false, false, false) == ECBJQFaceExprState::Idle);
+
+	const FCBJQFaceExprDecision Idle = Decide(ECBJQFaceExprState::Idle, 0, 0);
+	TestEqual(TEXT("idle uses rest_idle01"), Idle.Suffix, FString(TEXT("rest_idle01")));
+	TestTrue(TEXT("idle loops and allows procedural blink"), Idle.bLoop && Idle.bBlinkProg && !Idle.bOneShot && !Idle.bLegacy);
+
+	const TCHAR* LightNames[4] = { TEXT("smile01"), TEXT("happy01"), TEXT("doubt01"), TEXT("stand01") };
+	for (int32 V = 0; V < 4; ++V)
+	{
+		const FCBJQFaceExprDecision L = Decide(ECBJQFaceExprState::IdleLight, 1, V);
+		TestEqual(FString::Printf(TEXT("light idle variant %d"), V), L.Suffix, FString(LightNames[V]));
+		TestTrue(TEXT("light expression loops and disables procedural blink"), L.bLoop && !L.bBlinkProg && !L.bOneShot);
+	}
+	const FCBJQFaceExprDecision Combat = Decide(ECBJQFaceExprState::Combat, 0, 0);
+	TestEqual(TEXT("combat serious01"), Combat.Suffix, FString(TEXT("serious01")));
+	TestTrue(TEXT("combat blink off"), !Combat.bBlinkProg && Combat.bLoop);
+	const FCBJQFaceExprDecision Boss = Decide(ECBJQFaceExprState::Boss, 0, 0);
+	TestEqual(TEXT("boss angry01"), Boss.Suffix, FString(TEXT("angry01")));
+	TestTrue(TEXT("boss blink off"), !Boss.bBlinkProg);
+	const FCBJQFaceExprDecision HitA = Decide(ECBJQFaceExprState::Hit, 0, 0);
+	const FCBJQFaceExprDecision HitB = Decide(ECBJQFaceExprState::Hit, 1, 1);
+	TestEqual(TEXT("hit A complain01"), HitA.Suffix, FString(TEXT("complain01")));
+	TestEqual(TEXT("hit B doubt01"), HitB.Suffix, FString(TEXT("doubt01")));
+	TestTrue(TEXT("hit one-shot non-loop blink off"), !HitA.bLoop && HitA.bOneShot && !HitA.bBlinkProg && !HitB.bLoop && HitB.bOneShot);
+	TestEqual(TEXT("victory happy01"), Decide(ECBJQFaceExprState::Victory, 0, 0).Suffix, FString(TEXT("happy01")));
+	TestEqual(TEXT("victory smile01"), Decide(ECBJQFaceExprState::Victory, 1, 1).Suffix, FString(TEXT("smile01")));
+	TestTrue(TEXT("victory loops blink off"), Decide(ECBJQFaceExprState::Victory, 0, 0).bLoop && !Decide(ECBJQFaceExprState::Victory, 0, 0).bBlinkProg);
+	const FCBJQFaceExprDecision Preset = Decide(ECBJQFaceExprState::Preset, 0, 0);
+	TestTrue(TEXT("preset/opening keeps legacy a_stand01 loop, blink off"), Preset.bLegacy && Preset.Suffix == TEXT("a_stand01") && Preset.bLoop && !Preset.bBlinkProg);
+	TestTrue(TEXT("opening keeps a_stand01"), Decide(ECBJQFaceExprState::Opening, 0, 0).bLegacy);
+	TestTrue(TEXT("off keeps legacy blink on"), Decide(ECBJQFaceExprState::Off, 0, 0).bBlinkProg);
+
+	FCBJQFaceExprDecision F;
+	TestTrue(TEXT("forced smile01 valid"), ResolveForced(TEXT("smile01"), F) && F.Suffix == TEXT("smile01") && !F.bLegacy && !F.bBlinkProg && F.bLoop);
+	TestTrue(TEXT("forced gacha_show02 valid"), ResolveForced(TEXT("gacha_show02"), F) && F.Suffix == TEXT("gacha_show02") && !F.bLegacy && !F.bBlinkProg);
+	TestTrue(TEXT("forced a_stand01 legacy"), ResolveForced(TEXT("a_stand01"), F) && F.Suffix == TEXT("a_stand01") && F.bLegacy);
+	TestFalse(TEXT("unknown forced rejected"), ResolveForced(TEXT("not_an_expression"), F));
+
+	TestEqual(TEXT("girl001 legacy path"), LegacyAssetPath(TEXT("girl001")), FString(TEXT("/Game/Girl001/Upgrade/Face/Animations/FA_a_stand01")));
+	TestEqual(TEXT("girl002 legacy path"), LegacyAssetPath(TEXT("girl002")), FString(TEXT("/Game/CBJQ/Operators/girl002/Animations/Face/girl002_a_stand01")));
+	TestEqual(TEXT("expression path uses dlg_ prefix"), ExpressionAssetPath(TEXT("girl002"), TEXT("rest_idle01"), false),
+		FString(TEXT("/Game/CBJQ/Characters/girl002/Anims/Face/girl002_dlg_rest_idle01")));
+	TestEqual(TEXT("gacha path"), ExpressionAssetPath(TEXT("girl007"), TEXT("gacha_show03"), false),
+		FString(TEXT("/Game/CBJQ/Characters/girl007/Anims/Face/girl007_gacha_show03")));
 	return true;
 }
 

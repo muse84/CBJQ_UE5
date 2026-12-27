@@ -63,6 +63,6 @@ namespace CBJQCharacterLife
 	 * applies procedural eyelid closure (except the debug blink-hold flag).
 	 */
 	void ApplyToCharacter(USkeletalMeshComponent* BodyMesh, USkeletalMeshComponent* FaceMesh, int32 SlotIndex,
-		float TimeSeconds, bool bPresetFrozen, bool bBlinkHold, const FVector& BaseMeshRelLoc,
+		float TimeSeconds, bool bPresetFrozen, bool bBlinkHold, bool bAllowProceduralBlink, const FVector& BaseMeshRelLoc,
 		const FVector& RightAxisWorld, const FVector& UpAxisWorld);
 }

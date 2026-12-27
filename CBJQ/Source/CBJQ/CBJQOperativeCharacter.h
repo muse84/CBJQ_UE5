@@ -3,12 +3,14 @@
 #include "CoreMinimal.h"
 #include "GameFramework/Character.h"
 #include "CBJQTypes.h"
+#include "CBJQFaceExpr.h"
 #include "CBJQOperativeCharacter.generated.h"
 
 class USpringArmComponent;
 class UCameraComponent;
 class USkeletalMeshComponent;
 class UStaticMeshComponent;
+class UAnimSequence;
 
 UCLASS()
 class CBJQ_API ACBJQOperativeCharacter : public ACharacter
@@ -70,6 +72,10 @@ public:
 	FVector BaseMeshRelLocation = FVector::ZeroVector;
 	bool bLifePresetLogged = false;
 	void UpdateCharacterLife(double Now);
+	void UpdateFaceExpression(double Now);
+public:
+	/** Hit reaction: active slot plays a short complain/doubt one-shot, then returns to its mission state. */
+	void NotifyFaceHit();
 
 	void BindOperativeSlot(int32 SlotIndex, const FString& CharacterId);
 	bool LoadWeaponStatsForCharacter(const FString& CharacterId);
@@ -98,6 +104,20 @@ protected:
 	double NextFireWorldTime = -1.0;
 	double ReloadEndWorldTime = -1.0;
 	double SkillMoveLockEndWorldTime = -1.0;
+
+	TMap<FString, TObjectPtr<UAnimSequence>> FaceExprAnimCache;
+	ECBJQFaceExprState FaceExprState = ECBJQFaceExprState::Off;
+	FString FaceExprAssetPath;
+	FString FaceExprSuffix;
+	bool bFaceBlinkProg = true;
+	bool bFaceExprLogged = false;
+	bool bFaceExprInvalidLogged = false;
+	double FaceExprHitUntil = 0.0;
+	double FaceExprNextLightTime = -1.0;
+	double FaceExprLightEnd = -1.0;
+	int32 FaceExprLightVariant = -1;
+	int32 FaceExprHitSerial = 0;
+	FRandomStream FaceExprRng;
 
 	void MoveForward(float Value);
 	void MoveRight(float Value);
