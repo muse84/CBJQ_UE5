@@ -2,7 +2,15 @@
 
 > 新对话请先完整读本文，再按“下一步执行顺序”干活。**最重要原则：先复用 DSH 已验证的现成资产，不要重新解包/导出安卡，不要重复踩已解决的坑。**
 
-> **2026-12-28 M6 任务二 接入第 4 槽「卜卜」girl020（当前）**
+> **2026-12-28 M6 形态/时装两层拆分 + 变体自有派生贴图（当前）**
+> - **unit 拆分**（`Evidence/m6/character_units/gap.md`）：10 unit / 30 outfit（安卡希雅/辉夜/时之重奏、里芙/狂猎/无限之视、琴诺/悖谬、卜卜-小天师/卜卜-灵鉴）；cardskin 实测 skin20101=卜卜-小天师基础，20102-20104=元气愈养/畅饮狂欢/雨沁轻衫，20201 卜卜-灵鉴，20202 绮恋星灵；补导 girl020 家族 5 变体（26 变体）。
+> - **数据/图标**：`Pipeline/make_unit_skills.py` → `Content/CBJQ/Config/unit_skills.json`（30 条真实 SkillInfo 数据；base 9 行原样保留；girl020 改真实 1020108/1020301/1020401，sangzhi_Shot 置 0 值守位）；`import_unit_ui.py` 导 20 张 E/Q 图标（icon_src）+ 10 张头像（近景裁剪 `make_unit_hud.py`）。
+> - **运行时**：`CBJQCharacterUnit.{h,cpp}`（`r.CBJQ.Unit`/`-CBJQUnit=` 选形态；`r.CBJQ.Skin`/`-CBJQSkin=` 仅在当前 unit 内选时装；旧 skin id/变体名未显式 Unit 时自动选拥有 unit；跨 unit → `CBJQ_SKIN_CROSS_UNIT` 回退 unit 基础 outfit；其他槽 family token 静默忽略）；`CBJQTeamSubsystem::RefreshSlotUnit` 切技能/重置 CD + 打 `CBJQ_UNIT slot=.. unit=.. outfit=..`；`CBJQHUDWidget` unit 名/时装名/头像/E-Q 图标按 unit 切换；武器：仅 wp04a 可用，时之重奏/无限之视/灵鉴 沿用槽 base。
+> - **展示**（`Evidence/m6/character_units/`）：40 张 unit 图（10×R/O×近景/全身）+ 15 张 girl020 时装图 + `unit_girl001a_hud.png`（HUD 实机非 base unit：安卡希雅-辉夜+辉夜图标头像）+ `units_overview.jpg`、`slot0..3_units_board.jpg`（30 outfit 行缺格 0）。
+> - **变体派生贴图**（`Evidence/m6/character_skins/gap.md` 第 4 节）：`make_skin_variant_derived.py` 生成 166 张（26 变体×自有贴图/seed）；脸 UV 不同构 8 个变体（girl001b/001b_02/002b/002b_02/007a/007a_02/04/05）FaceDetail_d/OilMask_r 回退 base，其余用自有；`apply_skin_variant_derived.py` 回写 159 MI（ok/0 错）；回滚 `rollback_skin_variant_derived.py`；before/after 对比 `derived_before_after/`（26 对 + 5 加拍，|Δ亮度|均值 0.0248/最大 0.0711，无过曝，ΔHF ±0.006）。
+> - **回归**：C++ **30/30**；gate `area01_units` ok=True（首次 D3D12 瞬时崩重跑通过）：cook 22.96s/8746/0；standalone 74.07s logical 600.00s kills 76 waves 75 boss true+true shots 3626 hits 630 visual 4（unit=girl001/2/7/20）；audit 1493/1458/1660/43525/523/fallback 0；MISSING/INVALID/SKILLS_MISSING 0，`Failed to compile` 0；manifest 105,020 B/205 tracked（提交后重生成）。
+
+> **2026-12-28 M6 任务二 接入第 4 槽「卜卜」girl020**
 > - **盘点**（`Evidence/m6/character_girl020/gap.md`）：girl020 base body 223 骨 + face 44 骨（命名体系不同：`Bone_face020`/`Eye_uppereyelid*`/`Eye_lowereyelid*`/`EyeJoint_L/R` 等）；16 贴图 + 170 PSA；无武器 skm；无 SkillInfo（第 4 槽技能为 Placeholder 1008201/1008301/1008401）；表情取自 `girl020_01/AnimPart00/girl020_01_house_dialogue_*.psa`（44 骨可绑 base 脸）；girl020 时装变体未接入。
 > - **导入**：`Pipeline/ue/import_girl020.py`（回滚 `rollback_girl020.py`）→ `Operators/girl020/Meshes/girl020_{Body,Face}`、`Textures` 16、`Characters/girl020/Derived` 7（`Pipeline/make_girl020_derived.py`）、Body 6 条 + legacy aim_stand、Face 15 条（每条 44/44 骨命中）+ legacy a_stand01；`Pipeline/ue/character_girl020_materials.py` 12 MI `MI_girl020_*`（Skin_V2/Cloth/Hair_V2/Eye_V3，shadow 用父 MI 继承）；`make_girl020_hud.py` + `import_girl020_ui.py` → `UI/T_Portrait_Girl020`。
 > - **第 4 槽**：默认 4 槽（`InitializeDefaultTeam(bool)`；`-CBJQNoFourthSlot` 退回三槽）；`Switch_D`=键 4（`DefaultInput.ini` + `OnSwitchSlot3`，Switch_D→3）；`CBJQOperativeCharacter` girl020 外观分支（武器沿用 girl001 wp04a，HeadConj 同 girl001）；眨眼兼容 `Eye_uppereyelid*/Eye_lowereyelid*`；预设 4 人站位 X=-330/-110/110/330；`-CBJQPresetCloseup=slot3`；HUD 4 卡自适应 + 头像 + 提示 `1/2/3/4 switch`。

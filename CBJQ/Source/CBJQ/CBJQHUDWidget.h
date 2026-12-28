@@ -29,4 +29,6 @@ public:
 	UPROPERTY() mutable TObjectPtr<UTexture2D> SkillQ1 = nullptr;
 	UPROPERTY() mutable TObjectPtr<UTexture2D> SkillQ2 = nullptr;
 	UPROPERTY() mutable TObjectPtr<UTexture2D> SkillQ3 = nullptr;
+	/** Per-unit HUD textures (portrait + E/Q icons) loaded lazily from the unit's asset paths. */
+	UPROPERTY() mutable TMap<FString, TObjectPtr<UTexture2D>> UnitTextures;
 };

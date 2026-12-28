@@ -1,5 +1,6 @@
 #include "CBJQTeamSubsystem.h"
 
+#include "CBJQCharacterUnit.h"
 #include "CBJQOperativeCharacter.h"
 #include "Animation/SkeletalMeshActor.h"
 #include "Components/SkeletalMeshComponent.h"
@@ -29,6 +30,7 @@ void UCBJQTeamSubsystem::InitializeDefaultTeam()
 	TeamState.InitializeDefaultTeam(CBJQIsFourthSlotEnabled());
 	FString InitJsonReason;
 	ReloadSkillDefinitionsFromContentJson(InitJsonReason);
+	RefreshAllSlotUnits(true);
 }
 
 void UCBJQTeamSubsystem::InitializeSlots(const TArray<FCBJQOperativeRuntimeConfig>& Configs)
@@ -36,6 +38,69 @@ void UCBJQTeamSubsystem::InitializeSlots(const TArray<FCBJQOperativeRuntimeConfi
 	TeamState.bSwitchCancelsActiveCast = bSwitchCancelsActiveCast;
 	TeamState.bSandboxIgnoreMarkedRunning = bSandboxIgnoreMarkedRunning;
 	TeamState.InitializeSlots(Configs);
+	RefreshAllSlotUnits(true);
+}
+
+bool UCBJQTeamSubsystem::EnsureUnitSkillDefs()
+{
+	if (bUnitSkillDefsLoaded) return UnitSkillDefs.Num() > 0;
+	bUnitSkillDefsLoaded = true;
+	const FString Path = FPaths::ProjectContentDir() / TEXT("CBJQ/Config/unit_skills.json");
+	FString Error;
+	if (!LoadCBJQUnitSkillDefsFromJson(Path, UnitSkillDefs, Error))
+	{
+		UE_LOG(LogTemp, Warning, TEXT("CBJQ_UNIT_SKILLS_LOAD_FAILED %s"), *Error);
+		return false;
+	}
+	return true;
+}
+
+void UCBJQTeamSubsystem::RefreshSlotUnit(int32 SlotIndex, bool bForce)
+{
+	if (!TeamState.Slots.IsValidIndex(SlotIndex)) return;
+	FCBJQOperativePersistentState& Slot = TeamState.Slots[SlotIndex];
+	const FCBJQCharacterUnit::FResolved R = FCBJQCharacterUnit::GetActiveForGirl(Slot.CharacterId);
+	if (!R.Unit || !R.Outfit) return;
+	const FString UnitId = R.Unit->UnitId;
+	const FString OutfitId = R.Outfit->SkinId;
+	const bool bChanged = bForce || Slot.UnitId != UnitId || Slot.OutfitId != OutfitId;
+	Slot.UnitId = UnitId;
+	Slot.UnitName = R.Unit->DisplayNameZh;
+	Slot.OutfitId = OutfitId;
+	Slot.OutfitName = R.Outfit->NameZh;
+	Slot.IconEPath = FCBJQCharacterUnit::IconEPath(*R.Unit);
+	Slot.IconQPath = FCBJQCharacterUnit::IconQPath(*R.Unit);
+	Slot.PortraitPath = FCBJQCharacterUnit::PortraitPath(*R.Unit);
+	if (bChanged)
+	{
+		if (EnsureUnitSkillDefs())
+		{
+			const FCBJQSkillDef* N = UnitSkillDefs.Find(R.Unit->NormalSkillId);
+			const FCBJQSkillDef* B = UnitSkillDefs.Find(R.Unit->BurstSkillId);
+			const FCBJQSkillDef* S = UnitSkillDefs.Find(R.Unit->SupportSkillId);
+			if (N && B && S)
+			{
+				Slot.NormalSkill = *N;
+				Slot.BurstSkill = *B;
+				Slot.SupportSkill = *S;
+				Slot.NormalRuntime.InitializeFromDef(Slot.NormalSkill);
+				Slot.BurstRuntime.InitializeFromDef(Slot.BurstSkill);
+				Slot.SupportRuntime.InitializeFromDef(Slot.SupportSkill);
+			}
+			else
+			{
+				UE_LOG(LogTemp, Warning, TEXT("CBJQ_UNIT_SKILLS_MISSING slot=%d unit=%s ids=%s/%s/%s"), SlotIndex, *UnitId, R.Unit->NormalSkillId, R.Unit->BurstSkillId, R.Unit->SupportSkillId);
+			}
+		}
+		UE_LOG(LogTemp, Display, TEXT("CBJQ_UNIT slot=%d id=%s unit=%s unit_name=%s outfit=%s outfit_name=%s variant=%s skills=%s/%s/%s"),
+			SlotIndex, *Slot.CharacterId, *UnitId, R.Unit->DisplayNameZh, *OutfitId, R.Outfit->NameZh, R.Outfit->Variant,
+			R.Unit->NormalSkillId, R.Unit->BurstSkillId, R.Unit->SupportSkillId);
+	}
+}
+
+void UCBJQTeamSubsystem::RefreshAllSlotUnits(bool bForce)
+{
+	for (int32 i = 0; i < TeamState.Slots.Num(); ++i) RefreshSlotUnit(i, bForce);
 }
 
 bool UCBJQTeamSubsystem::ReloadSkillDefinitionsFromContentJson(FString& OutReason)

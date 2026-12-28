@@ -9,6 +9,7 @@
 #include "Engine/World.h"
 #include "Engine/Texture2D.h"
 #include "GameFramework/PlayerController.h"
+#include "Misc/PackageName.h"
 
 static void CBJQDrawBox(FSlateWindowElementList& Out, int32 Layer, const FGeometry& Geo, FVector2D Pos, FVector2D Size, const FLinearColor& Color)
 {
@@ -73,6 +74,15 @@ int32 UCBJQHUDWidget::NativePaint(const FPaintArgs& Args, const FGeometry& Allot
 	const FVector2D S = AllottedGeometry.GetLocalSize();
 	int32 L = LayerId + 1;
 	const double Now = W ? W->GetTimeSeconds() : 0.0;
+	auto GetUnitTex = [Self](const FString& Path) -> UTexture2D*
+	{
+		if (Path.IsEmpty()) return nullptr;
+		if (TObjectPtr<UTexture2D>* Found = Self->UnitTextures.Find(Path)) return Found->Get();
+		const FString Full = Path.Contains(TEXT(".")) ? Path : (Path + TEXT(".") + FPackageName::GetLongPackageAssetName(Path));
+		UTexture2D* T = LoadObject<UTexture2D>(nullptr, *Full);
+		Self->UnitTextures.Add(Path, T);
+		return T;
+	};
 
 	// Top center: mission clock, phase, enemy count.
 	const int32 Mins = FMath::FloorToInt(GM->Mission.Elapsed / 60.f);
@@ -115,21 +125,23 @@ int32 UCBJQHUDWidget::NativePaint(const FPaintArgs& Args, const FGeometry& Allot
 		{
 			CBJQDrawBox(OutDrawElements, L + 2, AllottedGeometry, P + FVector2D(4.f, 8.f), FVector2D(4.f, 46.f), FLinearColor(1.f, 0.72f, 0.18f, 1.f));
 		}
-		UTexture2D* Portrait = i == 1 ? Self->Portrait1 : i == 2 ? Self->Portrait2 : i == 3 ? Self->Portrait3 : Self->Portrait0;
+		UTexture2D* Portrait = GetUnitTex(SlotState.PortraitPath);
+		if (!Portrait) Portrait = i == 1 ? Self->Portrait1 : i == 2 ? Self->Portrait2 : i == 3 ? Self->Portrait3 : Self->Portrait0;
 		CBJQDrawBox(OutDrawElements, L + 2, AllottedGeometry, P + FVector2D(12.f, 7.f), FVector2D(48.f, 48.f), FLinearColor(0.01f, 0.02f, 0.03f, 1.f));
 		CBJQDrawImage(OutDrawElements, L + 3, AllottedGeometry, P + FVector2D(12.f, 7.f), FVector2D(48.f, 48.f), Portrait,
 			bActive ? FLinearColor::White : FLinearColor(0.72f, 0.76f, 0.82f, 1.f));
 		if (!Portrait)
 		{
 			// No portrait art: keep the slot identifiable with a short tag instead of a blank tile.
-			CBJQDrawText(OutDrawElements, L + 3, AllottedGeometry, P + FVector2D(20.f, 18.f), SlotState.CharacterId.Right(3).ToUpper(), 14, FLinearColor(0.80f, 0.86f, 0.92f, 1.f));
+			CBJQDrawText(OutDrawElements, L + 3, AllottedGeometry, P + FVector2D(16.f, 18.f), (SlotState.UnitId.IsEmpty() ? SlotState.CharacterId : SlotState.UnitId).Right(4).ToUpper(), 12, FLinearColor(0.80f, 0.86f, 0.92f, 1.f));
 		}
 		CBJQDrawFrame(OutDrawElements, L + 4, AllottedGeometry, P + FVector2D(12.f, 7.f), FVector2D(48.f, 48.f),
 			FLinearColor(0.f, 0.f, 0.f, 0.f), bActive ? FLinearColor(0.9f, 0.75f, 0.35f, 1.f) : FLinearColor(0.28f, 0.34f, 0.42f, 1.f), 1.5f);
 
 		const float HpFrac = SlotState.MaxHP > 0.f ? FMath::Clamp(SlotState.HP / SlotState.MaxHP, 0.f, 1.f) : 0.f;
-		const FString Line = FString::Printf(TEXT("%d  %s   HP %.0f/%.0f   NE %.0f"), i + 1, *SlotState.CharacterId, SlotState.HP, SlotState.MaxHP, SlotState.NormalEnergy);
-		CBJQDrawText(OutDrawElements, L + 2, AllottedGeometry, P + FVector2D(68.f, 3.f), Line, 12,
+		const FString DisplayName = SlotState.UnitName.IsEmpty() ? SlotState.CharacterId : SlotState.UnitName;
+		const FString Line = FString::Printf(TEXT("%d  %s  HP %.0f/%.0f  NE %.0f"), i + 1, *DisplayName, SlotState.HP, SlotState.MaxHP, SlotState.NormalEnergy);
+		CBJQDrawText(OutDrawElements, L + 2, AllottedGeometry, P + FVector2D(68.f, 3.f), Line, 11,
 			bActive ? FLinearColor::White : FLinearColor(0.80f, 0.84f, 0.90f, 1.f));
 
 		// HP bar.
@@ -137,8 +149,10 @@ int32 UCBJQHUDWidget::NativePaint(const FPaintArgs& Args, const FGeometry& Allot
 		CBJQDrawBox(OutDrawElements, L + 3, AllottedGeometry, P + FVector2D(68.f, 46.f), FVector2D(210.f * HpFrac, 7.f), FLinearColor(0.20f, 0.85f, 0.45f, 1.f));
 
 		// E skill icon + charge pips (up to 3).
-		UTexture2D* EIcon = i == 1 ? Self->SkillE1 : i == 2 ? Self->SkillE2 : i == 3 ? Self->SkillE3 : Self->SkillE0;
-		UTexture2D* QIcon = i == 1 ? Self->SkillQ1 : i == 2 ? Self->SkillQ2 : i == 3 ? Self->SkillQ3 : Self->SkillQ0;
+		UTexture2D* EIcon = GetUnitTex(SlotState.IconEPath);
+		if (!EIcon) EIcon = i == 1 ? Self->SkillE1 : i == 2 ? Self->SkillE2 : i == 3 ? Self->SkillE3 : Self->SkillE0;
+		UTexture2D* QIcon = GetUnitTex(SlotState.IconQPath);
+		if (!QIcon) QIcon = i == 1 ? Self->SkillQ1 : i == 2 ? Self->SkillQ2 : i == 3 ? Self->SkillQ3 : Self->SkillQ0;
 		if (!EIcon) CBJQDrawBox(OutDrawElements, L + 2, AllottedGeometry, P + FVector2D(68.f, 21.f), FVector2D(20.f, 20.f), FLinearColor(0.10f, 0.14f, 0.19f, 1.f));
 		if (!QIcon) CBJQDrawBox(OutDrawElements, L + 2, AllottedGeometry, P + FVector2D(150.f, 21.f), FVector2D(20.f, 20.f), FLinearColor(0.14f, 0.11f, 0.10f, 1.f));
 		CBJQDrawImage(OutDrawElements, L + 2, AllottedGeometry, P + FVector2D(68.f, 21.f), FVector2D(20.f, 20.f), EIcon,
@@ -159,8 +173,9 @@ int32 UCBJQHUDWidget::NativePaint(const FPaintArgs& Args, const FGeometry& Allot
 		CBJQDrawText(OutDrawElements, L + 2, AllottedGeometry, P + FVector2D(175.f, 22.f), QStr, 11,
 			QLeft > 0.05 ? FLinearColor(0.62f, 0.66f, 0.72f, 1.f) : FLinearColor(1.f, 0.80f, 0.30f, 1.f));
 
-		// Bottom-right key hint.
-		CBJQDrawText(OutDrawElements, L + 2, AllottedGeometry, P + FVector2D(330.f, 22.f), FString::Printf(TEXT("HP %.0f%%"), HpFrac * 100.f), 10, FLinearColor(0.62f, 0.72f, 0.80f, 1.f));
+		// Bottom-right: current outfit name of the active unit (falls back to HP%).
+		const FString OutfitLabel = SlotState.OutfitName.IsEmpty() ? FString::Printf(TEXT("HP %.0f%%"), HpFrac * 100.f) : SlotState.OutfitName;
+		CBJQDrawText(OutDrawElements, L + 2, AllottedGeometry, P + FVector2D(316.f, 24.f), OutfitLabel, 9, FLinearColor(0.62f, 0.72f, 0.80f, 1.f));
 	}
 	L += 5;
 

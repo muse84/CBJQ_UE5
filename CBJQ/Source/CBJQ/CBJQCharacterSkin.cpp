@@ -1,4 +1,5 @@
 #include "CBJQCharacterSkin.h"
+#include "CBJQCharacterUnit.h"
 #include "HAL/IConsoleManager.h"
 #include "Misc/CommandLine.h"
 #include "Misc/Parse.h"
@@ -70,7 +71,7 @@ FString FCBJQCharacterSkin::GetActiveToken()
 FString FCBJQCharacterSkin::MatchGirl(const FString& BoundCharacterId)
 {
 	// Longest / most specific tokens first so girl001 never matches girl0011-style ids by accident.
-	for (const TCHAR* G : { TEXT("girl001"), TEXT("girl002"), TEXT("girl007") })
+	for (const TCHAR* G : { TEXT("girl001"), TEXT("girl002"), TEXT("girl007"), TEXT("girl020") })
 	{
 		if (BoundCharacterId.Contains(G, ESearchCase::IgnoreCase)) return FString(G);
 	}
@@ -147,7 +148,8 @@ FString FCBJQCharacterSkin::ResolveTokenForGirl(const FString& GirlIdIn, const F
 
 FString FCBJQCharacterSkin::GetVariantForGirl(const FString& GirlId)
 {
-	return ResolveTokenForGirl(GirlId, GetActiveToken(), true);
+	// Unit-aware: r.CBJQ.Unit selects the unit (形态), r.CBJQ.Skin only selects an outfit (时装) inside that unit.
+	return FCBJQCharacterUnit::GetActiveVariantForGirl(GirlId);
 }
 
 void FCBJQCharacterSkin::ResetWarnings()

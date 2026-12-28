@@ -56,6 +56,12 @@ SKINS = [
     ('girl007', 'skin07202', 'girl007a_02', u'\u89c1\u4e60\u4f8d\u5949', True),
     ('girl007', 'skin07203', 'girl007a_04', u'\u9759\u8046\u6f6e\u97f5', False),
     ('girl007', 'skin07204', 'girl007a_05', u'\u6e05\u8377\u96c5\u5f08', True),
+    # girl020 (卜卜-小天师 / 卜卜-灵鉴): outfit variants + the 2nd unit base (girl020a)
+    ('girl020', 'skin20102', 'girl020_02', u'\u5143\u6c14\u6108\u517b', True),
+    ('girl020', 'skin20103', 'girl020_03', u'\u7545\u996e\u72c2\u6b22', True),
+    ('girl020', 'skin20104', 'girl020_04', u'\u96e8\u6c81\u8f7b\u886b', False),
+    ('girl020', 'skin20201', 'girl020a', u'\u535c\u535c-\u7075\u9274', True),
+    ('girl020', 'skin20202', 'girl020a_02', u'\u7eee\u604b\u661f\u7075', False),
 ]
 FILTER = [x.strip() for x in os.environ.get('CBJQ_SKINS_FILTER', '').split(',') if x.strip()]
 

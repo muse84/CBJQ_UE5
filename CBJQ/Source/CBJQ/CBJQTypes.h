@@ -222,6 +222,14 @@ struct CBJQ_API FCBJQOperativePersistentState
 	UPROPERTY(EditAnywhere, BlueprintReadWrite) FCBJQSkillRuntimeState NormalRuntime;
 	UPROPERTY(EditAnywhere, BlueprintReadWrite) FCBJQSkillRuntimeState BurstRuntime;
 	UPROPERTY(EditAnywhere, BlueprintReadWrite) FCBJQSkillRuntimeState SupportRuntime;
+	// Unit (形态) + outfit (时装) state resolved from r.CBJQ.Unit / r.CBJQ.Skin; drives HUD name/icons/portrait and skills.
+	UPROPERTY(EditAnywhere, BlueprintReadWrite) FString UnitId;
+	UPROPERTY(EditAnywhere, BlueprintReadWrite) FString UnitName;
+	UPROPERTY(EditAnywhere, BlueprintReadWrite) FString OutfitId;
+	UPROPERTY(EditAnywhere, BlueprintReadWrite) FString OutfitName;
+	UPROPERTY(EditAnywhere, BlueprintReadWrite) FString IconEPath;
+	UPROPERTY(EditAnywhere, BlueprintReadWrite) FString IconQPath;
+	UPROPERTY(EditAnywhere, BlueprintReadWrite) FString PortraitPath;
 };
 
 USTRUCT(BlueprintType)
@@ -289,6 +297,8 @@ struct CBJQ_API FCBJQTeamStateCore
 };
 
 CBJQ_API TArray<FCBJQSkillDef> BuildDefaultCBJQSkillDefs();
+/** Loads CBJQ/Config/unit_skills.json (10 units x 3 skills) into a map keyed by skill id string. */
+CBJQ_API bool LoadCBJQUnitSkillDefsFromJson(const FString& JsonPath, TMap<FString, FCBJQSkillDef>& OutById, FString& OutError);
 CBJQ_API bool LoadCBJQSkillDefsFromJson(const FString& JsonPath, TArray<FCBJQSkillDef>& OutDefs, FString& OutError);
 CBJQ_API void MakeDefaultThreeOperatorConfigs(TArray<FCBJQOperativeRuntimeConfig>& OutConfigs, bool bIncludeFourthSlot = false);
 /** True unless the process was started with -CBJQNoFourthSlot (falls back to the three base slots). */

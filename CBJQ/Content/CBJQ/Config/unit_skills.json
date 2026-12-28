@@ -1,0 +1,1059 @@
+{
+  "schema_version": 1,
+  "source": "G:\\cbjq_recon\\work\\combat_config_probe\\sample3\\Game_Content_Blueprints_Ability_SkillInfo.json",
+  "notes": [
+    "unit -> skill ids from export/text/Settings/item/skill/skill.txt (triples verified via skill_describe names)",
+    "base girl001/girl002/girl007 rows copied verbatim from three_operator_skills.json",
+    "girl020/girl020a + other unit rows parsed from SkillInfo RowMap; CDType preserved raw",
+    "girl020 1020301 cost attribute sangzhi_Shot is not a standard resource -> zeroed placeholder (see costMappingNote)"
+  ],
+  "units": [
+    {
+      "unitId": "girl001",
+      "displayName": "安卡希雅",
+      "slot": 0,
+      "skills": {
+        "Normal": "1001101",
+        "Burst": "1001301",
+        "Support": "1001401"
+      }
+    },
+    {
+      "unitId": "girl001a",
+      "displayName": "安卡希雅-辉夜",
+      "slot": 0,
+      "skills": {
+        "Normal": "1101101",
+        "Burst": "1101301",
+        "Support": "1101401"
+      }
+    },
+    {
+      "unitId": "girl001b",
+      "displayName": "安卡希雅-时之重奏",
+      "slot": 0,
+      "skills": {
+        "Normal": "1201101",
+        "Burst": "1201301",
+        "Support": "1201401"
+      }
+    },
+    {
+      "unitId": "girl002",
+      "displayName": "里芙",
+      "slot": 1,
+      "skills": {
+        "Normal": "1002201",
+        "Burst": "1002301",
+        "Support": "1002401"
+      }
+    },
+    {
+      "unitId": "girl002a",
+      "displayName": "里芙-狂猎",
+      "slot": 1,
+      "skills": {
+        "Normal": "1102101",
+        "Burst": "1102301",
+        "Support": "1102401"
+      }
+    },
+    {
+      "unitId": "girl002b",
+      "displayName": "里芙-无限之视",
+      "slot": 1,
+      "skills": {
+        "Normal": "1202101",
+        "Burst": "1202301",
+        "Support": "1202401"
+      }
+    },
+    {
+      "unitId": "girl007",
+      "displayName": "琴诺",
+      "slot": 2,
+      "skills": {
+        "Normal": "1007201",
+        "Burst": "1007301",
+        "Support": "1007401"
+      }
+    },
+    {
+      "unitId": "girl007a",
+      "displayName": "琴诺-悖谬",
+      "slot": 2,
+      "skills": {
+        "Normal": "1107101",
+        "Burst": "1107301",
+        "Support": "1107401"
+      }
+    },
+    {
+      "unitId": "girl020",
+      "displayName": "卜卜-小天师",
+      "slot": 3,
+      "skills": {
+        "Normal": "1020108",
+        "Burst": "1020301",
+        "Support": "1020401"
+      }
+    },
+    {
+      "unitId": "girl020a",
+      "displayName": "卜卜-灵鉴",
+      "slot": 3,
+      "skills": {
+        "Normal": "1120101",
+        "Burst": "1120301",
+        "Support": "1120401"
+      }
+    }
+  ],
+  "skills": [
+    {
+      "id": "1001101",
+      "name": "轮回剃刀",
+      "cdTimes": [
+        4.0,
+        3.8,
+        3.6,
+        3.4,
+        3.2,
+        3.0
+      ],
+      "cdTypeRaw": "ECDType::CastSuccess",
+      "costKind": "NormalEnergy",
+      "costValues": [
+        -4.0,
+        -3.8,
+        -3.6,
+        -3.4,
+        -3.2,
+        -3.0
+      ],
+      "bApplyTeam": false,
+      "maxCharges": 3,
+      "bChargeTimeChangeable": true,
+      "bCanMove": true,
+      "turnType": "ESkillTurn::FaceToSkillAim",
+      "montage": "/Game/Blueprints/Character/Hero/girl001/Montage/AM_girl001_skill01.AM_girl001_skill01",
+      "montageLength": 0.9667,
+      "provenance": {
+        "sourceKind": "SkillInfo.RowMap",
+        "sourcePath": "G:\\cbjq_recon\\work\\combat_config_probe\\sample3\\Game_Content_Blueprints_Ability_SkillInfo.json",
+        "tableRow": "1001101",
+        "verification": "Verified"
+      },
+      "levelProvenanceNote": "full_table_array",
+      "montageLengthProvenance": "Verified from combat_config_probe REPORT/CDO: real AM montage play length (girl001 skill01=0.9667s skill03=4.2333s skill04=0.7808s)",
+      "montageBindingNote": "SkillInfo montage path is preserved; real UE AnimMontage asset is not imported, C++ scheduler uses MontageLength/SkillInfo timeline",
+      "role": "Normal",
+      "unitId": "girl001",
+      "icon": "icon_skill_girl001_001_png"
+    },
+    {
+      "id": "1001301",
+      "name": "月夜观众生",
+      "cdTimes": [
+        100.0
+      ],
+      "cdTypeRaw": "ECDType::MarkedRunning",
+      "costKind": "CharacterEnergy",
+      "costValues": [
+        -100.0
+      ],
+      "bApplyTeam": true,
+      "maxCharges": 1,
+      "bChargeTimeChangeable": false,
+      "bCanMove": false,
+      "turnType": "ESkillTurn::FaceToAim",
+      "montage": "/Game/Blueprints/Character/Hero/girl001/Montage/AM_girl001_skill03.AM_girl001_skill03",
+      "montageLength": 4.2333,
+      "provenance": {
+        "sourceKind": "SkillInfo.RowMap",
+        "sourcePath": "G:\\cbjq_recon\\work\\combat_config_probe\\sample3\\Game_Content_Blueprints_Ability_SkillInfo.json",
+        "tableRow": "1001301",
+        "verification": "Verified"
+      },
+      "levelProvenanceNote": "full_table_array",
+      "montageLengthProvenance": "Verified from combat_config_probe REPORT/CDO: real AM montage play length (girl001 skill01=0.9667s skill03=4.2333s skill04=0.7808s)",
+      "montageBindingNote": "SkillInfo montage path is preserved; real UE AnimMontage asset is not imported, C++ scheduler uses MontageLength/SkillInfo timeline",
+      "role": "Burst",
+      "unitId": "girl001",
+      "icon": "icon_skill_girl001_003_png"
+    },
+    {
+      "id": "1001401",
+      "name": "支援1001401",
+      "cdTimes": [
+        25.0
+      ],
+      "cdTypeRaw": "ECDType::Begin",
+      "costKind": "NormalEnergy",
+      "costValues": [
+        -25.0
+      ],
+      "bApplyTeam": false,
+      "maxCharges": 1,
+      "bChargeTimeChangeable": false,
+      "bCanMove": false,
+      "turnType": "ESkillTurn::FaceToSkillAim",
+      "montage": "/Game/Blueprints/Character/Hero/girl001/Montage/AM_girl001_skill04.AM_girl001_skill04",
+      "montageLength": 0.7808,
+      "provenance": {
+        "sourceKind": "SkillInfo.RowMap",
+        "sourcePath": "G:\\cbjq_recon\\work\\combat_config_probe\\sample3\\Game_Content_Blueprints_Ability_SkillInfo.json",
+        "tableRow": "1001401",
+        "verification": "Verified"
+      },
+      "levelProvenanceNote": "full_table_array",
+      "montageLengthProvenance": "Verified from combat_config_probe REPORT/CDO: real AM montage play length (girl001 skill01=0.9667s skill03=4.2333s skill04=0.7808s)",
+      "montageBindingNote": "SkillInfo montage path is preserved; real UE AnimMontage asset is not imported, C++ scheduler uses MontageLength/SkillInfo timeline",
+      "role": "Support",
+      "unitId": "girl001",
+      "icon": "icon_skill_girl001_005_png"
+    },
+    {
+      "id": "1101101",
+      "name": "绕地飞行",
+      "role": "Normal",
+      "unitId": "girl001a",
+      "cdTimes": [
+        15.0
+      ],
+      "cdTypeRaw": "ECDType::CastSuccess",
+      "costKind": "NormalEnergy",
+      "costValues": [
+        -15.0
+      ],
+      "bApplyTeam": false,
+      "maxCharges": 1,
+      "bChargeTimeChangeable": false,
+      "bCanMove": true,
+      "turnType": "ESkillTurn::FaceToCamera",
+      "montage": "",
+      "montageLength": 0.0,
+      "icon": "icon_skill_girl001a_001_png",
+      "provenance": {
+        "sourceKind": "SkillInfo.RowMap",
+        "sourcePath": "G:\\cbjq_recon\\work\\combat_config_probe\\sample3\\Game_Content_Blueprints_Ability_SkillInfo.json",
+        "tableRow": "1101101",
+        "verification": "Verified"
+      },
+      "levelProvenanceNote": "level1_verified_only",
+      "montageLengthProvenance": "Placeholder: real montage length not extracted; C++ uses GetCastLockDuration fallback",
+      "montageBindingNote": "SkillInfo montage path is preserved; real UE AnimMontage asset is not imported, C++ scheduler uses MontageLength/SkillInfo timeline"
+    },
+    {
+      "id": "1101301",
+      "name": "月食",
+      "role": "Burst",
+      "unitId": "girl001a",
+      "cdTimes": [
+        60.0
+      ],
+      "cdTypeRaw": "ECDType::End",
+      "costKind": "CharacterEnergy",
+      "costValues": [
+        80.0
+      ],
+      "bApplyTeam": true,
+      "maxCharges": 1,
+      "bChargeTimeChangeable": false,
+      "bCanMove": false,
+      "turnType": "ESkillTurn::FaceToCamera",
+      "montage": "/Game/Blueprints/Character/Hero/girl001a/Montage/AM_girl001a_skill03.AM_girl001a_skill03",
+      "montageLength": 0.0,
+      "icon": "icon_skill_girl001a_003_png",
+      "provenance": {
+        "sourceKind": "SkillInfo.RowMap",
+        "sourcePath": "G:\\cbjq_recon\\work\\combat_config_probe\\sample3\\Game_Content_Blueprints_Ability_SkillInfo.json",
+        "tableRow": "1101301",
+        "verification": "Verified"
+      },
+      "levelProvenanceNote": "level1_verified_only",
+      "montageLengthProvenance": "Placeholder: real montage length not extracted; C++ uses GetCastLockDuration fallback",
+      "montageBindingNote": "SkillInfo montage path is preserved; real UE AnimMontage asset is not imported, C++ scheduler uses MontageLength/SkillInfo timeline"
+    },
+    {
+      "id": "1101401",
+      "name": "月晕",
+      "role": "Support",
+      "unitId": "girl001a",
+      "cdTimes": [
+        20.0
+      ],
+      "cdTypeRaw": "ECDType::Begin",
+      "costKind": "NormalEnergy",
+      "costValues": [
+        -25.0
+      ],
+      "bApplyTeam": false,
+      "maxCharges": 1,
+      "bChargeTimeChangeable": false,
+      "bCanMove": false,
+      "turnType": "ESkillTurn::FaceToSkillAim",
+      "montage": "/Game/Blueprints/Character/Hero/girl001a/Montage/AM_girl001a_skill04.AM_girl001a_skill04",
+      "montageLength": 0.0,
+      "icon": "icon_skill_girl001a_004_png",
+      "provenance": {
+        "sourceKind": "SkillInfo.RowMap",
+        "sourcePath": "G:\\cbjq_recon\\work\\combat_config_probe\\sample3\\Game_Content_Blueprints_Ability_SkillInfo.json",
+        "tableRow": "1101401",
+        "verification": "Verified"
+      },
+      "levelProvenanceNote": "level1_verified_only",
+      "montageLengthProvenance": "Placeholder: real montage length not extracted; C++ uses GetCastLockDuration fallback",
+      "montageBindingNote": "SkillInfo montage path is preserved; real UE AnimMontage asset is not imported, C++ scheduler uses MontageLength/SkillInfo timeline"
+    },
+    {
+      "id": "1201101",
+      "name": "圆缺有律",
+      "role": "Normal",
+      "unitId": "girl001b",
+      "cdTimes": [
+        0.0
+      ],
+      "cdTypeRaw": "ECDType::Begin",
+      "costKind": "NormalEnergy",
+      "costValues": [
+        -3.0
+      ],
+      "bApplyTeam": false,
+      "maxCharges": 1,
+      "bChargeTimeChangeable": false,
+      "bCanMove": false,
+      "turnType": "ESkillTurn::FaceToSkillAim",
+      "montage": "/Game/Blueprints/Character/Hero/girl001b/Montage/AM_Girl001b_skill01_01.AM_Girl001b_skill01_01",
+      "montageLength": 0.0,
+      "icon": "icon_skill_girl001b_001a_png",
+      "provenance": {
+        "sourceKind": "SkillInfo.RowMap",
+        "sourcePath": "G:\\cbjq_recon\\work\\combat_config_probe\\sample3\\Game_Content_Blueprints_Ability_SkillInfo.json",
+        "tableRow": "1201101",
+        "verification": "Verified"
+      },
+      "levelProvenanceNote": "level1_verified_only",
+      "montageLengthProvenance": "Placeholder: real montage length not extracted; C++ uses GetCastLockDuration fallback",
+      "montageBindingNote": "SkillInfo montage path is preserved; real UE AnimMontage asset is not imported, C++ scheduler uses MontageLength/SkillInfo timeline"
+    },
+    {
+      "id": "1201301",
+      "name": "朔望之期",
+      "role": "Burst",
+      "unitId": "girl001b",
+      "cdTimes": [
+        0.0
+      ],
+      "cdTypeRaw": "ECDType::Begin",
+      "costKind": "CharacterEnergy",
+      "costValues": [
+        0.0
+      ],
+      "bApplyTeam": true,
+      "maxCharges": 1,
+      "bChargeTimeChangeable": false,
+      "bCanMove": false,
+      "turnType": "ESkillTurn::FaceToCamera",
+      "montage": "/Game/Blueprints/Character/Hero/girl001b/Montage/Girl001b_lv2/AM_Girl001b_lv2_skill03.AM_Girl001b_lv2_skill03",
+      "montageLength": 0.0,
+      "icon": "icon_skill_girl001b_003a_png",
+      "provenance": {
+        "sourceKind": "SkillInfo.RowMap",
+        "sourcePath": "G:\\cbjq_recon\\work\\combat_config_probe\\sample3\\Game_Content_Blueprints_Ability_SkillInfo.json",
+        "tableRow": "1201301",
+        "verification": "Verified"
+      },
+      "levelProvenanceNote": "level1_verified_only",
+      "montageLengthProvenance": "Placeholder: real montage length not extracted; C++ uses GetCastLockDuration fallback",
+      "montageBindingNote": "SkillInfo montage path is preserved; real UE AnimMontage asset is not imported, C++ scheduler uses MontageLength/SkillInfo timeline"
+    },
+    {
+      "id": "1201401",
+      "name": "月震星陨",
+      "role": "Support",
+      "unitId": "girl001b",
+      "cdTimes": [
+        15.0
+      ],
+      "cdTypeRaw": "ECDType::Begin",
+      "costKind": "NormalEnergy",
+      "costValues": [
+        -15.0
+      ],
+      "bApplyTeam": false,
+      "maxCharges": 1,
+      "bChargeTimeChangeable": false,
+      "bCanMove": false,
+      "turnType": "ESkillTurn::FaceToSkillAim",
+      "montage": "",
+      "montageLength": 0.0,
+      "icon": "icon_skill_girl001b_004_png",
+      "provenance": {
+        "sourceKind": "SkillInfo.RowMap",
+        "sourcePath": "G:\\cbjq_recon\\work\\combat_config_probe\\sample3\\Game_Content_Blueprints_Ability_SkillInfo.json",
+        "tableRow": "1201401",
+        "verification": "Verified"
+      },
+      "levelProvenanceNote": "level1_verified_only",
+      "montageLengthProvenance": "Placeholder: real montage length not extracted; C++ uses GetCastLockDuration fallback",
+      "montageBindingNote": "SkillInfo montage path is preserved; real UE AnimMontage asset is not imported, C++ scheduler uses MontageLength/SkillInfo timeline"
+    },
+    {
+      "id": "1002201",
+      "name": "渡鸦指令",
+      "cdTimes": [
+        25.0
+      ],
+      "cdTypeRaw": "ECDType::Begin",
+      "costKind": "NormalEnergy",
+      "costValues": [
+        -30.0
+      ],
+      "bApplyTeam": false,
+      "maxCharges": 1,
+      "bChargeTimeChangeable": false,
+      "bCanMove": true,
+      "turnType": "ESkillTurn::FaceToAim",
+      "montage": "/Game/Blueprints/Character/Hero/girl002/Montage/AM_girl002_skill02.AM_girl002_skill02",
+      "montageLength": 0.0,
+      "provenance": {
+        "sourceKind": "SkillInfo.RowMap",
+        "sourcePath": "G:\\cbjq_recon\\work\\combat_config_probe\\sample3\\Game_Content_Blueprints_Ability_SkillInfo.json",
+        "tableRow": "1002201",
+        "verification": "Verified"
+      },
+      "levelProvenanceNote": "level1_verified_only",
+      "montageLengthProvenance": "Placeholder: real montage length not extracted; C++ uses GetCastLockDuration fallback",
+      "montageBindingNote": "SkillInfo montage path is preserved; real UE AnimMontage asset is not imported, C++ scheduler uses MontageLength/SkillInfo timeline",
+      "role": "Normal",
+      "unitId": "girl002",
+      "icon": "icon_skill_girl002_001_png"
+    },
+    {
+      "id": "1002301",
+      "name": "于九夜狂风倒悬",
+      "cdTimes": [
+        30.0
+      ],
+      "cdTypeRaw": "ECDType::MarkedRunning",
+      "costKind": "CharacterEnergy",
+      "costValues": [
+        -60.0
+      ],
+      "bApplyTeam": true,
+      "maxCharges": 1,
+      "bChargeTimeChangeable": false,
+      "bCanMove": false,
+      "turnType": "ESkillTurn::FaceToAim",
+      "montage": "/Game/Blueprints/Character/Hero/girl002/Montage/AM_girl002_skill03.AM_girl002_skill03",
+      "montageLength": 0.0,
+      "provenance": {
+        "sourceKind": "SkillInfo.RowMap",
+        "sourcePath": "G:\\cbjq_recon\\work\\combat_config_probe\\sample3\\Game_Content_Blueprints_Ability_SkillInfo.json",
+        "tableRow": "1002301",
+        "verification": "Verified"
+      },
+      "levelProvenanceNote": "level1_verified_only",
+      "montageLengthProvenance": "Placeholder: real montage length not extracted; C++ uses GetCastLockDuration fallback",
+      "montageBindingNote": "SkillInfo montage path is preserved; real UE AnimMontage asset is not imported, C++ scheduler uses MontageLength/SkillInfo timeline",
+      "role": "Burst",
+      "unitId": "girl002",
+      "icon": "icon_skill_girl002_003_png"
+    },
+    {
+      "id": "1002401",
+      "name": "永恒之枪",
+      "cdTimes": [
+        30.0,
+        27.0,
+        24.0,
+        22.0,
+        20.0
+      ],
+      "cdTypeRaw": "ECDType::Begin",
+      "costKind": "NormalEnergy",
+      "costValues": [
+        -35.0
+      ],
+      "bApplyTeam": false,
+      "maxCharges": 1,
+      "bChargeTimeChangeable": false,
+      "bCanMove": false,
+      "turnType": "ESkillTurn::FaceToSkillAim",
+      "montage": "/Game/Blueprints/Character/Hero/girl002/Montage/AM_girl002_skill04.AM_girl002_skill04",
+      "montageLength": 0.0,
+      "provenance": {
+        "sourceKind": "SkillInfo.RowMap",
+        "sourcePath": "G:\\cbjq_recon\\work\\combat_config_probe\\sample3\\Game_Content_Blueprints_Ability_SkillInfo.json",
+        "tableRow": "1002401",
+        "verification": "Verified"
+      },
+      "levelProvenanceNote": "full_table_array",
+      "montageLengthProvenance": "Placeholder: real montage length not extracted; C++ uses GetCastLockDuration fallback",
+      "montageBindingNote": "SkillInfo montage path is preserved; real UE AnimMontage asset is not imported, C++ scheduler uses MontageLength/SkillInfo timeline",
+      "role": "Support",
+      "unitId": "girl002",
+      "icon": "icon_skill_girl002_005_png"
+    },
+    {
+      "id": "1102101",
+      "name": "群狼踏雪",
+      "role": "Normal",
+      "unitId": "girl002a",
+      "cdTimes": [
+        5.0
+      ],
+      "cdTypeRaw": "ECDType::MarkedRunning",
+      "costKind": "NormalEnergy",
+      "costValues": [
+        -5.0
+      ],
+      "bApplyTeam": false,
+      "maxCharges": 1,
+      "bChargeTimeChangeable": false,
+      "bCanMove": false,
+      "turnType": "ESkillTurn::FaceToCamera",
+      "montage": "/Game/Blueprints/Character/Hero/girl002a/Montage/AM_girl002a_wp01a_skill01_01.AM_girl002a_wp01a_skill01_01",
+      "montageLength": 0.0,
+      "icon": "icon_skill_girl002a_001_png",
+      "provenance": {
+        "sourceKind": "SkillInfo.RowMap",
+        "sourcePath": "G:\\cbjq_recon\\work\\combat_config_probe\\sample3\\Game_Content_Blueprints_Ability_SkillInfo.json",
+        "tableRow": "1102101",
+        "verification": "Verified"
+      },
+      "levelProvenanceNote": "level1_verified_only",
+      "montageLengthProvenance": "Placeholder: real montage length not extracted; C++ uses GetCastLockDuration fallback",
+      "montageBindingNote": "SkillInfo montage path is preserved; real UE AnimMontage asset is not imported, C++ scheduler uses MontageLength/SkillInfo timeline"
+    },
+    {
+      "id": "1102301",
+      "name": "雪原，无尽狩猎",
+      "role": "Burst",
+      "unitId": "girl002a",
+      "cdTimes": [
+        80.0
+      ],
+      "cdTypeRaw": "ECDType::End",
+      "costKind": "CharacterEnergy",
+      "costValues": [
+        -100.0
+      ],
+      "bApplyTeam": true,
+      "maxCharges": 1,
+      "bChargeTimeChangeable": false,
+      "bCanMove": false,
+      "turnType": "ESkillTurn::FaceToCamera",
+      "montage": "/Game/Blueprints/Character/Hero/girl002a/Montage/AM_girl002a_wp01a_skill03.AM_girl002a_wp01a_skill03",
+      "montageLength": 0.0,
+      "icon": "icon_skill_girl002a_003_png",
+      "provenance": {
+        "sourceKind": "SkillInfo.RowMap",
+        "sourcePath": "G:\\cbjq_recon\\work\\combat_config_probe\\sample3\\Game_Content_Blueprints_Ability_SkillInfo.json",
+        "tableRow": "1102301",
+        "verification": "Verified"
+      },
+      "levelProvenanceNote": "level1_verified_only",
+      "montageLengthProvenance": "Placeholder: real montage length not extracted; C++ uses GetCastLockDuration fallback",
+      "montageBindingNote": "SkillInfo montage path is preserved; real UE AnimMontage asset is not imported, C++ scheduler uses MontageLength/SkillInfo timeline"
+    },
+    {
+      "id": "1102401",
+      "name": "冰狼利牙",
+      "role": "Support",
+      "unitId": "girl002a",
+      "cdTimes": [
+        25.0
+      ],
+      "cdTypeRaw": "ECDType::Begin",
+      "costKind": "NormalEnergy",
+      "costValues": [
+        -30.0
+      ],
+      "bApplyTeam": false,
+      "maxCharges": 1,
+      "bChargeTimeChangeable": false,
+      "bCanMove": false,
+      "turnType": "ESkillTurn::FaceToSkillAim",
+      "montage": "/Game/Blueprints/Character/Hero/girl002a/Montage/AM_girl002a_wp01a_skill04.AM_girl002a_wp01a_skill04",
+      "montageLength": 0.0,
+      "icon": "icon_skill_girl002a_005_png",
+      "provenance": {
+        "sourceKind": "SkillInfo.RowMap",
+        "sourcePath": "G:\\cbjq_recon\\work\\combat_config_probe\\sample3\\Game_Content_Blueprints_Ability_SkillInfo.json",
+        "tableRow": "1102401",
+        "verification": "Verified"
+      },
+      "levelProvenanceNote": "level1_verified_only",
+      "montageLengthProvenance": "Placeholder: real montage length not extracted; C++ uses GetCastLockDuration fallback",
+      "montageBindingNote": "SkillInfo montage path is preserved; real UE AnimMontage asset is not imported, C++ scheduler uses MontageLength/SkillInfo timeline"
+    },
+    {
+      "id": "1202101",
+      "name": "无尽霜刃",
+      "role": "Normal",
+      "unitId": "girl002b",
+      "cdTimes": [
+        8.0
+      ],
+      "cdTypeRaw": "ECDType::Begin",
+      "costKind": "NormalEnergy",
+      "costValues": [
+        -10.0
+      ],
+      "bApplyTeam": false,
+      "maxCharges": 1,
+      "bChargeTimeChangeable": false,
+      "bCanMove": false,
+      "turnType": "ESkillTurn::FaceToSkillAim",
+      "montage": "",
+      "montageLength": 0.0,
+      "icon": "icon_skill_girl002b_001_png",
+      "provenance": {
+        "sourceKind": "SkillInfo.RowMap",
+        "sourcePath": "G:\\cbjq_recon\\work\\combat_config_probe\\sample3\\Game_Content_Blueprints_Ability_SkillInfo.json",
+        "tableRow": "1202101",
+        "verification": "Verified"
+      },
+      "levelProvenanceNote": "level1_verified_only",
+      "montageLengthProvenance": "Placeholder: real montage length not extracted; C++ uses GetCastLockDuration fallback",
+      "montageBindingNote": "SkillInfo montage path is preserved; real UE AnimMontage asset is not imported, C++ scheduler uses MontageLength/SkillInfo timeline"
+    },
+    {
+      "id": "1202301",
+      "name": "吞噬神座",
+      "role": "Burst",
+      "unitId": "girl002b",
+      "cdTimes": [
+        20.0
+      ],
+      "cdTypeRaw": "ECDType::MarkedRunning",
+      "costKind": "CharacterEnergy",
+      "costValues": [
+        -60.0
+      ],
+      "bApplyTeam": true,
+      "maxCharges": 1,
+      "bChargeTimeChangeable": false,
+      "bCanMove": false,
+      "turnType": "ESkillTurn::FaceToSkillAim",
+      "montage": "/Game/Blueprints/Character/Hero/girl002b/Montage/AM_girl002b_skill03.AM_girl002b_skill03",
+      "montageLength": 0.0,
+      "icon": "icon_skill_girl002b_003_png",
+      "provenance": {
+        "sourceKind": "SkillInfo.RowMap",
+        "sourcePath": "G:\\cbjq_recon\\work\\combat_config_probe\\sample3\\Game_Content_Blueprints_Ability_SkillInfo.json",
+        "tableRow": "1202301",
+        "verification": "Verified"
+      },
+      "levelProvenanceNote": "level1_verified_only",
+      "montageLengthProvenance": "Placeholder: real montage length not extracted; C++ uses GetCastLockDuration fallback",
+      "montageBindingNote": "SkillInfo montage path is preserved; real UE AnimMontage asset is not imported, C++ scheduler uses MontageLength/SkillInfo timeline"
+    },
+    {
+      "id": "1202401",
+      "name": "冻沙激流",
+      "role": "Support",
+      "unitId": "girl002b",
+      "cdTimes": [
+        15.0
+      ],
+      "cdTypeRaw": "ECDType::Begin",
+      "costKind": "NormalEnergy",
+      "costValues": [
+        -15.0
+      ],
+      "bApplyTeam": false,
+      "maxCharges": 1,
+      "bChargeTimeChangeable": false,
+      "bCanMove": false,
+      "turnType": "ESkillTurn::FaceToCamera",
+      "montage": "/Game/Blueprints/Character/Hero/girl002b/Montage/AM_girl002b_skill04.AM_girl002b_skill04",
+      "montageLength": 0.0,
+      "icon": "icon_skill_girl002b_004_png",
+      "provenance": {
+        "sourceKind": "SkillInfo.RowMap",
+        "sourcePath": "G:\\cbjq_recon\\work\\combat_config_probe\\sample3\\Game_Content_Blueprints_Ability_SkillInfo.json",
+        "tableRow": "1202401",
+        "verification": "Verified"
+      },
+      "levelProvenanceNote": "level1_verified_only",
+      "montageLengthProvenance": "Placeholder: real montage length not extracted; C++ uses GetCastLockDuration fallback",
+      "montageBindingNote": "SkillInfo montage path is preserved; real UE AnimMontage asset is not imported, C++ scheduler uses MontageLength/SkillInfo timeline"
+    },
+    {
+      "id": "1007201",
+      "name": "防御心理",
+      "cdTimes": [
+        15.0
+      ],
+      "cdTypeRaw": "ECDType::CastSuccess",
+      "costKind": "NormalEnergy",
+      "costValues": [
+        -20.0
+      ],
+      "bApplyTeam": false,
+      "maxCharges": 1,
+      "bChargeTimeChangeable": false,
+      "bCanMove": true,
+      "turnType": "ESkillTurn::FaceToCamera",
+      "montage": "/Game/Blueprints/Character/Hero/girl007/Montage/AM_girl007_skill02.AM_girl007_skill02",
+      "montageLength": 0.0,
+      "provenance": {
+        "sourceKind": "SkillInfo.RowMap",
+        "sourcePath": "G:\\cbjq_recon\\work\\combat_config_probe\\sample3\\Game_Content_Blueprints_Ability_SkillInfo.json",
+        "tableRow": "1007201",
+        "verification": "Verified"
+      },
+      "levelProvenanceNote": "level1_verified_only",
+      "montageLengthProvenance": "Placeholder: real montage length not extracted; C++ uses GetCastLockDuration fallback",
+      "montageBindingNote": "SkillInfo montage path is preserved; real UE AnimMontage asset is not imported, C++ scheduler uses MontageLength/SkillInfo timeline",
+      "role": "Normal",
+      "unitId": "girl007",
+      "icon": "icon_skill_girl007_001_png"
+    },
+    {
+      "id": "1007301",
+      "name": "整齐又空虚的白昼",
+      "cdTimes": [
+        10.0
+      ],
+      "cdTypeRaw": "ECDType::MarkedRunning",
+      "costKind": "CharacterEnergy",
+      "costValues": [
+        -80.0
+      ],
+      "bApplyTeam": true,
+      "maxCharges": 1,
+      "bChargeTimeChangeable": false,
+      "bCanMove": false,
+      "turnType": "ESkillTurn::FaceToCamera",
+      "montage": "/Game/Blueprints/Character/Hero/girl007/Montage/AM_girl007_skill03r.AM_girl007_skill03r",
+      "montageLength": 0.0,
+      "provenance": {
+        "sourceKind": "SkillInfo.RowMap",
+        "sourcePath": "G:\\cbjq_recon\\work\\combat_config_probe\\sample3\\Game_Content_Blueprints_Ability_SkillInfo.json",
+        "tableRow": "1007301",
+        "verification": "Verified"
+      },
+      "levelProvenanceNote": "level1_verified_only",
+      "montageLengthProvenance": "Placeholder: real montage length not extracted; C++ uses GetCastLockDuration fallback",
+      "montageBindingNote": "SkillInfo montage path is preserved; real UE AnimMontage asset is not imported, C++ scheduler uses MontageLength/SkillInfo timeline",
+      "role": "Burst",
+      "unitId": "girl007",
+      "icon": "icon_skill_girl007_003_png"
+    },
+    {
+      "id": "1007401",
+      "name": "黑暗蔓延",
+      "cdTimes": [
+        25.0
+      ],
+      "cdTypeRaw": "ECDType::End",
+      "costKind": "NormalEnergy",
+      "costValues": [
+        -30.0
+      ],
+      "bApplyTeam": false,
+      "maxCharges": 1,
+      "bChargeTimeChangeable": false,
+      "bCanMove": false,
+      "turnType": "ESkillTurn::None",
+      "montage": "/Game/Blueprints/Character/Hero/girl007/Montage/AM_girl007_base_dodge_f.AM_girl007_base_dodge_f",
+      "montageLength": 0.0,
+      "provenance": {
+        "sourceKind": "SkillInfo.RowMap",
+        "sourcePath": "G:\\cbjq_recon\\work\\combat_config_probe\\sample3\\Game_Content_Blueprints_Ability_SkillInfo.json",
+        "tableRow": "1007401",
+        "verification": "Verified"
+      },
+      "levelProvenanceNote": "full_table_array",
+      "montageLengthProvenance": "Placeholder: real montage length not extracted; C++ uses GetCastLockDuration fallback",
+      "montageBindingNote": "SkillInfo montage path is preserved; real UE AnimMontage asset is not imported, C++ scheduler uses MontageLength/SkillInfo timeline",
+      "role": "Support",
+      "unitId": "girl007",
+      "icon": "icon_skill_girl007_004_png"
+    },
+    {
+      "id": "1107101",
+      "name": "厌恶心理",
+      "role": "Normal",
+      "unitId": "girl007a",
+      "cdTimes": [
+        3.0
+      ],
+      "cdTypeRaw": "ECDType::CastSuccess",
+      "costKind": "NormalEnergy",
+      "costValues": [
+        -12.0
+      ],
+      "bApplyTeam": false,
+      "maxCharges": 1,
+      "bChargeTimeChangeable": false,
+      "bCanMove": true,
+      "turnType": "ESkillTurn::FaceToSkillAim",
+      "montage": "/Game/Blueprints/Character/Hero/girl007a/Montage/AM_girl007a_skill01a.AM_girl007a_skill01a",
+      "montageLength": 0.0,
+      "icon": "icon_skill_girl007a_001a_png",
+      "provenance": {
+        "sourceKind": "SkillInfo.RowMap",
+        "sourcePath": "G:\\cbjq_recon\\work\\combat_config_probe\\sample3\\Game_Content_Blueprints_Ability_SkillInfo.json",
+        "tableRow": "1107101",
+        "verification": "Verified"
+      },
+      "levelProvenanceNote": "level1_verified_only",
+      "montageLengthProvenance": "Placeholder: real montage length not extracted; C++ uses GetCastLockDuration fallback",
+      "montageBindingNote": "SkillInfo montage path is preserved; real UE AnimMontage asset is not imported, C++ scheduler uses MontageLength/SkillInfo timeline"
+    },
+    {
+      "id": "1107301",
+      "name": "于光明中湮灭",
+      "role": "Burst",
+      "unitId": "girl007a",
+      "cdTimes": [
+        40.0
+      ],
+      "cdTypeRaw": "ECDType::End",
+      "costKind": "CharacterEnergy",
+      "costValues": [
+        -60.0
+      ],
+      "bApplyTeam": true,
+      "maxCharges": 1,
+      "bChargeTimeChangeable": false,
+      "bCanMove": false,
+      "turnType": "ESkillTurn::FaceToSkillAim",
+      "montage": "/Game/Blueprints/Character/Hero/girl007a/Montage/AM_girl007a_skill03.AM_girl007a_skill03",
+      "montageLength": 0.0,
+      "icon": "icon_skill_girl007a_003_png",
+      "provenance": {
+        "sourceKind": "SkillInfo.RowMap",
+        "sourcePath": "G:\\cbjq_recon\\work\\combat_config_probe\\sample3\\Game_Content_Blueprints_Ability_SkillInfo.json",
+        "tableRow": "1107301",
+        "verification": "Verified"
+      },
+      "levelProvenanceNote": "level1_verified_only",
+      "montageLengthProvenance": "Placeholder: real montage length not extracted; C++ uses GetCastLockDuration fallback",
+      "montageBindingNote": "SkillInfo montage path is preserved; real UE AnimMontage asset is not imported, C++ scheduler uses MontageLength/SkillInfo timeline"
+    },
+    {
+      "id": "1107401",
+      "name": "光芒渗透",
+      "role": "Support",
+      "unitId": "girl007a",
+      "cdTimes": [
+        20.0
+      ],
+      "cdTypeRaw": "ECDType::Begin",
+      "costKind": "NormalEnergy",
+      "costValues": [
+        -15.0
+      ],
+      "bApplyTeam": false,
+      "maxCharges": 1,
+      "bChargeTimeChangeable": false,
+      "bCanMove": false,
+      "turnType": "ESkillTurn::FaceToSkillAim",
+      "montage": "/Game/Blueprints/Character/Hero/girl007a/Montage/AM_girl007a_skill04.AM_girl007a_skill04",
+      "montageLength": 0.0,
+      "icon": "icon_skill_girl007a_004_png",
+      "provenance": {
+        "sourceKind": "SkillInfo.RowMap",
+        "sourcePath": "G:\\cbjq_recon\\work\\combat_config_probe\\sample3\\Game_Content_Blueprints_Ability_SkillInfo.json",
+        "tableRow": "1107401",
+        "verification": "Verified"
+      },
+      "levelProvenanceNote": "level1_verified_only",
+      "montageLengthProvenance": "Placeholder: real montage length not extracted; C++ uses GetCastLockDuration fallback",
+      "montageBindingNote": "SkillInfo montage path is preserved; real UE AnimMontage asset is not imported, C++ scheduler uses MontageLength/SkillInfo timeline"
+    },
+    {
+      "id": "1020108",
+      "name": "签香三段",
+      "role": "Normal",
+      "unitId": "girl020",
+      "cdTimes": [
+        3.0
+      ],
+      "cdTypeRaw": "ECDType::CastSuccess",
+      "costKind": "NormalEnergy",
+      "costValues": [
+        0.0
+      ],
+      "bApplyTeam": false,
+      "maxCharges": 1,
+      "bChargeTimeChangeable": false,
+      "bCanMove": true,
+      "turnType": "ESkillTurn::None",
+      "montage": "/Game/Blueprints/Character/Hero/girl020/Montage/AM_girl020_skill01a.AM_girl020_skill01a",
+      "montageLength": 0.0,
+      "icon": "icon_skill_girl020_001_png",
+      "provenance": {
+        "sourceKind": "SkillInfo.RowMap",
+        "sourcePath": "G:\\cbjq_recon\\work\\combat_config_probe\\sample3\\Game_Content_Blueprints_Ability_SkillInfo.json",
+        "tableRow": "1020108",
+        "verification": "Verified"
+      },
+      "levelProvenanceNote": "level1_verified_only",
+      "montageLengthProvenance": "Placeholder: real montage length not extracted; C++ uses GetCastLockDuration fallback",
+      "montageBindingNote": "SkillInfo montage path is preserved; real UE AnimMontage asset is not imported, C++ scheduler uses MontageLength/SkillInfo timeline"
+    },
+    {
+      "id": "1020301",
+      "name": "印承三宝",
+      "role": "Burst",
+      "unitId": "girl020",
+      "cdTimes": [
+        0.0
+      ],
+      "cdTypeRaw": "ECDType::Begin",
+      "costKind": "NormalEnergy",
+      "costValues": [
+        0.0
+      ],
+      "bApplyTeam": false,
+      "maxCharges": 1,
+      "bChargeTimeChangeable": false,
+      "bCanMove": false,
+      "turnType": "ESkillTurn::FaceToSkillAim",
+      "montage": "/Game/Blueprints/Character/Hero/girl020/Montage/AM_girl020_skill03.AM_girl020_skill03",
+      "montageLength": 0.0,
+      "icon": "icon_skill_girl020_003_png",
+      "provenance": {
+        "sourceKind": "SkillInfo.RowMap",
+        "sourcePath": "G:\\cbjq_recon\\work\\combat_config_probe\\sample3\\Game_Content_Blueprints_Ability_SkillInfo.json",
+        "tableRow": "1020301",
+        "verification": "Verified"
+      },
+      "levelProvenanceNote": "level1_verified_only",
+      "montageLengthProvenance": "Placeholder: real montage length not extracted; C++ uses GetCastLockDuration fallback",
+      "montageBindingNote": "SkillInfo montage path is preserved; real UE AnimMontage asset is not imported, C++ scheduler uses MontageLength/SkillInfo timeline",
+      "costMappingNote": "unsupported_cost_attribute_sangzhi_Shot_mapped_to_0_placeholder"
+    },
+    {
+      "id": "1020401",
+      "name": "蓬尺十寸",
+      "role": "Support",
+      "unitId": "girl020",
+      "cdTimes": [
+        20.0
+      ],
+      "cdTypeRaw": "ECDType::Begin",
+      "costKind": "NormalEnergy",
+      "costValues": [
+        -20.0
+      ],
+      "bApplyTeam": false,
+      "maxCharges": 1,
+      "bChargeTimeChangeable": false,
+      "bCanMove": false,
+      "turnType": "ESkillTurn::FaceToSkillAim",
+      "montage": "/Game/Blueprints/Character/Hero/girl020/Montage/AM_girl020_skill04.AM_girl020_skill04",
+      "montageLength": 0.0,
+      "icon": "icon_skill_girl020_004_png",
+      "provenance": {
+        "sourceKind": "SkillInfo.RowMap",
+        "sourcePath": "G:\\cbjq_recon\\work\\combat_config_probe\\sample3\\Game_Content_Blueprints_Ability_SkillInfo.json",
+        "tableRow": "1020401",
+        "verification": "Verified"
+      },
+      "levelProvenanceNote": "level1_verified_only",
+      "montageLengthProvenance": "Placeholder: real montage length not extracted; C++ uses GetCastLockDuration fallback",
+      "montageBindingNote": "SkillInfo montage path is preserved; real UE AnimMontage asset is not imported, C++ scheduler uses MontageLength/SkillInfo timeline"
+    },
+    {
+      "id": "1120101",
+      "name": "镜涌万象",
+      "role": "Normal",
+      "unitId": "girl020a",
+      "cdTimes": [
+        0.0
+      ],
+      "cdTypeRaw": "ECDType::Begin",
+      "costKind": "NormalEnergy",
+      "costValues": [
+        0.0
+      ],
+      "bApplyTeam": false,
+      "maxCharges": 1,
+      "bChargeTimeChangeable": false,
+      "bCanMove": false,
+      "turnType": "ESkillTurn::FaceToCamera",
+      "montage": "",
+      "montageLength": 0.0,
+      "icon": "icon_skill_girl020a_001_02_png",
+      "provenance": {
+        "sourceKind": "SkillInfo.RowMap",
+        "sourcePath": "G:\\cbjq_recon\\work\\combat_config_probe\\sample3\\Game_Content_Blueprints_Ability_SkillInfo.json",
+        "tableRow": "1120101",
+        "verification": "Verified"
+      },
+      "levelProvenanceNote": "level1_verified_only",
+      "montageLengthProvenance": "Placeholder: real montage length not extracted; C++ uses GetCastLockDuration fallback",
+      "montageBindingNote": "SkillInfo montage path is preserved; real UE AnimMontage asset is not imported, C++ scheduler uses MontageLength/SkillInfo timeline"
+    },
+    {
+      "id": "1120301",
+      "name": "吉煞映照",
+      "role": "Burst",
+      "unitId": "girl020a",
+      "cdTimes": [
+        1.0
+      ],
+      "cdTypeRaw": "ECDType::Begin",
+      "costKind": "CharacterEnergy",
+      "costValues": [
+        0.0
+      ],
+      "bApplyTeam": false,
+      "maxCharges": 1,
+      "bChargeTimeChangeable": false,
+      "bCanMove": false,
+      "turnType": "ESkillTurn::FaceToSkillAim",
+      "montage": "/Game/Blueprints/Character/Hero/girl020a/Montage/AM_girl020a_wp07a_skill03a.AM_girl020a_wp07a_skill03a",
+      "montageLength": 0.0,
+      "icon": "icon_skill_girl020a_003_01_png",
+      "provenance": {
+        "sourceKind": "SkillInfo.RowMap",
+        "sourcePath": "G:\\cbjq_recon\\work\\combat_config_probe\\sample3\\Game_Content_Blueprints_Ability_SkillInfo.json",
+        "tableRow": "1120301",
+        "verification": "Verified"
+      },
+      "levelProvenanceNote": "level1_verified_only",
+      "montageLengthProvenance": "Placeholder: real montage length not extracted; C++ uses GetCastLockDuration fallback",
+      "montageBindingNote": "SkillInfo montage path is preserved; real UE AnimMontage asset is not imported, C++ scheduler uses MontageLength/SkillInfo timeline"
+    },
+    {
+      "id": "1120401",
+      "name": "异镜来物",
+      "role": "Support",
+      "unitId": "girl020a",
+      "cdTimes": [
+        25.0
+      ],
+      "cdTypeRaw": "ECDType::Begin",
+      "costKind": "NormalEnergy",
+      "costValues": [
+        -25.0
+      ],
+      "bApplyTeam": false,
+      "maxCharges": 1,
+      "bChargeTimeChangeable": false,
+      "bCanMove": false,
+      "turnType": "ESkillTurn::FaceToSkillAim",
+      "montage": "/Game/Blueprints/Character/Hero/girl020a/Montage/AM_girl020a_wp07a_skill04.AM_girl020a_wp07a_skill04",
+      "montageLength": 0.0,
+      "icon": "icon_skill_girl020a_004_png",
+      "provenance": {
+        "sourceKind": "SkillInfo.RowMap",
+        "sourcePath": "G:\\cbjq_recon\\work\\combat_config_probe\\sample3\\Game_Content_Blueprints_Ability_SkillInfo.json",
+        "tableRow": "1120401",
+        "verification": "Verified"
+      },
+      "levelProvenanceNote": "level1_verified_only",
+      "montageLengthProvenance": "Placeholder: real montage length not extracted; C++ uses GetCastLockDuration fallback",
+      "montageBindingNote": "SkillInfo montage path is preserved; real UE AnimMontage asset is not imported, C++ scheduler uses MontageLength/SkillInfo timeline"
+    }
+  ]
+}

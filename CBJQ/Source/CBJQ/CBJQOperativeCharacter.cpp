@@ -2,6 +2,7 @@
 
 #include "CBJQCharacterLife.h"
 #include "CBJQCharacterSkin.h"
+#include "CBJQCharacterUnit.h"
 #include "CBJQEyeV3.h"
 #include "CBJQAnimBlend.h"
 #include "Misc/CommandLine.h"
@@ -286,6 +287,15 @@ bool ACBJQOperativeCharacter::ApplyOperativeVisuals()
 			}
 		}
 	}
+	// Unit weapon override (only units with their own unpacked weapon asset differ from the slot base).
+	{
+		const FCBJQCharacterUnit::FResolved UR = FCBJQCharacterUnit::GetActiveForGirl(BoundCharacterId);
+		if (UR.Unit && UR.Unit->WeaponMesh && *UR.Unit->WeaponMesh)
+		{
+			Spec.WeaponMesh = UR.Unit->WeaponMesh;
+			if (UR.Unit->WeaponMat && *UR.Unit->WeaponMat) Spec.WeaponMat = UR.Unit->WeaponMat;
+		}
+	}
 	// New skeleton/mesh invalidates any in-flight crossfade snapshot.
 	bFaceBlendActive = false; FaceBlendSnapshot.Reset();
 	bBodyBlendActive = false; BodyBlendSnapshot.Reset();
@@ -357,8 +367,13 @@ bool ACBJQOperativeCharacter::ApplyOperativeVisuals()
 		}
 	}
 
-	VisualMeshState = FString::Printf(TEXT("body=1 face=%d weapon=%d char=%s skin=%s"), bFace ? 1 : 0, bWeapon ? 1 : 0, *BoundCharacterId,
-		AppliedSkinVariant.IsEmpty() ? TEXT("base") : *AppliedSkinVariant);
+	{
+		const FCBJQCharacterUnit::FResolved UR = FCBJQCharacterUnit::GetActiveForGirl(BoundCharacterId);
+		const FString UnitIdLog = UR.Unit ? FString(UR.Unit->UnitId) : FString(TEXT("?"));
+		const FString OutfitLog = UR.Outfit ? FString(UR.Outfit->SkinId) : FString(TEXT("?"));
+		VisualMeshState = FString::Printf(TEXT("body=1 face=%d weapon=%d char=%s skin=%s unit=%s outfit=%s"), bFace ? 1 : 0, bWeapon ? 1 : 0, *BoundCharacterId,
+			AppliedSkinVariant.IsEmpty() ? TEXT("base") : *AppliedSkinVariant, *UnitIdLog, *OutfitLog);
+	}
 	LastActionMessage = TEXT("已装配角色外观：") + VisualMeshState;
 	return true;
 }
@@ -456,6 +471,10 @@ void ACBJQOperativeCharacter::UpdateCharacterLife(double Now)
 		bFaceExprLogged = false;
 		bBodyAnimLogged = false;
 		ApplyOperativeVisuals();
+		if (UCBJQTeamSubsystem* Team = GetWorld() ? GetWorld()->GetSubsystem<UCBJQTeamSubsystem>() : nullptr)
+		{
+			Team->RefreshSlotUnit(BoundSlotIndex, false);
+		}
 	}
 	bool bPresetFrozen = false;
 	if (ACBJQMissionGameMode* GM = GetWorld() ? Cast<ACBJQMissionGameMode>(GetWorld()->GetAuthGameMode()) : nullptr)

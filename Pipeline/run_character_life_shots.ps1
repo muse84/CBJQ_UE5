@@ -14,6 +14,7 @@ param(
     [string]$OutDir = 'Evidence\m6\character_life\raw',
     [string]$Name = '',
     [string]$Skin = '',
+    [string]$Unit = '',
     [switch]$Body,
     [string]$ExtraArgs = '',
     [int]$TimeoutSec = 150
@@ -61,6 +62,7 @@ if ($FaceExpr) { $argsList += "-CBJQFaceExpr=$FaceExpr" }
 if ($BodyAnim) { $argsList += "-CBJQBodyAnim=$BodyAnim" }
 if ($Wide) { $argsList += '-CBJQPresetWide' }
 if ($Skin) { $argsList += "-CBJQSkin=$Skin" }
+if ($Unit) { $argsList += "-CBJQUnit=$Unit" }
 if ($Body) { $argsList += '-CBJQPresetBody' }
 if ($Hwrt) {
     $argsList += @('-CBJQHWRT', '-ini:Engine:[/Script/Engine.RendererSettings]:r.RayTracing=True',

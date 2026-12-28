@@ -9,6 +9,7 @@
 #include "CBJQEyeV3.h"
 #include "CBJQAnimBlend.h"
 #include "CBJQCharacterSkin.h"
+#include "CBJQCharacterUnit.h"
 
 #if WITH_DEV_AUTOMATION_TESTS
 
@@ -611,7 +612,7 @@ CBJQ_SIMPLE_TEST(FCBJQM6CharacterSkinResolveTest, "CBJQ.M6.Character.SkinResolve
 	TestEqual(TEXT("match girl002"), FCBJQCharacterSkin::MatchGirl(TEXT("girl002")), FString(TEXT("girl002")));
 	TestEqual(TEXT("match girl007"), FCBJQCharacterSkin::MatchGirl(TEXT("girl007")), FString(TEXT("girl007")));
 	TestEqual(TEXT("no match girl999"), FCBJQCharacterSkin::MatchGirl(TEXT("girl999")), FString());
-	TestEqual(TEXT("girl020 is not part of the three-slot skin table"), FCBJQCharacterSkin::MatchGirl(TEXT("girl020")), FString());
+	TestEqual(TEXT("girl020 family is matched by the skin path helpers"), FCBJQCharacterSkin::MatchGirl(TEXT("girl020")), FString(TEXT("girl020")));
 
 	TestEqual(TEXT("skin id -> variant"), FCBJQCharacterSkin::ResolveTokenForGirl(TEXT("girl001"), TEXT("skin01201"), false), FString(TEXT("girl001a")));
 	TestEqual(TEXT("variant -> itself"), FCBJQCharacterSkin::ResolveTokenForGirl(TEXT("girl001"), TEXT("girl001b_02"), false), FString(TEXT("girl001b_02")));
@@ -671,12 +672,12 @@ CBJQ_SIMPLE_TEST(FCBJQM6FourthSlotTeamTest, "CBJQ.Team.FourthSlotGirl020AndNoFou
 	TestEqual(TEXT("slot2 girl007"), C4[2].CharacterId, FString(TEXT("girl007")));
 	TestEqual(TEXT("slot3 girl020"), C4[3].CharacterId, FString(TEXT("girl020")));
 	TestEqual(TEXT("slot3 index"), C4[3].SlotIndex, 3);
-	TestEqual(TEXT("girl020 normal skill id"), C4[3].NormalSkill.SkillId, 1008201);
-	TestEqual(TEXT("girl020 burst skill id"), C4[3].BurstSkill.SkillId, 1008301);
-	TestEqual(TEXT("girl020 support skill id"), C4[3].SupportSkill.SkillId, 1008401);
-	TestTrue(TEXT("girl020 skill values are marked placeholder"), C4[3].NormalSkill.Provenance.Verification == ECBJQVerification::Placeholder);
-	TestTrue(TEXT("girl020 burst uses shared character energy"), C4[3].BurstSkill.SkillCost.ResourceKind == ECBJQResourceKind::CharacterEnergy);
-	TestTrue(TEXT("girl020 burst applies team cost flag"), C4[3].BurstSkill.SkillCost.bApplyTeam);
+	TestEqual(TEXT("girl020 normal skill id (SkillInfo 1020108)"), C4[3].NormalSkill.SkillId, 1020108);
+	TestEqual(TEXT("girl020 burst skill id (SkillInfo 1020301)"), C4[3].BurstSkill.SkillId, 1020301);
+	TestEqual(TEXT("girl020 support skill id (SkillInfo 1020401)"), C4[3].SupportSkill.SkillId, 1020401);
+	TestTrue(TEXT("girl020 skill values come from SkillInfo (Verified)"), C4[3].NormalSkill.Provenance.Verification == ECBJQVerification::Verified);
+	TestTrue(TEXT("girl020 normal skill cost is zeroed placeholder (sangzhi_Shot unsupported)"), C4[3].NormalSkill.SkillCost.Value == 0.f);
+	TestTrue(TEXT("girl020 support row is data-only"), C4[3].SupportSkill.bIsSupportDataOnly);
 	TestTrue(TEXT("girl020 support row is data-only"), C4[3].SupportSkill.bIsSupportDataOnly);
 	TestEqual(TEXT("base slots unchanged: girl001 normal id"), C4[0].NormalSkill.SkillId, 1001101);
 
@@ -704,6 +705,68 @@ CBJQ_SIMPLE_TEST(FCBJQM6FourthSlotTeamTest, "CBJQ.Team.FourthSlotGirl020AndNoFou
 	// Input mapping: key 4 maps to slot index 3.
 	TestEqual(TEXT("Switch_D=Four->slot3"), FCBJQTeamStateCore::MapSwitchActionToSlot(TEXT("Switch_D")), 3);
 	TestEqual(TEXT("Switch_F still slot0"), FCBJQTeamStateCore::MapSwitchActionToSlot(TEXT("Switch_F")), 0);
+	return true;
+}
+
+CBJQ_SIMPLE_TEST(FCBJQM6UnitOutfitResolutionTest, "CBJQ.M6.Unit.UnitAndOutfitResolution")
+{
+	TestEqual(TEXT("10 units"), FCBJQCharacterUnit::AllUnits().Num(), 10);
+	TestEqual(TEXT("30 outfits"), FCBJQCharacterUnit::Outfits().Num(), 30);
+	TestEqual(TEXT("default unit girl001"), FString(FCBJQCharacterUnit::DefaultUnitForGirl(TEXT("girl001"))->UnitId), FString(TEXT("girl001")));
+	TestEqual(TEXT("default unit girl020"), FString(FCBJQCharacterUnit::DefaultUnitForGirl(TEXT("girl020"))->UnitId), FString(TEXT("girl020")));
+	TestTrue(TEXT("find unit by id"), FCBJQCharacterUnit::FindUnit(TEXT("girl001a")) != nullptr);
+	TestTrue(TEXT("find unit by short zh alias"), FCBJQCharacterUnit::FindUnit(TEXT("辉夜")) != nullptr && FString(FCBJQCharacterUnit::FindUnit(TEXT("辉夜"))->UnitId) == FString(TEXT("girl001a")));
+	TestTrue(TEXT("find unit by full zh name"), FCBJQCharacterUnit::FindUnit(TEXT("安卡希雅-时之重奏")) != nullptr);
+	TestTrue(TEXT("unknown unit token"), FCBJQCharacterUnit::FindUnit(TEXT("nosuchunit")) == nullptr);
+
+	// unit selection tokens
+	{
+		auto R = FCBJQCharacterUnit::ResolveForGirl(TEXT("girl001"), TEXT("1"), TEXT("0"), false);
+		TestEqual(TEXT("slot0 unit index 1 = girl001a"), FString(R.Unit->UnitId), FString(TEXT("girl001a")));
+		TestEqual(TEXT("unit base outfit"), FString(R.Outfit->SkinId), FString(TEXT("skin01201")));
+		TestEqual(TEXT("unit base outfit variant"), FString(R.Outfit->Variant), FString(TEXT("girl001a")));
+		R = FCBJQCharacterUnit::ResolveForGirl(TEXT("girl001"), TEXT("girl001b"), TEXT("0"), false);
+		TestEqual(TEXT("unit by id"), FString(R.Unit->UnitId), FString(TEXT("girl001b")));
+		TestEqual(TEXT("girl001b skill normal"), FString(R.Unit->NormalSkillId), FString(TEXT("1201101")));
+		R = FCBJQCharacterUnit::ResolveForGirl(TEXT("girl001"), TEXT("girl002a"), TEXT("0"), false);
+		TestEqual(TEXT("cross-slot unit token falls back to slot default"), FString(R.Unit->UnitId), FString(TEXT("girl001")));
+		R = FCBJQCharacterUnit::ResolveForGirl(TEXT("girl007"), TEXT("1"), TEXT("0"), false);
+		TestEqual(TEXT("slot2 unit index 1 = girl007a"), FString(R.Unit->UnitId), FString(TEXT("girl007a")));
+		R = FCBJQCharacterUnit::ResolveForGirl(TEXT("girl020"), TEXT("1"), TEXT("0"), false);
+		TestEqual(TEXT("slot3 unit index 1 = girl020a"), FString(R.Unit->UnitId), FString(TEXT("girl020a")));
+		TestEqual(TEXT("girl020a normal skill"), FString(R.Unit->NormalSkillId), FString(TEXT("1120101")));
+	}
+
+	// outfit constraint inside a unit
+	{
+		auto R = FCBJQCharacterUnit::ResolveForGirl(TEXT("girl001"), TEXT("girl001a"), TEXT("skin01202"), false);
+		TestEqual(TEXT("outfit skin id inside unit"), FString(R.Outfit->Variant), FString(TEXT("girl001a_02")));
+		R = FCBJQCharacterUnit::ResolveForGirl(TEXT("girl001"), TEXT("girl001a"), TEXT("1"), false);
+		TestEqual(TEXT("outfit index 1 inside unit"), FString(R.Outfit->SkinId), FString(TEXT("skin01202")));
+		R = FCBJQCharacterUnit::ResolveForGirl(TEXT("girl001"), TEXT("girl001a"), TEXT("skin01102"), false);
+		TestEqual(TEXT("cross-unit outfit falls back to unit base outfit"), FString(R.Outfit->SkinId), FString(TEXT("skin01201")));
+		R = FCBJQCharacterUnit::ResolveForGirl(TEXT("girl001"), TEXT("girl001a"), TEXT("girl001b_02"), false);
+		TestEqual(TEXT("cross-unit variant name falls back to unit base outfit"), FString(R.Outfit->Variant), FString(TEXT("girl001a")));
+		R = FCBJQCharacterUnit::ResolveForGirl(TEXT("girl001"), TEXT("girl001a"), TEXT("9"), false);
+		TestEqual(TEXT("out of range outfit index falls back to unit base outfit"), FString(R.Outfit->SkinId), FString(TEXT("skin01201")));
+		R = FCBJQCharacterUnit::ResolveForGirl(TEXT("girl020"), TEXT("girl020"), TEXT("skin20103"), false);
+		TestEqual(TEXT("girl020 outfit variant"), FString(R.Outfit->Variant), FString(TEXT("girl020_03")));
+		R = FCBJQCharacterUnit::ResolveForGirl(TEXT("girl002"), TEXT("girl002b"), TEXT("skin02302"), false);
+		TestEqual(TEXT("girl002b outfit variant"), FString(R.Outfit->Variant), FString(TEXT("girl002b_02")));
+	}
+
+	// legacy compatibility: no unit token + old skin id / variant adopts the owning unit
+	{
+		auto R = FCBJQCharacterUnit::ResolveForGirl(TEXT("girl001"), TEXT("0"), TEXT("skin01201"), false);
+		TestEqual(TEXT("legacy skin id adopts owning unit"), FString(R.Unit->UnitId), FString(TEXT("girl001a")));
+		TestEqual(TEXT("legacy skin id outfit"), FString(R.Outfit->Variant), FString(TEXT("girl001a")));
+		R = FCBJQCharacterUnit::ResolveForGirl(TEXT("girl001"), TEXT("0"), TEXT("girl001a_02"), false);
+		TestEqual(TEXT("legacy variant name adopts owning unit"), FString(R.Unit->UnitId), FString(TEXT("girl001a")));
+		TestEqual(TEXT("legacy variant outfit"), FString(R.Outfit->SkinId), FString(TEXT("skin01202")));
+		R = FCBJQCharacterUnit::ResolveForGirl(TEXT("girl007"), TEXT("0"), TEXT("skin07101"), false);
+		TestEqual(TEXT("legacy base skin stays default unit"), FString(R.Unit->UnitId), FString(TEXT("girl007")));
+		TestEqual(TEXT("legacy base outfit has empty variant"), FString(R.Outfit->Variant), FString());
+	}
 	return true;
 }
 

@@ -86,9 +86,17 @@ public:
 	void RecordCastOwnership(const FCBJQCastOwnership& Ownership) { TeamState.SpawnedOwnerships.Add(Ownership); }
 	double GetNow() const;
 
+	/** Resolve unit/outfit + skills + HUD keys for one slot from r.CBJQ.Unit / r.CBJQ.Skin; logs CBJQ_UNIT on change. */
+	void RefreshSlotUnit(int32 SlotIndex, bool bForce = false);
+	void RefreshAllSlotUnits(bool bForce = false);
+	/** Loads CBJQ/Config/unit_skills.json into UnitSkillDefs (idempotent). */
+	bool EnsureUnitSkillDefs();
+
 private:
 	int64 NextCastHandle = 1000;
 	TArray<FVector> PreSwitchLocations;
+	TMap<FString, FCBJQSkillDef> UnitSkillDefs;
+	bool bUnitSkillDefsLoaded = false;
 
 	void ApplySlotActorPresentation(int32 TargetSlot);
 	void ApplyVisualRigPresentation(int32 ActiveSlot);

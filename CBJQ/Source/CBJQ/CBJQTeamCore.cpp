@@ -80,20 +80,19 @@ void MakeDefaultThreeOperatorConfigs(TArray<FCBJQOperativeRuntimeConfig>& OutCon
 	}
 	if (bIncludeFourthSlot)
 	{
-		// 第 4 槽 girl020（卜卜）：recon 中未找到 girl020 的 SkillInfo 行，技能为沙盒占位定义（数值沿用三槽同型行的量级），
-		// 标注 Placeholder，不作为原作数据宣称。
+		// 第 4 槽 girl020（卜卜-小天师）：技能来自 SkillInfo RowMap（1020108 / 1020301 / 1020401，经 unit_skills.json 落地）。
 		FCBJQOperativeRuntimeConfig C;
 		C.CharacterId = TEXT("girl020");
 		C.SlotIndex = 3;
-		C.NormalSkill = MakeSkillDef(1008201, TEXT("卜卜·普攻(占位)"), {15}, TEXT("ECDType::CastSuccess"), ECBJQResourceKind::NormalEnergy, {-20}, false, 1, false, true, TEXT("ESkillTurn::FaceToAim"), TEXT("/Game/Blueprints/Character/Hero/girl020/Montage/AM_girl020_skill02.AM_girl020_skill02"), false, false);
-		C.BurstSkill = MakeSkillDef(1008301, TEXT("卜卜·爆发(占位)"), {30}, TEXT("ECDType::MarkedRunning"), ECBJQResourceKind::CharacterEnergy, {-100}, true, 1, false, false, TEXT("ESkillTurn::FaceToAim"), TEXT("/Game/Blueprints/Character/Hero/girl020/Montage/AM_girl020_skill03.AM_girl020_skill03"), false, false, 2.5);
-		C.SupportSkill = MakeSkillDef(1008401, TEXT("支援1008401(占位)"), {25}, TEXT("ECDType::Begin"), ECBJQResourceKind::NormalEnergy, {-25}, false, 1, false, false, TEXT("ESkillTurn::FaceToAim"), TEXT(""), true, false);
+		C.NormalSkill = MakeSkillDef(1020108, TEXT("签香三段"), {3.0}, TEXT("ECDType::CastSuccess"), ECBJQResourceKind::NormalEnergy, {0.0f}, false, 1, false, true, TEXT("ESkillTurn::FaceToAim"), TEXT("/Game/Blueprints/Character/Hero/girl020/Montage/AM_girl020_skill01a.AM_girl020_skill01a"), false, false);
+		C.BurstSkill = MakeSkillDef(1020301, TEXT("印承三宝"), {0.0}, TEXT("ECDType::Begin"), ECBJQResourceKind::NormalEnergy, {0.0f}, false, 1, false, false, TEXT("ESkillTurn::FaceToAim"), TEXT("/Game/Blueprints/Character/Hero/girl020/Montage/AM_girl020_skill03.AM_girl020_skill03"), false, false, 2.5);
+		C.SupportSkill = MakeSkillDef(1020401, TEXT("蓬尺十寸"), {20.0}, TEXT("ECDType::Begin"), ECBJQResourceKind::NormalEnergy, {-20.0f}, false, 1, false, false, TEXT("ESkillTurn::FaceToAim"), TEXT("/Game/Blueprints/Character/Hero/girl020/Montage/AM_girl020_skill04.AM_girl020_skill04"), true, false);
 		FCBJQSkillDef* Defs[3] = { &C.NormalSkill, &C.BurstSkill, &C.SupportSkill };
 		for (FCBJQSkillDef* D : Defs)
 		{
-			D->Provenance.Verification = ECBJQVerification::Placeholder;
-			D->Provenance.SourceKind = TEXT("sandbox_placeholder_girl020");
-			D->LevelProvenanceNote = TEXT("girl020_placeholder_no_skillinfo");
+			D->Provenance.SourceKind = TEXT("SkillInfo.RowMap");
+			D->Provenance.TableRow = FString::FromInt(D->SkillId);
+			D->LevelProvenanceNote = TEXT("level1_verified_only");
 		}
 		OutConfigs.Add(C);
 	}
@@ -161,6 +160,83 @@ bool LoadCBJQSkillDefsFromJson(const FString& JsonPath, TArray<FCBJQSkillDef>& O
 		return false;
 	}
 	OutDefs = Result;
+	return true;
+}
+
+bool LoadCBJQUnitSkillDefsFromJson(const FString& JsonPath, TMap<FString, FCBJQSkillDef>& OutById, FString& OutError)
+{
+	FString Text;
+	if (!FFileHelper::LoadFileToString(Text, *JsonPath))
+	{
+		OutError = TEXT("无法读取 unit_skills.json：") + JsonPath;
+		return false;
+	}
+	TSharedPtr<FJsonObject> Root;
+	if (!FJsonSerializer::Deserialize(TJsonReaderFactory<>::Create(Text), Root) || !Root.IsValid())
+	{
+		OutError = TEXT("unit_skills.json 解析失败");
+		return false;
+	}
+	const TArray<TSharedPtr<FJsonValue>>* Arr = nullptr;
+	if (!Root->TryGetArrayField(TEXT("skills"), Arr) || !Arr)
+	{
+		OutError = TEXT("unit_skills.json 缺少 skills 数组");
+		return false;
+	}
+	for (const TSharedPtr<FJsonValue>& V : *Arr)
+	{
+		TSharedPtr<FJsonObject> O = V->AsObject();
+		if (!O.IsValid()) continue;
+		FCBJQSkillDef D;
+		FString IdStr, Role;
+		O->TryGetStringField(TEXT("id"), IdStr);
+		O->TryGetStringField(TEXT("name"), D.DisplayName);
+		O->TryGetStringField(TEXT("role"), Role);
+		O->TryGetStringField(TEXT("cdTypeRaw"), D.RawCDType);
+		D.CDType = ParseCBJQCDType(D.RawCDType);
+		const TArray<TSharedPtr<FJsonValue>>* CDArray = nullptr;
+		if (O->TryGetArrayField(TEXT("cdTimes"), CDArray) && CDArray) for (const auto& X : *CDArray) D.CDTimes.Add(X->AsNumber());
+		FString CostKind;
+		O->TryGetStringField(TEXT("costKind"), CostKind);
+		D.SkillCost.ResourceKind = CostKind == TEXT("CharacterEnergy") ? ECBJQResourceKind::CharacterEnergy : CostKind == TEXT("FightPower") ? ECBJQResourceKind::FightPower : CostKind == TEXT("Health") ? ECBJQResourceKind::Health : ECBJQResourceKind::NormalEnergy;
+		O->TryGetBoolField(TEXT("bApplyTeam"), D.SkillCost.bApplyTeam);
+		const TArray<TSharedPtr<FJsonValue>>* CostArray = nullptr;
+		if (O->TryGetArrayField(TEXT("costValues"), CostArray) && CostArray) for (const auto& X : *CostArray) D.CostValuesByLevel.Add((float)X->AsNumber());
+		D.SkillCost.Value = D.CostValuesByLevel.Num() ? D.CostValuesByLevel[0] : 0.f;
+		double Num = 1.0;
+		if (O->TryGetNumberField(TEXT("maxCharges"), Num)) D.MaxChargeTimes = FMath::Max(1, (int32)Num);
+		O->TryGetBoolField(TEXT("bChargeTimeChangeable"), D.bChargeTimeChangeable);
+		O->TryGetBoolField(TEXT("bCanMove"), D.bCanMove);
+		O->TryGetStringField(TEXT("turnType"), D.TurnType);
+		O->TryGetStringField(TEXT("montage"), D.MontagePath);
+		O->TryGetNumberField(TEXT("montageLength"), D.MontageLength);
+		O->TryGetStringField(TEXT("levelProvenanceNote"), D.LevelProvenanceNote);
+		D.bIsSupportDataOnly = Role.Equals(TEXT("Support"), ESearchCase::IgnoreCase);
+		D.SkillId = FCString::Atoi(*IdStr);
+		D.Provenance.SourceKind = TEXT("SkillInfo.RowMap");
+		D.Provenance.SourcePath = JsonPath;
+		D.Provenance.TableRow = IdStr;
+		D.Provenance.Verification = ECBJQVerification::Verified;
+		const TSharedPtr<FJsonObject>* Prov = nullptr;
+		if (O->TryGetObjectField(TEXT("provenance"), Prov) && Prov && Prov->IsValid())
+		{
+			FString Str;
+			if ((*Prov)->TryGetStringField(TEXT("sourceKind"), Str)) D.Provenance.SourceKind = Str;
+			if ((*Prov)->TryGetStringField(TEXT("sourcePath"), Str)) D.Provenance.SourcePath = Str;
+			if ((*Prov)->TryGetStringField(TEXT("tableRow"), Str)) D.Provenance.TableRow = Str;
+			if ((*Prov)->TryGetStringField(TEXT("verification"), Str))
+			{
+				D.Provenance.Verification = Str.Equals(TEXT("Verified"), ESearchCase::IgnoreCase) ? ECBJQVerification::Verified
+					: Str.Equals(TEXT("Inferred"), ESearchCase::IgnoreCase) ? ECBJQVerification::Inferred : ECBJQVerification::Placeholder;
+			}
+		}
+		OutById.Add(IdStr, D);
+	}
+	if (OutById.Num() == 0)
+	{
+		OutError = TEXT("unit_skills.json 无有效技能行");
+		return false;
+	}
 	return true;
 }
 
