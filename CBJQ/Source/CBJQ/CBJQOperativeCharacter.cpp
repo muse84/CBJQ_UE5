@@ -26,6 +26,7 @@
 #include "Animation/AnimSequence.h"
 #include "Materials/MaterialInterface.h"
 #include "Materials/MaterialInstanceDynamic.h"
+#include "HAL/IConsoleManager.h"
 #include "CBJQMissionGameMode.h"
 #include "Kismet/GameplayStatics.h"
 #include "Engine/World.h"
@@ -344,6 +345,40 @@ bool ACBJQOperativeCharacter::ApplyOperativeVisuals()
 			FaceMesh->SetRelativeLocation(FVector::ZeroVector, false, nullptr, ETeleportType::TeleportPhysics);
 			FaceMesh->SetRelativeRotation(Spec.HeadConj, false, nullptr, ETeleportType::TeleportPhysics);
 			BindMeshMaterials(FaceMesh, Spec.MatDir, Spec.FacePrefix);
+			// R1 eye realism pilot (default OFF): -CBJQRealismPilot or r.CBJQ.PilotEye=1 swaps the eye slot to the V4 pilot MI.
+			{
+				static TAutoConsoleVariable<int32> PilotEyeCVar(
+					TEXT("r.CBJQ.PilotEye"), 0,
+					TEXT("R1 eye realism pilot: 1 = use /Game/CBJQ/RealismPilot/Eye/MI_<girl>_eye01_V4_inst on the eye slot (default 0 = M_Char_Eye_V3)."),
+					ECVF_Default);
+				const bool bPilotEye = PilotEyeCVar.GetValueOnAnyThread() != 0 || FParse::Param(FCommandLine::Get(), TEXT("CBJQRealismPilot"));
+				if (bPilotEye && FaceMesh)
+				{
+					const FString PilotGirl = FCBJQCharacterSkin::MatchGirl(BoundCharacterId);
+					const FString PilotMI = FString::Printf(TEXT("/Game/CBJQ/RealismPilot/Eye/MI_%s_eye01_V4_inst"), *PilotGirl);
+					UMaterialInterface* PilotMat = LoadObject<UMaterialInterface>(nullptr, *PilotMI);
+					if (PilotMat)
+					{
+						const TArray<FName> PilotSlotNames = FaceMesh->GetMaterialSlotNames();
+						for (int32 pi = 0; pi < FaceMesh->GetNumMaterials(); ++pi)
+						{
+							if (PilotSlotNames.IsValidIndex(pi))
+							{
+								const FString SN = PilotSlotNames[pi].ToString();
+								if (SN.Contains(TEXT("eye01_inst")) && !SN.Contains(TEXT("shadow")))
+								{
+									FaceMesh->SetMaterial(pi, PilotMat);
+									UE_LOG(LogTemp, Display, TEXT("CBJQ_REALISM_PILOT eye=1 slot=%d id=%s slot_name=%s mi=%s"), BoundSlotIndex, *BoundCharacterId, *SN, *PilotMI);
+								}
+							}
+						}
+					}
+					else
+					{
+						UE_LOG(LogTemp, Warning, TEXT("CBJQ_REALISM_PILOT eye=1 id=%s mi_missing=%s"), *BoundCharacterId, *PilotMI);
+					}
+				}
+			}
 			if (UAnimSequence* FaceAnim = LoadObject<UAnimSequence>(nullptr, Spec.FaceAnim))
 			{
 				FaceMesh->SetAnimationMode(EAnimationMode::AnimationSingleNode);

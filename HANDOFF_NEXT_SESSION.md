@@ -2,6 +2,12 @@
 
 > 新对话请先完整读本文，再按“下一步执行顺序”干活。**最重要原则：先复用 DSH 已验证的现成资产，不要重新解包/导出安卡，不要重复踩已解决的坑。**
 
+> **2026-12-28 写实化试点 R1（环境探针 + 眼睛 V4，默认关闭）**
+> - 环境：`Evidence/m6/realism_pilot/env.md`（ComfyUI9070/ROCm 可用，但只有 Flux/Anima/MOSS 模型，无 SDXL 写实/ControlNet/upscale；30 分钟内跑不了，步骤 2 贴图 A/B 跳过未做假图）。
+> - 眼睛 V4：`Pipeline/make_eye_v4_textures.py` + `Pipeline/ue/character_eye_v4_pilot.py` → `/Game/CBJQ/RealismPilot/Eye/M_Char_Eye_V4`（克隆 V3 母材质）+ 3 个 `MI_girl00X_eye01_V4_inst` + 6 张贴图；C++ `-CBJQRealismPilot` / `r.CBJQ.PilotEye=1` 才替换 eye01_inst 槽，默认 0 不变；`CBJQ_REALISM_PILOT` 日志。
+> - 验证：`Evidence/m6/realism_pilot/{shots_before,shots_after,tex_compare,metrics_eye_v4.json}`（3 槽 × 2 风格前后 12 张 1600×900，全 ok；eye ROI MAE 0.0067–0.0206，无新增过曝/灰格/死眼）；README `realism_pilot/README.md` 有推荐。
+> - 回归：C++ 33/33；gate `area01_realism` ok=True、audit fallback 0；README §34、plan 附录 T。
+
 > **2026-12-28 按 asset_id_map gaps 补缺 A→E（武器/Support 图标/house 数据层/girl001 细节/头像核查）**
 > - **A**：`Pipeline/export_weapon_models.py`（umodel-snowbreak 只读 PAK 导出）+ `Pipeline/ue/import_weapon_models.py` → `/Game/CBJQ/Weapons/WP07A`、`WP10A`（`SM_WP07A_Weapon`/`SM_WP10A_Weapon`+3 贴图+`MI_wp07a_a001a_inst`/`MI_wp10a_a001a_s_inst`+`M_WP_Surface`）；unit 表 girl001b→wp10a、girl002b/girl020a→wp07a；持枪图 `Evidence/m6/weapon_models/shots/` 4 张 ok；30/30 outfit 已接、武器 4/4。
 > - **B**：`Pipeline/ue/import_unit_support_icons.py` 导入 10 张 `/Game/CBJQ/UI/T_Unit_<unit>_Sup`（10/10 ok）；HUD 仅 E/Q 槽，Support 已入库待定槽位。
