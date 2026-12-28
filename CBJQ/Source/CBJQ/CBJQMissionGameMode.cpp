@@ -765,6 +765,21 @@ void ACBJQMissionGameMode::SetupCloseupCamera()
 		FaceBounds = FBoxSphereBounds(FaceCenter, FVector(0.f, 0.f, FaceHeight * 0.5f), FaceHeight * 0.5f);
 	}
 
+	if (FParse::Param(FCommandLine::Get(), TEXT("CBJQPresetCloseupArm")) && TargetSlot >= 0 && TargetCh && TargetCh->GetMesh())
+	{
+		USkeletalMeshComponent* ArmMesh = TargetCh->GetMesh();
+		FVector ArmLoc = FaceCenter;
+		const TCHAR* ArmSockets[] = { TEXT("Bip001-R-UpperArm"), TEXT("Bip001-R-Forearm"), TEXT("Bip001-R-Hand") };
+		for (const TCHAR* S : ArmSockets)
+		{
+			if (ArmMesh->DoesSocketExist(S)) { ArmLoc = ArmMesh->GetSocketLocation(S); break; }
+		}
+		FaceCenter = ArmLoc;
+		FaceHeight = 0.50f;
+		Kind = TEXT("armshot");
+		UE_LOG(LogTemp, Display, TEXT("CBJQ_M6_CLOSEUP_ARM id=%s arm_center=%s"), *IdLabel, *FaceCenter.ToString());
+	}
+
 	AActor* TargetActor = TargetSlot >= 0 ? static_cast<AActor*>(TargetCh) : static_cast<AActor*>(TargetE);
 	int32 VpW = 1600, VpH = 900;
 	if (GEngine && GEngine->GameViewport && GEngine->GameViewport->Viewport)

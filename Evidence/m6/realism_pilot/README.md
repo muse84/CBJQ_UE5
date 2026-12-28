@@ -76,3 +76,11 @@
   - body s0：dn030 MAE 0.0027、ΔSat +0.0015；dn045 MAE 0.0039、ΔSat +0.0043；s1：MAE 0.013–0.014；clip_hi 变化 ≤2e-5（无新增过曝）。
 - 目视结论：脸近景 after 肤质更均匀、略亮、毛孔/细纹感略有提升（Tile 提饱和约 +0.01–0.02 符合社区实测），无接缝/错位/过曝/塑胶油光；全身镜头下皮肤变化较轻微，服装/发/饰品不受影响；dn030 与 dn045 观感接近，dn030 更保守保真。
 - 建议：**不要**直接把 skin pilot 设默认；如要展示可选 dn030（`r.CBJQ.PilotSkin=1` 或 `-CBJQRealismPilot`）保留开关。扩展到 30 套 outfit 收益/成本不划算：每套需 Face/Body mask 生成+UV 对齐+人工目视，且本试点为 1024 全集重绘只换 DiffuseTex，对远景/多数镜头几乎不可见；更值得投入的是 PBR 派生（CHORD/Materialize）或细分材质参数，而不是全量 img2img。用户选择：保持默认关（推荐）或默认 dn030；若要更强写实可试 dn045，但需更高分辨率/更精细 mask。
+
+## 6. R1-B2 身体皮肤第二档（UV 岛拆分 + dn055/dn065/noTile + 派生法线；默认关，2026-12-28）
+
+- 详见 `body_v2/README.md`。目标为 girl007a_04 body00（1024²）：`Pipeline/body_v2_uv_islands.py` 按网格邻接+位置焊接+UV 连通分岛 → 18 岛 / 16 皮肤岛（肤色分类 100% 命中，mask 覆盖 0.644）/ 11 个唯一 crop（镜像岛同 UV 合并），区域标签 leg_foot/torso/arm_forearm_hand/neck_head，overlay 与 crops 在 `body_v2/tex_src/`。
+- 逐岛 ComfyUI img2img（`Pipeline/body_v2_img2img.py`，RealVisXL V5.0 + TTPLANET Tile 0.85，steps 28/CFG 4.5/dpmpp_2m/karras/seed 20261228）：dn055、dn065、noTile（无 Tile，denoise 0.55）三档，按岛 mask 羽化 10px 拼回整张，岛外逐像素原图；33 次运行全部 ok（单次 4–9s，首载 ~51s），产物 `body_v2/tex_src/girl007a_04_body00_d_{dn055,dn065,noTile}.png` + workflows。
+- PBR 派生：Materialize GitHub 只有 Unity 源码无 exe、官方包需 key 表单；CHORD 未硬下；采用**自制 numpy/Sobel 近似**（`Pipeline/body_v2_pbr_derive.py`）：高通/中通高度→Sobel normal（strength 5）、|高通|→roughness（0.25–0.85，mask 内均值 0.629）、中通暗腔→AO（0.55–1.0，均值 0.877）；输出 `body_v2/pbr_src/T_Char_girl007a_04_BodySkinDetail_{n,r,ao}.png`；AO×0.6 以烘焙入 dn065 albedo（`_dn065_ao06.png`）近似。
+- UE 试点（默认关）：`Pipeline/ue/apply_realism_body_pilot.py` 导入 7 贴图 + 4 MI 到 `/Game/CBJQ/RealismPilot/Body/`；C++ `r.CBJQ.PilotBody`（默认 0；1 dn055/2 dn065/3 noTile/4 best=dn065+PBR）或 `-CBJQRealismPilot2`(=4)，只作用于 girl007a_04 body00 槽，日志 `CBJQ_REALISM_PILOT body=..`；新增只读机位 `-CBJQPresetCloseupArm`（对 `Bip001-R-UpperArm`，视野 0.5m）。
+- 验收：`body_v2/compare/shots/` 10 张手臂近景（5 档 × 2 风格）+ 2 张全身；`compare/arm_s{0,1}_board.png`、`arm_1to1_*`、`{shoulder,arm,hand}_1to1_s0_{before,best}.png`、`metrics.json`：MAE 0.0115（dn055）/0.0150（dn065）/0.0189（noTile）/0.0288（best）s0，PSNR 28.6–34.7，Tile 提饱和 ΔSat +0.009~+0.033，锐度略降，过曝增量 0。**1:1 手臂可见 UV 岛边界色块/明暗带接缝**（best 更明显），纹理以 noTile 最强但仍有大块色差；结论：不默认开启、不扩其他时装；若演示推荐保守 dn055（或纹理优先 noTile），best 不推荐。

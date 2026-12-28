@@ -2,6 +2,13 @@
 
 > 新对话请先完整读本文，再按“下一步执行顺序”干活。**最重要原则：先复用 DSH 已验证的现成资产，不要重新解包/导出安卡，不要重复踩已解决的坑。**
 
+> **2026-12-28 R1-B2 身体皮肤第二档（UV 岛拆分 + dn055/dn065/noTile + 派生法线，默认关）**
+> - UV 岛：`Pipeline/body_v2_uv_islands.py` → 18 岛/16 皮肤岛/11 唯一 crop（girl007a_04 body00，1024²，mask 0.644），overlay/crops 在 `Evidence/m6/realism_pilot/body_v2/tex_src/`。
+> - img2img：`Pipeline/body_v2_img2img.py`（RealVisXL V5.0 + Tile 0.85，steps 28/CFG 4.5/dpmpp_2m/karras/seed 20261228）→ dn055/dn065/noTile 三档整图 + workflows；33 次全 ok；ComfyUI 用后已停。
+> - PBR：Materialize 无独立 exe（仅 Unity 源/需 key 表单）、CHORD 未硬下 → 自制 numpy/Sobel（`body_v2_pbr_derive.py`）→ `BodySkinDetail_{n,r,ao}`；AO×0.6 烘焙 dn065 albedo。
+> - UE 默认关：`apply_realism_body_pilot.py` → `/Game/CBJQ/RealismPilot/Body/` 7 贴图 + 4 MI；`r.CBJQ.PilotBody`（0 默认/1 dn055/2 dn065/3 noTile/4 best）或 `-CBJQRealismPilot2`；只读机位 `-CBJQPresetCloseupArm`。
+> - 验收：`body_v2/compare/` 10 张手臂近景 + 2 全身 + 1:1 裁切/对比板 + `metrics.json`（MAE 0.0115–0.0325、PSNR 26.7–34.7、Tile ΔSat +0.009~+0.033、无过曝；1:1 可见岛边界接缝/best 更明显）；结论：不默认、不扩时装，演示选 dn055（保守）或 noTile（纹理强）；README §36、`body_v2/README.md`、plan 附录 V。
+
 > **2026-12-28 R1 续：眼睛 V4 默认启用 + 贴图写实化模型试点（RealVisXL + Tile）**
 > - **A**：`r.CBJQ.PilotEye` 默认改 **1**（V4 默认）；`r.CBJQ.PilotEye=0` 或 `-CBJQNoPilotEye` 回退 V3，`-CBJQRealismPilot` 兼容；默认 12 张重拍 `Evidence/m6/realism_pilot/default_v4/` 日志 eye=1、无编译失败/灰格，metrics eye ROI MAE 0.0056–0.0189。
 > - **B 模型**：RealVisXL_V5.0_fp16 + TTPLanet ControlNet Tile Realistic v1 fp16 已下载到 `D:\ComfyUI9070\models\{checkpoints,controlnet}`（仓库外，SHA 见 `realism_pilot/models.md`）；ComfyUI 0.47.0 用 start-trf.bat 跑 API，生成后已停。

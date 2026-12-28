@@ -516,3 +516,12 @@ python Pipeline\make_build_manifest.py
 - **验证**：`skin_shots/` 12 张 1600×900（face 近景 + girl007a_04 全身，before/dn030/dn045 × 两风格，全 ok）；`tex_compare/skin_*_compare.png`；`skin_metrics.json`：face s0 MAE 0.142、ΔSat +0.0125/+0.0169、ΔLap +0.009、ΔLum −0.017；body s0 MAE 0.0027/0.0039、ΔSat +0.0015/+0.0043；clip_hi 无新增。目视：肤色更均匀微亮、细纹略增，无假面/糊/油/接缝/过曝；dn030 与 dn045 接近，dn030 更保守。
 - **建议**：skin pilot 保持默认关，展示可用 dn030（或 dn045 对比）；不建议扩 30 套（成本/收益低，远景不可见）；优先 CHORD/Materialize PBR 或材质参数细化。详见 `realism_pilot/README.md` 第 5 节。
 - 回归：C++ **33/33**（未新增测试）；gate `area01_realism` ok=True；audit fallback 0；manifest 重生成；未改玩法数值/任务/默认灯光/OpenSR/FSR/area02/L_M5_DemoLevel_1021；模型/权重未进 Git。
+
+## 36. 2026-12-28 R1-B2 身体皮肤写实化第二档（UV 岛 + dn055/dn065/noTile + 派生法线，默认关）
+
+- UV 岛：`Pipeline/body_v2_uv_islands.py` 对 girl007a_04 body00（1024²）做位置焊接+UV 连通分岛：18 岛 / 16 皮肤岛（mask 覆盖 0.644）/ 11 唯一 crop（镜像 UV 合并），crop/overlay 在 `realism_pilot/body_v2/tex_src/`。
+- img2img：`Pipeline/body_v2_img2img.py`（RealVisXL V5.0 + Tile 0.85、steps 28、CFG 4.5、dpmpp_2m/karras、seed 20261228）逐岛 768² 推理并按 mask 羽化拼回：dn055 / dn065 / noTile(0.55)，33 次全 ok；输出 `body_v2/tex_src/girl007a_04_body00_d_{dn055,dn065,noTile}.png` 与 workflows。
+- PBR：Materialize 因只有 Unity 源码/官方需 key 表单未用，CHORD 未硬下；自制 numpy/Sobel 近似（`Pipeline/body_v2_pbr_derive.py`）生成 `pbr_src/T_Char_girl007a_04_BodySkinDetail_{n,r,ao}.png`；AO×0.6 烘焙进 dn065 albedo。
+- UE 试点默认关：`Pipeline/ue/apply_realism_body_pilot.py` → `/Game/CBJQ/RealismPilot/Body/` 7 贴图 + 4 MI；C++ `r.CBJQ.PilotBody`（默认 0；1=dn055/2=dn065/3=noTile/4=best）或 `-CBJQRealismPilot2`；新增只读 `-CBJQPresetCloseupArm` 手臂近景机位；默认表现不变（仅眼睛 V4 默认）。
+- 验收（`body_v2/compare/`）：手臂近景 10 张 1600×900 + 全身 2 张 + 1:1 裁切/对比板 + `metrics.json`：s0 MAE dn055 0.0115/PSNR 34.74/ΔSat +0.021、dn065 0.0150/31.56/+0.033、noTile 0.0189/29.92/+0.027、best 0.0288/28.63/+0.023；无过曝；**1:1 可见岛边界色块/明暗带接缝**（best 更明显）。结论：变化看得出来，但接缝明显，不建议默认/扩时装；演示推荐保守 dn055；需先做岛间色彩融合再考虑生产。详见 `realism_pilot/body_v2/README.md`。
+- 回归：C++ **33/33**（未新增测试）；gate `area01_bodytex` ok=True；audit fallback 0；manifest 重生成；模型/工具未入 Git，ComfyUI 已停止。
