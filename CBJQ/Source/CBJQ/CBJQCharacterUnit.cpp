@@ -68,14 +68,14 @@ namespace
 				{ TEXT("girl001a"), TEXT("安卡希雅-辉夜"), TEXT("Acacia - Kaguya"), TEXT("girl001"), 0, TEXT("skin01201"),
 					TEXT(""), TEXT(""), TEXT("1101101"), TEXT("1101301"), TEXT("1101401"), 3, 3 },
 				{ TEXT("girl001b"), TEXT("安卡希雅-时之重奏"), TEXT("Acacia - Chrono Echo"), TEXT("girl001"), 0, TEXT("skin01301"),
-					TEXT(""), TEXT(""), TEXT("1201101"), TEXT("1201301"), TEXT("1201401"), 6, 2 },
+					TEXT("/Game/CBJQ/Weapons/WP10A/SM_WP10A_Weapon"), TEXT("/Game/CBJQ/Weapons/WP10A/Materials/MI_wp10a_a001a_s_inst"), TEXT("1201101"), TEXT("1201301"), TEXT("1201401"), 6, 2 },
 				{ TEXT("girl002"), TEXT("里芙"), TEXT("Lyfe"), TEXT("girl002"), 1, TEXT("skin02101"),
 					TEXT("/Game/CBJQ/Operators/girl002/Weapons/SM_girl002_Weapon"), TEXT("/Game/CBJQ/Operators/Materials/MI_wp01a_a001a_inst"),
 					TEXT("1002201"), TEXT("1002301"), TEXT("1002401"), 8, 4 },
 				{ TEXT("girl002a"), TEXT("里芙-狂猎"), TEXT("Lyfe - Wild Hunt"), TEXT("girl002"), 1, TEXT("skin02201"),
 					TEXT(""), TEXT(""), TEXT("1102101"), TEXT("1102301"), TEXT("1102401"), 12, 4 },
 				{ TEXT("girl002b"), TEXT("里芙-无限之视"), TEXT("Lyfe - Infinite Sight"), TEXT("girl002"), 1, TEXT("skin02301"),
-					TEXT(""), TEXT(""), TEXT("1202101"), TEXT("1202301"), TEXT("1202401"), 16, 3 },
+					TEXT("/Game/CBJQ/Weapons/WP07A/SM_WP07A_Weapon"), TEXT("/Game/CBJQ/Weapons/WP07A/Materials/MI_wp07a_a001a_inst"), TEXT("1202101"), TEXT("1202301"), TEXT("1202401"), 16, 3 },
 				{ TEXT("girl007"), TEXT("琴诺"), TEXT("Cherno"), TEXT("girl007"), 2, TEXT("skin07101"),
 					TEXT("/Game/CBJQ/Operators/girl007/Weapons/SM_girl007_Weapon"), TEXT("/Game/CBJQ/Operators/Materials/MI_wp01a_a001a_inst"),
 					TEXT("1007201"), TEXT("1007301"), TEXT("1007401"), 19, 1 },
@@ -85,7 +85,7 @@ namespace
 					TEXT("/Game/CBJQ/Operators/girl001/Weapons/SM_girl001_Weapon"), TEXT("/Game/CBJQ/Operators/Materials/MI_wp04a_a001a_inst"),
 					TEXT("1020108"), TEXT("1020301"), TEXT("1020401"), 24, 4 },
 				{ TEXT("girl020a"), TEXT("卜卜-灵鉴"), TEXT("Bubu - Specular Soul"), TEXT("girl020"), 3, TEXT("skin20201"),
-					TEXT(""), TEXT(""), TEXT("1120101"), TEXT("1120301"), TEXT("1120401"), 28, 2 },
+					TEXT("/Game/CBJQ/Weapons/WP07A/SM_WP07A_Weapon"), TEXT("/Game/CBJQ/Weapons/WP07A/Materials/MI_wp07a_a001a_inst"), TEXT("1120101"), TEXT("1120301"), TEXT("1120401"), 28, 2 },
 			};
 		}
 	};

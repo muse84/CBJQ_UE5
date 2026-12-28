@@ -1,14 +1,13 @@
 {
  "schema": "cbjq.asset_id_map",
  "version": 1,
- "generated": "2026-12-28 20:09:08",
- "repoHead": "26c617f",
+ "generated": "2026-12-28 20:36:25",
+ "repoHead": "a621c9c",
  "stats": {
   "units": 10,
   "outfits": 30,
   "outfitsByStatus": {
-   "已接": 23,
-   "缺武器": 7
+   "已接": 30
   },
   "variantsImported": 26,
   "baseOutfitsImported": 4,
@@ -16,14 +15,14 @@
   "skillsVerified": 29,
   "skillsPlaceholderOrUnverified": 1,
   "weapons": 4,
-  "weaponsImported": 2,
+  "weaponsImported": 4,
   "otherCharacters": 18,
   "otherCharacterForms": 44,
   "otherCharacterOutfits": 144,
   "houseMaps": 21,
   "houseMapsImported": 1,
   "houseMapsWithRingLock": 8,
-  "houseMapsWith3DRoomText": 8,
+  "houseMapsWith3DRoomText": 21,
   "houseAnimFilesAllGirls": {
    "girl001": {
     "face_dialogue": 60,
@@ -145,12 +144,12 @@
    "anims": 14,
    "mapSaved": true
   },
-  "animationAssetsImportedTotal": 284,
-  "animationSourcesMapped": 284,
-  "unimportedAvailablePsas": 5747,
+  "animationAssetsImportedTotal": 290,
+  "animationSourcesMapped": 290,
+  "unimportedAvailablePsas": 5743,
   "unimportedByCategory": {
    "fight_body": 138,
-   "house_body_or_extra": 205,
+   "house_body_or_extra": 201,
    "house_dialogue_face": 92,
    "other": 5301,
    "gacha_face": 2,
@@ -158,9 +157,9 @@
    "manifestation_ikbsface": 6
   },
   "audioAssets": 14,
-  "uiAssets": 40,
+  "uiAssets": 50,
   "iconSrc": 196,
-  "gaps": 79,
+  "gaps": 46,
   "confirmed": {
    "skinsFromCardskin": 174,
    "skinsIn10UnitsFromUnitTable": 30,
@@ -209,7 +208,7 @@
        "meshFace": true,
        "materials": 15,
        "derivedPngOrAssets": 15,
-       "animsBody": 15,
+       "animsBody": 18,
        "animsFace": 17
       },
       "derivedFallbackBase": [],
@@ -448,10 +447,10 @@
     "girl": "girl001",
     "slot": 0,
     "baseSkinId": "skin01301",
-    "weaponMeshCpp": "",
-    "weaponMatCpp": "",
+    "weaponMeshCpp": "/Game/CBJQ/Weapons/WP10A/SM_WP10A_Weapon",
+    "weaponMatCpp": "/Game/CBJQ/Weapons/WP10A/Materials/MI_wp10a_a001a_s_inst",
     "weapon": "wp10a",
-    "weaponImported": false,
+    "weaponImported": true,
     "skills": {
      "Normal": "1201101",
      "Burst": "1201301",
@@ -468,7 +467,7 @@
       "unitId": "girl001b",
       "girl": "girl001",
       "imported": true,
-      "status": "缺武器",
+      "status": "已接",
       "assets": {
        "root": "/Game/CBJQ/Characters/girl001/Skins/girl001b",
        "meshBody": true,
@@ -480,16 +479,14 @@
       },
       "derivedFallbackBase": [],
       "weapon": "wp10a",
-      "weaponImported": false,
+      "weaponImported": true,
       "source": {
        "meshBodyOrDir": "G:\\cbjq_recon\\work\\characters_unpack\\meshes\\girl001b\\girl001b_body01_skm\\Game\\Characters\\Girl\\girl001b\\girl001b_body01_skm.gltf",
        "meshFaceOrDir": "G:\\cbjq_recon\\work\\characters_unpack\\meshes\\girl001b\\girl001b_face01_skm\\Game\\Characters\\Girl\\girl001b\\girl001b_face01_skm.gltf",
        "variantSourceDir": "G:\\cbjq_recon\\work\\characters_unpack\\meshes\\girl001b",
        "animsSourceDir": "G:\\cbjq_recon\\work\\characters_unpack\\anims\\girl001b"
       },
-      "missing": [
-       "weapon:wp10a"
-      ],
+      "missing": [],
       "confirmed": {
        "skinToVariant": "cardskin+unit_table",
        "fashionIconSuffixes": [
@@ -507,28 +504,26 @@
       "unitId": "girl001b",
       "girl": "girl001",
       "imported": true,
-      "status": "缺武器",
+      "status": "已接",
       "assets": {
        "root": "/Game/CBJQ/Characters/girl001/Skins/girl001b_02",
        "meshBody": true,
        "meshFace": true,
        "materials": 13,
        "derivedPngOrAssets": 7,
-       "animsBody": 8,
+       "animsBody": 11,
        "animsFace": 6
       },
       "derivedFallbackBase": [],
       "weapon": "wp10a",
-      "weaponImported": false,
+      "weaponImported": true,
       "source": {
        "meshBodyOrDir": "G:\\cbjq_recon\\work\\characters_unpack\\meshes\\girl001b_02\\girl001b_02_body01_skm\\Game\\Characters\\Girl\\girl001b_02\\girl001b_02_body01_skm.gltf",
        "meshFaceOrDir": "G:\\cbjq_recon\\work\\characters_unpack\\meshes\\girl001b_02\\girl001b_02_face01_skm\\Game\\Characters\\Girl\\girl001b_02\\girl001b_02_face01_skm.gltf",
        "variantSourceDir": "G:\\cbjq_recon\\work\\characters_unpack\\meshes\\girl001b_02",
        "animsSourceDir": "G:\\cbjq_recon\\work\\characters_unpack\\anims\\girl001b_02"
       },
-      "missing": [
-       "weapon:wp10a"
-      ],
+      "missing": [],
       "confirmed": {
        "skinToVariant": "cardskin+unit_table",
        "fashionIconSuffixes": [
@@ -895,10 +890,10 @@
     "girl": "girl002",
     "slot": 1,
     "baseSkinId": "skin02301",
-    "weaponMeshCpp": "",
-    "weaponMatCpp": "",
+    "weaponMeshCpp": "/Game/CBJQ/Weapons/WP07A/SM_WP07A_Weapon",
+    "weaponMatCpp": "/Game/CBJQ/Weapons/WP07A/Materials/MI_wp07a_a001a_inst",
     "weapon": "wp07a",
-    "weaponImported": false,
+    "weaponImported": true,
     "skills": {
      "Normal": "1202101",
      "Burst": "1202301",
@@ -915,7 +910,7 @@
       "unitId": "girl002b",
       "girl": "girl002",
       "imported": true,
-      "status": "缺武器",
+      "status": "已接",
       "assets": {
        "root": "/Game/CBJQ/Characters/girl002/Skins/girl002b",
        "meshBody": true,
@@ -927,16 +922,14 @@
       },
       "derivedFallbackBase": [],
       "weapon": "wp07a",
-      "weaponImported": false,
+      "weaponImported": true,
       "source": {
        "meshBodyOrDir": "G:\\cbjq_recon\\work\\characters_unpack\\meshes\\girl002b\\girl002b_body01_skm\\Game\\Characters\\Girl\\girl002b\\girl002b_body01_skm.gltf",
        "meshFaceOrDir": "G:\\cbjq_recon\\work\\characters_unpack\\meshes\\girl002b\\girl002b_face01_skm\\Game\\Characters\\Girl\\girl002b\\girl002b_face01_skm.gltf",
        "variantSourceDir": "G:\\cbjq_recon\\work\\characters_unpack\\meshes\\girl002b",
        "animsSourceDir": "G:\\cbjq_recon\\work\\characters_unpack\\anims\\girl002b"
       },
-      "missing": [
-       "weapon:wp07a"
-      ],
+      "missing": [],
       "confirmed": {
        "skinToVariant": "cardskin+unit_table",
        "fashionIconSuffixes": [
@@ -955,7 +948,7 @@
       "unitId": "girl002b",
       "girl": "girl002",
       "imported": true,
-      "status": "缺武器",
+      "status": "已接",
       "assets": {
        "root": "/Game/CBJQ/Characters/girl002/Skins/girl002b_02",
        "meshBody": true,
@@ -967,16 +960,14 @@
       },
       "derivedFallbackBase": [],
       "weapon": "wp07a",
-      "weaponImported": false,
+      "weaponImported": true,
       "source": {
        "meshBodyOrDir": "G:\\cbjq_recon\\work\\characters_unpack\\meshes\\girl002b_02\\girl002b_02H_body01_skm\\Game\\Characters\\Girl\\girl002b_02\\girl002b_02H_body01_skm.gltf",
        "meshFaceOrDir": "G:\\cbjq_recon\\work\\characters_unpack\\meshes\\girl002b_02\\girl002b_02_face01_skm\\Game\\Characters\\Girl\\girl002b_02\\girl002b_02_face01_skm.gltf",
        "variantSourceDir": "G:\\cbjq_recon\\work\\characters_unpack\\meshes\\girl002b_02",
        "animsSourceDir": "G:\\cbjq_recon\\work\\characters_unpack\\anims\\girl002b_02"
       },
-      "missing": [
-       "weapon:wp07a"
-      ],
+      "missing": [],
       "confirmed": {
        "skinToVariant": "cardskin+unit_table",
        "fashionIconSuffixes": [
@@ -995,7 +986,7 @@
       "unitId": "girl002b",
       "girl": "girl002",
       "imported": true,
-      "status": "缺武器",
+      "status": "已接",
       "assets": {
        "root": "/Game/CBJQ/Characters/girl002/Skins/girl002b_03",
        "meshBody": true,
@@ -1007,16 +998,14 @@
       },
       "derivedFallbackBase": [],
       "weapon": "wp07a",
-      "weaponImported": false,
+      "weaponImported": true,
       "source": {
        "meshBodyOrDir": "G:\\cbjq_recon\\work\\characters_unpack\\meshes\\girl002b_03\\girl002b_03_body01_skm\\Game\\Characters\\Girl\\girl002b_03\\girl002b_03_body01_skm.gltf",
        "meshFaceOrDir": "G:\\cbjq_recon\\work\\characters_unpack\\meshes\\girl002b_03\\girl002b_03_face01_skm\\Game\\Characters\\Girl\\girl002b_03\\girl002b_03_face01_skm.gltf",
        "variantSourceDir": "G:\\cbjq_recon\\work\\characters_unpack\\meshes\\girl002b_03",
        "animsSourceDir": "G:\\cbjq_recon\\work\\characters_unpack\\anims\\girl002b_03"
       },
-      "missing": [
-       "weapon:wp07a"
-      ],
+      "missing": [],
       "confirmed": {
        "skinToVariant": "cardskin+unit_table",
        "fashionIconSuffixes": [
@@ -1438,10 +1427,10 @@
     "girl": "girl020",
     "slot": 3,
     "baseSkinId": "skin20201",
-    "weaponMeshCpp": "",
-    "weaponMatCpp": "",
+    "weaponMeshCpp": "/Game/CBJQ/Weapons/WP07A/SM_WP07A_Weapon",
+    "weaponMatCpp": "/Game/CBJQ/Weapons/WP07A/Materials/MI_wp07a_a001a_inst",
     "weapon": "wp07a",
-    "weaponImported": false,
+    "weaponImported": true,
     "skills": {
      "Normal": "1120101",
      "Burst": "1120301",
@@ -1458,7 +1447,7 @@
       "unitId": "girl020a",
       "girl": "girl020",
       "imported": true,
-      "status": "缺武器",
+      "status": "已接",
       "assets": {
        "root": "/Game/CBJQ/Characters/girl020/Skins/girl020a",
        "meshBody": true,
@@ -1470,16 +1459,14 @@
       },
       "derivedFallbackBase": [],
       "weapon": "wp07a",
-      "weaponImported": false,
+      "weaponImported": true,
       "source": {
        "meshBodyOrDir": "G:\\cbjq_recon\\work\\characters_unpack\\meshes\\girl020a\\girl020a_body01_skm\\Game\\Characters\\Girl\\girl020a\\girl020a_body01_skm.gltf",
        "meshFaceOrDir": "G:\\cbjq_recon\\work\\characters_unpack\\meshes\\girl020a\\girl020a_face01_skm\\Game\\Characters\\Girl\\girl020a\\girl020a_face01_skm.gltf",
        "variantSourceDir": "G:\\cbjq_recon\\work\\characters_unpack\\meshes\\girl020a",
        "animsSourceDir": "G:\\cbjq_recon\\work\\characters_unpack\\anims\\girl020a"
       },
-      "missing": [
-       "weapon:wp07a"
-      ],
+      "missing": [],
       "confirmed": {
        "skinToVariant": "cardskin+unit_table",
        "fashionIconSuffixes": [
@@ -1497,7 +1484,7 @@
       "unitId": "girl020a",
       "girl": "girl020",
       "imported": true,
-      "status": "缺武器",
+      "status": "已接",
       "assets": {
        "root": "/Game/CBJQ/Characters/girl020/Skins/girl020a_02",
        "meshBody": true,
@@ -1509,16 +1496,14 @@
       },
       "derivedFallbackBase": [],
       "weapon": "wp07a",
-      "weaponImported": false,
+      "weaponImported": true,
       "source": {
        "meshBodyOrDir": "G:\\cbjq_recon\\work\\characters_unpack\\meshes\\girl020a_02\\girl020a_02_body01_skm\\Game\\Characters\\Girl\\girl020a_02\\girl020a_02_body01_skm.gltf",
        "meshFaceOrDir": "G:\\cbjq_recon\\work\\characters_unpack\\meshes\\girl020a_02\\girl020a_02_face01_skm\\Game\\Characters\\Girl\\girl020a_02\\girl020a_02_face01_skm.gltf",
        "variantSourceDir": "G:\\cbjq_recon\\work\\characters_unpack\\meshes\\girl020a_02",
        "animsSourceDir": "G:\\cbjq_recon\\work\\characters_unpack\\anims\\girl020a_02"
       },
-      "missing": [
-       "weapon:wp07a"
-      ],
+      "missing": [],
       "confirmed": {
        "skinToVariant": "cardskin+unit_table",
        "fashionIconSuffixes": [
@@ -3036,8 +3021,8 @@
    "icon": "icon_skill_girl001_005_png",
    "iconSrcPath": "G:\\CBJQ_UE5\\Evidence\\m6\\icon_src\\icon_skill_girl001_005_png.png",
    "iconSrcExists": true,
-   "iconAsset": "",
-   "iconAssetImported": false
+   "iconAsset": "/Game/CBJQ/UI/T_Unit_girl001_Sup",
+   "iconAssetImported": true
   },
   {
    "id": "1101101",
@@ -3108,8 +3093,8 @@
    "icon": "icon_skill_girl001a_004_png",
    "iconSrcPath": "G:\\CBJQ_UE5\\Evidence\\m6\\icon_src\\icon_skill_girl001a_004_png.png",
    "iconSrcExists": true,
-   "iconAsset": "",
-   "iconAssetImported": false
+   "iconAsset": "/Game/CBJQ/UI/T_Unit_girl001a_Sup",
+   "iconAssetImported": true
   },
   {
    "id": "1201101",
@@ -3180,8 +3165,8 @@
    "icon": "icon_skill_girl001b_004_png",
    "iconSrcPath": "G:\\CBJQ_UE5\\Evidence\\m6\\icon_src\\icon_skill_girl001b_004_png.png",
    "iconSrcExists": true,
-   "iconAsset": "",
-   "iconAssetImported": false
+   "iconAsset": "/Game/CBJQ/UI/T_Unit_girl001b_Sup",
+   "iconAssetImported": true
   },
   {
    "id": "1002201",
@@ -3256,8 +3241,8 @@
    "icon": "icon_skill_girl002_005_png",
    "iconSrcPath": "G:\\CBJQ_UE5\\Evidence\\m6\\icon_src\\icon_skill_girl002_005_png.png",
    "iconSrcExists": true,
-   "iconAsset": "",
-   "iconAssetImported": false
+   "iconAsset": "/Game/CBJQ/UI/T_Unit_girl002_Sup",
+   "iconAssetImported": true
   },
   {
    "id": "1102101",
@@ -3328,8 +3313,8 @@
    "icon": "icon_skill_girl002a_005_png",
    "iconSrcPath": "G:\\CBJQ_UE5\\Evidence\\m6\\icon_src\\icon_skill_girl002a_005_png.png",
    "iconSrcExists": true,
-   "iconAsset": "",
-   "iconAssetImported": false
+   "iconAsset": "/Game/CBJQ/UI/T_Unit_girl002a_Sup",
+   "iconAssetImported": true
   },
   {
    "id": "1202101",
@@ -3400,8 +3385,8 @@
    "icon": "icon_skill_girl002b_004_png",
    "iconSrcPath": "G:\\CBJQ_UE5\\Evidence\\m6\\icon_src\\icon_skill_girl002b_004_png.png",
    "iconSrcExists": true,
-   "iconAsset": "",
-   "iconAssetImported": false
+   "iconAsset": "/Game/CBJQ/UI/T_Unit_girl002b_Sup",
+   "iconAssetImported": true
   },
   {
    "id": "1007201",
@@ -3472,8 +3457,8 @@
    "icon": "icon_skill_girl007_004_png",
    "iconSrcPath": "G:\\CBJQ_UE5\\Evidence\\m6\\icon_src\\icon_skill_girl007_004_png.png",
    "iconSrcExists": true,
-   "iconAsset": "",
-   "iconAssetImported": false
+   "iconAsset": "/Game/CBJQ/UI/T_Unit_girl007_Sup",
+   "iconAssetImported": true
   },
   {
    "id": "1107101",
@@ -3544,8 +3529,8 @@
    "icon": "icon_skill_girl007a_004_png",
    "iconSrcPath": "G:\\CBJQ_UE5\\Evidence\\m6\\icon_src\\icon_skill_girl007a_004_png.png",
    "iconSrcExists": true,
-   "iconAsset": "",
-   "iconAssetImported": false
+   "iconAsset": "/Game/CBJQ/UI/T_Unit_girl007a_Sup",
+   "iconAssetImported": true
   },
   {
    "id": "1020108",
@@ -3616,8 +3601,8 @@
    "icon": "icon_skill_girl020_004_png",
    "iconSrcPath": "G:\\CBJQ_UE5\\Evidence\\m6\\icon_src\\icon_skill_girl020_004_png.png",
    "iconSrcExists": true,
-   "iconAsset": "",
-   "iconAssetImported": false
+   "iconAsset": "/Game/CBJQ/UI/T_Unit_girl020_Sup",
+   "iconAssetImported": true
   },
   {
    "id": "1120101",
@@ -3688,8 +3673,8 @@
    "icon": "icon_skill_girl020a_004_png",
    "iconSrcPath": "G:\\CBJQ_UE5\\Evidence\\m6\\icon_src\\icon_skill_girl020a_004_png.png",
    "iconSrcExists": true,
-   "iconAsset": "",
-   "iconAssetImported": false
+   "iconAsset": "/Game/CBJQ/UI/T_Unit_girl020a_Sup",
+   "iconAssetImported": true
   }
  ],
  "weapons": [
@@ -3715,7 +3700,7 @@
     "G:\\cbjq_recon\\work\\characters_unpack\\anims\\girl007a_05\\Anim\\wp01a"
    ],
    "sourceMeshCandidates": [],
-   "note": "已导入（base 武器网格）"
+   "note": "已导入（武器网格 + MI）"
   },
   {
    "weaponId": "wp04a",
@@ -3743,7 +3728,7 @@
    "sourceMeshCandidates": [
     "G:\\cbjq_recon\\work\\asset_pilot_recon\\weapon_wp04a_001a"
    ],
-   "note": "已导入（base 武器网格）"
+   "note": "已导入（武器网格 + MI）"
   },
   {
    "weaponId": "wp07a",
@@ -3751,32 +3736,42 @@
     "girl002b",
     "girl020a"
    ],
-   "imported": false,
-   "importedAssets": [],
+   "imported": true,
+   "importedAssets": [
+    "/Game/CBJQ/Weapons/WP07A/SM_WP07A_Weapon"
+   ],
    "sourceDirCandidates": [
     "G:\\cbjq_recon\\work\\characters_unpack\\anims\\girl002b\\Anim\\wp07a",
     "G:\\cbjq_recon\\work\\characters_unpack\\anims\\girl002b_02\\Anim\\wp07a",
     "G:\\cbjq_recon\\work\\characters_unpack\\anims\\girl020a\\Anim\\wp07a",
-    "G:\\cbjq_recon\\work\\characters_unpack\\anims\\girl020a_02\\Anim\\wp07a"
+    "G:\\cbjq_recon\\work\\characters_unpack\\anims\\girl020a_02\\Anim\\wp07a",
+    "G:\\CBJQ_UE5\\Evidence\\m6\\weapon_models\\wp07a"
    ],
-   "sourceMeshCandidates": [],
-   "note": "无网格资产：源只解包了 wp04a / base 武器经 asset_pilot_recon；缺口见 gaps.md"
+   "sourceMeshCandidates": [
+    "G:\\CBJQ_UE5\\Evidence\\m6\\weapon_models\\wp07a"
+   ],
+   "note": "已导入（武器网格 + MI）"
   },
   {
    "weaponId": "wp10a",
    "units": [
     "girl001b"
    ],
-   "imported": false,
-   "importedAssets": [],
+   "imported": true,
+   "importedAssets": [
+    "/Game/CBJQ/Weapons/WP10A/SM_WP10A_Weapon"
+   ],
    "sourceDirCandidates": [
     "G:\\cbjq_recon\\work\\characters_unpack\\anims\\girl001b\\Anim\\wp10a",
     "G:\\cbjq_recon\\anka_pack\\animations\\girl001b\\Anim\\wp10a",
     "G:\\cbjq_recon\\work\\characters_unpack\\anims\\girl001b_02\\Anim\\wp10a",
-    "G:\\cbjq_recon\\anka_pack\\animations\\girl001b_02\\Anim\\wp10a"
+    "G:\\cbjq_recon\\anka_pack\\animations\\girl001b_02\\Anim\\wp10a",
+    "G:\\CBJQ_UE5\\Evidence\\m6\\weapon_models\\wp10a"
    ],
-   "sourceMeshCandidates": [],
-   "note": "无网格资产：源只解包了 wp04a / base 武器经 asset_pilot_recon；缺口见 gaps.md"
+   "sourceMeshCandidates": [
+    "G:\\CBJQ_UE5\\Evidence\\m6\\weapon_models\\wp10a"
+   ],
+   "note": "已导入（武器网格 + MI）"
   }
  ],
  "animations": {
@@ -3825,15 +3820,33 @@
         "sourceExists": true
        },
        {
+        "asset": "girl001_house_controller_stand01",
+        "gamePath": "/Game/CBJQ/Characters/girl001/Anims/Body/girl001_house_controller_stand01",
+        "source": "G:\\cbjq_recon\\work\\characters_unpack\\anims\\girl001_01\\Anim\\house\\girl001_01_house_controller_stand01.psa",
+        "sourceExists": true
+       },
+       {
         "asset": "girl001_house_knee_idle01",
         "gamePath": "/Game/CBJQ/Characters/girl001/Anims/Body/girl001_house_knee_idle01",
         "source": "G:\\cbjq_recon\\anka_pack\\animations\\girl001_01\\Anim\\house\\girl001_01_house_knee_idle01.psa",
         "sourceExists": true
        },
        {
+        "asset": "girl001_house_pub_idle01",
+        "gamePath": "/Game/CBJQ/Characters/girl001/Anims/Body/girl001_house_pub_idle01",
+        "source": "G:\\cbjq_recon\\work\\characters_unpack\\anims\\girl001_01\\Anim\\house\\girl001_01_house_pub_idle01.psa",
+        "sourceExists": true
+       },
+       {
         "asset": "girl001_house_stand01",
         "gamePath": "/Game/CBJQ/Characters/girl001/Anims/Body/girl001_house_stand01",
         "source": "G:\\cbjq_recon\\anka_pack\\animations\\girl001_01\\Anim\\house\\girl001_01_house_stand01.psa",
+        "sourceExists": true
+       },
+       {
+        "asset": "girl001_house_thank01",
+        "gamePath": "/Game/CBJQ/Characters/girl001/Anims/Body/girl001_house_thank01",
+        "source": "G:\\cbjq_recon\\work\\characters_unpack\\anims\\girl001_01\\Anim\\house\\girl001_01_house_thank01.psa",
         "sourceExists": true
        },
        {
@@ -3983,12 +3996,12 @@
         "sourceExists": true
        }
       ],
-      "importedBodyCount": 15,
+      "importedBodyCount": 18,
       "importedFaceCount": 17,
-      "unimportedAvailableCount": 82,
+      "unimportedAvailableCount": 78,
       "unimportedByCategory": {
        "fight_body": 2,
-       "house_body_or_extra": 46,
+       "house_body_or_extra": 42,
        "house_dialogue_face": 34
       },
       "sourceRoots": [
@@ -4409,15 +4422,33 @@
         "sourceExists": true
        },
        {
+        "asset": "girl001b_02_house_controller_stand01",
+        "gamePath": "/Game/CBJQ/Characters/girl001/Skins/girl001b_02/Anims/Body/girl001b_02_house_controller_stand01",
+        "source": "G:\\cbjq_recon\\work\\characters_unpack\\anims\\girl001b_02\\Anim\\girl001b_02_ui_stand01.psa",
+        "sourceExists": true
+       },
+       {
         "asset": "girl001b_02_house_knee_idle01",
         "gamePath": "/Game/CBJQ/Characters/girl001/Skins/girl001b_02/Anims/Body/girl001b_02_house_knee_idle01",
         "source": "G:\\cbjq_recon\\anka_pack\\animations\\girl001_01\\Anim\\house\\girl001_01_house_knee_idle01.psa",
         "sourceExists": true
        },
        {
+        "asset": "girl001b_02_house_pub_idle01",
+        "gamePath": "/Game/CBJQ/Characters/girl001/Skins/girl001b_02/Anims/Body/girl001b_02_house_pub_idle01",
+        "source": "G:\\cbjq_recon\\work\\characters_unpack\\anims\\girl001b_02\\Anim\\wp10a\\girl001b_02_wp10a_atob_idle01.psa",
+        "sourceExists": true
+       },
+       {
         "asset": "girl001b_02_house_stand01",
         "gamePath": "/Game/CBJQ/Characters/girl001/Skins/girl001b_02/Anims/Body/girl001b_02_house_stand01",
         "source": "G:\\cbjq_recon\\anka_pack\\animations\\girl001_01\\Anim\\house\\girl001_01_house_stand01.psa",
+        "sourceExists": true
+       },
+       {
+        "asset": "girl001b_02_house_thank01",
+        "gamePath": "/Game/CBJQ/Characters/girl001/Skins/girl001b_02/Anims/Body/girl001b_02_house_thank01",
+        "source": "G:\\cbjq_recon\\work\\characters_unpack\\anims\\girl001_01\\Anim\\house\\girl001_01_house_thank01.psa",
         "sourceExists": true
        },
        {
@@ -4477,7 +4508,7 @@
         "sourceExists": true
        }
       ],
-      "importedBodyCount": 8,
+      "importedBodyCount": 11,
       "importedFaceCount": 6,
       "unimportedAvailableCount": 340,
       "unimportedByCategory": {
@@ -6082,7 +6113,7 @@
   },
   "unimportedTotals": {
    "fight_body": 138,
-   "house_body_or_extra": 205,
+   "house_body_or_extra": 201,
    "house_dialogue_face": 92,
    "other": 5301,
    "gacha_face": 2,
@@ -6093,7 +6124,6 @@
    "house_body_or_extra": [
     "G:\\cbjq_recon\\anka_pack\\animations\\girl001_01\\AnimPart00\\girl001_01_house_bed_sleep01.psa",
     "G:\\cbjq_recon\\anka_pack\\animations\\girl001_01\\AnimPart00\\girl001_01_house_massage_success01.psa",
-    "G:\\cbjq_recon\\anka_pack\\animations\\girl001_01\\AnimPart00\\girl001_01_house_thank01.psa",
     "G:\\cbjq_recon\\anka_pack\\animations\\girl001_01\\Anim\\house\\girl001_01_house_arcade_cp01.psa",
     "G:\\cbjq_recon\\anka_pack\\animations\\girl001_01\\Anim\\house\\girl001_01_house_beach_FW01.psa",
     "G:\\cbjq_recon\\anka_pack\\animations\\girl001_01\\Anim\\house\\girl001_01_house_beach_FW02.psa",
@@ -6130,7 +6160,8 @@
     "G:\\cbjq_recon\\anka_pack\\animations\\girl001_02\\Anim\\throw\\Additive\\girl001_02_house_throw_idle_3cup__2_girl001_02_house_throw_idle.psa",
     "G:\\cbjq_recon\\anka_pack\\animations\\girl001_02\\Anim\\throw\\Additive\\girl001_02_house_throw_victory_NoAdditive.psa",
     "G:\\cbjq_recon\\anka_pack\\animations\\girl001_02\\Anim\\throw\\Additive\\girl001_02_house_throw_victory_NoAdditive__2_girl001_02_house_throw_victory.psa",
-    "G:\\cbjq_recon\\anka_pack\\animations\\girl001_02\\Anim\\throw\\Additive\\girl001_02_house_throw_victory__2_girl001_02_house_throw_victory.psa"
+    "G:\\cbjq_recon\\anka_pack\\animations\\girl001_02\\Anim\\throw\\Additive\\girl001_02_house_throw_victory__2_girl001_02_house_throw_victory.psa",
+    "G:\\cbjq_recon\\anka_pack\\animations\\girl001b_02\\AnimPart00\\house\\girl001b_02_house_arcade_cp01.psa"
    ],
    "house_dialogue_face": [
     "G:\\cbjq_recon\\anka_pack\\animations\\girl001_01\\Anim\\house\\girl001_01_house_dialogue_Tpose.psa",
@@ -6523,141 +6554,1893 @@
    "girl001": [
     {
      "file": "Girl001RM1.txt",
-     "dir": "3DRoom"
+     "dir": "3DRoom",
+     "root": "dorm_pack"
     },
     {
      "file": "Girl001RM2.txt",
-     "dir": "3DRoom"
+     "dir": "3DRoom",
+     "root": "dorm_pack"
     },
     {
      "file": "Girl001RM16.txt",
-     "dir": "3DRoom_DLC10"
+     "dir": "3DRoom_DLC10",
+     "root": "dorm_pack"
     },
     {
      "file": "Girl001RM17.txt",
-     "dir": "3DRoom_DLC11"
+     "dir": "3DRoom_DLC11",
+     "root": "dorm_pack"
     },
     {
      "file": "Girl001RM18.txt",
-     "dir": "3DRoom_DLC12"
+     "dir": "3DRoom_DLC12",
+     "root": "dorm_pack"
     },
     {
      "file": "Girl001RM4.txt",
-     "dir": "3DRoom_DLC2"
+     "dir": "3DRoom_DLC2",
+     "root": "dorm_pack"
     },
     {
      "file": "Girl001RM5.txt",
-     "dir": "3DRoom_DLC2"
+     "dir": "3DRoom_DLC2",
+     "root": "dorm_pack"
     },
     {
      "file": "Girl001RM19.txt",
-     "dir": "3DRoom_DLC25"
+     "dir": "3DRoom_DLC25",
+     "root": "dorm_pack"
     },
     {
      "file": "Girl001RM20.txt",
-     "dir": "3DRoom_DLC27"
+     "dir": "3DRoom_DLC27",
+     "root": "dorm_pack"
     },
     {
      "file": "Girl001RM6.txt",
-     "dir": "3DRoom_DLC3"
+     "dir": "3DRoom_DLC3",
+     "root": "dorm_pack"
     },
     {
      "file": "Girl001RM7.txt",
-     "dir": "3DRoom_DLC3"
+     "dir": "3DRoom_DLC3",
+     "root": "dorm_pack"
     },
     {
      "file": "Girl001RM8.txt",
-     "dir": "3DRoom_DLC3"
+     "dir": "3DRoom_DLC3",
+     "root": "dorm_pack"
     },
     {
      "file": "Girl001RM21.txt",
-     "dir": "3DRoom_DLC30"
+     "dir": "3DRoom_DLC30",
+     "root": "dorm_pack"
     },
     {
      "file": "Girl001RM22.txt",
-     "dir": "3DRoom_DLC32"
+     "dir": "3DRoom_DLC32",
+     "root": "dorm_pack"
     },
     {
      "file": "Girl001RM23.txt",
-     "dir": "3DRoom_DLC35"
+     "dir": "3DRoom_DLC35",
+     "root": "dorm_pack"
     },
     {
      "file": "Girl001RM24.txt",
-     "dir": "3DRoom_DLC35"
+     "dir": "3DRoom_DLC35",
+     "root": "dorm_pack"
     },
     {
      "file": "Girl001RM10.txt",
-     "dir": "3DRoom_DLC4"
+     "dir": "3DRoom_DLC4",
+     "root": "dorm_pack"
     },
     {
      "file": "Girl001RM9.txt",
-     "dir": "3DRoom_DLC4"
+     "dir": "3DRoom_DLC4",
+     "root": "dorm_pack"
     },
     {
      "file": "Girl001RM11.txt",
-     "dir": "3DRoom_DLC5"
+     "dir": "3DRoom_DLC5",
+     "root": "dorm_pack"
     },
     {
      "file": "Girl001RM12.txt",
-     "dir": "3DRoom_DLC6"
+     "dir": "3DRoom_DLC6",
+     "root": "dorm_pack"
     },
     {
      "file": "Girl001RM13.txt",
-     "dir": "3DRoom_DLC7"
+     "dir": "3DRoom_DLC7",
+     "root": "dorm_pack"
     },
     {
      "file": "Girl001RM14.txt",
-     "dir": "3DRoom_DLC8"
+     "dir": "3DRoom_DLC8",
+     "root": "dorm_pack"
     },
     {
      "file": "Girl001RM15.txt",
-     "dir": "3DRoom_DLC9"
+     "dir": "3DRoom_DLC9",
+     "root": "dorm_pack"
     }
    ],
    "girl002": [
     {
+     "file": "Girl002RM16.txt",
+     "dir": "3DRoom_DLC10",
+     "root": "dorm_pack"
+    },
+    {
+     "file": "Girl002RM17.txt",
+     "dir": "3DRoom_DLC11",
+     "root": "dorm_pack"
+    },
+    {
+     "file": "Girl002RM18.txt",
+     "dir": "3DRoom_DLC12",
+     "root": "dorm_pack"
+    },
+    {
+     "file": "Girl002RM19.txt",
+     "dir": "3DRoom_DLC25",
+     "root": "dorm_pack"
+    },
+    {
+     "file": "Girl002RM20.txt",
+     "dir": "3DRoom_DLC27",
+     "root": "dorm_pack"
+    },
+    {
+     "file": "Girl002RM6.txt",
+     "dir": "3DRoom_DLC3",
+     "root": "dorm_pack"
+    },
+    {
+     "file": "Girl002RM7.txt",
+     "dir": "3DRoom_DLC3",
+     "root": "dorm_pack"
+    },
+    {
+     "file": "Girl002RM8.txt",
+     "dir": "3DRoom_DLC3",
+     "root": "dorm_pack"
+    },
+    {
+     "file": "Girl002RM21.txt",
+     "dir": "3DRoom_DLC30",
+     "root": "dorm_pack"
+    },
+    {
+     "file": "Girl002RM22.txt",
+     "dir": "3DRoom_DLC32",
+     "root": "dorm_pack"
+    },
+    {
      "file": "Girl002RM23.txt",
-     "dir": "3DRoom_DLC35"
+     "dir": "3DRoom_DLC35",
+     "root": "dorm_pack"
+    },
+    {
+     "file": "Girl002RM10.txt",
+     "dir": "3DRoom_DLC4",
+     "root": "dorm_pack"
+    },
+    {
+     "file": "Girl002RM9.txt",
+     "dir": "3DRoom_DLC4",
+     "root": "dorm_pack"
+    },
+    {
+     "file": "Girl002RM11.txt",
+     "dir": "3DRoom_DLC5",
+     "root": "dorm_pack"
+    },
+    {
+     "file": "Girl002RM12.txt",
+     "dir": "3DRoom_DLC6",
+     "root": "dorm_pack"
+    },
+    {
+     "file": "Girl002RM13.txt",
+     "dir": "3DRoom_DLC7",
+     "root": "dorm_pack"
+    },
+    {
+     "file": "Girl002RM14.txt",
+     "dir": "3DRoom_DLC8",
+     "root": "dorm_pack"
+    },
+    {
+     "file": "Girl002RM15.txt",
+     "dir": "3DRoom_DLC9",
+     "root": "dorm_pack"
     }
    ],
    "girl003": [
     {
+     "file": "Girl003RM2.txt",
+     "dir": "3DRoom",
+     "root": "dorm_pack"
+    },
+    {
+     "file": "Girl003RM3.txt",
+     "dir": "3DRoom",
+     "root": "dorm_pack"
+    },
+    {
+     "file": "Girl003RM16.txt",
+     "dir": "3DRoom_DLC10",
+     "root": "dorm_pack"
+    },
+    {
+     "file": "Girl003RM17.txt",
+     "dir": "3DRoom_DLC11",
+     "root": "dorm_pack"
+    },
+    {
+     "file": "Girl003RM18.txt",
+     "dir": "3DRoom_DLC12",
+     "root": "dorm_pack"
+    },
+    {
+     "file": "Girl003RM4.txt",
+     "dir": "3DRoom_DLC2",
+     "root": "dorm_pack"
+    },
+    {
+     "file": "Girl003RM5.txt",
+     "dir": "3DRoom_DLC2",
+     "root": "dorm_pack"
+    },
+    {
+     "file": "Girl003RM19.txt",
+     "dir": "3DRoom_DLC25",
+     "root": "dorm_pack"
+    },
+    {
+     "file": "Girl003RM20.txt",
+     "dir": "3DRoom_DLC27",
+     "root": "dorm_pack"
+    },
+    {
+     "file": "Girl003RM6.txt",
+     "dir": "3DRoom_DLC3",
+     "root": "dorm_pack"
+    },
+    {
+     "file": "Girl003RM7.txt",
+     "dir": "3DRoom_DLC3",
+     "root": "dorm_pack"
+    },
+    {
+     "file": "Girl003RM8.txt",
+     "dir": "3DRoom_DLC3",
+     "root": "dorm_pack"
+    },
+    {
+     "file": "Girl003RM21.txt",
+     "dir": "3DRoom_DLC30",
+     "root": "dorm_pack"
+    },
+    {
+     "file": "Girl003RM22.txt",
+     "dir": "3DRoom_DLC32",
+     "root": "dorm_pack"
+    },
+    {
+     "file": "Girl003RM23.txt",
+     "dir": "3DRoom_DLC35",
+     "root": "dorm_pack"
+    },
+    {
+     "file": "Girl003RM10.txt",
+     "dir": "3DRoom_DLC4",
+     "root": "dorm_pack"
+    },
+    {
      "file": "Girl003RM9.txt",
-     "dir": "3DRoom_DLC4"
+     "dir": "3DRoom_DLC4",
+     "root": "dorm_pack"
+    },
+    {
+     "file": "Girl003RM11.txt",
+     "dir": "3DRoom_DLC5",
+     "root": "dorm_pack"
+    },
+    {
+     "file": "Girl003RM12.txt",
+     "dir": "3DRoom_DLC6",
+     "root": "dorm_pack"
+    },
+    {
+     "file": "Girl003RM13.txt",
+     "dir": "3DRoom_DLC7",
+     "root": "dorm_pack"
+    },
+    {
+     "file": "Girl003RM14.txt",
+     "dir": "3DRoom_DLC8",
+     "root": "dorm_pack"
+    },
+    {
+     "file": "Girl003RM15.txt",
+     "dir": "3DRoom_DLC9",
+     "root": "dorm_pack"
+    }
+   ],
+   "girl004": [
+    {
+     "file": "Girl004RM1.txt",
+     "dir": "3DRoom",
+     "root": "dorm_pack"
+    },
+    {
+     "file": "Girl004RM3.txt",
+     "dir": "3DRoom",
+     "root": "dorm_pack"
+    },
+    {
+     "file": "Girl004RM16.txt",
+     "dir": "3DRoom_DLC10",
+     "root": "dorm_pack"
+    },
+    {
+     "file": "Girl004RM17.txt",
+     "dir": "3DRoom_DLC11",
+     "root": "dorm_pack"
+    },
+    {
+     "file": "Girl004RM18.txt",
+     "dir": "3DRoom_DLC12",
+     "root": "dorm_pack"
+    },
+    {
+     "file": "Girl004RM4.txt",
+     "dir": "3DRoom_DLC2",
+     "root": "dorm_pack"
+    },
+    {
+     "file": "Girl004RM5.txt",
+     "dir": "3DRoom_DLC2",
+     "root": "dorm_pack"
+    },
+    {
+     "file": "Girl004RM19.txt",
+     "dir": "3DRoom_DLC25",
+     "root": "dorm_pack"
+    },
+    {
+     "file": "Girl004RM20.txt",
+     "dir": "3DRoom_DLC27",
+     "root": "dorm_pack"
+    },
+    {
+     "file": "Girl004RM6.txt",
+     "dir": "3DRoom_DLC3",
+     "root": "dorm_pack"
+    },
+    {
+     "file": "Girl004RM8.txt",
+     "dir": "3DRoom_DLC3",
+     "root": "dorm_pack"
+    },
+    {
+     "file": "Girl004RM21.txt",
+     "dir": "3DRoom_DLC30",
+     "root": "dorm_pack"
+    },
+    {
+     "file": "Girl004RM22.txt",
+     "dir": "3DRoom_DLC32",
+     "root": "dorm_pack"
+    },
+    {
+     "file": "Girl004RM23.txt",
+     "dir": "3DRoom_DLC35",
+     "root": "dorm_pack"
+    },
+    {
+     "file": "Girl004RM24.txt",
+     "dir": "3DRoom_DLC36",
+     "root": "dorm_pack"
+    },
+    {
+     "file": "Girl004RM25.txt",
+     "dir": "3DRoom_DLC36",
+     "root": "dorm_pack"
+    },
+    {
+     "file": "Girl004RM10.txt",
+     "dir": "3DRoom_DLC4",
+     "root": "dorm_pack"
+    },
+    {
+     "file": "Girl004RM9.txt",
+     "dir": "3DRoom_DLC4",
+     "root": "dorm_pack"
+    },
+    {
+     "file": "Girl004RM11.txt",
+     "dir": "3DRoom_DLC5",
+     "root": "dorm_pack"
+    },
+    {
+     "file": "Girl004RM12.txt",
+     "dir": "3DRoom_DLC6",
+     "root": "dorm_pack"
+    },
+    {
+     "file": "Girl004RM14.txt",
+     "dir": "3DRoom_DLC8",
+     "root": "dorm_pack"
+    },
+    {
+     "file": "Girl004RM15.txt",
+     "dir": "3DRoom_DLC9",
+     "root": "dorm_pack"
+    }
+   ],
+   "girl005": [
+    {
+     "file": "Girl005RM1.txt",
+     "dir": "3DRoom",
+     "root": "dorm_pack"
+    },
+    {
+     "file": "Girl005RM3.txt",
+     "dir": "3DRoom",
+     "root": "dorm_pack"
+    },
+    {
+     "file": "Girl005RM16.txt",
+     "dir": "3DRoom_DLC10",
+     "root": "dorm_pack"
+    },
+    {
+     "file": "Girl005RM17.txt",
+     "dir": "3DRoom_DLC11",
+     "root": "dorm_pack"
+    },
+    {
+     "file": "Girl005RM18.txt",
+     "dir": "3DRoom_DLC12",
+     "root": "dorm_pack"
+    },
+    {
+     "file": "Girl005RM4.txt",
+     "dir": "3DRoom_DLC2",
+     "root": "dorm_pack"
+    },
+    {
+     "file": "Girl005RM5.txt",
+     "dir": "3DRoom_DLC2",
+     "root": "dorm_pack"
+    },
+    {
+     "file": "Girl005RM19.txt",
+     "dir": "3DRoom_DLC25",
+     "root": "dorm_pack"
+    },
+    {
+     "file": "Girl005RM20.txt",
+     "dir": "3DRoom_DLC27",
+     "root": "dorm_pack"
+    },
+    {
+     "file": "Girl005RM6.txt",
+     "dir": "3DRoom_DLC3",
+     "root": "dorm_pack"
+    },
+    {
+     "file": "Girl005RM7.txt",
+     "dir": "3DRoom_DLC3",
+     "root": "dorm_pack"
+    },
+    {
+     "file": "Girl005RM8.txt",
+     "dir": "3DRoom_DLC3",
+     "root": "dorm_pack"
+    },
+    {
+     "file": "Girl005RM21.txt",
+     "dir": "3DRoom_DLC30",
+     "root": "dorm_pack"
+    },
+    {
+     "file": "Girl005RM22.txt",
+     "dir": "3DRoom_DLC32",
+     "root": "dorm_pack"
+    },
+    {
+     "file": "Girl005RM23.txt",
+     "dir": "3DRoom_DLC35",
+     "root": "dorm_pack"
+    },
+    {
+     "file": "Girl005RM24.txt",
+     "dir": "3DRoom_DLC35",
+     "root": "dorm_pack"
+    },
+    {
+     "file": "Girl005RM9.txt",
+     "dir": "3DRoom_DLC4",
+     "root": "dorm_pack"
+    },
+    {
+     "file": "Girl005RM11.txt",
+     "dir": "3DRoom_DLC5",
+     "root": "dorm_pack"
+    },
+    {
+     "file": "Girl005RM12.txt",
+     "dir": "3DRoom_DLC6",
+     "root": "dorm_pack"
+    },
+    {
+     "file": "Girl005RM13.txt",
+     "dir": "3DRoom_DLC7",
+     "root": "dorm_pack"
+    },
+    {
+     "file": "Girl005RM14.txt",
+     "dir": "3DRoom_DLC8",
+     "root": "dorm_pack"
+    },
+    {
+     "file": "Girl005RM15.txt",
+     "dir": "3DRoom_DLC9",
+     "root": "dorm_pack"
     }
    ],
    "girl006": [
     {
+     "file": "Girl006RM16.txt",
+     "dir": "3DRoom_DLC10",
+     "root": "dorm_pack"
+    },
+    {
+     "file": "Girl006RM17.txt",
+     "dir": "3DRoom_DLC11",
+     "root": "dorm_pack"
+    },
+    {
+     "file": "Girl006RM18.txt",
+     "dir": "3DRoom_DLC12",
+     "root": "dorm_pack"
+    },
+    {
+     "file": "Girl006RM4.txt",
+     "dir": "3DRoom_DLC2",
+     "root": "dorm_pack"
+    },
+    {
+     "file": "Girl006RM5.txt",
+     "dir": "3DRoom_DLC2",
+     "root": "dorm_pack"
+    },
+    {
      "file": "Girl006RM19.txt",
-     "dir": "3DRoom_DLC25"
+     "dir": "3DRoom_DLC25",
+     "root": "dorm_pack"
+    },
+    {
+     "file": "Girl006RM20.txt",
+     "dir": "3DRoom_DLC27",
+     "root": "dorm_pack"
+    },
+    {
+     "file": "Girl006RM6.txt",
+     "dir": "3DRoom_DLC3",
+     "root": "dorm_pack"
+    },
+    {
+     "file": "Girl006RM7.txt",
+     "dir": "3DRoom_DLC3",
+     "root": "dorm_pack"
+    },
+    {
+     "file": "Girl006RM8.txt",
+     "dir": "3DRoom_DLC3",
+     "root": "dorm_pack"
+    },
+    {
+     "file": "Girl006RM21.txt",
+     "dir": "3DRoom_DLC30",
+     "root": "dorm_pack"
+    },
+    {
+     "file": "Girl006RM22.txt",
+     "dir": "3DRoom_DLC32",
+     "root": "dorm_pack"
+    },
+    {
+     "file": "Girl006RM23.txt",
+     "dir": "3DRoom_DLC35",
+     "root": "dorm_pack"
+    },
+    {
+     "file": "Girl006RM10.txt",
+     "dir": "3DRoom_DLC4",
+     "root": "dorm_pack"
+    },
+    {
+     "file": "Girl006RM9.txt",
+     "dir": "3DRoom_DLC4",
+     "root": "dorm_pack"
+    },
+    {
+     "file": "Girl006RM11.txt",
+     "dir": "3DRoom_DLC5",
+     "root": "dorm_pack"
+    },
+    {
+     "file": "Girl006RM12.txt",
+     "dir": "3DRoom_DLC6",
+     "root": "dorm_pack"
+    },
+    {
+     "file": "Girl006RM13.txt",
+     "dir": "3DRoom_DLC7",
+     "root": "dorm_pack"
+    },
+    {
+     "file": "Girl006RM14.txt",
+     "dir": "3DRoom_DLC8",
+     "root": "dorm_pack"
+    },
+    {
+     "file": "Girl006RM15.txt",
+     "dir": "3DRoom_DLC9",
+     "root": "dorm_pack"
+    }
+   ],
+   "girl007": [
+    {
+     "file": "Girl007RM2.txt",
+     "dir": "3DRoom",
+     "root": "dorm_pack"
+    },
+    {
+     "file": "Girl007RM16.txt",
+     "dir": "3DRoom_DLC10",
+     "root": "dorm_pack"
+    },
+    {
+     "file": "Girl007RM17.txt",
+     "dir": "3DRoom_DLC11",
+     "root": "dorm_pack"
+    },
+    {
+     "file": "Girl007RM18.txt",
+     "dir": "3DRoom_DLC12",
+     "root": "dorm_pack"
+    },
+    {
+     "file": "Girl007RM4.txt",
+     "dir": "3DRoom_DLC2",
+     "root": "dorm_pack"
+    },
+    {
+     "file": "Girl007RM19.txt",
+     "dir": "3DRoom_DLC25",
+     "root": "dorm_pack"
+    },
+    {
+     "file": "Girl007RM20.txt",
+     "dir": "3DRoom_DLC27",
+     "root": "dorm_pack"
+    },
+    {
+     "file": "Girl007RM6.txt",
+     "dir": "3DRoom_DLC3",
+     "root": "dorm_pack"
+    },
+    {
+     "file": "Girl007RM7.txt",
+     "dir": "3DRoom_DLC3",
+     "root": "dorm_pack"
+    },
+    {
+     "file": "Girl007RM8.txt",
+     "dir": "3DRoom_DLC3",
+     "root": "dorm_pack"
+    },
+    {
+     "file": "Girl007RM21.txt",
+     "dir": "3DRoom_DLC30",
+     "root": "dorm_pack"
+    },
+    {
+     "file": "Girl007RM22.txt",
+     "dir": "3DRoom_DLC32",
+     "root": "dorm_pack"
+    },
+    {
+     "file": "Girl007RM23.txt",
+     "dir": "3DRoom_DLC35",
+     "root": "dorm_pack"
+    },
+    {
+     "file": "Girl007RM10.txt",
+     "dir": "3DRoom_DLC4",
+     "root": "dorm_pack"
+    },
+    {
+     "file": "Girl007RM9.txt",
+     "dir": "3DRoom_DLC4",
+     "root": "dorm_pack"
+    },
+    {
+     "file": "Girl007RM11.txt",
+     "dir": "3DRoom_DLC5",
+     "root": "dorm_pack"
+    },
+    {
+     "file": "Girl007RM12.txt",
+     "dir": "3DRoom_DLC6",
+     "root": "dorm_pack"
+    },
+    {
+     "file": "Girl007RM13.txt",
+     "dir": "3DRoom_DLC7",
+     "root": "dorm_pack"
+    },
+    {
+     "file": "Girl007RM14.txt",
+     "dir": "3DRoom_DLC8",
+     "root": "dorm_pack"
+    },
+    {
+     "file": "Girl007RM15.txt",
+     "dir": "3DRoom_DLC9",
+     "root": "dorm_pack"
+    }
+   ],
+   "girl008": [
+    {
+     "file": "Girl008RM1.txt",
+     "dir": "3DRoom",
+     "root": "dorm_pack"
+    },
+    {
+     "file": "Girl008RM16.txt",
+     "dir": "3DRoom_DLC10",
+     "root": "dorm_pack"
+    },
+    {
+     "file": "Girl008RM17.txt",
+     "dir": "3DRoom_DLC11",
+     "root": "dorm_pack"
+    },
+    {
+     "file": "Girl008RM18.txt",
+     "dir": "3DRoom_DLC12",
+     "root": "dorm_pack"
+    },
+    {
+     "file": "Girl008RM4.txt",
+     "dir": "3DRoom_DLC2",
+     "root": "dorm_pack"
+    },
+    {
+     "file": "Girl008RM5.txt",
+     "dir": "3DRoom_DLC2",
+     "root": "dorm_pack"
+    },
+    {
+     "file": "Girl008RM19.txt",
+     "dir": "3DRoom_DLC25",
+     "root": "dorm_pack"
+    },
+    {
+     "file": "Girl008RM20.txt",
+     "dir": "3DRoom_DLC27",
+     "root": "dorm_pack"
+    },
+    {
+     "file": "Girl008RM6.txt",
+     "dir": "3DRoom_DLC3",
+     "root": "dorm_pack"
+    },
+    {
+     "file": "Girl008RM7.txt",
+     "dir": "3DRoom_DLC3",
+     "root": "dorm_pack"
+    },
+    {
+     "file": "Girl008RM21.txt",
+     "dir": "3DRoom_DLC30",
+     "root": "dorm_pack"
+    },
+    {
+     "file": "Girl008RM22.txt",
+     "dir": "3DRoom_DLC32",
+     "root": "dorm_pack"
+    },
+    {
+     "file": "Girl008RM23.txt",
+     "dir": "3DRoom_DLC35",
+     "root": "dorm_pack"
+    },
+    {
+     "file": "Girl008RM10.txt",
+     "dir": "3DRoom_DLC4",
+     "root": "dorm_pack"
+    },
+    {
+     "file": "Girl008RM9.txt",
+     "dir": "3DRoom_DLC4",
+     "root": "dorm_pack"
+    },
+    {
+     "file": "Girl008RM11.txt",
+     "dir": "3DRoom_DLC5",
+     "root": "dorm_pack"
+    },
+    {
+     "file": "Girl008RM12.txt",
+     "dir": "3DRoom_DLC6",
+     "root": "dorm_pack"
+    },
+    {
+     "file": "Girl008RM13.txt",
+     "dir": "3DRoom_DLC7",
+     "root": "dorm_pack"
+    },
+    {
+     "file": "Girl008RM14.txt",
+     "dir": "3DRoom_DLC8",
+     "root": "dorm_pack"
+    },
+    {
+     "file": "Girl008RM15.txt",
+     "dir": "3DRoom_DLC9",
+     "root": "dorm_pack"
+    }
+   ],
+   "girl010": [
+    {
+     "file": "Girl010RM2.txt",
+     "dir": "3DRoom",
+     "root": "dorm_pack"
+    },
+    {
+     "file": "Girl010RM3.txt",
+     "dir": "3DRoom",
+     "root": "dorm_pack"
+    },
+    {
+     "file": "Girl010RM16.txt",
+     "dir": "3DRoom_DLC10",
+     "root": "dorm_pack"
+    },
+    {
+     "file": "Girl010RM17.txt",
+     "dir": "3DRoom_DLC11",
+     "root": "dorm_pack"
+    },
+    {
+     "file": "Girl010RM18.txt",
+     "dir": "3DRoom_DLC12",
+     "root": "dorm_pack"
+    },
+    {
+     "file": "Girl010RM4.txt",
+     "dir": "3DRoom_DLC2",
+     "root": "dorm_pack"
+    },
+    {
+     "file": "Girl010RM5.txt",
+     "dir": "3DRoom_DLC2",
+     "root": "dorm_pack"
+    },
+    {
+     "file": "Girl010RM19.txt",
+     "dir": "3DRoom_DLC25",
+     "root": "dorm_pack"
+    },
+    {
+     "file": "Girl010RM20.txt",
+     "dir": "3DRoom_DLC25",
+     "root": "dorm_pack"
+    },
+    {
+     "file": "Girl010RM21.txt",
+     "dir": "3DRoom_DLC27",
+     "root": "dorm_pack"
+    },
+    {
+     "file": "Girl010RM6.txt",
+     "dir": "3DRoom_DLC3",
+     "root": "dorm_pack"
+    },
+    {
+     "file": "Girl010RM7.txt",
+     "dir": "3DRoom_DLC3",
+     "root": "dorm_pack"
+    },
+    {
+     "file": "Girl010RM22.txt",
+     "dir": "3DRoom_DLC30",
+     "root": "dorm_pack"
+    },
+    {
+     "file": "Girl010RM23.txt",
+     "dir": "3DRoom_DLC32",
+     "root": "dorm_pack"
+    },
+    {
+     "file": "Girl010RM24.txt",
+     "dir": "3DRoom_DLC35",
+     "root": "dorm_pack"
+    },
+    {
+     "file": "Girl010RM10.txt",
+     "dir": "3DRoom_DLC4",
+     "root": "dorm_pack"
+    },
+    {
+     "file": "Girl010RM9.txt",
+     "dir": "3DRoom_DLC4",
+     "root": "dorm_pack"
+    },
+    {
+     "file": "Girl010RM11.txt",
+     "dir": "3DRoom_DLC5",
+     "root": "dorm_pack"
+    },
+    {
+     "file": "Girl010RM12.txt",
+     "dir": "3DRoom_DLC6",
+     "root": "dorm_pack"
+    },
+    {
+     "file": "Girl010RM13.txt",
+     "dir": "3DRoom_DLC7",
+     "root": "dorm_pack"
+    },
+    {
+     "file": "Girl010RM14.txt",
+     "dir": "3DRoom_DLC8",
+     "root": "dorm_pack"
+    },
+    {
+     "file": "Girl010RM15.txt",
+     "dir": "3DRoom_DLC9",
+     "root": "dorm_pack"
+    }
+   ],
+   "girl011": [
+    {
+     "file": "Girl011RM1.txt",
+     "dir": "3DRoom",
+     "root": "dorm_pack"
+    },
+    {
+     "file": "Girl011RM2.txt",
+     "dir": "3DRoom",
+     "root": "dorm_pack"
+    },
+    {
+     "file": "Girl011RM3.txt",
+     "dir": "3DRoom",
+     "root": "dorm_pack"
+    },
+    {
+     "file": "Girl011RM16.txt",
+     "dir": "3DRoom_DLC10",
+     "root": "dorm_pack"
+    },
+    {
+     "file": "Girl011RM17.txt",
+     "dir": "3DRoom_DLC11",
+     "root": "dorm_pack"
+    },
+    {
+     "file": "Girl011RM18.txt",
+     "dir": "3DRoom_DLC12",
+     "root": "dorm_pack"
+    },
+    {
+     "file": "Girl011RM4.txt",
+     "dir": "3DRoom_DLC2",
+     "root": "dorm_pack"
+    },
+    {
+     "file": "Girl011RM5.txt",
+     "dir": "3DRoom_DLC2",
+     "root": "dorm_pack"
+    },
+    {
+     "file": "Girl011RM19.txt",
+     "dir": "3DRoom_DLC25",
+     "root": "dorm_pack"
+    },
+    {
+     "file": "Girl011RM20.txt",
+     "dir": "3DRoom_DLC26",
+     "root": "dorm_pack"
+    },
+    {
+     "file": "Girl011RM21.txt",
+     "dir": "3DRoom_DLC26",
+     "root": "dorm_pack"
+    },
+    {
+     "file": "Girl011RM22.txt",
+     "dir": "3DRoom_DLC27",
+     "root": "dorm_pack"
+    },
+    {
+     "file": "Girl011RM6.txt",
+     "dir": "3DRoom_DLC3",
+     "root": "dorm_pack"
+    },
+    {
+     "file": "Girl011RM7.txt",
+     "dir": "3DRoom_DLC3",
+     "root": "dorm_pack"
+    },
+    {
+     "file": "Girl011RM8.txt",
+     "dir": "3DRoom_DLC3",
+     "root": "dorm_pack"
+    },
+    {
+     "file": "Girl011RM23.txt",
+     "dir": "3DRoom_DLC30",
+     "root": "dorm_pack"
+    },
+    {
+     "file": "Girl011RM24.txt",
+     "dir": "3DRoom_DLC32",
+     "root": "dorm_pack"
+    },
+    {
+     "file": "Girl011RM25.txt",
+     "dir": "3DRoom_DLC35",
+     "root": "dorm_pack"
+    },
+    {
+     "file": "Girl011RM10.txt",
+     "dir": "3DRoom_DLC4",
+     "root": "dorm_pack"
+    },
+    {
+     "file": "Girl011RM9.txt",
+     "dir": "3DRoom_DLC4",
+     "root": "dorm_pack"
+    },
+    {
+     "file": "Girl011RM11.txt",
+     "dir": "3DRoom_DLC5",
+     "root": "dorm_pack"
+    },
+    {
+     "file": "Girl011RM12.txt",
+     "dir": "3DRoom_DLC6",
+     "root": "dorm_pack"
+    },
+    {
+     "file": "Girl011RM13.txt",
+     "dir": "3DRoom_DLC7",
+     "root": "dorm_pack"
+    },
+    {
+     "file": "Girl011RM14.txt",
+     "dir": "3DRoom_DLC8",
+     "root": "dorm_pack"
+    },
+    {
+     "file": "Girl011RM15.txt",
+     "dir": "3DRoom_DLC9",
+     "root": "dorm_pack"
+    }
+   ],
+   "girl012": [
+    {
+     "file": "Girl012RM1.txt",
+     "dir": "3DRoom",
+     "root": "dorm_pack"
+    },
+    {
+     "file": "Girl012RM2.txt",
+     "dir": "3DRoom",
+     "root": "dorm_pack"
+    },
+    {
+     "file": "Girl012RM3.txt",
+     "dir": "3DRoom",
+     "root": "dorm_pack"
+    },
+    {
+     "file": "Girl012RM16.txt",
+     "dir": "3DRoom_DLC10",
+     "root": "dorm_pack"
+    },
+    {
+     "file": "Girl012RM17.txt",
+     "dir": "3DRoom_DLC11",
+     "root": "dorm_pack"
+    },
+    {
+     "file": "Girl012RM18.txt",
+     "dir": "3DRoom_DLC12",
+     "root": "dorm_pack"
+    },
+    {
+     "file": "Girl012RM4.txt",
+     "dir": "3DRoom_DLC2",
+     "root": "dorm_pack"
+    },
+    {
+     "file": "Girl012RM5.txt",
+     "dir": "3DRoom_DLC2",
+     "root": "dorm_pack"
+    },
+    {
+     "file": "Girl012RM19.txt",
+     "dir": "3DRoom_DLC25",
+     "root": "dorm_pack"
+    },
+    {
+     "file": "Girl012RM20.txt",
+     "dir": "3DRoom_DLC27",
+     "root": "dorm_pack"
+    },
+    {
+     "file": "Girl012RM6.txt",
+     "dir": "3DRoom_DLC3",
+     "root": "dorm_pack"
+    },
+    {
+     "file": "Girl012RM7.txt",
+     "dir": "3DRoom_DLC3",
+     "root": "dorm_pack"
+    },
+    {
+     "file": "Girl012RM8.txt",
+     "dir": "3DRoom_DLC3",
+     "root": "dorm_pack"
+    },
+    {
+     "file": "Girl012RM21.txt",
+     "dir": "3DRoom_DLC30",
+     "root": "dorm_pack"
+    },
+    {
+     "file": "Girl012RM22.txt",
+     "dir": "3DRoom_DLC32",
+     "root": "dorm_pack"
+    },
+    {
+     "file": "Girl012RM23.txt",
+     "dir": "3DRoom_DLC35",
+     "root": "dorm_pack"
+    },
+    {
+     "file": "Girl012RM10.txt",
+     "dir": "3DRoom_DLC4",
+     "root": "dorm_pack"
+    },
+    {
+     "file": "Girl012RM9.txt",
+     "dir": "3DRoom_DLC4",
+     "root": "dorm_pack"
+    },
+    {
+     "file": "Girl012RM11.txt",
+     "dir": "3DRoom_DLC5",
+     "root": "dorm_pack"
+    },
+    {
+     "file": "Girl012RM12.txt",
+     "dir": "3DRoom_DLC6",
+     "root": "dorm_pack"
+    },
+    {
+     "file": "Girl012RM13.txt",
+     "dir": "3DRoom_DLC7",
+     "root": "dorm_pack"
+    },
+    {
+     "file": "Girl012RM14.txt",
+     "dir": "3DRoom_DLC8",
+     "root": "dorm_pack"
+    },
+    {
+     "file": "Girl012RM15.txt",
+     "dir": "3DRoom_DLC9",
+     "root": "dorm_pack"
     }
    ],
    "girl013": [
     {
+     "file": "Girl013RM1.txt",
+     "dir": "3DRoom",
+     "root": "dorm_pack"
+    },
+    {
+     "file": "Girl013RM2.txt",
+     "dir": "3DRoom",
+     "root": "dorm_pack"
+    },
+    {
+     "file": "Girl013RM16.txt",
+     "dir": "3DRoom_DLC10",
+     "root": "dorm_pack"
+    },
+    {
+     "file": "Girl013RM17.txt",
+     "dir": "3DRoom_DLC11",
+     "root": "dorm_pack"
+    },
+    {
+     "file": "Girl013RM18.txt",
+     "dir": "3DRoom_DLC12",
+     "root": "dorm_pack"
+    },
+    {
+     "file": "Girl013RM4.txt",
+     "dir": "3DRoom_DLC2",
+     "root": "dorm_pack"
+    },
+    {
+     "file": "Girl013RM5.txt",
+     "dir": "3DRoom_DLC2",
+     "root": "dorm_pack"
+    },
+    {
+     "file": "Girl013RM19.txt",
+     "dir": "3DRoom_DLC25",
+     "root": "dorm_pack"
+    },
+    {
+     "file": "Girl013RM20.txt",
+     "dir": "3DRoom_DLC27",
+     "root": "dorm_pack"
+    },
+    {
+     "file": "Girl013RM6.txt",
+     "dir": "3DRoom_DLC3",
+     "root": "dorm_pack"
+    },
+    {
+     "file": "Girl013RM7.txt",
+     "dir": "3DRoom_DLC3",
+     "root": "dorm_pack"
+    },
+    {
+     "file": "Girl013RM8.txt",
+     "dir": "3DRoom_DLC3",
+     "root": "dorm_pack"
+    },
+    {
+     "file": "Girl013RM21.txt",
+     "dir": "3DRoom_DLC30",
+     "root": "dorm_pack"
+    },
+    {
+     "file": "Girl013RM22.txt",
+     "dir": "3DRoom_DLC32",
+     "root": "dorm_pack"
+    },
+    {
+     "file": "Girl013RM23.txt",
+     "dir": "3DRoom_DLC35",
+     "root": "dorm_pack"
+    },
+    {
+     "file": "Girl013RM10.txt",
+     "dir": "3DRoom_DLC4",
+     "root": "dorm_pack"
+    },
+    {
+     "file": "Girl013RM9.txt",
+     "dir": "3DRoom_DLC4",
+     "root": "dorm_pack"
+    },
+    {
      "file": "Girl013RM11.txt",
-     "dir": "3DRoom_DLC5"
+     "dir": "3DRoom_DLC5",
+     "root": "dorm_pack"
+    },
+    {
+     "file": "Girl013RM12.txt",
+     "dir": "3DRoom_DLC6",
+     "root": "dorm_pack"
+    },
+    {
+     "file": "Girl013RM13.txt",
+     "dir": "3DRoom_DLC7",
+     "root": "dorm_pack"
+    },
+    {
+     "file": "Girl013RM14.txt",
+     "dir": "3DRoom_DLC8",
+     "root": "dorm_pack"
+    },
+    {
+     "file": "Girl013RM15.txt",
+     "dir": "3DRoom_DLC9",
+     "root": "dorm_pack"
     }
    ],
    "girl014": [
     {
+     "file": "Girl014RM1.txt",
+     "dir": "3DRoom",
+     "root": "dorm_pack"
+    },
+    {
+     "file": "Girl014RM3.txt",
+     "dir": "3DRoom",
+     "root": "dorm_pack"
+    },
+    {
+     "file": "Girl014RM16.txt",
+     "dir": "3DRoom_DLC10",
+     "root": "dorm_pack"
+    },
+    {
+     "file": "Girl014RM17.txt",
+     "dir": "3DRoom_DLC11",
+     "root": "dorm_pack"
+    },
+    {
+     "file": "Girl014RM18.txt",
+     "dir": "3DRoom_DLC12",
+     "root": "dorm_pack"
+    },
+    {
+     "file": "Girl014RM4.txt",
+     "dir": "3DRoom_DLC2",
+     "root": "dorm_pack"
+    },
+    {
+     "file": "Girl014RM5.txt",
+     "dir": "3DRoom_DLC2",
+     "root": "dorm_pack"
+    },
+    {
+     "file": "Girl014RM19.txt",
+     "dir": "3DRoom_DLC25",
+     "root": "dorm_pack"
+    },
+    {
+     "file": "Girl014RM20.txt",
+     "dir": "3DRoom_DLC25",
+     "root": "dorm_pack"
+    },
+    {
+     "file": "Girl014RM21.txt",
+     "dir": "3DRoom_DLC27",
+     "root": "dorm_pack"
+    },
+    {
      "file": "Girl014RM6.txt",
-     "dir": "3DRoom_DLC3"
+     "dir": "3DRoom_DLC3",
+     "root": "dorm_pack"
+    },
+    {
+     "file": "Girl014RM7.txt",
+     "dir": "3DRoom_DLC3",
+     "root": "dorm_pack"
+    },
+    {
+     "file": "Girl014RM8.txt",
+     "dir": "3DRoom_DLC3",
+     "root": "dorm_pack"
+    },
+    {
+     "file": "Girl014RM22.txt",
+     "dir": "3DRoom_DLC30",
+     "root": "dorm_pack"
+    },
+    {
+     "file": "Girl014RM23.txt",
+     "dir": "3DRoom_DLC32",
+     "root": "dorm_pack"
+    },
+    {
+     "file": "Girl014RM24.txt",
+     "dir": "3DRoom_DLC35",
+     "root": "dorm_pack"
+    },
+    {
+     "file": "Girl014RM10.txt",
+     "dir": "3DRoom_DLC4",
+     "root": "dorm_pack"
     },
     {
      "file": "Girl014RM9.txt",
-     "dir": "3DRoom_DLC4"
+     "dir": "3DRoom_DLC4",
+     "root": "dorm_pack"
+    },
+    {
+     "file": "Girl014RM11.txt",
+     "dir": "3DRoom_DLC5",
+     "root": "dorm_pack"
+    },
+    {
+     "file": "Girl014RM12.txt",
+     "dir": "3DRoom_DLC6",
+     "root": "dorm_pack"
+    },
+    {
+     "file": "Girl014RM13.txt",
+     "dir": "3DRoom_DLC7",
+     "root": "dorm_pack"
+    },
+    {
+     "file": "Girl014RM14.txt",
+     "dir": "3DRoom_DLC8",
+     "root": "dorm_pack"
+    },
+    {
+     "file": "Girl014RM15.txt",
+     "dir": "3DRoom_DLC9",
+     "root": "dorm_pack"
     }
    ],
    "girl015": [
     {
+     "file": "Girl015RM10.txt",
+     "dir": "3DRoom_DLC10",
+     "root": "dorm_pack"
+    },
+    {
+     "file": "Girl015RM11.txt",
+     "dir": "3DRoom_DLC11",
+     "root": "dorm_pack"
+    },
+    {
+     "file": "Girl015RM12.txt",
+     "dir": "3DRoom_DLC12",
+     "root": "dorm_pack"
+    },
+    {
+     "file": "Girl015RM13.txt",
+     "dir": "3DRoom_DLC25",
+     "root": "dorm_pack"
+    },
+    {
+     "file": "Girl015RM14.txt",
+     "dir": "3DRoom_DLC27",
+     "root": "dorm_pack"
+    },
+    {
+     "file": "Girl015RM15.txt",
+     "dir": "3DRoom_DLC30",
+     "root": "dorm_pack"
+    },
+    {
+     "file": "Girl015RM16.txt",
+     "dir": "3DRoom_DLC32",
+     "root": "dorm_pack"
+    },
+    {
+     "file": "Girl015RM17.txt",
+     "dir": "3DRoom_DLC35",
+     "root": "dorm_pack"
+    },
+    {
      "file": "Girl015RM2.txt",
-     "dir": "3DRoom_DLC5"
+     "dir": "3DRoom_DLC5",
+     "root": "dorm_pack"
+    },
+    {
+     "file": "Girl015RM3.txt",
+     "dir": "3DRoom_DLC5",
+     "root": "dorm_pack"
+    },
+    {
+     "file": "Girl015RM4.txt",
+     "dir": "3DRoom_DLC5",
+     "root": "dorm_pack"
+    },
+    {
+     "file": "Girl015RM6.txt",
+     "dir": "3DRoom_DLC6",
+     "root": "dorm_pack"
+    },
+    {
+     "file": "Girl015RM7.txt",
+     "dir": "3DRoom_DLC7",
+     "root": "dorm_pack"
+    },
+    {
+     "file": "Girl015RM8.txt",
+     "dir": "3DRoom_DLC8",
+     "root": "dorm_pack"
+    },
+    {
+     "file": "Girl015RM9.txt",
+     "dir": "3DRoom_DLC9",
+     "root": "dorm_pack"
     }
    ],
    "girl016": [
     {
+     "file": "Girl016RM9.txt",
+     "dir": "3DRoom_DLC10",
+     "root": "dorm_pack"
+    },
+    {
+     "file": "Girl016RM10.txt",
+     "dir": "3DRoom_DLC11",
+     "root": "dorm_pack"
+    },
+    {
+     "file": "Girl016RM11.txt",
+     "dir": "3DRoom_DLC12",
+     "root": "dorm_pack"
+    },
+    {
+     "file": "Girl016RM12.txt",
+     "dir": "3DRoom_DLC25",
+     "root": "dorm_pack"
+    },
+    {
+     "file": "Girl016RM13.txt",
+     "dir": "3DRoom_DLC27",
+     "root": "dorm_pack"
+    },
+    {
+     "file": "Girl016RM14.txt",
+     "dir": "3DRoom_DLC30",
+     "root": "dorm_pack"
+    },
+    {
      "file": "Girl016RM15.txt",
-     "dir": "3DRoom_DLC32"
+     "dir": "3DRoom_DLC32",
+     "root": "dorm_pack"
+    },
+    {
+     "file": "Girl016RM16.txt",
+     "dir": "3DRoom_DLC35",
+     "root": "dorm_pack"
+    },
+    {
+     "file": "Girl016RM2.txt",
+     "dir": "3DRoom_DLC6",
+     "root": "dorm_pack"
+    },
+    {
+     "file": "Girl016RM3.txt",
+     "dir": "3DRoom_DLC6",
+     "root": "dorm_pack"
+    },
+    {
+     "file": "Girl016RM4.txt",
+     "dir": "3DRoom_DLC6",
+     "root": "dorm_pack"
+    },
+    {
+     "file": "Girl016RM5.txt",
+     "dir": "3DRoom_DLC6",
+     "root": "dorm_pack"
+    },
+    {
+     "file": "Girl016RM6.txt",
+     "dir": "3DRoom_DLC7",
+     "root": "dorm_pack"
+    },
+    {
+     "file": "Girl016RM7.txt",
+     "dir": "3DRoom_DLC8",
+     "root": "dorm_pack"
+    },
+    {
+     "file": "Girl016RM8.txt",
+     "dir": "3DRoom_DLC9",
+     "root": "dorm_pack"
+    }
+   ],
+   "girl017": [
+    {
+     "file": "Girl017RM11.txt",
+     "dir": "3DRoom_DLC10",
+     "root": "dorm_pack"
+    },
+    {
+     "file": "Girl017RM12.txt",
+     "dir": "3DRoom_DLC11",
+     "root": "dorm_pack"
+    },
+    {
+     "file": "Girl017RM13.txt",
+     "dir": "3DRoom_DLC12",
+     "root": "dorm_pack"
+    },
+    {
+     "file": "Girl017RM14.txt",
+     "dir": "3DRoom_DLC25",
+     "root": "dorm_pack"
+    },
+    {
+     "file": "Girl017RM15.txt",
+     "dir": "3DRoom_DLC27",
+     "root": "dorm_pack"
+    },
+    {
+     "file": "Girl017RM16.txt",
+     "dir": "3DRoom_DLC30",
+     "root": "dorm_pack"
+    },
+    {
+     "file": "Girl017RM17.txt",
+     "dir": "3DRoom_DLC32",
+     "root": "dorm_pack"
+    },
+    {
+     "file": "Girl017RM18.txt",
+     "dir": "3DRoom_DLC35",
+     "root": "dorm_pack"
+    },
+    {
+     "file": "Girl017RM1.txt",
+     "dir": "3DRoom_DLC4",
+     "root": "dorm_pack"
+    },
+    {
+     "file": "Girl017RM2.txt",
+     "dir": "3DRoom_DLC4",
+     "root": "dorm_pack"
+    },
+    {
+     "file": "Girl017RM3.txt",
+     "dir": "3DRoom_DLC4",
+     "root": "dorm_pack"
+    },
+    {
+     "file": "Girl017RM5.txt",
+     "dir": "3DRoom_DLC4",
+     "root": "dorm_pack"
+    },
+    {
+     "file": "Girl017RM6.txt",
+     "dir": "3DRoom_DLC5",
+     "root": "dorm_pack"
+    },
+    {
+     "file": "Girl017RM7.txt",
+     "dir": "3DRoom_DLC6",
+     "root": "dorm_pack"
+    },
+    {
+     "file": "Girl017RM9.txt",
+     "dir": "3DRoom_DLC8",
+     "root": "dorm_pack"
+    },
+    {
+     "file": "Girl017RM10.txt",
+     "dir": "3DRoom_DLC9",
+     "root": "dorm_pack"
+    }
+   ],
+   "girl018": [
+    {
+     "file": "Girl018RM1.txt",
+     "dir": "3DRoom_DLC10",
+     "root": "dorm_pack"
+    },
+    {
+     "file": "Girl018RM2.txt",
+     "dir": "3DRoom_DLC10",
+     "root": "dorm_pack"
+    },
+    {
+     "file": "Girl018RM3.txt",
+     "dir": "3DRoom_DLC10",
+     "root": "dorm_pack"
+    },
+    {
+     "file": "Girl018RM4.txt",
+     "dir": "3DRoom_DLC10",
+     "root": "dorm_pack"
+    },
+    {
+     "file": "Girl018RM5.txt",
+     "dir": "3DRoom_DLC10",
+     "root": "dorm_pack"
+    },
+    {
+     "file": "Girl018RM6.txt",
+     "dir": "3DRoom_DLC11",
+     "root": "dorm_pack"
+    },
+    {
+     "file": "Girl018RM7.txt",
+     "dir": "3DRoom_DLC12",
+     "root": "dorm_pack"
+    },
+    {
+     "file": "Girl018RM8.txt",
+     "dir": "3DRoom_DLC25",
+     "root": "dorm_pack"
+    },
+    {
+     "file": "Girl018RM9.txt",
+     "dir": "3DRoom_DLC27",
+     "root": "dorm_pack"
+    },
+    {
+     "file": "Girl018RM10.txt",
+     "dir": "3DRoom_DLC28",
+     "root": "dorm_pack"
+    },
+    {
+     "file": "Girl018RM11.txt",
+     "dir": "3DRoom_DLC28",
+     "root": "dorm_pack"
+    },
+    {
+     "file": "Girl018RM12.txt",
+     "dir": "3DRoom_DLC30",
+     "root": "dorm_pack"
+    },
+    {
+     "file": "Girl018RM13.txt",
+     "dir": "3DRoom_DLC32",
+     "root": "dorm_pack"
+    },
+    {
+     "file": "Girl018RM14.txt",
+     "dir": "3DRoom_DLC35",
+     "root": "dorm_pack"
+    }
+   ],
+   "girl020": [
+    {
+     "file": "Girl020RM1.txt",
+     "dir": "3DRoom_DLC27",
+     "root": "dorm_pack"
+    },
+    {
+     "file": "Girl020RM2.txt",
+     "dir": "3DRoom_DLC27",
+     "root": "dorm_pack"
+    },
+    {
+     "file": "Girl020RM3.txt",
+     "dir": "3DRoom_DLC27",
+     "root": "dorm_pack"
+    },
+    {
+     "file": "Girl020RM4.txt",
+     "dir": "3DRoom_DLC27",
+     "root": "dorm_pack"
+    },
+    {
+     "file": "Girl020RM5.txt",
+     "dir": "3DRoom_DLC27",
+     "root": "dorm_pack"
+    },
+    {
+     "file": "Girl020RM6.txt",
+     "dir": "3DRoom_DLC30",
+     "root": "dorm_pack"
+    },
+    {
+     "file": "Girl020RM7.txt",
+     "dir": "3DRoom_DLC32",
+     "root": "dorm_pack"
+    },
+    {
+     "file": "Girl020RM8.txt",
+     "dir": "3DRoom_DLC35",
+     "root": "dorm_pack"
+    }
+   ],
+   "girl021": [
+    {
+     "file": "Girl021RM1.txt",
+     "dir": "3DRoom_DLC28",
+     "root": "dorm_pack"
+    },
+    {
+     "file": "Girl021RM2.txt",
+     "dir": "3DRoom_DLC28",
+     "root": "dorm_pack"
+    },
+    {
+     "file": "Girl021RM3.txt",
+     "dir": "3DRoom_DLC28",
+     "root": "dorm_pack"
+    },
+    {
+     "file": "Girl021RM4.txt",
+     "dir": "3DRoom_DLC28",
+     "root": "dorm_pack"
+    },
+    {
+     "file": "Girl021RM5.txt",
+     "dir": "3DRoom_DLC28",
+     "root": "dorm_pack"
+    },
+    {
+     "file": "Girl021RM6.txt",
+     "dir": "3DRoom_DLC30",
+     "root": "dorm_pack"
+    },
+    {
+     "file": "Girl021RM7.txt",
+     "dir": "3DRoom_DLC32",
+     "root": "dorm_pack"
+    },
+    {
+     "file": "Girl021RM8.txt",
+     "dir": "3DRoom_DLC35",
+     "root": "dorm_pack"
+    }
+   ],
+   "girl022": [
+    {
+     "file": "Girl022RM1.txt",
+     "dir": "3DRoom_DLC33",
+     "root": "dorm_pack"
+    },
+    {
+     "file": "Girl022RM2.txt",
+     "dir": "3DRoom_DLC33",
+     "root": "dorm_pack"
+    },
+    {
+     "file": "Girl022RM3.txt",
+     "dir": "3DRoom_DLC33",
+     "root": "dorm_pack"
+    },
+    {
+     "file": "Girl022RM4.txt",
+     "dir": "3DRoom_DLC33",
+     "root": "dorm_pack"
+    },
+    {
+     "file": "Girl022RM5.txt",
+     "dir": "3DRoom_DLC33",
+     "root": "dorm_pack"
+    },
+    {
+     "file": "Girl022RM6.txt",
+     "dir": "3DRoom_DLC35",
+     "root": "dorm_pack"
+    }
+   ],
+   "girl023": [
+    {
+     "file": "Girl023RM1.txt",
+     "dir": "3DRoom_DLC34",
+     "root": "dorm_pack"
+    },
+    {
+     "file": "Girl023RM2.txt",
+     "dir": "3DRoom_DLC34",
+     "root": "dorm_pack"
+    },
+    {
+     "file": "Girl023RM3.txt",
+     "dir": "3DRoom_DLC34",
+     "root": "dorm_pack"
+    },
+    {
+     "file": "Girl023RM4.txt",
+     "dir": "3DRoom_DLC34",
+     "root": "dorm_pack"
+    },
+    {
+     "file": "Girl023RM5.txt",
+     "dir": "3DRoom_DLC34",
+     "root": "dorm_pack"
+    },
+    {
+     "file": "Girl023RM6.txt",
+     "dir": "3DRoom_DLC35",
+     "root": "dorm_pack"
     }
    ]
   },
@@ -6676,95 +8459,118 @@
     "texts": [
      {
       "file": "Girl001RM1.txt",
-      "dir": "3DRoom"
+      "dir": "3DRoom",
+      "root": "dorm_pack"
      },
      {
       "file": "Girl001RM2.txt",
-      "dir": "3DRoom"
+      "dir": "3DRoom",
+      "root": "dorm_pack"
      },
      {
       "file": "Girl001RM16.txt",
-      "dir": "3DRoom_DLC10"
+      "dir": "3DRoom_DLC10",
+      "root": "dorm_pack"
      },
      {
       "file": "Girl001RM17.txt",
-      "dir": "3DRoom_DLC11"
+      "dir": "3DRoom_DLC11",
+      "root": "dorm_pack"
      },
      {
       "file": "Girl001RM18.txt",
-      "dir": "3DRoom_DLC12"
+      "dir": "3DRoom_DLC12",
+      "root": "dorm_pack"
      },
      {
       "file": "Girl001RM4.txt",
-      "dir": "3DRoom_DLC2"
+      "dir": "3DRoom_DLC2",
+      "root": "dorm_pack"
      },
      {
       "file": "Girl001RM5.txt",
-      "dir": "3DRoom_DLC2"
+      "dir": "3DRoom_DLC2",
+      "root": "dorm_pack"
      },
      {
       "file": "Girl001RM19.txt",
-      "dir": "3DRoom_DLC25"
+      "dir": "3DRoom_DLC25",
+      "root": "dorm_pack"
      },
      {
       "file": "Girl001RM20.txt",
-      "dir": "3DRoom_DLC27"
+      "dir": "3DRoom_DLC27",
+      "root": "dorm_pack"
      },
      {
       "file": "Girl001RM6.txt",
-      "dir": "3DRoom_DLC3"
+      "dir": "3DRoom_DLC3",
+      "root": "dorm_pack"
      },
      {
       "file": "Girl001RM7.txt",
-      "dir": "3DRoom_DLC3"
+      "dir": "3DRoom_DLC3",
+      "root": "dorm_pack"
      },
      {
       "file": "Girl001RM8.txt",
-      "dir": "3DRoom_DLC3"
+      "dir": "3DRoom_DLC3",
+      "root": "dorm_pack"
      },
      {
       "file": "Girl001RM21.txt",
-      "dir": "3DRoom_DLC30"
+      "dir": "3DRoom_DLC30",
+      "root": "dorm_pack"
      },
      {
       "file": "Girl001RM22.txt",
-      "dir": "3DRoom_DLC32"
+      "dir": "3DRoom_DLC32",
+      "root": "dorm_pack"
      },
      {
       "file": "Girl001RM23.txt",
-      "dir": "3DRoom_DLC35"
+      "dir": "3DRoom_DLC35",
+      "root": "dorm_pack"
      },
      {
       "file": "Girl001RM24.txt",
-      "dir": "3DRoom_DLC35"
+      "dir": "3DRoom_DLC35",
+      "root": "dorm_pack"
      },
      {
       "file": "Girl001RM10.txt",
-      "dir": "3DRoom_DLC4"
+      "dir": "3DRoom_DLC4",
+      "root": "dorm_pack"
      },
      {
       "file": "Girl001RM9.txt",
-      "dir": "3DRoom_DLC4"
+      "dir": "3DRoom_DLC4",
+      "root": "dorm_pack"
      },
      {
       "file": "Girl001RM11.txt",
-      "dir": "3DRoom_DLC5"
+      "dir": "3DRoom_DLC5",
+      "root": "dorm_pack"
      },
      {
       "file": "Girl001RM12.txt",
-      "dir": "3DRoom_DLC6"
+      "dir": "3DRoom_DLC6",
+      "root": "dorm_pack"
      },
      {
       "file": "Girl001RM13.txt",
-      "dir": "3DRoom_DLC7"
+      "dir": "3DRoom_DLC7",
+      "root": "dorm_pack"
      },
      {
       "file": "Girl001RM14.txt",
-      "dir": "3DRoom_DLC8"
+      "dir": "3DRoom_DLC8",
+      "root": "dorm_pack"
      },
      {
       "file": "Girl001RM15.txt",
-      "dir": "3DRoom_DLC9"
+      "dir": "3DRoom_DLC9",
+      "root": "dorm_pack"
      }
     ],
     "envDirs": {
@@ -6833,8 +8639,94 @@
     },
     "texts": [
      {
+      "file": "Girl002RM16.txt",
+      "dir": "3DRoom_DLC10",
+      "root": "dorm_pack"
+     },
+     {
+      "file": "Girl002RM17.txt",
+      "dir": "3DRoom_DLC11",
+      "root": "dorm_pack"
+     },
+     {
+      "file": "Girl002RM18.txt",
+      "dir": "3DRoom_DLC12",
+      "root": "dorm_pack"
+     },
+     {
+      "file": "Girl002RM19.txt",
+      "dir": "3DRoom_DLC25",
+      "root": "dorm_pack"
+     },
+     {
+      "file": "Girl002RM20.txt",
+      "dir": "3DRoom_DLC27",
+      "root": "dorm_pack"
+     },
+     {
+      "file": "Girl002RM6.txt",
+      "dir": "3DRoom_DLC3",
+      "root": "dorm_pack"
+     },
+     {
+      "file": "Girl002RM7.txt",
+      "dir": "3DRoom_DLC3",
+      "root": "dorm_pack"
+     },
+     {
+      "file": "Girl002RM8.txt",
+      "dir": "3DRoom_DLC3",
+      "root": "dorm_pack"
+     },
+     {
+      "file": "Girl002RM21.txt",
+      "dir": "3DRoom_DLC30",
+      "root": "dorm_pack"
+     },
+     {
+      "file": "Girl002RM22.txt",
+      "dir": "3DRoom_DLC32",
+      "root": "dorm_pack"
+     },
+     {
       "file": "Girl002RM23.txt",
-      "dir": "3DRoom_DLC35"
+      "dir": "3DRoom_DLC35",
+      "root": "dorm_pack"
+     },
+     {
+      "file": "Girl002RM10.txt",
+      "dir": "3DRoom_DLC4",
+      "root": "dorm_pack"
+     },
+     {
+      "file": "Girl002RM9.txt",
+      "dir": "3DRoom_DLC4",
+      "root": "dorm_pack"
+     },
+     {
+      "file": "Girl002RM11.txt",
+      "dir": "3DRoom_DLC5",
+      "root": "dorm_pack"
+     },
+     {
+      "file": "Girl002RM12.txt",
+      "dir": "3DRoom_DLC6",
+      "root": "dorm_pack"
+     },
+     {
+      "file": "Girl002RM13.txt",
+      "dir": "3DRoom_DLC7",
+      "root": "dorm_pack"
+     },
+     {
+      "file": "Girl002RM14.txt",
+      "dir": "3DRoom_DLC8",
+      "root": "dorm_pack"
+     },
+     {
+      "file": "Girl002RM15.txt",
+      "dir": "3DRoom_DLC9",
+      "root": "dorm_pack"
      }
     ],
     "envDirs": {
@@ -6886,8 +8778,114 @@
     "ringLock": {},
     "texts": [
      {
+      "file": "Girl003RM2.txt",
+      "dir": "3DRoom",
+      "root": "dorm_pack"
+     },
+     {
+      "file": "Girl003RM3.txt",
+      "dir": "3DRoom",
+      "root": "dorm_pack"
+     },
+     {
+      "file": "Girl003RM16.txt",
+      "dir": "3DRoom_DLC10",
+      "root": "dorm_pack"
+     },
+     {
+      "file": "Girl003RM17.txt",
+      "dir": "3DRoom_DLC11",
+      "root": "dorm_pack"
+     },
+     {
+      "file": "Girl003RM18.txt",
+      "dir": "3DRoom_DLC12",
+      "root": "dorm_pack"
+     },
+     {
+      "file": "Girl003RM4.txt",
+      "dir": "3DRoom_DLC2",
+      "root": "dorm_pack"
+     },
+     {
+      "file": "Girl003RM5.txt",
+      "dir": "3DRoom_DLC2",
+      "root": "dorm_pack"
+     },
+     {
+      "file": "Girl003RM19.txt",
+      "dir": "3DRoom_DLC25",
+      "root": "dorm_pack"
+     },
+     {
+      "file": "Girl003RM20.txt",
+      "dir": "3DRoom_DLC27",
+      "root": "dorm_pack"
+     },
+     {
+      "file": "Girl003RM6.txt",
+      "dir": "3DRoom_DLC3",
+      "root": "dorm_pack"
+     },
+     {
+      "file": "Girl003RM7.txt",
+      "dir": "3DRoom_DLC3",
+      "root": "dorm_pack"
+     },
+     {
+      "file": "Girl003RM8.txt",
+      "dir": "3DRoom_DLC3",
+      "root": "dorm_pack"
+     },
+     {
+      "file": "Girl003RM21.txt",
+      "dir": "3DRoom_DLC30",
+      "root": "dorm_pack"
+     },
+     {
+      "file": "Girl003RM22.txt",
+      "dir": "3DRoom_DLC32",
+      "root": "dorm_pack"
+     },
+     {
+      "file": "Girl003RM23.txt",
+      "dir": "3DRoom_DLC35",
+      "root": "dorm_pack"
+     },
+     {
+      "file": "Girl003RM10.txt",
+      "dir": "3DRoom_DLC4",
+      "root": "dorm_pack"
+     },
+     {
       "file": "Girl003RM9.txt",
-      "dir": "3DRoom_DLC4"
+      "dir": "3DRoom_DLC4",
+      "root": "dorm_pack"
+     },
+     {
+      "file": "Girl003RM11.txt",
+      "dir": "3DRoom_DLC5",
+      "root": "dorm_pack"
+     },
+     {
+      "file": "Girl003RM12.txt",
+      "dir": "3DRoom_DLC6",
+      "root": "dorm_pack"
+     },
+     {
+      "file": "Girl003RM13.txt",
+      "dir": "3DRoom_DLC7",
+      "root": "dorm_pack"
+     },
+     {
+      "file": "Girl003RM14.txt",
+      "dir": "3DRoom_DLC8",
+      "root": "dorm_pack"
+     },
+     {
+      "file": "Girl003RM15.txt",
+      "dir": "3DRoom_DLC9",
+      "root": "dorm_pack"
      }
     ],
     "envDirs": {
@@ -6936,7 +8934,118 @@
     "sublevel": "GirlBedRoom_4",
     "sublevelExists": true,
     "ringLock": {},
-    "texts": [],
+    "texts": [
+     {
+      "file": "Girl004RM1.txt",
+      "dir": "3DRoom",
+      "root": "dorm_pack"
+     },
+     {
+      "file": "Girl004RM3.txt",
+      "dir": "3DRoom",
+      "root": "dorm_pack"
+     },
+     {
+      "file": "Girl004RM16.txt",
+      "dir": "3DRoom_DLC10",
+      "root": "dorm_pack"
+     },
+     {
+      "file": "Girl004RM17.txt",
+      "dir": "3DRoom_DLC11",
+      "root": "dorm_pack"
+     },
+     {
+      "file": "Girl004RM18.txt",
+      "dir": "3DRoom_DLC12",
+      "root": "dorm_pack"
+     },
+     {
+      "file": "Girl004RM4.txt",
+      "dir": "3DRoom_DLC2",
+      "root": "dorm_pack"
+     },
+     {
+      "file": "Girl004RM5.txt",
+      "dir": "3DRoom_DLC2",
+      "root": "dorm_pack"
+     },
+     {
+      "file": "Girl004RM19.txt",
+      "dir": "3DRoom_DLC25",
+      "root": "dorm_pack"
+     },
+     {
+      "file": "Girl004RM20.txt",
+      "dir": "3DRoom_DLC27",
+      "root": "dorm_pack"
+     },
+     {
+      "file": "Girl004RM6.txt",
+      "dir": "3DRoom_DLC3",
+      "root": "dorm_pack"
+     },
+     {
+      "file": "Girl004RM8.txt",
+      "dir": "3DRoom_DLC3",
+      "root": "dorm_pack"
+     },
+     {
+      "file": "Girl004RM21.txt",
+      "dir": "3DRoom_DLC30",
+      "root": "dorm_pack"
+     },
+     {
+      "file": "Girl004RM22.txt",
+      "dir": "3DRoom_DLC32",
+      "root": "dorm_pack"
+     },
+     {
+      "file": "Girl004RM23.txt",
+      "dir": "3DRoom_DLC35",
+      "root": "dorm_pack"
+     },
+     {
+      "file": "Girl004RM24.txt",
+      "dir": "3DRoom_DLC36",
+      "root": "dorm_pack"
+     },
+     {
+      "file": "Girl004RM25.txt",
+      "dir": "3DRoom_DLC36",
+      "root": "dorm_pack"
+     },
+     {
+      "file": "Girl004RM10.txt",
+      "dir": "3DRoom_DLC4",
+      "root": "dorm_pack"
+     },
+     {
+      "file": "Girl004RM9.txt",
+      "dir": "3DRoom_DLC4",
+      "root": "dorm_pack"
+     },
+     {
+      "file": "Girl004RM11.txt",
+      "dir": "3DRoom_DLC5",
+      "root": "dorm_pack"
+     },
+     {
+      "file": "Girl004RM12.txt",
+      "dir": "3DRoom_DLC6",
+      "root": "dorm_pack"
+     },
+     {
+      "file": "Girl004RM14.txt",
+      "dir": "3DRoom_DLC8",
+      "root": "dorm_pack"
+     },
+     {
+      "file": "Girl004RM15.txt",
+      "dir": "3DRoom_DLC9",
+      "root": "dorm_pack"
+     }
+    ],
     "envDirs": {
      "wj": 4,
      "interact": 10,
@@ -6985,7 +9094,118 @@
      "condition_zh": "获得茉莉安-霄鹰【纯白恋羽】时装后解锁",
      "condition_en": "Unlock after obtaining Marian - Aquila's outfit Purelove Plumage."
     },
-    "texts": [],
+    "texts": [
+     {
+      "file": "Girl005RM1.txt",
+      "dir": "3DRoom",
+      "root": "dorm_pack"
+     },
+     {
+      "file": "Girl005RM3.txt",
+      "dir": "3DRoom",
+      "root": "dorm_pack"
+     },
+     {
+      "file": "Girl005RM16.txt",
+      "dir": "3DRoom_DLC10",
+      "root": "dorm_pack"
+     },
+     {
+      "file": "Girl005RM17.txt",
+      "dir": "3DRoom_DLC11",
+      "root": "dorm_pack"
+     },
+     {
+      "file": "Girl005RM18.txt",
+      "dir": "3DRoom_DLC12",
+      "root": "dorm_pack"
+     },
+     {
+      "file": "Girl005RM4.txt",
+      "dir": "3DRoom_DLC2",
+      "root": "dorm_pack"
+     },
+     {
+      "file": "Girl005RM5.txt",
+      "dir": "3DRoom_DLC2",
+      "root": "dorm_pack"
+     },
+     {
+      "file": "Girl005RM19.txt",
+      "dir": "3DRoom_DLC25",
+      "root": "dorm_pack"
+     },
+     {
+      "file": "Girl005RM20.txt",
+      "dir": "3DRoom_DLC27",
+      "root": "dorm_pack"
+     },
+     {
+      "file": "Girl005RM6.txt",
+      "dir": "3DRoom_DLC3",
+      "root": "dorm_pack"
+     },
+     {
+      "file": "Girl005RM7.txt",
+      "dir": "3DRoom_DLC3",
+      "root": "dorm_pack"
+     },
+     {
+      "file": "Girl005RM8.txt",
+      "dir": "3DRoom_DLC3",
+      "root": "dorm_pack"
+     },
+     {
+      "file": "Girl005RM21.txt",
+      "dir": "3DRoom_DLC30",
+      "root": "dorm_pack"
+     },
+     {
+      "file": "Girl005RM22.txt",
+      "dir": "3DRoom_DLC32",
+      "root": "dorm_pack"
+     },
+     {
+      "file": "Girl005RM23.txt",
+      "dir": "3DRoom_DLC35",
+      "root": "dorm_pack"
+     },
+     {
+      "file": "Girl005RM24.txt",
+      "dir": "3DRoom_DLC35",
+      "root": "dorm_pack"
+     },
+     {
+      "file": "Girl005RM9.txt",
+      "dir": "3DRoom_DLC4",
+      "root": "dorm_pack"
+     },
+     {
+      "file": "Girl005RM11.txt",
+      "dir": "3DRoom_DLC5",
+      "root": "dorm_pack"
+     },
+     {
+      "file": "Girl005RM12.txt",
+      "dir": "3DRoom_DLC6",
+      "root": "dorm_pack"
+     },
+     {
+      "file": "Girl005RM13.txt",
+      "dir": "3DRoom_DLC7",
+      "root": "dorm_pack"
+     },
+     {
+      "file": "Girl005RM14.txt",
+      "dir": "3DRoom_DLC8",
+      "root": "dorm_pack"
+     },
+     {
+      "file": "Girl005RM15.txt",
+      "dir": "3DRoom_DLC9",
+      "root": "dorm_pack"
+     }
+    ],
     "envDirs": {
      "wj": 8,
      "interact": 9,
@@ -7037,8 +9257,104 @@
     "ringLock": {},
     "texts": [
      {
+      "file": "Girl006RM16.txt",
+      "dir": "3DRoom_DLC10",
+      "root": "dorm_pack"
+     },
+     {
+      "file": "Girl006RM17.txt",
+      "dir": "3DRoom_DLC11",
+      "root": "dorm_pack"
+     },
+     {
+      "file": "Girl006RM18.txt",
+      "dir": "3DRoom_DLC12",
+      "root": "dorm_pack"
+     },
+     {
+      "file": "Girl006RM4.txt",
+      "dir": "3DRoom_DLC2",
+      "root": "dorm_pack"
+     },
+     {
+      "file": "Girl006RM5.txt",
+      "dir": "3DRoom_DLC2",
+      "root": "dorm_pack"
+     },
+     {
       "file": "Girl006RM19.txt",
-      "dir": "3DRoom_DLC25"
+      "dir": "3DRoom_DLC25",
+      "root": "dorm_pack"
+     },
+     {
+      "file": "Girl006RM20.txt",
+      "dir": "3DRoom_DLC27",
+      "root": "dorm_pack"
+     },
+     {
+      "file": "Girl006RM6.txt",
+      "dir": "3DRoom_DLC3",
+      "root": "dorm_pack"
+     },
+     {
+      "file": "Girl006RM7.txt",
+      "dir": "3DRoom_DLC3",
+      "root": "dorm_pack"
+     },
+     {
+      "file": "Girl006RM8.txt",
+      "dir": "3DRoom_DLC3",
+      "root": "dorm_pack"
+     },
+     {
+      "file": "Girl006RM21.txt",
+      "dir": "3DRoom_DLC30",
+      "root": "dorm_pack"
+     },
+     {
+      "file": "Girl006RM22.txt",
+      "dir": "3DRoom_DLC32",
+      "root": "dorm_pack"
+     },
+     {
+      "file": "Girl006RM23.txt",
+      "dir": "3DRoom_DLC35",
+      "root": "dorm_pack"
+     },
+     {
+      "file": "Girl006RM10.txt",
+      "dir": "3DRoom_DLC4",
+      "root": "dorm_pack"
+     },
+     {
+      "file": "Girl006RM9.txt",
+      "dir": "3DRoom_DLC4",
+      "root": "dorm_pack"
+     },
+     {
+      "file": "Girl006RM11.txt",
+      "dir": "3DRoom_DLC5",
+      "root": "dorm_pack"
+     },
+     {
+      "file": "Girl006RM12.txt",
+      "dir": "3DRoom_DLC6",
+      "root": "dorm_pack"
+     },
+     {
+      "file": "Girl006RM13.txt",
+      "dir": "3DRoom_DLC7",
+      "root": "dorm_pack"
+     },
+     {
+      "file": "Girl006RM14.txt",
+      "dir": "3DRoom_DLC8",
+      "root": "dorm_pack"
+     },
+     {
+      "file": "Girl006RM15.txt",
+      "dir": "3DRoom_DLC9",
+      "root": "dorm_pack"
      }
     ],
     "envDirs": {
@@ -7084,7 +9400,108 @@
     "sublevel": "GirlBedRoom_7",
     "sublevelExists": true,
     "ringLock": {},
-    "texts": [],
+    "texts": [
+     {
+      "file": "Girl007RM2.txt",
+      "dir": "3DRoom",
+      "root": "dorm_pack"
+     },
+     {
+      "file": "Girl007RM16.txt",
+      "dir": "3DRoom_DLC10",
+      "root": "dorm_pack"
+     },
+     {
+      "file": "Girl007RM17.txt",
+      "dir": "3DRoom_DLC11",
+      "root": "dorm_pack"
+     },
+     {
+      "file": "Girl007RM18.txt",
+      "dir": "3DRoom_DLC12",
+      "root": "dorm_pack"
+     },
+     {
+      "file": "Girl007RM4.txt",
+      "dir": "3DRoom_DLC2",
+      "root": "dorm_pack"
+     },
+     {
+      "file": "Girl007RM19.txt",
+      "dir": "3DRoom_DLC25",
+      "root": "dorm_pack"
+     },
+     {
+      "file": "Girl007RM20.txt",
+      "dir": "3DRoom_DLC27",
+      "root": "dorm_pack"
+     },
+     {
+      "file": "Girl007RM6.txt",
+      "dir": "3DRoom_DLC3",
+      "root": "dorm_pack"
+     },
+     {
+      "file": "Girl007RM7.txt",
+      "dir": "3DRoom_DLC3",
+      "root": "dorm_pack"
+     },
+     {
+      "file": "Girl007RM8.txt",
+      "dir": "3DRoom_DLC3",
+      "root": "dorm_pack"
+     },
+     {
+      "file": "Girl007RM21.txt",
+      "dir": "3DRoom_DLC30",
+      "root": "dorm_pack"
+     },
+     {
+      "file": "Girl007RM22.txt",
+      "dir": "3DRoom_DLC32",
+      "root": "dorm_pack"
+     },
+     {
+      "file": "Girl007RM23.txt",
+      "dir": "3DRoom_DLC35",
+      "root": "dorm_pack"
+     },
+     {
+      "file": "Girl007RM10.txt",
+      "dir": "3DRoom_DLC4",
+      "root": "dorm_pack"
+     },
+     {
+      "file": "Girl007RM9.txt",
+      "dir": "3DRoom_DLC4",
+      "root": "dorm_pack"
+     },
+     {
+      "file": "Girl007RM11.txt",
+      "dir": "3DRoom_DLC5",
+      "root": "dorm_pack"
+     },
+     {
+      "file": "Girl007RM12.txt",
+      "dir": "3DRoom_DLC6",
+      "root": "dorm_pack"
+     },
+     {
+      "file": "Girl007RM13.txt",
+      "dir": "3DRoom_DLC7",
+      "root": "dorm_pack"
+     },
+     {
+      "file": "Girl007RM14.txt",
+      "dir": "3DRoom_DLC8",
+      "root": "dorm_pack"
+     },
+     {
+      "file": "Girl007RM15.txt",
+      "dir": "3DRoom_DLC9",
+      "root": "dorm_pack"
+     }
+    ],
     "envDirs": {
      "wj": 4,
      "interact": 13,
@@ -7136,7 +9553,108 @@
      "condition_zh": "获得芬妮-辉耀【绽于恋时】时装后解锁",
      "condition_en": "Unlock after obtaining Fenny - Starshine's outfit Flourish of Heart."
     },
-    "texts": [],
+    "texts": [
+     {
+      "file": "Girl008RM1.txt",
+      "dir": "3DRoom",
+      "root": "dorm_pack"
+     },
+     {
+      "file": "Girl008RM16.txt",
+      "dir": "3DRoom_DLC10",
+      "root": "dorm_pack"
+     },
+     {
+      "file": "Girl008RM17.txt",
+      "dir": "3DRoom_DLC11",
+      "root": "dorm_pack"
+     },
+     {
+      "file": "Girl008RM18.txt",
+      "dir": "3DRoom_DLC12",
+      "root": "dorm_pack"
+     },
+     {
+      "file": "Girl008RM4.txt",
+      "dir": "3DRoom_DLC2",
+      "root": "dorm_pack"
+     },
+     {
+      "file": "Girl008RM5.txt",
+      "dir": "3DRoom_DLC2",
+      "root": "dorm_pack"
+     },
+     {
+      "file": "Girl008RM19.txt",
+      "dir": "3DRoom_DLC25",
+      "root": "dorm_pack"
+     },
+     {
+      "file": "Girl008RM20.txt",
+      "dir": "3DRoom_DLC27",
+      "root": "dorm_pack"
+     },
+     {
+      "file": "Girl008RM6.txt",
+      "dir": "3DRoom_DLC3",
+      "root": "dorm_pack"
+     },
+     {
+      "file": "Girl008RM7.txt",
+      "dir": "3DRoom_DLC3",
+      "root": "dorm_pack"
+     },
+     {
+      "file": "Girl008RM21.txt",
+      "dir": "3DRoom_DLC30",
+      "root": "dorm_pack"
+     },
+     {
+      "file": "Girl008RM22.txt",
+      "dir": "3DRoom_DLC32",
+      "root": "dorm_pack"
+     },
+     {
+      "file": "Girl008RM23.txt",
+      "dir": "3DRoom_DLC35",
+      "root": "dorm_pack"
+     },
+     {
+      "file": "Girl008RM10.txt",
+      "dir": "3DRoom_DLC4",
+      "root": "dorm_pack"
+     },
+     {
+      "file": "Girl008RM9.txt",
+      "dir": "3DRoom_DLC4",
+      "root": "dorm_pack"
+     },
+     {
+      "file": "Girl008RM11.txt",
+      "dir": "3DRoom_DLC5",
+      "root": "dorm_pack"
+     },
+     {
+      "file": "Girl008RM12.txt",
+      "dir": "3DRoom_DLC6",
+      "root": "dorm_pack"
+     },
+     {
+      "file": "Girl008RM13.txt",
+      "dir": "3DRoom_DLC7",
+      "root": "dorm_pack"
+     },
+     {
+      "file": "Girl008RM14.txt",
+      "dir": "3DRoom_DLC8",
+      "root": "dorm_pack"
+     },
+     {
+      "file": "Girl008RM15.txt",
+      "dir": "3DRoom_DLC9",
+      "root": "dorm_pack"
+     }
+    ],
     "envDirs": {
      "wj": 8,
      "interact": 9,
@@ -7191,7 +9709,118 @@
      "condition_zh": "获得肴-夜天光【暖夜情醺】时装后解锁",
      "condition_en": "Unlock after obtaining Yao - Nightglow's outfit \"Tender Temptation\""
     },
-    "texts": [],
+    "texts": [
+     {
+      "file": "Girl010RM2.txt",
+      "dir": "3DRoom",
+      "root": "dorm_pack"
+     },
+     {
+      "file": "Girl010RM3.txt",
+      "dir": "3DRoom",
+      "root": "dorm_pack"
+     },
+     {
+      "file": "Girl010RM16.txt",
+      "dir": "3DRoom_DLC10",
+      "root": "dorm_pack"
+     },
+     {
+      "file": "Girl010RM17.txt",
+      "dir": "3DRoom_DLC11",
+      "root": "dorm_pack"
+     },
+     {
+      "file": "Girl010RM18.txt",
+      "dir": "3DRoom_DLC12",
+      "root": "dorm_pack"
+     },
+     {
+      "file": "Girl010RM4.txt",
+      "dir": "3DRoom_DLC2",
+      "root": "dorm_pack"
+     },
+     {
+      "file": "Girl010RM5.txt",
+      "dir": "3DRoom_DLC2",
+      "root": "dorm_pack"
+     },
+     {
+      "file": "Girl010RM19.txt",
+      "dir": "3DRoom_DLC25",
+      "root": "dorm_pack"
+     },
+     {
+      "file": "Girl010RM20.txt",
+      "dir": "3DRoom_DLC25",
+      "root": "dorm_pack"
+     },
+     {
+      "file": "Girl010RM21.txt",
+      "dir": "3DRoom_DLC27",
+      "root": "dorm_pack"
+     },
+     {
+      "file": "Girl010RM6.txt",
+      "dir": "3DRoom_DLC3",
+      "root": "dorm_pack"
+     },
+     {
+      "file": "Girl010RM7.txt",
+      "dir": "3DRoom_DLC3",
+      "root": "dorm_pack"
+     },
+     {
+      "file": "Girl010RM22.txt",
+      "dir": "3DRoom_DLC30",
+      "root": "dorm_pack"
+     },
+     {
+      "file": "Girl010RM23.txt",
+      "dir": "3DRoom_DLC32",
+      "root": "dorm_pack"
+     },
+     {
+      "file": "Girl010RM24.txt",
+      "dir": "3DRoom_DLC35",
+      "root": "dorm_pack"
+     },
+     {
+      "file": "Girl010RM10.txt",
+      "dir": "3DRoom_DLC4",
+      "root": "dorm_pack"
+     },
+     {
+      "file": "Girl010RM9.txt",
+      "dir": "3DRoom_DLC4",
+      "root": "dorm_pack"
+     },
+     {
+      "file": "Girl010RM11.txt",
+      "dir": "3DRoom_DLC5",
+      "root": "dorm_pack"
+     },
+     {
+      "file": "Girl010RM12.txt",
+      "dir": "3DRoom_DLC6",
+      "root": "dorm_pack"
+     },
+     {
+      "file": "Girl010RM13.txt",
+      "dir": "3DRoom_DLC7",
+      "root": "dorm_pack"
+     },
+     {
+      "file": "Girl010RM14.txt",
+      "dir": "3DRoom_DLC8",
+      "root": "dorm_pack"
+     },
+     {
+      "file": "Girl010RM15.txt",
+      "dir": "3DRoom_DLC9",
+      "root": "dorm_pack"
+     }
+    ],
     "envDirs": {
      "wj": 4,
      "interact": 7,
@@ -7234,7 +9863,133 @@
     "sublevel": "GirlBedRoom_11",
     "sublevelExists": true,
     "ringLock": {},
-    "texts": [],
+    "texts": [
+     {
+      "file": "Girl011RM1.txt",
+      "dir": "3DRoom",
+      "root": "dorm_pack"
+     },
+     {
+      "file": "Girl011RM2.txt",
+      "dir": "3DRoom",
+      "root": "dorm_pack"
+     },
+     {
+      "file": "Girl011RM3.txt",
+      "dir": "3DRoom",
+      "root": "dorm_pack"
+     },
+     {
+      "file": "Girl011RM16.txt",
+      "dir": "3DRoom_DLC10",
+      "root": "dorm_pack"
+     },
+     {
+      "file": "Girl011RM17.txt",
+      "dir": "3DRoom_DLC11",
+      "root": "dorm_pack"
+     },
+     {
+      "file": "Girl011RM18.txt",
+      "dir": "3DRoom_DLC12",
+      "root": "dorm_pack"
+     },
+     {
+      "file": "Girl011RM4.txt",
+      "dir": "3DRoom_DLC2",
+      "root": "dorm_pack"
+     },
+     {
+      "file": "Girl011RM5.txt",
+      "dir": "3DRoom_DLC2",
+      "root": "dorm_pack"
+     },
+     {
+      "file": "Girl011RM19.txt",
+      "dir": "3DRoom_DLC25",
+      "root": "dorm_pack"
+     },
+     {
+      "file": "Girl011RM20.txt",
+      "dir": "3DRoom_DLC26",
+      "root": "dorm_pack"
+     },
+     {
+      "file": "Girl011RM21.txt",
+      "dir": "3DRoom_DLC26",
+      "root": "dorm_pack"
+     },
+     {
+      "file": "Girl011RM22.txt",
+      "dir": "3DRoom_DLC27",
+      "root": "dorm_pack"
+     },
+     {
+      "file": "Girl011RM6.txt",
+      "dir": "3DRoom_DLC3",
+      "root": "dorm_pack"
+     },
+     {
+      "file": "Girl011RM7.txt",
+      "dir": "3DRoom_DLC3",
+      "root": "dorm_pack"
+     },
+     {
+      "file": "Girl011RM8.txt",
+      "dir": "3DRoom_DLC3",
+      "root": "dorm_pack"
+     },
+     {
+      "file": "Girl011RM23.txt",
+      "dir": "3DRoom_DLC30",
+      "root": "dorm_pack"
+     },
+     {
+      "file": "Girl011RM24.txt",
+      "dir": "3DRoom_DLC32",
+      "root": "dorm_pack"
+     },
+     {
+      "file": "Girl011RM25.txt",
+      "dir": "3DRoom_DLC35",
+      "root": "dorm_pack"
+     },
+     {
+      "file": "Girl011RM10.txt",
+      "dir": "3DRoom_DLC4",
+      "root": "dorm_pack"
+     },
+     {
+      "file": "Girl011RM9.txt",
+      "dir": "3DRoom_DLC4",
+      "root": "dorm_pack"
+     },
+     {
+      "file": "Girl011RM11.txt",
+      "dir": "3DRoom_DLC5",
+      "root": "dorm_pack"
+     },
+     {
+      "file": "Girl011RM12.txt",
+      "dir": "3DRoom_DLC6",
+      "root": "dorm_pack"
+     },
+     {
+      "file": "Girl011RM13.txt",
+      "dir": "3DRoom_DLC7",
+      "root": "dorm_pack"
+     },
+     {
+      "file": "Girl011RM14.txt",
+      "dir": "3DRoom_DLC8",
+      "root": "dorm_pack"
+     },
+     {
+      "file": "Girl011RM15.txt",
+      "dir": "3DRoom_DLC9",
+      "root": "dorm_pack"
+     }
+    ],
     "envDirs": {
      "wj": 8,
      "interact": 5,
@@ -7278,7 +10033,123 @@
     "sublevel": "GirlBedRoom_12",
     "sublevelExists": true,
     "ringLock": {},
-    "texts": [],
+    "texts": [
+     {
+      "file": "Girl012RM1.txt",
+      "dir": "3DRoom",
+      "root": "dorm_pack"
+     },
+     {
+      "file": "Girl012RM2.txt",
+      "dir": "3DRoom",
+      "root": "dorm_pack"
+     },
+     {
+      "file": "Girl012RM3.txt",
+      "dir": "3DRoom",
+      "root": "dorm_pack"
+     },
+     {
+      "file": "Girl012RM16.txt",
+      "dir": "3DRoom_DLC10",
+      "root": "dorm_pack"
+     },
+     {
+      "file": "Girl012RM17.txt",
+      "dir": "3DRoom_DLC11",
+      "root": "dorm_pack"
+     },
+     {
+      "file": "Girl012RM18.txt",
+      "dir": "3DRoom_DLC12",
+      "root": "dorm_pack"
+     },
+     {
+      "file": "Girl012RM4.txt",
+      "dir": "3DRoom_DLC2",
+      "root": "dorm_pack"
+     },
+     {
+      "file": "Girl012RM5.txt",
+      "dir": "3DRoom_DLC2",
+      "root": "dorm_pack"
+     },
+     {
+      "file": "Girl012RM19.txt",
+      "dir": "3DRoom_DLC25",
+      "root": "dorm_pack"
+     },
+     {
+      "file": "Girl012RM20.txt",
+      "dir": "3DRoom_DLC27",
+      "root": "dorm_pack"
+     },
+     {
+      "file": "Girl012RM6.txt",
+      "dir": "3DRoom_DLC3",
+      "root": "dorm_pack"
+     },
+     {
+      "file": "Girl012RM7.txt",
+      "dir": "3DRoom_DLC3",
+      "root": "dorm_pack"
+     },
+     {
+      "file": "Girl012RM8.txt",
+      "dir": "3DRoom_DLC3",
+      "root": "dorm_pack"
+     },
+     {
+      "file": "Girl012RM21.txt",
+      "dir": "3DRoom_DLC30",
+      "root": "dorm_pack"
+     },
+     {
+      "file": "Girl012RM22.txt",
+      "dir": "3DRoom_DLC32",
+      "root": "dorm_pack"
+     },
+     {
+      "file": "Girl012RM23.txt",
+      "dir": "3DRoom_DLC35",
+      "root": "dorm_pack"
+     },
+     {
+      "file": "Girl012RM10.txt",
+      "dir": "3DRoom_DLC4",
+      "root": "dorm_pack"
+     },
+     {
+      "file": "Girl012RM9.txt",
+      "dir": "3DRoom_DLC4",
+      "root": "dorm_pack"
+     },
+     {
+      "file": "Girl012RM11.txt",
+      "dir": "3DRoom_DLC5",
+      "root": "dorm_pack"
+     },
+     {
+      "file": "Girl012RM12.txt",
+      "dir": "3DRoom_DLC6",
+      "root": "dorm_pack"
+     },
+     {
+      "file": "Girl012RM13.txt",
+      "dir": "3DRoom_DLC7",
+      "root": "dorm_pack"
+     },
+     {
+      "file": "Girl012RM14.txt",
+      "dir": "3DRoom_DLC8",
+      "root": "dorm_pack"
+     },
+     {
+      "file": "Girl012RM15.txt",
+      "dir": "3DRoom_DLC9",
+      "root": "dorm_pack"
+     }
+    ],
     "envDirs": {
      "wj": 10,
      "interact": 5,
@@ -7326,8 +10197,114 @@
     "ringLock": {},
     "texts": [
      {
+      "file": "Girl013RM1.txt",
+      "dir": "3DRoom",
+      "root": "dorm_pack"
+     },
+     {
+      "file": "Girl013RM2.txt",
+      "dir": "3DRoom",
+      "root": "dorm_pack"
+     },
+     {
+      "file": "Girl013RM16.txt",
+      "dir": "3DRoom_DLC10",
+      "root": "dorm_pack"
+     },
+     {
+      "file": "Girl013RM17.txt",
+      "dir": "3DRoom_DLC11",
+      "root": "dorm_pack"
+     },
+     {
+      "file": "Girl013RM18.txt",
+      "dir": "3DRoom_DLC12",
+      "root": "dorm_pack"
+     },
+     {
+      "file": "Girl013RM4.txt",
+      "dir": "3DRoom_DLC2",
+      "root": "dorm_pack"
+     },
+     {
+      "file": "Girl013RM5.txt",
+      "dir": "3DRoom_DLC2",
+      "root": "dorm_pack"
+     },
+     {
+      "file": "Girl013RM19.txt",
+      "dir": "3DRoom_DLC25",
+      "root": "dorm_pack"
+     },
+     {
+      "file": "Girl013RM20.txt",
+      "dir": "3DRoom_DLC27",
+      "root": "dorm_pack"
+     },
+     {
+      "file": "Girl013RM6.txt",
+      "dir": "3DRoom_DLC3",
+      "root": "dorm_pack"
+     },
+     {
+      "file": "Girl013RM7.txt",
+      "dir": "3DRoom_DLC3",
+      "root": "dorm_pack"
+     },
+     {
+      "file": "Girl013RM8.txt",
+      "dir": "3DRoom_DLC3",
+      "root": "dorm_pack"
+     },
+     {
+      "file": "Girl013RM21.txt",
+      "dir": "3DRoom_DLC30",
+      "root": "dorm_pack"
+     },
+     {
+      "file": "Girl013RM22.txt",
+      "dir": "3DRoom_DLC32",
+      "root": "dorm_pack"
+     },
+     {
+      "file": "Girl013RM23.txt",
+      "dir": "3DRoom_DLC35",
+      "root": "dorm_pack"
+     },
+     {
+      "file": "Girl013RM10.txt",
+      "dir": "3DRoom_DLC4",
+      "root": "dorm_pack"
+     },
+     {
+      "file": "Girl013RM9.txt",
+      "dir": "3DRoom_DLC4",
+      "root": "dorm_pack"
+     },
+     {
       "file": "Girl013RM11.txt",
-      "dir": "3DRoom_DLC5"
+      "dir": "3DRoom_DLC5",
+      "root": "dorm_pack"
+     },
+     {
+      "file": "Girl013RM12.txt",
+      "dir": "3DRoom_DLC6",
+      "root": "dorm_pack"
+     },
+     {
+      "file": "Girl013RM13.txt",
+      "dir": "3DRoom_DLC7",
+      "root": "dorm_pack"
+     },
+     {
+      "file": "Girl013RM14.txt",
+      "dir": "3DRoom_DLC8",
+      "root": "dorm_pack"
+     },
+     {
+      "file": "Girl013RM15.txt",
+      "dir": "3DRoom_DLC9",
+      "root": "dorm_pack"
      }
     ],
     "envDirs": {
@@ -7390,12 +10367,119 @@
     },
     "texts": [
      {
+      "file": "Girl014RM1.txt",
+      "dir": "3DRoom",
+      "root": "dorm_pack"
+     },
+     {
+      "file": "Girl014RM3.txt",
+      "dir": "3DRoom",
+      "root": "dorm_pack"
+     },
+     {
+      "file": "Girl014RM16.txt",
+      "dir": "3DRoom_DLC10",
+      "root": "dorm_pack"
+     },
+     {
+      "file": "Girl014RM17.txt",
+      "dir": "3DRoom_DLC11",
+      "root": "dorm_pack"
+     },
+     {
+      "file": "Girl014RM18.txt",
+      "dir": "3DRoom_DLC12",
+      "root": "dorm_pack"
+     },
+     {
+      "file": "Girl014RM4.txt",
+      "dir": "3DRoom_DLC2",
+      "root": "dorm_pack"
+     },
+     {
+      "file": "Girl014RM5.txt",
+      "dir": "3DRoom_DLC2",
+      "root": "dorm_pack"
+     },
+     {
+      "file": "Girl014RM19.txt",
+      "dir": "3DRoom_DLC25",
+      "root": "dorm_pack"
+     },
+     {
+      "file": "Girl014RM20.txt",
+      "dir": "3DRoom_DLC25",
+      "root": "dorm_pack"
+     },
+     {
+      "file": "Girl014RM21.txt",
+      "dir": "3DRoom_DLC27",
+      "root": "dorm_pack"
+     },
+     {
       "file": "Girl014RM6.txt",
-      "dir": "3DRoom_DLC3"
+      "dir": "3DRoom_DLC3",
+      "root": "dorm_pack"
+     },
+     {
+      "file": "Girl014RM7.txt",
+      "dir": "3DRoom_DLC3",
+      "root": "dorm_pack"
+     },
+     {
+      "file": "Girl014RM8.txt",
+      "dir": "3DRoom_DLC3",
+      "root": "dorm_pack"
+     },
+     {
+      "file": "Girl014RM22.txt",
+      "dir": "3DRoom_DLC30",
+      "root": "dorm_pack"
+     },
+     {
+      "file": "Girl014RM23.txt",
+      "dir": "3DRoom_DLC32",
+      "root": "dorm_pack"
+     },
+     {
+      "file": "Girl014RM24.txt",
+      "dir": "3DRoom_DLC35",
+      "root": "dorm_pack"
+     },
+     {
+      "file": "Girl014RM10.txt",
+      "dir": "3DRoom_DLC4",
+      "root": "dorm_pack"
      },
      {
       "file": "Girl014RM9.txt",
-      "dir": "3DRoom_DLC4"
+      "dir": "3DRoom_DLC4",
+      "root": "dorm_pack"
+     },
+     {
+      "file": "Girl014RM11.txt",
+      "dir": "3DRoom_DLC5",
+      "root": "dorm_pack"
+     },
+     {
+      "file": "Girl014RM12.txt",
+      "dir": "3DRoom_DLC6",
+      "root": "dorm_pack"
+     },
+     {
+      "file": "Girl014RM13.txt",
+      "dir": "3DRoom_DLC7",
+      "root": "dorm_pack"
+     },
+     {
+      "file": "Girl014RM14.txt",
+      "dir": "3DRoom_DLC8",
+      "root": "dorm_pack"
+     },
+     {
+      "file": "Girl014RM15.txt",
+      "dir": "3DRoom_DLC9",
+      "root": "dorm_pack"
      }
     ],
     "envDirs": {
@@ -7452,8 +10536,79 @@
     },
     "texts": [
      {
+      "file": "Girl015RM10.txt",
+      "dir": "3DRoom_DLC10",
+      "root": "dorm_pack"
+     },
+     {
+      "file": "Girl015RM11.txt",
+      "dir": "3DRoom_DLC11",
+      "root": "dorm_pack"
+     },
+     {
+      "file": "Girl015RM12.txt",
+      "dir": "3DRoom_DLC12",
+      "root": "dorm_pack"
+     },
+     {
+      "file": "Girl015RM13.txt",
+      "dir": "3DRoom_DLC25",
+      "root": "dorm_pack"
+     },
+     {
+      "file": "Girl015RM14.txt",
+      "dir": "3DRoom_DLC27",
+      "root": "dorm_pack"
+     },
+     {
+      "file": "Girl015RM15.txt",
+      "dir": "3DRoom_DLC30",
+      "root": "dorm_pack"
+     },
+     {
+      "file": "Girl015RM16.txt",
+      "dir": "3DRoom_DLC32",
+      "root": "dorm_pack"
+     },
+     {
+      "file": "Girl015RM17.txt",
+      "dir": "3DRoom_DLC35",
+      "root": "dorm_pack"
+     },
+     {
       "file": "Girl015RM2.txt",
-      "dir": "3DRoom_DLC5"
+      "dir": "3DRoom_DLC5",
+      "root": "dorm_pack"
+     },
+     {
+      "file": "Girl015RM3.txt",
+      "dir": "3DRoom_DLC5",
+      "root": "dorm_pack"
+     },
+     {
+      "file": "Girl015RM4.txt",
+      "dir": "3DRoom_DLC5",
+      "root": "dorm_pack"
+     },
+     {
+      "file": "Girl015RM6.txt",
+      "dir": "3DRoom_DLC6",
+      "root": "dorm_pack"
+     },
+     {
+      "file": "Girl015RM7.txt",
+      "dir": "3DRoom_DLC7",
+      "root": "dorm_pack"
+     },
+     {
+      "file": "Girl015RM8.txt",
+      "dir": "3DRoom_DLC8",
+      "root": "dorm_pack"
+     },
+     {
+      "file": "Girl015RM9.txt",
+      "dir": "3DRoom_DLC9",
+      "root": "dorm_pack"
      }
     ],
     "envDirs": {
@@ -7500,8 +10655,79 @@
     "ringLock": {},
     "texts": [
      {
+      "file": "Girl016RM9.txt",
+      "dir": "3DRoom_DLC10",
+      "root": "dorm_pack"
+     },
+     {
+      "file": "Girl016RM10.txt",
+      "dir": "3DRoom_DLC11",
+      "root": "dorm_pack"
+     },
+     {
+      "file": "Girl016RM11.txt",
+      "dir": "3DRoom_DLC12",
+      "root": "dorm_pack"
+     },
+     {
+      "file": "Girl016RM12.txt",
+      "dir": "3DRoom_DLC25",
+      "root": "dorm_pack"
+     },
+     {
+      "file": "Girl016RM13.txt",
+      "dir": "3DRoom_DLC27",
+      "root": "dorm_pack"
+     },
+     {
+      "file": "Girl016RM14.txt",
+      "dir": "3DRoom_DLC30",
+      "root": "dorm_pack"
+     },
+     {
       "file": "Girl016RM15.txt",
-      "dir": "3DRoom_DLC32"
+      "dir": "3DRoom_DLC32",
+      "root": "dorm_pack"
+     },
+     {
+      "file": "Girl016RM16.txt",
+      "dir": "3DRoom_DLC35",
+      "root": "dorm_pack"
+     },
+     {
+      "file": "Girl016RM2.txt",
+      "dir": "3DRoom_DLC6",
+      "root": "dorm_pack"
+     },
+     {
+      "file": "Girl016RM3.txt",
+      "dir": "3DRoom_DLC6",
+      "root": "dorm_pack"
+     },
+     {
+      "file": "Girl016RM4.txt",
+      "dir": "3DRoom_DLC6",
+      "root": "dorm_pack"
+     },
+     {
+      "file": "Girl016RM5.txt",
+      "dir": "3DRoom_DLC6",
+      "root": "dorm_pack"
+     },
+     {
+      "file": "Girl016RM6.txt",
+      "dir": "3DRoom_DLC7",
+      "root": "dorm_pack"
+     },
+     {
+      "file": "Girl016RM7.txt",
+      "dir": "3DRoom_DLC8",
+      "root": "dorm_pack"
+     },
+     {
+      "file": "Girl016RM8.txt",
+      "dir": "3DRoom_DLC9",
+      "root": "dorm_pack"
      }
     ],
     "envDirs": {
@@ -7546,7 +10772,88 @@
      "condition_zh": "获得苔丝-绮幻【恋如花舞】时装后解锁",
      "condition_en": "Unlock after obtaining Tess - Phantasia's outfit \"Blossom for You\""
     },
-    "texts": [],
+    "texts": [
+     {
+      "file": "Girl017RM11.txt",
+      "dir": "3DRoom_DLC10",
+      "root": "dorm_pack"
+     },
+     {
+      "file": "Girl017RM12.txt",
+      "dir": "3DRoom_DLC11",
+      "root": "dorm_pack"
+     },
+     {
+      "file": "Girl017RM13.txt",
+      "dir": "3DRoom_DLC12",
+      "root": "dorm_pack"
+     },
+     {
+      "file": "Girl017RM14.txt",
+      "dir": "3DRoom_DLC25",
+      "root": "dorm_pack"
+     },
+     {
+      "file": "Girl017RM15.txt",
+      "dir": "3DRoom_DLC27",
+      "root": "dorm_pack"
+     },
+     {
+      "file": "Girl017RM16.txt",
+      "dir": "3DRoom_DLC30",
+      "root": "dorm_pack"
+     },
+     {
+      "file": "Girl017RM17.txt",
+      "dir": "3DRoom_DLC32",
+      "root": "dorm_pack"
+     },
+     {
+      "file": "Girl017RM18.txt",
+      "dir": "3DRoom_DLC35",
+      "root": "dorm_pack"
+     },
+     {
+      "file": "Girl017RM1.txt",
+      "dir": "3DRoom_DLC4",
+      "root": "dorm_pack"
+     },
+     {
+      "file": "Girl017RM2.txt",
+      "dir": "3DRoom_DLC4",
+      "root": "dorm_pack"
+     },
+     {
+      "file": "Girl017RM3.txt",
+      "dir": "3DRoom_DLC4",
+      "root": "dorm_pack"
+     },
+     {
+      "file": "Girl017RM5.txt",
+      "dir": "3DRoom_DLC4",
+      "root": "dorm_pack"
+     },
+     {
+      "file": "Girl017RM6.txt",
+      "dir": "3DRoom_DLC5",
+      "root": "dorm_pack"
+     },
+     {
+      "file": "Girl017RM7.txt",
+      "dir": "3DRoom_DLC6",
+      "root": "dorm_pack"
+     },
+     {
+      "file": "Girl017RM9.txt",
+      "dir": "3DRoom_DLC8",
+      "root": "dorm_pack"
+     },
+     {
+      "file": "Girl017RM10.txt",
+      "dir": "3DRoom_DLC9",
+      "root": "dorm_pack"
+     }
+    ],
     "envDirs": {
      "wj": 7,
      "interact": 6,
@@ -7591,7 +10898,78 @@
     "sublevel": "GirlBedRoom_18",
     "sublevelExists": true,
     "ringLock": {},
-    "texts": [],
+    "texts": [
+     {
+      "file": "Girl018RM1.txt",
+      "dir": "3DRoom_DLC10",
+      "root": "dorm_pack"
+     },
+     {
+      "file": "Girl018RM2.txt",
+      "dir": "3DRoom_DLC10",
+      "root": "dorm_pack"
+     },
+     {
+      "file": "Girl018RM3.txt",
+      "dir": "3DRoom_DLC10",
+      "root": "dorm_pack"
+     },
+     {
+      "file": "Girl018RM4.txt",
+      "dir": "3DRoom_DLC10",
+      "root": "dorm_pack"
+     },
+     {
+      "file": "Girl018RM5.txt",
+      "dir": "3DRoom_DLC10",
+      "root": "dorm_pack"
+     },
+     {
+      "file": "Girl018RM6.txt",
+      "dir": "3DRoom_DLC11",
+      "root": "dorm_pack"
+     },
+     {
+      "file": "Girl018RM7.txt",
+      "dir": "3DRoom_DLC12",
+      "root": "dorm_pack"
+     },
+     {
+      "file": "Girl018RM8.txt",
+      "dir": "3DRoom_DLC25",
+      "root": "dorm_pack"
+     },
+     {
+      "file": "Girl018RM9.txt",
+      "dir": "3DRoom_DLC27",
+      "root": "dorm_pack"
+     },
+     {
+      "file": "Girl018RM10.txt",
+      "dir": "3DRoom_DLC28",
+      "root": "dorm_pack"
+     },
+     {
+      "file": "Girl018RM11.txt",
+      "dir": "3DRoom_DLC28",
+      "root": "dorm_pack"
+     },
+     {
+      "file": "Girl018RM12.txt",
+      "dir": "3DRoom_DLC30",
+      "root": "dorm_pack"
+     },
+     {
+      "file": "Girl018RM13.txt",
+      "dir": "3DRoom_DLC32",
+      "root": "dorm_pack"
+     },
+     {
+      "file": "Girl018RM14.txt",
+      "dir": "3DRoom_DLC35",
+      "root": "dorm_pack"
+     }
+    ],
     "envDirs": {
      "wj": 5,
      "interact": 5,
@@ -7632,7 +11010,48 @@
     "sublevel": "GirlBedRoom_20",
     "sublevelExists": true,
     "ringLock": {},
-    "texts": [],
+    "texts": [
+     {
+      "file": "Girl020RM1.txt",
+      "dir": "3DRoom_DLC27",
+      "root": "dorm_pack"
+     },
+     {
+      "file": "Girl020RM2.txt",
+      "dir": "3DRoom_DLC27",
+      "root": "dorm_pack"
+     },
+     {
+      "file": "Girl020RM3.txt",
+      "dir": "3DRoom_DLC27",
+      "root": "dorm_pack"
+     },
+     {
+      "file": "Girl020RM4.txt",
+      "dir": "3DRoom_DLC27",
+      "root": "dorm_pack"
+     },
+     {
+      "file": "Girl020RM5.txt",
+      "dir": "3DRoom_DLC27",
+      "root": "dorm_pack"
+     },
+     {
+      "file": "Girl020RM6.txt",
+      "dir": "3DRoom_DLC30",
+      "root": "dorm_pack"
+     },
+     {
+      "file": "Girl020RM7.txt",
+      "dir": "3DRoom_DLC32",
+      "root": "dorm_pack"
+     },
+     {
+      "file": "Girl020RM8.txt",
+      "dir": "3DRoom_DLC35",
+      "root": "dorm_pack"
+     }
+    ],
     "envDirs": {
      "wj": 4,
      "interact": 6,
@@ -7673,7 +11092,48 @@
     "sublevel": "GirlBedRoom_21",
     "sublevelExists": true,
     "ringLock": {},
-    "texts": [],
+    "texts": [
+     {
+      "file": "Girl021RM1.txt",
+      "dir": "3DRoom_DLC28",
+      "root": "dorm_pack"
+     },
+     {
+      "file": "Girl021RM2.txt",
+      "dir": "3DRoom_DLC28",
+      "root": "dorm_pack"
+     },
+     {
+      "file": "Girl021RM3.txt",
+      "dir": "3DRoom_DLC28",
+      "root": "dorm_pack"
+     },
+     {
+      "file": "Girl021RM4.txt",
+      "dir": "3DRoom_DLC28",
+      "root": "dorm_pack"
+     },
+     {
+      "file": "Girl021RM5.txt",
+      "dir": "3DRoom_DLC28",
+      "root": "dorm_pack"
+     },
+     {
+      "file": "Girl021RM6.txt",
+      "dir": "3DRoom_DLC30",
+      "root": "dorm_pack"
+     },
+     {
+      "file": "Girl021RM7.txt",
+      "dir": "3DRoom_DLC32",
+      "root": "dorm_pack"
+     },
+     {
+      "file": "Girl021RM8.txt",
+      "dir": "3DRoom_DLC35",
+      "root": "dorm_pack"
+     }
+    ],
     "envDirs": {
      "wj": 1,
      "interact": 6,
@@ -7711,7 +11171,38 @@
     "sublevel": "GirlBedRoom_22",
     "sublevelExists": true,
     "ringLock": {},
-    "texts": [],
+    "texts": [
+     {
+      "file": "Girl022RM1.txt",
+      "dir": "3DRoom_DLC33",
+      "root": "dorm_pack"
+     },
+     {
+      "file": "Girl022RM2.txt",
+      "dir": "3DRoom_DLC33",
+      "root": "dorm_pack"
+     },
+     {
+      "file": "Girl022RM3.txt",
+      "dir": "3DRoom_DLC33",
+      "root": "dorm_pack"
+     },
+     {
+      "file": "Girl022RM4.txt",
+      "dir": "3DRoom_DLC33",
+      "root": "dorm_pack"
+     },
+     {
+      "file": "Girl022RM5.txt",
+      "dir": "3DRoom_DLC33",
+      "root": "dorm_pack"
+     },
+     {
+      "file": "Girl022RM6.txt",
+      "dir": "3DRoom_DLC35",
+      "root": "dorm_pack"
+     }
+    ],
     "envDirs": {
      "wj": 4,
      "interact": 5,
@@ -7751,7 +11242,38 @@
     "sublevel": "GirlBedRoom_23",
     "sublevelExists": true,
     "ringLock": {},
-    "texts": [],
+    "texts": [
+     {
+      "file": "Girl023RM1.txt",
+      "dir": "3DRoom_DLC34",
+      "root": "dorm_pack"
+     },
+     {
+      "file": "Girl023RM2.txt",
+      "dir": "3DRoom_DLC34",
+      "root": "dorm_pack"
+     },
+     {
+      "file": "Girl023RM3.txt",
+      "dir": "3DRoom_DLC34",
+      "root": "dorm_pack"
+     },
+     {
+      "file": "Girl023RM4.txt",
+      "dir": "3DRoom_DLC34",
+      "root": "dorm_pack"
+     },
+     {
+      "file": "Girl023RM5.txt",
+      "dir": "3DRoom_DLC34",
+      "root": "dorm_pack"
+     },
+     {
+      "file": "Girl023RM6.txt",
+      "dir": "3DRoom_DLC35",
+      "root": "dorm_pack"
+     }
+    ],
     "envDirs": {
      "wj": 5,
      "interact": 6,
@@ -7983,95 +11505,118 @@
    "texts": [
     {
      "file": "Girl001RM1.txt",
-     "dir": "3DRoom"
+     "dir": "3DRoom",
+     "root": "dorm_pack"
     },
     {
      "file": "Girl001RM2.txt",
-     "dir": "3DRoom"
+     "dir": "3DRoom",
+     "root": "dorm_pack"
     },
     {
      "file": "Girl001RM16.txt",
-     "dir": "3DRoom_DLC10"
+     "dir": "3DRoom_DLC10",
+     "root": "dorm_pack"
     },
     {
      "file": "Girl001RM17.txt",
-     "dir": "3DRoom_DLC11"
+     "dir": "3DRoom_DLC11",
+     "root": "dorm_pack"
     },
     {
      "file": "Girl001RM18.txt",
-     "dir": "3DRoom_DLC12"
+     "dir": "3DRoom_DLC12",
+     "root": "dorm_pack"
     },
     {
      "file": "Girl001RM4.txt",
-     "dir": "3DRoom_DLC2"
+     "dir": "3DRoom_DLC2",
+     "root": "dorm_pack"
     },
     {
      "file": "Girl001RM5.txt",
-     "dir": "3DRoom_DLC2"
+     "dir": "3DRoom_DLC2",
+     "root": "dorm_pack"
     },
     {
      "file": "Girl001RM19.txt",
-     "dir": "3DRoom_DLC25"
+     "dir": "3DRoom_DLC25",
+     "root": "dorm_pack"
     },
     {
      "file": "Girl001RM20.txt",
-     "dir": "3DRoom_DLC27"
+     "dir": "3DRoom_DLC27",
+     "root": "dorm_pack"
     },
     {
      "file": "Girl001RM6.txt",
-     "dir": "3DRoom_DLC3"
+     "dir": "3DRoom_DLC3",
+     "root": "dorm_pack"
     },
     {
      "file": "Girl001RM7.txt",
-     "dir": "3DRoom_DLC3"
+     "dir": "3DRoom_DLC3",
+     "root": "dorm_pack"
     },
     {
      "file": "Girl001RM8.txt",
-     "dir": "3DRoom_DLC3"
+     "dir": "3DRoom_DLC3",
+     "root": "dorm_pack"
     },
     {
      "file": "Girl001RM21.txt",
-     "dir": "3DRoom_DLC30"
+     "dir": "3DRoom_DLC30",
+     "root": "dorm_pack"
     },
     {
      "file": "Girl001RM22.txt",
-     "dir": "3DRoom_DLC32"
+     "dir": "3DRoom_DLC32",
+     "root": "dorm_pack"
     },
     {
      "file": "Girl001RM23.txt",
-     "dir": "3DRoom_DLC35"
+     "dir": "3DRoom_DLC35",
+     "root": "dorm_pack"
     },
     {
      "file": "Girl001RM24.txt",
-     "dir": "3DRoom_DLC35"
+     "dir": "3DRoom_DLC35",
+     "root": "dorm_pack"
     },
     {
      "file": "Girl001RM10.txt",
-     "dir": "3DRoom_DLC4"
+     "dir": "3DRoom_DLC4",
+     "root": "dorm_pack"
     },
     {
      "file": "Girl001RM9.txt",
-     "dir": "3DRoom_DLC4"
+     "dir": "3DRoom_DLC4",
+     "root": "dorm_pack"
     },
     {
      "file": "Girl001RM11.txt",
-     "dir": "3DRoom_DLC5"
+     "dir": "3DRoom_DLC5",
+     "root": "dorm_pack"
     },
     {
      "file": "Girl001RM12.txt",
-     "dir": "3DRoom_DLC6"
+     "dir": "3DRoom_DLC6",
+     "root": "dorm_pack"
     },
     {
      "file": "Girl001RM13.txt",
-     "dir": "3DRoom_DLC7"
+     "dir": "3DRoom_DLC7",
+     "root": "dorm_pack"
     },
     {
      "file": "Girl001RM14.txt",
-     "dir": "3DRoom_DLC8"
+     "dir": "3DRoom_DLC8",
+     "root": "dorm_pack"
     },
     {
      "file": "Girl001RM15.txt",
-     "dir": "3DRoom_DLC9"
+     "dir": "3DRoom_DLC9",
+     "root": "dorm_pack"
     }
    ],
    "envDirs": {
@@ -8124,11 +11669,101 @@
    "meshSource": "G:\\cbjq_recon\\work\\dorm_unpack\\geo\\house_girl001_rich.json",
    "gameMode": "/Script/CBJQ.CBJQHouseGameMode",
    "rollback": "Pipeline/ue/rollback_house_girl001.py",
+   "extraAnims": {
+    "ok": true,
+    "errors": [],
+    "anims": [
+     {
+      "asset": "/Game/CBJQ/Characters/girl001/Anims/Body/girl001_house_thank01",
+      "source": "G:\\cbjq_recon\\anka_pack\\animations\\girl001_01\\Anim\\house\\girl001_01_house_thank01.psa",
+      "ok": true,
+      "tracks": 86,
+      "frames": 117,
+      "rate": 30.258621215820312,
+      "saved": true,
+      "playLength": 3.8667,
+      "target": "girl001",
+      "clip": "house_thank01"
+     },
+     {
+      "asset": "/Game/CBJQ/Characters/girl001/Anims/Body/girl001_house_controller_stand01",
+      "source": "G:\\cbjq_recon\\anka_pack\\animations\\girl001_01\\Anim\\house\\girl001_01_house_controller_stand01.psa",
+      "ok": true,
+      "tracks": 86,
+      "frames": 311,
+      "rate": 30.09677505493164,
+      "saved": true,
+      "playLength": 10.3333,
+      "target": "girl001",
+      "clip": "house_controller_stand01"
+     },
+     {
+      "asset": "/Game/CBJQ/Characters/girl001/Anims/Body/girl001_house_pub_idle01",
+      "source": "G:\\cbjq_recon\\anka_pack\\animations\\girl001_01\\Anim\\house\\girl001_01_house_pub_idle01.psa",
+      "ok": true,
+      "tracks": 86,
+      "frames": 964,
+      "rate": 30.03115463256836,
+      "saved": true,
+      "playLength": 32.1,
+      "target": "girl001",
+      "clip": "house_pub_idle01"
+     },
+     {
+      "asset": "/Game/CBJQ/Characters/girl001/Skins/girl001b_02/Anims/Body/girl001b_02_house_thank01",
+      "source": "G:\\cbjq_recon\\anka_pack\\animations\\girl001_01\\Anim\\house\\girl001_01_house_thank01.psa",
+      "ok": true,
+      "tracks": 77,
+      "frames": 117,
+      "rate": 30.258621215820312,
+      "saved": true,
+      "playLength": 3.8667,
+      "target": "girl001b_02",
+      "clip": "house_thank01"
+     },
+     {
+      "asset": "/Game/CBJQ/Characters/girl001/Skins/girl001b_02/Anims/Body/girl001b_02_house_controller_stand01",
+      "source": "G:\\cbjq_recon\\anka_pack\\animations\\girl001_01\\Anim\\house\\girl001_01_house_controller_stand01.psa",
+      "ok": true,
+      "tracks": 77,
+      "frames": 311,
+      "rate": 30.09677505493164,
+      "saved": true,
+      "playLength": 10.3333,
+      "target": "girl001b_02",
+      "clip": "house_controller_stand01"
+     },
+     {
+      "asset": "/Game/CBJQ/Characters/girl001/Skins/girl001b_02/Anims/Body/girl001b_02_house_pub_idle01",
+      "source": "G:\\cbjq_recon\\anka_pack\\animations\\girl001_01\\Anim\\house\\girl001_01_house_pub_idle01.psa",
+      "ok": true,
+      "tracks": 77,
+      "frames": 964,
+      "rate": 30.03115463256836,
+      "saved": true,
+      "playLength": 32.1,
+      "target": "girl001b_02",
+      "clip": "house_pub_idle01"
+     }
+    ],
+    "finished": "2026-12-28 20:33:48"
+   },
+   "videoMaterialFix": {
+    "ok": true,
+    "errors": [],
+    "replaced": [],
+    "videoMeshes": [],
+    "changedSlots": 0,
+    "residualFallbackSlots": 0,
+    "mapSaved": true,
+    "substituteTexture": "G:\\cbjq_recon\\work\\dorm_unpack\\raw_textures\\house_girl001_wj002_t01_d.png",
+    "finished": "2026-12-28 20:34:19"
+   },
    "diskCounts": {
     "meshes": 48,
-    "textures": 78,
-    "materials": 45,
-    "mapExists": false
+    "textures": 79,
+    "materials": 47,
+    "mapExists": true
    }
   },
   "reusableForOtherGirls": {
@@ -8377,6 +12012,11 @@
     "origin": "原版 Paper2D SkillInfo Icon 解码（Evidence/m6/icon_src，ue4tool cutsprite）"
    },
    {
+    "name": "T_Unit_girl001_Sup",
+    "asset": "/Game/CBJQ/UI/T_Unit_girl001_Sup",
+    "origin": "unknown"
+   },
+   {
     "name": "T_Unit_girl001a_E",
     "asset": "/Game/CBJQ/UI/T_Unit_girl001a_E",
     "origin": "原版 Paper2D SkillInfo Icon 解码（Evidence/m6/icon_src，ue4tool cutsprite）"
@@ -8385,6 +12025,11 @@
     "name": "T_Unit_girl001a_Q",
     "asset": "/Game/CBJQ/UI/T_Unit_girl001a_Q",
     "origin": "原版 Paper2D SkillInfo Icon 解码（Evidence/m6/icon_src，ue4tool cutsprite）"
+   },
+   {
+    "name": "T_Unit_girl001a_Sup",
+    "asset": "/Game/CBJQ/UI/T_Unit_girl001a_Sup",
+    "origin": "unknown"
    },
    {
     "name": "T_Unit_girl001b_E",
@@ -8397,6 +12042,11 @@
     "origin": "原版 Paper2D SkillInfo Icon 解码（Evidence/m6/icon_src，ue4tool cutsprite）"
    },
    {
+    "name": "T_Unit_girl001b_Sup",
+    "asset": "/Game/CBJQ/UI/T_Unit_girl001b_Sup",
+    "origin": "unknown"
+   },
+   {
     "name": "T_Unit_girl002_E",
     "asset": "/Game/CBJQ/UI/T_Unit_girl002_E",
     "origin": "原版 Paper2D SkillInfo Icon 解码（Evidence/m6/icon_src，ue4tool cutsprite）"
@@ -8405,6 +12055,11 @@
     "name": "T_Unit_girl002_Q",
     "asset": "/Game/CBJQ/UI/T_Unit_girl002_Q",
     "origin": "原版 Paper2D SkillInfo Icon 解码（Evidence/m6/icon_src，ue4tool cutsprite）"
+   },
+   {
+    "name": "T_Unit_girl002_Sup",
+    "asset": "/Game/CBJQ/UI/T_Unit_girl002_Sup",
+    "origin": "unknown"
    },
    {
     "name": "T_Unit_girl002a_E",
@@ -8417,6 +12072,11 @@
     "origin": "原版 Paper2D SkillInfo Icon 解码（Evidence/m6/icon_src，ue4tool cutsprite）"
    },
    {
+    "name": "T_Unit_girl002a_Sup",
+    "asset": "/Game/CBJQ/UI/T_Unit_girl002a_Sup",
+    "origin": "unknown"
+   },
+   {
     "name": "T_Unit_girl002b_E",
     "asset": "/Game/CBJQ/UI/T_Unit_girl002b_E",
     "origin": "原版 Paper2D SkillInfo Icon 解码（Evidence/m6/icon_src，ue4tool cutsprite）"
@@ -8425,6 +12085,11 @@
     "name": "T_Unit_girl002b_Q",
     "asset": "/Game/CBJQ/UI/T_Unit_girl002b_Q",
     "origin": "原版 Paper2D SkillInfo Icon 解码（Evidence/m6/icon_src，ue4tool cutsprite）"
+   },
+   {
+    "name": "T_Unit_girl002b_Sup",
+    "asset": "/Game/CBJQ/UI/T_Unit_girl002b_Sup",
+    "origin": "unknown"
    },
    {
     "name": "T_Unit_girl007_E",
@@ -8437,6 +12102,11 @@
     "origin": "原版 Paper2D SkillInfo Icon 解码（Evidence/m6/icon_src，ue4tool cutsprite）"
    },
    {
+    "name": "T_Unit_girl007_Sup",
+    "asset": "/Game/CBJQ/UI/T_Unit_girl007_Sup",
+    "origin": "unknown"
+   },
+   {
     "name": "T_Unit_girl007a_E",
     "asset": "/Game/CBJQ/UI/T_Unit_girl007a_E",
     "origin": "原版 Paper2D SkillInfo Icon 解码（Evidence/m6/icon_src，ue4tool cutsprite）"
@@ -8445,6 +12115,11 @@
     "name": "T_Unit_girl007a_Q",
     "asset": "/Game/CBJQ/UI/T_Unit_girl007a_Q",
     "origin": "原版 Paper2D SkillInfo Icon 解码（Evidence/m6/icon_src，ue4tool cutsprite）"
+   },
+   {
+    "name": "T_Unit_girl007a_Sup",
+    "asset": "/Game/CBJQ/UI/T_Unit_girl007a_Sup",
+    "origin": "unknown"
    },
    {
     "name": "T_Unit_girl020_E",
@@ -8457,6 +12132,11 @@
     "origin": "原版 Paper2D SkillInfo Icon 解码（Evidence/m6/icon_src，ue4tool cutsprite）"
    },
    {
+    "name": "T_Unit_girl020_Sup",
+    "asset": "/Game/CBJQ/UI/T_Unit_girl020_Sup",
+    "origin": "unknown"
+   },
+   {
     "name": "T_Unit_girl020a_E",
     "asset": "/Game/CBJQ/UI/T_Unit_girl020a_E",
     "origin": "原版 Paper2D SkillInfo Icon 解码（Evidence/m6/icon_src，ue4tool cutsprite）"
@@ -8465,6 +12145,11 @@
     "name": "T_Unit_girl020a_Q",
     "asset": "/Game/CBJQ/UI/T_Unit_girl020a_Q",
     "origin": "原版 Paper2D SkillInfo Icon 解码（Evidence/m6/icon_src，ue4tool cutsprite）"
+   },
+   {
+    "name": "T_Unit_girl020a_Sup",
+    "asset": "/Game/CBJQ/UI/T_Unit_girl020a_Sup",
+    "origin": "unknown"
    }
   ],
   "iconSrcCount": 196,
@@ -8487,8 +12172,8 @@
     "skillId": "1001401",
     "icon": "icon_skill_girl001_005_png",
     "srcExists": true,
-    "unitAsset": "",
-    "assetImported": false
+    "unitAsset": "/Game/CBJQ/UI/T_Unit_girl001_Sup",
+    "assetImported": true
    },
    {
     "skillId": "1101101",
@@ -8508,8 +12193,8 @@
     "skillId": "1101401",
     "icon": "icon_skill_girl001a_004_png",
     "srcExists": true,
-    "unitAsset": "",
-    "assetImported": false
+    "unitAsset": "/Game/CBJQ/UI/T_Unit_girl001a_Sup",
+    "assetImported": true
    },
    {
     "skillId": "1201101",
@@ -8529,8 +12214,8 @@
     "skillId": "1201401",
     "icon": "icon_skill_girl001b_004_png",
     "srcExists": true,
-    "unitAsset": "",
-    "assetImported": false
+    "unitAsset": "/Game/CBJQ/UI/T_Unit_girl001b_Sup",
+    "assetImported": true
    },
    {
     "skillId": "1002201",
@@ -8550,8 +12235,8 @@
     "skillId": "1002401",
     "icon": "icon_skill_girl002_005_png",
     "srcExists": true,
-    "unitAsset": "",
-    "assetImported": false
+    "unitAsset": "/Game/CBJQ/UI/T_Unit_girl002_Sup",
+    "assetImported": true
    },
    {
     "skillId": "1102101",
@@ -8571,8 +12256,8 @@
     "skillId": "1102401",
     "icon": "icon_skill_girl002a_005_png",
     "srcExists": true,
-    "unitAsset": "",
-    "assetImported": false
+    "unitAsset": "/Game/CBJQ/UI/T_Unit_girl002a_Sup",
+    "assetImported": true
    },
    {
     "skillId": "1202101",
@@ -8592,8 +12277,8 @@
     "skillId": "1202401",
     "icon": "icon_skill_girl002b_004_png",
     "srcExists": true,
-    "unitAsset": "",
-    "assetImported": false
+    "unitAsset": "/Game/CBJQ/UI/T_Unit_girl002b_Sup",
+    "assetImported": true
    },
    {
     "skillId": "1007201",
@@ -8613,8 +12298,8 @@
     "skillId": "1007401",
     "icon": "icon_skill_girl007_004_png",
     "srcExists": true,
-    "unitAsset": "",
-    "assetImported": false
+    "unitAsset": "/Game/CBJQ/UI/T_Unit_girl007_Sup",
+    "assetImported": true
    },
    {
     "skillId": "1107101",
@@ -8634,8 +12319,8 @@
     "skillId": "1107401",
     "icon": "icon_skill_girl007a_004_png",
     "srcExists": true,
-    "unitAsset": "",
-    "assetImported": false
+    "unitAsset": "/Game/CBJQ/UI/T_Unit_girl007a_Sup",
+    "assetImported": true
    },
    {
     "skillId": "1020108",
@@ -8655,8 +12340,8 @@
     "skillId": "1020401",
     "icon": "icon_skill_girl020_004_png",
     "srcExists": true,
-    "unitAsset": "",
-    "assetImported": false
+    "unitAsset": "/Game/CBJQ/UI/T_Unit_girl020_Sup",
+    "assetImported": true
    },
    {
     "skillId": "1120101",
@@ -8676,8 +12361,8 @@
     "skillId": "1120401",
     "icon": "icon_skill_girl020a_004_png",
     "srcExists": true,
-    "unitAsset": "",
-    "assetImported": false
+    "unitAsset": "/Game/CBJQ/UI/T_Unit_girl020a_Sup",
+    "assetImported": true
    }
   ]
  },
@@ -8777,552 +12462,321 @@
  "gaps": [
   {
    "id": "G001",
-   "area": "weapon",
-   "item": "wp07a",
-   "issue": "无网格/MI 资产（units: girl002b, girl020a）",
-   "action": "在原版 PAK 中定位 Character/Hero/<girl> 或 weapon_wp07a 网格（可参考 umodel/UE4 解包 D:\\cbjq\\_umodel_probe_paks 或 AnitAmend Model 目录），按 wp04a 流程 gLTF 导入并绑 WeaponMesh"
-  },
-  {
-   "id": "G002",
-   "area": "weapon",
-   "item": "wp10a",
-   "issue": "无网格/MI 资产（units: girl001b）",
-   "action": "在原版 PAK 中定位 Character/Hero/<girl> 或 weapon_wp10a 网格（可参考 umodel/UE4 解包 D:\\cbjq\\_umodel_probe_paks 或 AnitAmend Model 目录），按 wp04a 流程 gLTF 导入并绑 WeaponMesh"
-  },
-  {
-   "id": "G003",
-   "area": "skill_icon",
-   "item": "1001401",
-   "issue": "Support 图标未导入（HUD 只用了 E/Q 两图标）",
-   "action": "从 icon_src 中找该 unit 的 Support 图标候选或解包后导入 T_Unit_<unit>_S"
-  },
-  {
-   "id": "G004",
-   "area": "skill_icon",
-   "item": "1101401",
-   "issue": "Support 图标未导入（HUD 只用了 E/Q 两图标）",
-   "action": "从 icon_src 中找该 unit 的 Support 图标候选或解包后导入 T_Unit_<unit>_S"
-  },
-  {
-   "id": "G005",
-   "area": "skill_icon",
-   "item": "1201401",
-   "issue": "Support 图标未导入（HUD 只用了 E/Q 两图标）",
-   "action": "从 icon_src 中找该 unit 的 Support 图标候选或解包后导入 T_Unit_<unit>_S"
-  },
-  {
-   "id": "G006",
-   "area": "skill_icon",
-   "item": "1002401",
-   "issue": "Support 图标未导入（HUD 只用了 E/Q 两图标）",
-   "action": "从 icon_src 中找该 unit 的 Support 图标候选或解包后导入 T_Unit_<unit>_S"
-  },
-  {
-   "id": "G007",
-   "area": "skill_icon",
-   "item": "1102401",
-   "issue": "Support 图标未导入（HUD 只用了 E/Q 两图标）",
-   "action": "从 icon_src 中找该 unit 的 Support 图标候选或解包后导入 T_Unit_<unit>_S"
-  },
-  {
-   "id": "G008",
-   "area": "skill_icon",
-   "item": "1202401",
-   "issue": "Support 图标未导入（HUD 只用了 E/Q 两图标）",
-   "action": "从 icon_src 中找该 unit 的 Support 图标候选或解包后导入 T_Unit_<unit>_S"
-  },
-  {
-   "id": "G009",
-   "area": "skill_icon",
-   "item": "1007401",
-   "issue": "Support 图标未导入（HUD 只用了 E/Q 两图标）",
-   "action": "从 icon_src 中找该 unit 的 Support 图标候选或解包后导入 T_Unit_<unit>_S"
-  },
-  {
-   "id": "G010",
-   "area": "skill_icon",
-   "item": "1107401",
-   "issue": "Support 图标未导入（HUD 只用了 E/Q 两图标）",
-   "action": "从 icon_src 中找该 unit 的 Support 图标候选或解包后导入 T_Unit_<unit>_S"
-  },
-  {
-   "id": "G011",
    "area": "skill",
    "item": "1020301",
    "issue": "girl020 / 印承三宝 标记 placeholder_cost_mapping: unsupported_cost_attribute_sangzhi_Shot_mapped_to_0_placeholder",
    "action": "核对 SkillInfo costKind=sangzhi_Shot 对应的真实资源类型；若为占位需补 CBJQTypes 资源枚举与 HUD 显示"
   },
   {
-   "id": "G012",
-   "area": "skill_icon",
-   "item": "1020401",
-   "issue": "Support 图标未导入（HUD 只用了 E/Q 两图标）",
-   "action": "从 icon_src 中找该 unit 的 Support 图标候选或解包后导入 T_Unit_<unit>_S"
-  },
-  {
-   "id": "G013",
-   "area": "skill_icon",
-   "item": "1120401",
-   "issue": "Support 图标未导入（HUD 只用了 E/Q 两图标）",
-   "action": "从 icon_src 中找该 unit 的 Support 图标候选或解包后导入 T_Unit_<unit>_S"
-  },
-  {
-   "id": "G014",
+   "id": "G002",
    "area": "other_character",
    "item": "girl003",
    "issue": "未接角色（妮塔）：2 形态 / 4 时装，未导入骨骼网格/贴图/技能",
    "action": "只在需要时按 girl001/002/007/020 流程从 work/characters_unpack/{meshes,anims} 导入；源缺的变体到原版 PAK 或 AnitAmend Model 目录补"
   },
   {
-   "id": "G015",
+   "id": "G003",
    "area": "other_character",
    "item": "girl004",
    "issue": "未接角色（芙提雅）：4 形态 / 14 时装，未导入骨骼网格/贴图/技能",
    "action": "只在需要时按 girl001/002/007/020 流程从 work/characters_unpack/{meshes,anims} 导入；源缺的变体到原版 PAK 或 AnitAmend Model 目录补"
   },
   {
-   "id": "G016",
+   "id": "G004",
    "area": "other_character",
    "item": "girl005",
    "issue": "未接角色（茉莉安）：4 形态 / 10 时装，未导入骨骼网格/贴图/技能",
    "action": "只在需要时按 girl001/002/007/020 流程从 work/characters_unpack/{meshes,anims} 导入；源缺的变体到原版 PAK 或 AnitAmend Model 目录补"
   },
   {
-   "id": "G017",
+   "id": "G005",
    "area": "other_character",
    "item": "girl006",
    "issue": "未接角色（晴）：3 形态 / 8 时装，未导入骨骼网格/贴图/技能",
    "action": "只在需要时按 girl001/002/007/020 流程从 work/characters_unpack/{meshes,anims} 导入；源缺的变体到原版 PAK 或 AnitAmend Model 目录补"
   },
   {
-   "id": "G018",
+   "id": "G006",
    "area": "other_character",
    "item": "girl008",
    "issue": "未接角色（芬妮）：4 形态 / 18 时装，未导入骨骼网格/贴图/技能",
    "action": "只在需要时按 girl001/002/007/020 流程从 work/characters_unpack/{meshes,anims} 导入；源缺的变体到原版 PAK 或 AnitAmend Model 目录补"
   },
   {
-   "id": "G019",
+   "id": "G007",
    "area": "other_character",
    "item": "girl010",
    "issue": "未接角色（肴）：3 形态 / 12 时装，未导入骨骼网格/贴图/技能",
    "action": "只在需要时按 girl001/002/007/020 流程从 work/characters_unpack/{meshes,anims} 导入；源缺的变体到原版 PAK 或 AnitAmend Model 目录补"
   },
   {
-   "id": "G020",
+   "id": "G008",
    "area": "other_character",
    "item": "girl011",
    "issue": "未接角色（恩雅）：3 形态 / 11 时装，未导入骨骼网格/贴图/技能",
    "action": "只在需要时按 girl001/002/007/020 流程从 work/characters_unpack/{meshes,anims} 导入；源缺的变体到原版 PAK 或 AnitAmend Model 目录补"
   },
   {
-   "id": "G021",
+   "id": "G009",
    "area": "other_character",
    "item": "girl012",
    "issue": "未接角色（猫汐尔）：3 形态 / 8 时装，未导入骨骼网格/贴图/技能",
    "action": "只在需要时按 girl001/002/007/020 流程从 work/characters_unpack/{meshes,anims} 导入；源缺的变体到原版 PAK 或 AnitAmend Model 目录补"
   },
   {
-   "id": "G022",
+   "id": "G010",
    "area": "other_character",
    "item": "girl013",
    "issue": "未接角色（瑟瑞斯）：3 形态 / 10 时装，未导入骨骼网格/贴图/技能",
    "action": "只在需要时按 girl001/002/007/020 流程从 work/characters_unpack/{meshes,anims} 导入；源缺的变体到原版 PAK 或 AnitAmend Model 目录补"
   },
   {
-   "id": "G023",
+   "id": "G011",
    "area": "other_character",
    "item": "girl014",
    "issue": "未接角色（辰星）：3 形态 / 10 时装，未导入骨骼网格/贴图/技能",
    "action": "只在需要时按 girl001/002/007/020 流程从 work/characters_unpack/{meshes,anims} 导入；源缺的变体到原版 PAK 或 AnitAmend Model 目录补"
   },
   {
-   "id": "G024",
+   "id": "G012",
    "area": "other_character",
    "item": "girl015",
    "issue": "未接角色（凯茜娅）：3 形态 / 13 时装，未导入骨骼网格/贴图/技能",
    "action": "只在需要时按 girl001/002/007/020 流程从 work/characters_unpack/{meshes,anims} 导入；源缺的变体到原版 PAK 或 AnitAmend Model 目录补"
   },
   {
-   "id": "G025",
+   "id": "G013",
    "area": "other_character",
    "item": "girl016",
    "issue": "未接角色（伊切尔）：1 形态 / 4 时装，未导入骨骼网格/贴图/技能",
    "action": "只在需要时按 girl001/002/007/020 流程从 work/characters_unpack/{meshes,anims} 导入；源缺的变体到原版 PAK 或 AnitAmend Model 目录补"
   },
   {
-   "id": "G026",
+   "id": "G014",
    "area": "other_character",
    "item": "girl017",
    "issue": "未接角色（苔丝）：2 形态 / 5 时装，未导入骨骼网格/贴图/技能",
    "action": "只在需要时按 girl001/002/007/020 流程从 work/characters_unpack/{meshes,anims} 导入；源缺的变体到原版 PAK 或 AnitAmend Model 目录补"
   },
   {
-   "id": "G027",
+   "id": "G015",
    "area": "other_character",
    "item": "girl018",
    "issue": "未接角色（薇蒂雅）：2 形态 / 6 时装，未导入骨骼网格/贴图/技能",
    "action": "只在需要时按 girl001/002/007/020 流程从 work/characters_unpack/{meshes,anims} 导入；源缺的变体到原版 PAK 或 AnitAmend Model 目录补"
   },
   {
-   "id": "G028",
+   "id": "G016",
    "area": "other_character",
    "item": "girl021",
    "issue": "未接角色（奈莉德）：1 形态 / 4 时装，未导入骨骼网格/贴图/技能",
    "action": "只在需要时按 girl001/002/007/020 流程从 work/characters_unpack/{meshes,anims} 导入；源缺的变体到原版 PAK 或 AnitAmend Model 目录补"
   },
   {
-   "id": "G029",
+   "id": "G017",
    "area": "other_character",
    "item": "girl022",
    "issue": "未接角色（克罗瑞娜）：1 形态 / 2 时装，未导入骨骼网格/贴图/技能",
    "action": "只在需要时按 girl001/002/007/020 流程从 work/characters_unpack/{meshes,anims} 导入；源缺的变体到原版 PAK 或 AnitAmend Model 目录补"
   },
   {
-   "id": "G030",
+   "id": "G018",
    "area": "other_character",
    "item": "girl023",
    "issue": "未接角色（米娅）：1 形态 / 3 时装，未导入骨骼网格/贴图/技能",
    "action": "只在需要时按 girl001/002/007/020 流程从 work/characters_unpack/{meshes,anims} 导入；源缺的变体到原版 PAK 或 AnitAmend Model 目录补"
   },
   {
-   "id": "G031",
+   "id": "G019",
    "area": "other_character",
    "item": "girl024",
    "issue": "未接角色（）：1 形态 / 2 时装，未导入骨骼网格/贴图/技能",
    "action": "只在需要时按 girl001/002/007/020 流程从 work/characters_unpack/{meshes,anims} 导入；源缺的变体到原版 PAK 或 AnitAmend Model 目录补"
   },
   {
-   "id": "G032",
+   "id": "G020",
    "area": "house_scene",
-   "item": "girl002",
-   "issue": "场景未导入（house_girl002.umap 存在，env 目录 22 个，3DRoom 文本 1 个，house 动画 face=31/body=71）",
-   "action": "参考 girl001 流程：用同一 rich.json 导出/导入，按需取 3DRoom Girl002RM*.txt 与 RingLock 条件；先评估源是否齐全"
+   "item": "girl002..girl023 (20 maps)",
+   "issue": "数据层已补齐（21/21 有 3DRoom 文本来源 dorm_pack；env/interact/solo/wj 目录与动画数量入表），但仍未导入场景：dorm_unpack 只导出了 house_girl001_rich.json，其余 20 个场景没有 rich.json（需用 DormGeoExtract + DormMatExtract + DormTexExport 逐场景重跑，且缺各自灯光/机位标定）",
+   "action": "先对 girl002/girl007 运行 DormGeoExtract（读 D:/cbjq/game paks）产出 rich geometry，再用 import_house_scene 参数化导入；当前 C++ CBJQHouseGameMode 已支持 -CBJQHouse=<girl>（缺该场景地图会落回 girl001 逻辑）"
+  },
+  {
+   "id": "G021",
+   "area": "house_scene",
+   "item": "girl001",
+   "issue": "原纹理缺失：house_girl001_wj002_video_d（只读源 raw_textures 无 house_girl001_wj002_video_d.png）",
+   "action": "已导入替代贴图 house_girl001_wj002_t01_d 并建 MI_House_house_girl001_wj002_video_inst / MI_House_BasicShapeMaterial；地图实际引用 WorldOpaque 槽位 0（见 video_material_fix_report），原视频贴图需从原版视频屏/PAK 另取"
+  },
+  {
+   "id": "G022",
+   "area": "house_scene",
+   "item": "girl001",
+   "issue": "导入报告计材质回退 WorldOpaque：BasicShapeMaterial（rich.json 中无 mesh slot 引用；地图实际引用 0 槽位）",
+   "action": "如需真实画面：替换替代贴图为原版视频屏贴图；BasicShape 占位可不处理"
+  },
+  {
+   "id": "G023",
+   "area": "house_scene",
+   "item": "girl001",
+   "issue": "导入报告计材质回退 WorldOpaque：house_girl001_wj002_video_inst（rich.json 中无 mesh slot 引用；地图实际引用 0 槽位）",
+   "action": "如需真实画面：替换替代贴图为原版视频屏贴图；BasicShape 占位可不处理"
+  },
+  {
+   "id": "G024",
+   "area": "house_unlock",
+   "item": "girl003",
+   "issue": "house.txt（all_language/ui 与 language 两份）均无 RingLock.girl003 行；推断为默认解锁/无门槛",
+   "action": "以当前推断处理；如新版 PAK 出现该行再补条件"
+  },
+  {
+   "id": "G025",
+   "area": "house_unlock",
+   "item": "girl004",
+   "issue": "house.txt（all_language/ui 与 language 两份）均无 RingLock.girl004 行；推断为默认解锁/无门槛",
+   "action": "以当前推断处理；如新版 PAK 出现该行再补条件"
+  },
+  {
+   "id": "G026",
+   "area": "house_unlock",
+   "item": "girl006",
+   "issue": "house.txt（all_language/ui 与 language 两份）均无 RingLock.girl006 行；推断为默认解锁/无门槛",
+   "action": "以当前推断处理；如新版 PAK 出现该行再补条件"
+  },
+  {
+   "id": "G027",
+   "area": "house_unlock",
+   "item": "girl007",
+   "issue": "house.txt（all_language/ui 与 language 两份）均无 RingLock.girl007 行；推断为默认解锁/无门槛",
+   "action": "以当前推断处理；如新版 PAK 出现该行再补条件"
+  },
+  {
+   "id": "G028",
+   "area": "house_unlock",
+   "item": "girl011",
+   "issue": "house.txt（all_language/ui 与 language 两份）均无 RingLock.girl011 行；推断为默认解锁/无门槛",
+   "action": "以当前推断处理；如新版 PAK 出现该行再补条件"
+  },
+  {
+   "id": "G029",
+   "area": "house_unlock",
+   "item": "girl012",
+   "issue": "house.txt（all_language/ui 与 language 两份）均无 RingLock.girl012 行；推断为默认解锁/无门槛",
+   "action": "以当前推断处理；如新版 PAK 出现该行再补条件"
+  },
+  {
+   "id": "G030",
+   "area": "house_unlock",
+   "item": "girl013",
+   "issue": "house.txt（all_language/ui 与 language 两份）均无 RingLock.girl013 行；推断为默认解锁/无门槛",
+   "action": "以当前推断处理；如新版 PAK 出现该行再补条件"
+  },
+  {
+   "id": "G031",
+   "area": "house_unlock",
+   "item": "girl016",
+   "issue": "house.txt（all_language/ui 与 language 两份）均无 RingLock.girl016 行；推断为默认解锁/无门槛",
+   "action": "以当前推断处理；如新版 PAK 出现该行再补条件"
+  },
+  {
+   "id": "G032",
+   "area": "house_unlock",
+   "item": "girl018",
+   "issue": "house.txt（all_language/ui 与 language 两份）均无 RingLock.girl018 行；推断为默认解锁/无门槛",
+   "action": "以当前推断处理；如新版 PAK 出现该行再补条件"
   },
   {
    "id": "G033",
-   "area": "house_scene",
-   "item": "girl003",
-   "issue": "场景未导入（house_girl003.umap 存在，env 目录 21 个，3DRoom 文本 1 个，house 动画 face=31/body=56）",
-   "action": "参考 girl001 流程：用同一 rich.json 导出/导入，按需取 3DRoom Girl003RM*.txt 与 RingLock 条件；先评估源是否齐全"
+   "area": "house_unlock",
+   "item": "girl020",
+   "issue": "house.txt（all_language/ui 与 language 两份）均无 RingLock.girl020 行；推断为默认解锁/无门槛",
+   "action": "以当前推断处理；如新版 PAK 出现该行再补条件"
   },
   {
    "id": "G034",
-   "area": "house_scene",
-   "item": "girl004",
-   "issue": "场景未导入（house_girl004.umap 存在，env 目录 20 个，3DRoom 文本 0 个，house 动画 face=31/body=49）",
-   "action": "参考 girl001 流程：用同一 rich.json 导出/导入，按需取 3DRoom Girl004RM*.txt 与 RingLock 条件；先评估源是否齐全"
+   "area": "house_unlock",
+   "item": "girl021",
+   "issue": "house.txt（all_language/ui 与 language 两份）均无 RingLock.girl021 行；推断为默认解锁/无门槛",
+   "action": "以当前推断处理；如新版 PAK 出现该行再补条件"
   },
   {
    "id": "G035",
-   "area": "house_scene",
-   "item": "girl005",
-   "issue": "场景未导入（house_girl005.umap 存在，env 目录 24 个，3DRoom 文本 0 个，house 动画 face=31/body=138）",
-   "action": "参考 girl001 流程：用同一 rich.json 导出/导入，按需取 3DRoom Girl005RM*.txt 与 RingLock 条件；先评估源是否齐全"
+   "area": "house_unlock",
+   "item": "girl022",
+   "issue": "house.txt（all_language/ui 与 language 两份）均无 RingLock.girl022 行；推断为默认解锁/无门槛",
+   "action": "以当前推断处理；如新版 PAK 出现该行再补条件"
   },
   {
    "id": "G036",
-   "area": "house_scene",
-   "item": "girl006",
-   "issue": "场景未导入（house_girl006.umap 存在，env 目录 18 个，3DRoom 文本 1 个，house 动画 face=28/body=48）",
-   "action": "参考 girl001 流程：用同一 rich.json 导出/导入，按需取 3DRoom Girl006RM*.txt 与 RingLock 条件；先评估源是否齐全"
+   "area": "house_unlock",
+   "item": "girl023",
+   "issue": "house.txt（all_language/ui 与 language 两份）均无 RingLock.girl023 行；推断为默认解锁/无门槛",
+   "action": "以当前推断处理；如新版 PAK 出现该行再补条件"
   },
   {
    "id": "G037",
-   "area": "house_scene",
-   "item": "girl007",
-   "issue": "场景未导入（house_girl007.umap 存在，env 目录 23 个，3DRoom 文本 0 个，house 动画 face=30/body=57）",
-   "action": "参考 girl001 流程：用同一 rich.json 导出/导入，按需取 3DRoom Girl007RM*.txt 与 RingLock 条件；先评估源是否齐全"
-  },
-  {
-   "id": "G038",
-   "area": "house_scene",
-   "item": "girl008",
-   "issue": "场景未导入（house_girl008.umap 存在，env 目录 26 个，3DRoom 文本 0 个，house 动画 face=30/body=108）",
-   "action": "参考 girl001 流程：用同一 rich.json 导出/导入，按需取 3DRoom Girl008RM*.txt 与 RingLock 条件；先评估源是否齐全"
-  },
-  {
-   "id": "G039",
-   "area": "house_scene",
-   "item": "girl010",
-   "issue": "场景未导入（house_girl010.umap 存在，env 目录 17 个，3DRoom 文本 0 个，house 动画 face=39/body=157）",
-   "action": "参考 girl001 流程：用同一 rich.json 导出/导入，按需取 3DRoom Girl010RM*.txt 与 RingLock 条件；先评估源是否齐全"
-  },
-  {
-   "id": "G040",
-   "area": "house_scene",
-   "item": "girl011",
-   "issue": "场景未导入（house_girl011.umap 存在，env 目录 18 个，3DRoom 文本 0 个，house 动画 face=40/body=89）",
-   "action": "参考 girl001 流程：用同一 rich.json 导出/导入，按需取 3DRoom Girl011RM*.txt 与 RingLock 条件；先评估源是否齐全"
-  },
-  {
-   "id": "G041",
-   "area": "house_scene",
-   "item": "girl012",
-   "issue": "场景未导入（house_girl012.umap 存在，env 目录 20 个，3DRoom 文本 0 个，house 动画 face=33/body=48）",
-   "action": "参考 girl001 流程：用同一 rich.json 导出/导入，按需取 3DRoom Girl012RM*.txt 与 RingLock 条件；先评估源是否齐全"
-  },
-  {
-   "id": "G042",
-   "area": "house_scene",
-   "item": "girl013",
-   "issue": "场景未导入（house_girl013.umap 存在，env 目录 30 个，3DRoom 文本 1 个，house 动画 face=36/body=147）",
-   "action": "参考 girl001 流程：用同一 rich.json 导出/导入，按需取 3DRoom Girl013RM*.txt 与 RingLock 条件；先评估源是否齐全"
-  },
-  {
-   "id": "G043",
-   "area": "house_scene",
-   "item": "girl014",
-   "issue": "场景未导入（house_girl014.umap 存在，env 目录 24 个，3DRoom 文本 2 个，house 动画 face=45/body=92）",
-   "action": "参考 girl001 流程：用同一 rich.json 导出/导入，按需取 3DRoom Girl014RM*.txt 与 RingLock 条件；先评估源是否齐全"
-  },
-  {
-   "id": "G044",
-   "area": "house_scene",
-   "item": "girl015",
-   "issue": "场景未导入（house_girl015.umap 存在，env 目录 17 个，3DRoom 文本 1 个，house 动画 face=32/body=97）",
-   "action": "参考 girl001 流程：用同一 rich.json 导出/导入，按需取 3DRoom Girl015RM*.txt 与 RingLock 条件；先评估源是否齐全"
-  },
-  {
-   "id": "G045",
-   "area": "house_scene",
-   "item": "girl016",
-   "issue": "场景未导入（house_girl016.umap 存在，env 目录 14 个，3DRoom 文本 1 个，house 动画 face=36/body=50）",
-   "action": "参考 girl001 流程：用同一 rich.json 导出/导入，按需取 3DRoom Girl016RM*.txt 与 RingLock 条件；先评估源是否齐全"
-  },
-  {
-   "id": "G046",
-   "area": "house_scene",
-   "item": "girl017",
-   "issue": "场景未导入（house_girl017.umap 存在，env 目录 19 个，3DRoom 文本 0 个，house 动画 face=31/body=126）",
-   "action": "参考 girl001 流程：用同一 rich.json 导出/导入，按需取 3DRoom Girl017RM*.txt 与 RingLock 条件；先评估源是否齐全"
-  },
-  {
-   "id": "G047",
-   "area": "house_scene",
-   "item": "girl018",
-   "issue": "场景未导入（house_girl018.umap 存在，env 目录 15 个，3DRoom 文本 0 个，house 动画 face=41/body=89）",
-   "action": "参考 girl001 流程：用同一 rich.json 导出/导入，按需取 3DRoom Girl018RM*.txt 与 RingLock 条件；先评估源是否齐全"
-  },
-  {
-   "id": "G048",
-   "area": "house_scene",
-   "item": "girl020",
-   "issue": "场景未导入（house_girl020.umap 存在，env 目录 15 个，3DRoom 文本 0 个，house 动画 face=40/body=105）",
-   "action": "参考 girl001 流程：用同一 rich.json 导出/导入，按需取 3DRoom Girl020RM*.txt 与 RingLock 条件；先评估源是否齐全"
-  },
-  {
-   "id": "G049",
-   "area": "house_scene",
-   "item": "girl021",
-   "issue": "场景未导入（house_girl021.umap 存在，env 目录 12 个，3DRoom 文本 0 个，house 动画 face=33/body=122）",
-   "action": "参考 girl001 流程：用同一 rich.json 导出/导入，按需取 3DRoom Girl021RM*.txt 与 RingLock 条件；先评估源是否齐全"
-  },
-  {
-   "id": "G050",
-   "area": "house_scene",
-   "item": "girl022",
-   "issue": "场景未导入（house_girl022.umap 存在，env 目录 14 个，3DRoom 文本 0 个，house 动画 face=35/body=42）",
-   "action": "参考 girl001 流程：用同一 rich.json 导出/导入，按需取 3DRoom Girl022RM*.txt 与 RingLock 条件；先评估源是否齐全"
-  },
-  {
-   "id": "G051",
-   "area": "house_scene",
-   "item": "girl023",
-   "issue": "场景未导入（house_girl023.umap 存在，env 目录 17 个，3DRoom 文本 0 个，house 动画 face=20/body=85）",
-   "action": "参考 girl001 流程：用同一 rich.json 导出/导入，按需取 3DRoom Girl023RM*.txt 与 RingLock 条件；先评估源是否齐全"
-  },
-  {
-   "id": "G052",
-   "area": "house_scene",
-   "item": "girl001",
-   "issue": "纹理缺失：house_girl001_wj002_video_d",
-   "action": "从原版 House/09House 对应目录或 AnitAmend House 模块取；当前回退 WorldOpaque"
-  },
-  {
-   "id": "G053",
-   "area": "house_scene",
-   "item": "girl001",
-   "issue": "材质回退 WorldOpaque：BasicShapeMaterial",
-   "action": "补对应的纹理/材质参数（BasicShapeMaterial 可忽略；video 屏需视频贴图或占位）"
-  },
-  {
-   "id": "G054",
-   "area": "house_scene",
-   "item": "girl001",
-   "issue": "材质回退 WorldOpaque：house_girl001_wj002_video_inst",
-   "action": "补对应的纹理/材质参数（BasicShapeMaterial 可忽略；video 屏需视频贴图或占位）"
-  },
-  {
-   "id": "G055",
-   "area": "house_unlock",
-   "item": "girl003",
-   "issue": "house.txt 无 RingLock.girl003 行（无解锁门槛记录）",
-   "action": "在 house.txt / 任务配置里核对是否默认解锁或条件在别处"
-  },
-  {
-   "id": "G056",
-   "area": "house_unlock",
-   "item": "girl004",
-   "issue": "house.txt 无 RingLock.girl004 行（无解锁门槛记录）",
-   "action": "在 house.txt / 任务配置里核对是否默认解锁或条件在别处"
-  },
-  {
-   "id": "G057",
-   "area": "house_unlock",
-   "item": "girl006",
-   "issue": "house.txt 无 RingLock.girl006 行（无解锁门槛记录）",
-   "action": "在 house.txt / 任务配置里核对是否默认解锁或条件在别处"
-  },
-  {
-   "id": "G058",
-   "area": "house_unlock",
-   "item": "girl007",
-   "issue": "house.txt 无 RingLock.girl007 行（无解锁门槛记录）",
-   "action": "在 house.txt / 任务配置里核对是否默认解锁或条件在别处"
-  },
-  {
-   "id": "G059",
-   "area": "house_unlock",
-   "item": "girl011",
-   "issue": "house.txt 无 RingLock.girl011 行（无解锁门槛记录）",
-   "action": "在 house.txt / 任务配置里核对是否默认解锁或条件在别处"
-  },
-  {
-   "id": "G060",
-   "area": "house_unlock",
-   "item": "girl012",
-   "issue": "house.txt 无 RingLock.girl012 行（无解锁门槛记录）",
-   "action": "在 house.txt / 任务配置里核对是否默认解锁或条件在别处"
-  },
-  {
-   "id": "G061",
-   "area": "house_unlock",
-   "item": "girl013",
-   "issue": "house.txt 无 RingLock.girl013 行（无解锁门槛记录）",
-   "action": "在 house.txt / 任务配置里核对是否默认解锁或条件在别处"
-  },
-  {
-   "id": "G062",
-   "area": "house_unlock",
-   "item": "girl016",
-   "issue": "house.txt 无 RingLock.girl016 行（无解锁门槛记录）",
-   "action": "在 house.txt / 任务配置里核对是否默认解锁或条件在别处"
-  },
-  {
-   "id": "G063",
-   "area": "house_unlock",
-   "item": "girl018",
-   "issue": "house.txt 无 RingLock.girl018 行（无解锁门槛记录）",
-   "action": "在 house.txt / 任务配置里核对是否默认解锁或条件在别处"
-  },
-  {
-   "id": "G064",
-   "area": "house_unlock",
-   "item": "girl020",
-   "issue": "house.txt 无 RingLock.girl020 行（无解锁门槛记录）",
-   "action": "在 house.txt / 任务配置里核对是否默认解锁或条件在别处"
-  },
-  {
-   "id": "G065",
-   "area": "house_unlock",
-   "item": "girl021",
-   "issue": "house.txt 无 RingLock.girl021 行（无解锁门槛记录）",
-   "action": "在 house.txt / 任务配置里核对是否默认解锁或条件在别处"
-  },
-  {
-   "id": "G066",
-   "area": "house_unlock",
-   "item": "girl022",
-   "issue": "house.txt 无 RingLock.girl022 行（无解锁门槛记录）",
-   "action": "在 house.txt / 任务配置里核对是否默认解锁或条件在别处"
-  },
-  {
-   "id": "G067",
-   "area": "house_unlock",
-   "item": "girl023",
-   "issue": "house.txt 无 RingLock.girl023 行（无解锁门槛记录）",
-   "action": "在 house.txt / 任务配置里核对是否默认解锁或条件在别处"
-  },
-  {
-   "id": "G068",
-   "area": "house_text",
-   "item": "girl004,girl005,girl007,girl008,girl010,girl011,girl012,girl017,girl018,girl020,girl021,girl022,girl023",
-   "issue": "这些 house 角色无 3DRoom 文本（recon 3DRoom* 只含 girl001/002/003/006/013/014/015/016）",
-   "action": "从新版 PAK 的 Settings/all_language/cartoon/3DRoom_DLC* 或 AnitAmend Plot 模块补；当前不要假设有台词"
-  },
-  {
-   "id": "G069",
    "area": "audio",
    "item": "voice_src wem<->Vo_wav",
    "issue": "6 个 wem 与 6 个 Vo_girl002/007_{burst,enter,skill}.wav 只有组级对应，逐条文件对应未落盘",
    "action": "重新用 vgmstream 解码时输出 hash/name 映射表或读原 bnk 事件表"
   },
   {
-   "id": "G070",
+   "id": "G038",
    "area": "audio",
    "item": "SFX_Hit",
    "issue": "是受击人声不是武器命中拟音；Weapon.bnk/Character_Common.bnk 媒体 ID 未解析",
    "action": "解析 bnk media id 或从 anka_pack/voice/wav 找武器命中音"
   },
   {
-   "id": "G071",
+   "id": "G039",
    "area": "ui",
    "item": "portraits",
-   "issue": "10 个 T_UnitPortrait_* 与 4 个 T_Portrait_Girl* 为自渲染占位，非原版头像",
-   "action": "从 PAK_UI 或 anka_pack/images 取原版 portrait 图替换（可选）"
+   "issue": "10 个 T_UnitPortrait_* 与 4 个 T_Portrait_Girl* 仍为自渲染占位；只读源里只有 anka_pack/images/Game/Spine/Hero/Girl001b 的 Spine 贴图（Live2D），icon_src 196 张仅 skill 图标 + 1 张战斗背景，无原版 FashionHead/Portrait 图；ue4tool cutsprite 批量导出需另起 PAK_UI 流程",
+   "action": "如需原版头像：对 PAK_Game_UI_* 用 ue4tool cutsprite 导出 Icon/FashionHead 与 Icon/FashionIcon 图集后替换（参考 icon_src 导出流程）"
   },
   {
-   "id": "G072",
+   "id": "G040",
    "area": "ui",
    "item": "T_Skill_girl00X_E/Q",
    "issue": "早期自绘后被原版 skill 图标裁切替换，仍非完整 HUD 布局/等级框",
    "action": "如需原版 HUD 外观从 PAK_UI 解完整图集，当前 HUD 视觉已够用"
   },
   {
-   "id": "G073",
+   "id": "G041",
    "area": "anim",
    "item": "variant_house_*",
-   "issue": "girl001 之外的 house 身体/对话动画未导入；girl001 也只导了 3 条身体 + 4 条对话脸",
+   "issue": "girl001 之外的 house 身体/对话动画未导入；girl001 已导 3+3 条身体（stand/knee/watchtv + thank/controller_stand/pub_idle）+ 4 条对话脸，QTE 成功用 house_thank01",
    "action": "从 anka_pack/animations/<girl>_01/Anim/house 与 characters_unpack/anims/<variant>/AnimPart00 按需导入；名字见 animations 节点"
   },
   {
-   "id": "G074",
+   "id": "G042",
    "area": "anim",
    "item": "manifestation_ikbsface / ul_shy / gacha",
-   "issue": "源里可用但未导入（见 animations.notableUnimportedSamples，共 7 类 5747 条未导源 PSA）",
+   "issue": "源里可用但未导入（见 animations.notableUnimportedSamples，共 7 类 5743 条未导源 PSA）",
    "action": "做对应 unit 演出/技能/展示时，从 characters_unpack/anims/<variant>/AnimPart00 或 anka_pack/animations/<variant>/AnimPart00 导入对应 PSA"
   },
   {
-   "id": "G075",
+   "id": "G043",
    "area": "anim",
    "item": "montage",
    "issue": "SkillInfo 的 AM_girlXXX_skill/NN 蒙太奇未导入，C++ 使用 MontageLength 时间轴",
    "action": "如要真实动作演出，解包 Montage+对应 Sequence 资产后绑定"
   },
   {
-   "id": "G076",
-   "area": "weapon",
-   "item": "weapon source mesh",
-   "issue": "除 wp04a（asset_pilot_recon/weapon_wp04a_001a）外，未在 recon 发现 wp01a/wp10a/wp07a 网格；base girl002/007 武器资产 SM_girl002_007_Weapon 存在（来源 README 记录）",
-   "action": "核对 base SM_girl002/007_Weapon 来源是否可复用；新武器从原版 PAK Characters/Girl/<girl>/Weapon 解包"
-  },
-  {
-   "id": "G077",
+   "id": "G044",
    "area": "ref",
    "item": "AnitAmend resource ID table",
    "issue": "AnitAmend 仓库只有 ResourceAmend.lua + 模型/House/Scene 局部资产，没有资源 ID→路径表；无法用它核对 skin/skill ID",
    "action": "需要时用资源 ID 表可从 Riki-Universal 的 resource.txt（PR17 中已移除）或官方配置表另取；当前以本地 cardskin/resource/SkillInfo 为准"
   },
   {
-   "id": "G078",
+   "id": "G045",
    "area": "house_scene",
    "item": "lighting",
    "issue": "girl001 场景用自建简化日光+4 点光，非原 house 光照/后处理",
    "action": "若要还原原版氛围，从 house_girl001.umap / house001_light 导出灯光与 postprocess 参数"
   },
   {
-   "id": "G079",
+   "id": "G046",
    "area": "house_scene",
    "item": "house_map_count discrepancy",
    "issue": "任务简报称 23 个 house_girlXXX，但 raw Maps/House 实际 21 个（girl001-008,010-018,020-023）；Environment/09House 另有 girl000 公共家具 7 个目录",

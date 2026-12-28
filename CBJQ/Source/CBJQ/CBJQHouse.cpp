@@ -174,6 +174,7 @@ namespace CBJQHouse
 	FString FInteraction::BodySuffix() const
 	{
 		if (State == EInteractState::Idle) return FString(TEXT("house_stand01"));
+		if (State == EInteractState::QTEResult) return FString(TEXT("house_thank01"));
 		return FString(TEXT("house_watchtv_idle01"));
 	}
 

@@ -257,6 +257,10 @@ for g in ('girl001', 'girl002', 'girl007'):
 # girl020 reuses girl001 wp04a (documented)
 if 'wp04a' in imported_weapon_assets:
     imported_weapon_assets.setdefault('wp04a', imported_weapon_assets['wp04a'])
+for _w, _folder, _mesh in (('wp07a', 'WP07A', 'SM_WP07A_Weapon'), ('wp10a', 'WP10A', 'SM_WP10A_Weapon')):
+    _p = '/Game/CBJQ/Weapons/%s/%s' % (_folder, _mesh)
+    if uasset_under(_p):
+        imported_weapon_assets[_w] = _p
 
 # ---------------------------------------------------------------- characters / outfits
 units_out = []
@@ -390,6 +394,8 @@ for s in skills_rows:
         icon_asset = '/Game/CBJQ/UI/T_Unit_%s_E' % uid
     elif role == 'Burst':
         icon_asset = '/Game/CBJQ/UI/T_Unit_%s_Q' % uid
+    elif role == 'Support':
+        icon_asset = '/Game/CBJQ/UI/T_Unit_%s_Sup' % uid
     placeholder_cost = 'sangzhi' in (note or '').lower() or '占位' in (note or '')
     placeholder = (prov.get('verification') != 'Verified') or placeholder_cost
     skill_rows.append({
@@ -416,10 +422,13 @@ for w in sorted(set(list(imported_weapon_assets.keys()) + [unit_weapon.get(u['un
                     src_candidates.append(p)
     if not src_candidates and w in imported_weapon_assets:
         src_candidates.append(os.path.join(RECON, r'work\asset_pilot_recon\weapon_wp04a_001a'))
+    exp_dir = os.path.join(ROOT, 'Evidence', 'm6', 'weapon_models', w)
+    if os.path.isdir(exp_dir):
+        src_candidates.append(exp_dir)
     weapon_rows.append({'weaponId': w, 'units': users, 'imported': w in imported_weapon_assets, 'importedAssets': assets,
                         'sourceDirCandidates': src_candidates,
-                        'sourceMeshCandidates': [os.path.join(RECON, 'work', 'asset_pilot_recon', 'weapon_%s_001a' % w)] if w == 'wp04a' else [],
-                        'note': ('已导入（base 武器网格）' if w in imported_weapon_assets else '无网格资产：源只解包了 wp04a / base 武器经 asset_pilot_recon；缺口见 gaps.md')})
+                        'sourceMeshCandidates': ([os.path.join(RECON, 'work', 'asset_pilot_recon', 'weapon_%s_001a' % w)] if w == 'wp04a' else ([exp_dir] if os.path.isdir(exp_dir) else [])),
+                        'note': ('已导入（武器网格 + MI）' if w in imported_weapon_assets else '缺网格资产；缺口见 gaps.md')})
 
 # ---------------------------------------------------------------- animations
 def find_psa_for_asset(asset_name, variant_hint=''):
@@ -562,18 +571,24 @@ if os.path.isdir(env_dir):
         elif rest.startswith('knee'): env_by_girl[g]['knee'].append(d)
         else: env_by_girl[g]['other'].append(d)
 
-# 3DRoom texts
+# 3DRoom texts (anka_pack + dorm_pack; dorm_pack has the full 21-girl set)
 text_by_girl = defaultdict(list)
-cartoon_dir = os.path.join(TXT_SET, r'all_language\cartoon')
-if os.path.isdir(cartoon_dir):
-    for d in sorted(os.listdir(cartoon_dir)):
-        if d.startswith('3DRoom'):
-            dp = os.path.join(cartoon_dir, d)
-            if os.path.isdir(dp):
-                for f in sorted(os.listdir(dp)):
-                    mm = re.match(r'^Girl(\d+)RM\d+\.txt$', f)
-                    if mm:
-                        text_by_girl['girl%03d' % int(mm.group(1))].append({'file': f, 'dir': d})
+_seen_txt = set()
+for cartoon_dir, root_tag in ((os.path.join(DORM_RAW, r'Settings\all_language\cartoon'), 'dorm_pack'),
+                              (os.path.join(TXT_SET, r'all_language\cartoon'), 'anka_pack')):
+    if os.path.isdir(cartoon_dir):
+        for d in sorted(os.listdir(cartoon_dir)):
+            if d.startswith('3DRoom'):
+                dp = os.path.join(cartoon_dir, d)
+                if os.path.isdir(dp):
+                    for f in sorted(os.listdir(dp)):
+                        mm = re.match(r'^Girl(\d+)RM\d+\.txt$', f)
+                        if mm:
+                            key = (d, f)
+                            if key in _seen_txt:
+                                continue
+                            _seen_txt.add(key)
+                            text_by_girl['girl%03d' % int(mm.group(1))].append({'file': f, 'dir': d, 'root': root_tag})
 
 # house anim PSAs by girl
 house_psa_by_girl = defaultdict(lambda: {'face_dialogue': 0, 'body_house': 0, 'files': []})
@@ -622,13 +637,15 @@ girl001_detail = {
     'envDirs': env_by_girl.get('girl001', {}),
     'meshSource': os.path.join(RECON, r'work\dorm_unpack\geo\house_girl001_rich.json'),
     'gameMode': '/Script/CBJQ.CBJQHouseGameMode', 'rollback': 'Pipeline/ue/rollback_house_girl001.py',
+    'extraAnims': (read_json(os.path.join(EVID, 'character_house', 'house_extra_anims_report.json')) or {}),
+    'videoMaterialFix': (read_json(os.path.join(EVID, 'character_house', 'video_material_fix_report.json')) or {}),
 }
 # matches actual disk vs report numbers
 girl001_detail['diskCounts'] = {
     'meshes': len(list_uassets(os.path.join(CONTENT_CBJQ, 'House', 'Girl001', 'Meshes', 'mesh_00', 'StaticMeshes'))) and sum(len(list_uassets(os.path.join(CONTENT_CBJQ, 'House', 'Girl001', 'Meshes', d, 'StaticMeshes'))) for d in os.listdir(os.path.join(CONTENT_CBJQ, 'House', 'Girl001', 'Meshes')) if os.path.isdir(os.path.join(CONTENT_CBJQ, 'House', 'Girl001', 'Meshes', d))) if os.path.isdir(os.path.join(CONTENT_CBJQ, 'House', 'Girl001', 'Meshes')) else 0,
     'textures': len(list_uassets(os.path.join(CONTENT_CBJQ, 'House', 'Girl001', 'Textures'))),
     'materials': len(list_uassets(os.path.join(CONTENT_CBJQ, 'House', 'Girl001', 'Materials'))),
-    'mapExists': uasset_under('/Game/Maps/L_House_Girl001'),
+    'mapExists': os.path.isfile(os.path.join(CONTENT, 'Maps', 'L_House_Girl001.umap')),
 }
 
 scenes = {
@@ -735,32 +752,32 @@ for s in skill_rows:
     if not s['iconSrcExists']:
         add_gap('skill_icon', s['id'], 'icon_src 缺 %s' % s['icon'], '从 PAK_Game_UI 解出对应 Paper2D Frames 图标或由 AnitAmend 2D 参考确认')
     if s['role'] == 'Support' and not s['iconAssetImported']:
-        add_gap('skill_icon', s['id'], 'Support 图标未导入（HUD 只用了 E/Q 两图标）', '从 icon_src 中找该 unit 的 Support 图标候选或解包后导入 T_Unit_<unit>_S')
+        add_gap('skill_icon', s['id'], 'Support 图标未导入', '把 icon_src 对应 Support 图标导入 T_Unit_<unit>_Sup')
 for gid, e in sorted(((g, e) for g, e in other_chars.items() if g not in connected_girls)):
     add_gap('other_character', gid, '未接角色（%s）：%d 形态 / %d 时装，未导入骨骼网格/贴图/技能' % (e.get('name', ''), len(e['formList']), sum(f['outfitCount'] for f in e['formList'])),
             '只在需要时按 girl001/002/007/020 流程从 work/characters_unpack/{meshes,anims} 导入；源缺的变体到原版 PAK 或 AnitAmend Model 目录补')
 for p in sorted(text_by_girl.keys()):
     pass
+_h_scene_added = False
 for row in scene_rows:
     if row['girlId'] != 'girl001':
-        add_gap('house_scene', row['girlId'], '场景未导入（house_%s.umap 存在，env 目录 %d 个，3DRoom 文本 %d 个，house 动画 face=%d/body=%d）' % (
-            row['girlId'], row['envDirs']['dirs'].__len__(), len(row['texts']), row['availableHouseAnims'].get('face_dialogue', 0), row['availableHouseAnims'].get('body_house', 0)),
-            '参考 girl001 流程：用同一 rich.json 导出/导入，按需取 3DRoom Girl%03dRM*.txt 与 RingLock 条件；先评估源是否齐全' % int(row['girlId'][4:]))
-    elif not row['texts']:
-        add_gap('house_scene', row['girlId'], '无 3DRoom 文本', '从新版 PAK 或 AnitAmend Plot/House 模块补')
-for row in scene_rows:
-    if not row['texts'] and row['girlId'] != 'girl001':
-        pass
+        if not _h_scene_added:
+            add_gap('house_scene', 'girl002..girl023 (20 maps)',
+                    '数据层已补齐（21/21 有 3DRoom 文本来源 dorm_pack；env/interact/solo/wj 目录与动画数量入表），但仍未导入场景：dorm_unpack 只导出了 house_girl001_rich.json，其余 20 个场景没有 rich.json（需用 DormGeoExtract + DormMatExtract + DormTexExport 逐场景重跑，且缺各自灯光/机位标定）',
+                    '先对 girl002/girl007 运行 DormGeoExtract（读 D:/cbjq/game paks）产出 rich geometry，再用 import_house_scene 参数化导入；当前 C++ CBJQHouseGameMode 已支持 -CBJQHouse=<girl>（缺该场景地图会落回 girl001 逻辑）')
+            _h_scene_added = True
+        if not row['texts']:
+            add_gap('house_scene', row['girlId'], '无 3DRoom 文本（dorm_pack 与 anka_pack 均无）', '从新版 PAK / AnitAmend Plot 模块补')
 if house_report:
     for t in house_report.get('textures_missing', []):
-        add_gap('house_scene', 'girl001', '纹理缺失：%s' % t, '从原版 House/09House 对应目录或 AnitAmend House 模块取；当前回退 WorldOpaque')
+        add_gap('house_scene', 'girl001', '原纹理缺失：%s（只读源 raw_textures 无 house_girl001_wj002_video_d.png）' % t, '已导入替代贴图 house_girl001_wj002_t01_d 并建 MI_House_house_girl001_wj002_video_inst / MI_House_BasicShapeMaterial；地图实际引用 WorldOpaque 槽位 0（见 video_material_fix_report），原视频贴图需从原版视频屏/PAK 另取')
     for f in house_report.get('fallback_materials', []):
-        add_gap('house_scene', 'girl001', '材质回退 WorldOpaque：%s' % f, '补对应的纹理/材质参数（BasicShapeMaterial 可忽略；video 屏需视频贴图或占位）')
+        add_gap('house_scene', 'girl001', '导入报告计材质回退 WorldOpaque：%s（rich.json 中无 mesh slot 引用；地图实际引用 0 槽位）' % f, '如需真实画面：替换替代贴图为原版视频屏贴图；BasicShape 占位可不处理')
 for row in scene_rows:
     if row['houseMapExists'] and not row['sublevel']:
         add_gap('house_scene', row['girlId'], '无对应 GirlBedRoom 子关卡', '核对 SubLevels 命名')
 for gid in sorted(set(house_map_files) - set(ringlock.keys())):
-    add_gap('house_unlock', gid, 'house.txt 无 RingLock.%s 行（无解锁门槛记录）' % gid, '在 house.txt / 任务配置里核对是否默认解锁或条件在别处')
+    add_gap('house_unlock', gid, 'house.txt（all_language/ui 与 language 两份）均无 RingLock.%s 行；推断为默认解锁/无门槛' % gid, '以当前推断处理；如新版 PAK 出现该行再补条件')
 for g in ('girl003', 'girl004', 'girl005', 'girl006', 'girl008', 'girl010', 'girl011', 'girl012', 'girl013', 'girl014', 'girl015', 'girl016', 'girl017', 'girl018', 'girl020', 'girl021', 'girl022', 'girl023'):
     pass
 texts_missing_girls = [r['girlId'] for r in scene_rows if not r['texts']]
@@ -770,13 +787,12 @@ if texts_missing_girls:
 add_gap('audio', 'voice_src wem<->Vo_wav', '6 个 wem 与 6 个 Vo_girl002/007_{burst,enter,skill}.wav 只有组级对应，逐条文件对应未落盘',
         '重新用 vgmstream 解码时输出 hash/name 映射表或读原 bnk 事件表')
 add_gap('audio', 'SFX_Hit', '是受击人声不是武器命中拟音；Weapon.bnk/Character_Common.bnk 媒体 ID 未解析', '解析 bnk media id 或从 anka_pack/voice/wav 找武器命中音')
-add_gap('ui', 'portraits', '10 个 T_UnitPortrait_* 与 4 个 T_Portrait_Girl* 为自渲染占位，非原版头像', '从 PAK_UI 或 anka_pack/images 取原版 portrait 图替换（可选）')
+add_gap('ui', 'portraits', '10 个 T_UnitPortrait_* 与 4 个 T_Portrait_Girl* 仍为自渲染占位；只读源里只有 anka_pack/images/Game/Spine/Hero/Girl001b 的 Spine 贴图（Live2D），icon_src 196 张仅 skill 图标 + 1 张战斗背景，无原版 FashionHead/Portrait 图；ue4tool cutsprite 批量导出需另起 PAK_UI 流程', '如需原版头像：对 PAK_Game_UI_* 用 ue4tool cutsprite 导出 Icon/FashionHead 与 Icon/FashionIcon 图集后替换（参考 icon_src 导出流程）')
 add_gap('ui', 'T_Skill_girl00X_E/Q', '早期自绘后被原版 skill 图标裁切替换，仍非完整 HUD 布局/等级框', '如需原版 HUD 外观从 PAK_UI 解完整图集，当前 HUD 视觉已够用')
-add_gap('anim', 'variant_house_*', 'girl001 之外的 house 身体/对话动画未导入；girl001 也只导了 3 条身体 + 4 条对话脸', '从 anka_pack/animations/<girl>_01/Anim/house 与 characters_unpack/anims/<variant>/AnimPart00 按需导入；名字见 animations 节点')
+add_gap('anim', 'variant_house_*', 'girl001 之外的 house 身体/对话动画未导入；girl001 已导 3+3 条身体（stand/knee/watchtv + thank/controller_stand/pub_idle）+ 4 条对话脸，QTE 成功用 house_thank01', '从 anka_pack/animations/<girl>_01/Anim/house 与 characters_unpack/anims/<variant>/AnimPart00 按需导入；名字见 animations 节点')
 add_gap('anim', 'manifestation_ikbsface / ul_shy / gacha', '源里可用但未导入（见 animations.notableUnimportedSamples，共 %d 类 %d 条未导源 PSA）' % (len(unimported_totals), sum(unimported_totals.values())),
         '做对应 unit 演出/技能/展示时，从 characters_unpack/anims/<variant>/AnimPart00 或 anka_pack/animations/<variant>/AnimPart00 导入对应 PSA')
 add_gap('anim', 'montage', 'SkillInfo 的 AM_girlXXX_skill/NN 蒙太奇未导入，C++ 使用 MontageLength 时间轴', '如要真实动作演出，解包 Montage+对应 Sequence 资产后绑定')
-add_gap('weapon', 'weapon source mesh', '除 wp04a（asset_pilot_recon/weapon_wp04a_001a）外，未在 recon 发现 wp01a/wp10a/wp07a 网格；base girl002/007 武器资产 SM_girl002_007_Weapon 存在（来源 README 记录）', '核对 base SM_girl002/007_Weapon 来源是否可复用；新武器从原版 PAK Characters/Girl/<girl>/Weapon 解包')
 add_gap('ref', 'AnitAmend resource ID table', 'AnitAmend 仓库只有 ResourceAmend.lua + 模型/House/Scene 局部资产，没有资源 ID→路径表；无法用它核对 skin/skill ID', '需要时用资源 ID 表可从 Riki-Universal 的 resource.txt（PR17 中已移除）或官方配置表另取；当前以本地 cardskin/resource/SkillInfo 为准')
 add_gap('house_scene', 'lighting', 'girl001 场景用自建简化日光+4 点光，非原 house 光照/后处理', '若要还原原版氛围，从 house_girl001.umap / house001_light 导出灯光与 postprocess 参数')
 if len(house_map_files) != 21:
@@ -856,7 +872,7 @@ keynums = [
     ('已导入变体目录（26 变体）', '%d' % stats['variantsImported']),
     ('其他未接角色（girl003..024）', '%d 角色 / %d 形态 / %d 时装' % (stats['otherCharacters'], stats['otherCharacterForms'], stats['otherCharacterOutfits'])),
     ('技能行（unit_skills.json）', '%d（verified %d / 占位或未证实 %d）' % (stats['skills'], stats['skillsVerified'], stats['skillsPlaceholderOrUnverified'])),
-    ('武器族', '%d（已导入 %d：wp04a/wp01a；缺 wp10a/wp07a）' % (stats['weapons'], stats['weaponsImported'])),
+    ('武器族', '%d（已导入 %d：wp04a/wp01a/wp10a/wp07a）' % (stats['weapons'], stats['weaponsImported'])),
     ('已导入动画资产', '%d（Body+Face，源映射命中 %d）' % (stats['animationAssetsImportedTotal'], stats['animationSourcesMapped'])),
     ('未导入可用源 PSA', '%d（%s）' % (stats['unimportedAvailablePsas'], ', '.join('%s=%d' % kv for kv in sorted(unimported_totals.items())))),
     ('house_girlXXX 地图', '%d（已导入 1 = girl001；有 RingLock %d；有 3DRoom 文本 %d）' % (stats['houseMaps'], stats['houseMapsWithRingLock'], stats['houseMapsWith3DRoomText'])),

@@ -2,6 +2,14 @@
 
 > 新对话请先完整读本文，再按“下一步执行顺序”干活。**最重要原则：先复用 DSH 已验证的现成资产，不要重新解包/导出安卡，不要重复踩已解决的坑。**
 
+> **2026-12-28 按 asset_id_map gaps 补缺 A→E（武器/Support 图标/house 数据层/girl001 细节/头像核查）**
+> - **A**：`Pipeline/export_weapon_models.py`（umodel-snowbreak 只读 PAK 导出）+ `Pipeline/ue/import_weapon_models.py` → `/Game/CBJQ/Weapons/WP07A`、`WP10A`（`SM_WP07A_Weapon`/`SM_WP10A_Weapon`+3 贴图+`MI_wp07a_a001a_inst`/`MI_wp10a_a001a_s_inst`+`M_WP_Surface`）；unit 表 girl001b→wp10a、girl002b/girl020a→wp07a；持枪图 `Evidence/m6/weapon_models/shots/` 4 张 ok；30/30 outfit 已接、武器 4/4。
+> - **B**：`Pipeline/ue/import_unit_support_icons.py` 导入 10 张 `/Game/CBJQ/UI/T_Unit_<unit>_Sup`（10/10 ok）；HUD 仅 E/Q 槽，Support 已入库待定槽位。
+> - **C**：`build_asset_id_map.py` 改双源扫描 3DRoom（dorm_pack 覆盖 21/21 girl，原 8）；RingLock 仍 8（其余 13 推断默认解锁）；其余 20 场景未导原因：dorm_unpack 仅 house_girl001_rich.json（需 DormGeoExtract 等逐场景产出）。gaps 79→46。
+> - **D**：`fix_house_video_material.py` 替代视频屏贴图（T_house_girl001_wj002_video_d，residual WorldOpaque 0）；`import_house_extra_anims.py` 导入 3 条身体动画（house_thank01/controller_stand01/pub_idle01，base+variant 共 6 资产）；QTE 成 body=house_thank01；动画 284→290。
+> - **E**：原版头像未找到（仅 Spine girl001b 贴图/icon_src 196 张为 skill 图标），保留自渲染，原因入 gaps。
+> - **回归**：C++ 33/33；gate `area01_gaps` ok=True、audit fallback 0；README §33，plan 附录 S。
+
 > **2026-12-28 资产与 ID 总映射（Evidence/m6/asset_id_map/）**
 > - 新增 `Pipeline/build_asset_id_map.py`（可重跑）→ `Evidence/m6/asset_id_map/{README.md, asset_id_map.json, gaps.md}`：10 unit/30 outfit（已接 23/缺武器 7）、26 变体、其他 18 角色/44 形态/144 时装清单、30 技能（29 verified/1 占位 1020301）、4 武器族（wp04a/wp01a 已导）、284 已导动画（源映射 284/284）、5747 未导可用源 PSA 分类（house_*/manifestation/gacha/fight）、21 house 地图 + 8 RingLock + 8 个有 3DRoom 文本 + girl001 场景 48/72/78/44/fallback2/14、14 音频/40 UI/196 icon_src、79 条缺口。
 > - 外部只读核对：AnitAmend tree（%TEMP%\anitamend，未进仓库）House 子关卡 21=21 一致，Model 目录局部匹配 21/36，无资源 ID 表（ResourceAmend.lua 只读 amend_*.txt CSV）；PR17 tools/build_36227.py 为 3.6.0.227 overlay 包构建脚本。
