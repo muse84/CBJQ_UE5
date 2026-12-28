@@ -2,6 +2,11 @@
 
 > 新对话请先完整读本文，再按“下一步执行顺序”干活。**最重要原则：先复用 DSH 已验证的现成资产，不要重新解包/导出安卡，不要重复踩已解决的坑。**
 
+> **2026-12-28 资产与 ID 总映射（Evidence/m6/asset_id_map/）**
+> - 新增 `Pipeline/build_asset_id_map.py`（可重跑）→ `Evidence/m6/asset_id_map/{README.md, asset_id_map.json, gaps.md}`：10 unit/30 outfit（已接 23/缺武器 7）、26 变体、其他 18 角色/44 形态/144 时装清单、30 技能（29 verified/1 占位 1020301）、4 武器族（wp04a/wp01a 已导）、284 已导动画（源映射 284/284）、5747 未导可用源 PSA 分类（house_*/manifestation/gacha/fight）、21 house 地图 + 8 RingLock + 8 个有 3DRoom 文本 + girl001 场景 48/72/78/44/fallback2/14、14 音频/40 UI/196 icon_src、79 条缺口。
+> - 外部只读核对：AnitAmend tree（%TEMP%\anitamend，未进仓库）House 子关卡 21=21 一致，Model 目录局部匹配 21/36，无资源 ID 表（ResourceAmend.lua 只读 amend_*.txt CSV）；PR17 tools/build_36227.py 为 3.6.0.227 overlay 包构建脚本。
+> - 实测 house_girlXXX 地图 = 21（非简报 23，已记入 gaps）；C++ 未动保持 33/33；gate `area01_map` ok=True、audit fallback 0；README §32，plan 附录 R。
+
 > **2026-12-28 M6 house_girl001 宿舍场景交互（安卡希雅-时之重奏 + 缘音回响）**
 > - **导入**：`Pipeline/ue/import_house_girl001.py`（回滚 `rollback_house_girl001.py`）由只读 `house_girl001_rich.json` 导入 `/Game/CBJQ/House/Girl001/`（48 mesh/72 实例/78 纹理/44 MI，2 材质回退 WorldOpaque，计数见 `house_import_report.json`）+ 地图 `/Game/Maps/L_House_Girl001`（默认 `CBJQHouseGameMode`）+ 14 条 house 脸部/身体动画（base girl001 与 variant girl001b_02）。
 > - **交互**：新增 `CBJQHouse.{h,cpp}` + `CBJQHouseGameMode.{h,cpp}` + HUD house 分支：RingLock.girl001 ↔ 缘音回响（skin01302）；默认 unit girl001b + skin01302（variant girl001b_02），未解锁回退 base 并打 `needs unlock`；E 交互/下一句、F QTE、Esc 返回 L_M5_Mission；主场景 F5/5 或 `-CBJQHouse=girl001` 进入；展示阶段 `-CBJQHouseStage=<idle|talk|qte|qteok|locked> -CBJQHouseShot=<png>`。

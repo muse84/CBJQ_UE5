@@ -806,7 +806,7 @@ CBJQ_SIMPLE_TEST(FCBJQM6HouseInteractionTest, "CBJQ.M6.House.InteractionStateMac
 	TestTrue(TEXT("start"), I.Start());
 	TestTrue(TEXT("talking"), I.State == CBJQHouse::EInteractState::Talking);
 	TestEqual(TEXT("talk face"), I.FaceSuffix(), FString(TEXT("house_dialogue_talk01")));
-	TestEqual(TEXT("talk body"), I.BodySuffix(), FString(TEXT("house_knee_idle01")));
+	TestEqual(TEXT("talk body"), I.BodySuffix(), FString(TEXT("house_watchtv_idle01")));
 	TestEqual(TEXT("line 0"), CBJQHouse::FInteraction::LineText(0), FString(TEXT("来得正好，我有事问你。")));
 	TestTrue(TEXT("advance line 1"), I.PressInteract());
 	TestEqual(TEXT("line index 1"), I.LineIndex, 1);
