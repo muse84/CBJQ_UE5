@@ -8,7 +8,10 @@ For every variant in Evidence/m6/character_skins/import_report.json:
       EyeDetail_d / EyeWetMask_r                                        (make_character_eye_v3_textures.py, variant eye diffuse)
     using the variant's own source textures, written to
       Evidence/m6/character_skins/derived_work/<variant>/T_Char_<variant>_*.png
-  - face UV-dependent maps (FaceDetail_d / OilMask_r) are marked fallback_base when the face UV layout is not isomorphic.
+  - when the face UV layout is not isomorphic, FaceDetail_d / OilMask_r are baked in the variant's own UV
+    from its 3D face geometry (3D-Gaussian region fields calibrated on the base face) + its own face albedo
+    cues via Pipeline/ue/make_variant_face_masks.py (no base UV positions reused; still falls back only if
+    generation fails).
 UE import + MI re-pointing is done by Pipeline/ue/apply_skin_variant_derived.py.
 Run: python Pipeline/make_skin_variant_derived.py
 """
@@ -119,6 +122,7 @@ def main():
     variants = list(rep['skins'].keys())
     life = load_mod('life_tex', os.path.join(ROOT, 'Pipeline', 'ue', 'make_character_life_textures.py'))
     eye = load_mod('eye_tex', os.path.join(ROOT, 'Pipeline', 'ue', 'make_character_eye_v3_textures.py'))
+    fmask = load_mod('face_masks_3d', os.path.join(ROOT, 'Pipeline', 'ue', 'make_variant_face_masks.py'))
     base_uv = {}
     for g in ('girl001', 'girl002', 'girl007', 'girl020'):
         base_uv[g] = {}
@@ -191,13 +195,17 @@ def main():
         else:
             info['fallback_base'] += ['EyeDetail_d', 'EyeWetMask_r']
             info.setdefault('errors', []).append('eye01_d texture not found')
-        # face UV-dependent maps fallback when not isomorphic
+        # face UV-dependent maps: non-isomorphic faces get masks baked in their own UV from 3D geometry + own albedo
         if not iso['face01']['isomorphic']:
-            info['fallback_base'] += ['FaceDetail_d', 'OilMask_r']
-            for f in ('T_Char_%s_FaceDetail_d.png' % v, 'T_Char_%s_OilMask_r.png' % v):
-                fp = os.path.join(out, f)
-                if os.path.exists(fp):
-                    os.remove(fp)
+            try:
+                info['face_masks_3d'] = fmask.generate(v, out, seed_life)
+            except Exception as exc:
+                info.setdefault('errors', []).append('face_masks_3d: %r' % exc)
+                info['fallback_base'] += ['FaceDetail_d', 'OilMask_r']
+                for f in ('T_Char_%s_FaceDetail_d.png' % v, 'T_Char_%s_OilMask_r.png' % v):
+                    fp = os.path.join(out, f)
+                    if os.path.exists(fp):
+                        os.remove(fp)
         for fn in sorted(os.listdir(out)):
             if fn.lower().endswith('.png'):
                 info['files'][fn] = os.path.getsize(os.path.join(out, fn))

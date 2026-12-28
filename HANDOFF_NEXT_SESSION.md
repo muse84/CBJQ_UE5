@@ -2,6 +2,12 @@
 
 > 新对话请先完整读本文，再按“下一步执行顺序”干活。**最重要原则：先复用 DSH 已验证的现成资产，不要重新解包/导出安卡，不要重复踩已解决的坑。**
 
+> **2026-12-28 M6 8 个非同构脸 UV 变体自有脸面具（`Snapshot`）**
+> - **做法**：新增 `Pipeline/ue/make_variant_face_masks.py`（base 脸网格标定 6 区域 3D 高斯 → 变体自身脸网格逐顶点求场 → 按变体自身 UV 光栅化 → 变体自身 albedo 相对唇红/发暗加权 → 同 seed_life 的 fbm 雀斑/泛红/油光）→ `make_skin_variant_derived.py` 不同构分支改用生成器（不再回退 base）；26 变体全 fallback []，182 张派生图（旧 166 哈希未变）。
+> - **回写**：`Pipeline/ue/apply_skin_variant_face_masks.py` 只改 8 变体（girl001b/001b_02/002b/002b_02/007a/007a_02/04/05）的 Skin_V2 `DetailAlbedoTex`/`OilMaskTex` 到自身 Derived；`rollback_skin_variant_face_masks.py` 按 `face_masks_before_state.json` 还原；`face_masks_apply_report.json` ok/0/0。007a_02/04 脸走共享 girl007a MI（同脸贴图，已更新）。
+> - **验证**：`Evidence/m6/skin_face_masks/`（before/after 近景 16 对 1600×900、`face_1to1/`、`compare/`、`metrics.json`、`gap.md`）；近景 ROI |Δmean_lum| 最大 0.0709、|Δmean_sat| 最大 0.0766，无新过曝/发灰/错位。
+> - **回归**：C++ **30/30**；gate `area01_masks` ok=True；cook 8746/0/fallbackHits 0；standalone 74.1s logical 602.53s kills 77 waves 76 boss true+true shots 3335 hits 635 visual 4；audit fallback 0；manifest 106,507 B/218 tracked。README §30，plan 附录 P。
+
 > **2026-12-28 M6 形态/时装两层拆分 + 变体自有派生贴图（当前）**
 > - **unit 拆分**（`Evidence/m6/character_units/gap.md`）：10 unit / 30 outfit（安卡希雅/辉夜/时之重奏、里芙/狂猎/无限之视、琴诺/悖谬、卜卜-小天师/卜卜-灵鉴）；cardskin 实测 skin20101=卜卜-小天师基础，20102-20104=元气愈养/畅饮狂欢/雨沁轻衫，20201 卜卜-灵鉴，20202 绮恋星灵；补导 girl020 家族 5 变体（26 变体）。
 > - **数据/图标**：`Pipeline/make_unit_skills.py` → `Content/CBJQ/Config/unit_skills.json`（30 条真实 SkillInfo 数据；base 9 行原样保留；girl020 改真实 1020108/1020301/1020401，sangzhi_Shot 置 0 值守位）；`import_unit_ui.py` 导 20 张 E/Q 图标（icon_src）+ 10 张头像（近景裁剪 `make_unit_hud.py`）。
