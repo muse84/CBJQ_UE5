@@ -1,5 +1,6 @@
 #include "CBJQMissionGameMode.h"
 #include "CBJQHUDWidget.h"
+#include "CBJQHouse.h"
 #include "CBJQTeamSubsystem.h"
 #include "CBJQOperativeCharacter.h"
 #include "Camera/CameraComponent.h"
@@ -128,6 +129,14 @@ void ACBJQMissionGameMode::BeginPlay()
 		FParse::Value(FCommandLine::Get(), TEXT("CBJQPresetFrameLog="), FrameLogPath);
 		FrameLogPath.TrimStartAndEndInline();
 		bFrameLogEnabled = !FrameLogPath.IsEmpty();
+	}
+	{
+		FString HouseArg;
+		if (FParse::Value(FCommandLine::Get(), TEXT("CBJQHouse="), HouseArg) && !HouseArg.IsEmpty())
+		{
+			bPendingHouseOpen = true;
+			UE_LOG(LogTemp, Display, TEXT("CBJQ_HOUSE_ENTER source=startup arg=%s target=%s"), *HouseArg, *CBJQHouse::EntryMapFor(HouseArg));
+		}
 	}
 	ApplyStylePreset(LightingPreset);
 	if (bAutoPlay && TimeScale > 0.f) UGameplayStatics::SetGlobalTimeDilation(W, TimeScale);

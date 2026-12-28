@@ -1,4 +1,5 @@
 #include "CBJQHUDWidget.h"
+#include "CBJQHouseGameMode.h"
 #include "CBJQMissionGameMode.h"
 #include "CBJQTeamSubsystem.h"
 #include "CBJQOperativeCharacter.h"
@@ -50,6 +51,31 @@ int32 UCBJQHUDWidget::NativePaint(const FPaintArgs& Args, const FGeometry& Allot
 {
 	++PaintCount;
 	const UWorld* W = GetWorld();
+	if (const ACBJQHouseGameMode* HGM = W ? Cast<ACBJQHouseGameMode>(W->GetAuthGameMode()) : nullptr)
+	{
+		const FVector2D S = AllottedGeometry.GetLocalSize();
+		int32 L = LayerId + 1;
+		CBJQDrawBox(OutDrawElements, L, AllottedGeometry, FVector2D(0.f, 0.f), FVector2D(560.f, 196.f), FLinearColor(0.02f, 0.03f, 0.05f, 0.62f));
+		CBJQDrawFrame(OutDrawElements, L + 1, AllottedGeometry, FVector2D(0.f, 0.f), FVector2D(560.f, 196.f), FLinearColor(0, 0, 0, 0), FLinearColor(0.55f, 0.78f, 1.f, 0.8f));
+		CBJQDrawText(OutDrawElements, L + 2, AllottedGeometry, FVector2D(16.f, 10.f), TEXT("宿舍 · house_girl001"), 20, FLinearColor(0.85f, 0.93f, 1.f, 1.f));
+		CBJQDrawText(OutDrawElements, L + 2, AllottedGeometry, FVector2D(16.f, 44.f), CBJQHouse::HudLine(HGM->OutfitRes), 15, FLinearColor(1.f, 0.92f, 0.72f, 1.f));
+		CBJQDrawText(OutDrawElements, L + 2, AllottedGeometry, FVector2D(16.f, 74.f), HGM->GetStateText(), 14, FLinearColor(0.75f, 0.9f, 0.8f, 1.f));
+		const FString Dialogue = HGM->GetDialogueText();
+		if (!Dialogue.IsEmpty())
+		{
+			CBJQDrawText(OutDrawElements, L + 2, AllottedGeometry, FVector2D(16.f, 102.f), Dialogue, 17, FLinearColor(1.f, 1.f, 1.f, 1.f));
+		}
+		else if (HGM->IsInteractionPromptVisible())
+		{
+			CBJQDrawText(OutDrawElements, L + 2, AllottedGeometry, FVector2D(16.f, 102.f), TEXT("[E] 与安卡希雅交谈"), 17, FLinearColor(0.8f, 1.f, 0.85f, 1.f));
+		}
+		if (!HGM->StatusMessage.IsEmpty())
+		{
+			CBJQDrawText(OutDrawElements, L + 2, AllottedGeometry, FVector2D(16.f, 128.f), HGM->StatusMessage, 13, FLinearColor(1.f, 0.7f, 0.5f, 1.f));
+		}
+		CBJQDrawText(OutDrawElements, L + 2, AllottedGeometry, FVector2D(16.f, 160.f), TEXT("WASD 移动 · 鼠标转视角 · E 交互/下一句 · F QTE · Esc 返回主场景"), 12, FLinearColor(0.8f, 0.84f, 0.9f, 0.9f));
+		return L + 3;
+	}
 	const ACBJQMissionGameMode* GM = W ? Cast<ACBJQMissionGameMode>(W->GetAuthGameMode()) : nullptr;
 	const UCBJQTeamSubsystem* Team = W ? W->GetSubsystem<UCBJQTeamSubsystem>() : nullptr;
 	if (!GM || !Team || !GM->bHudVisible) return LayerId + 1;

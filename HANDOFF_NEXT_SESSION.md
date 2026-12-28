@@ -2,6 +2,12 @@
 
 > 新对话请先完整读本文，再按“下一步执行顺序”干活。**最重要原则：先复用 DSH 已验证的现成资产，不要重新解包/导出安卡，不要重复踩已解决的坑。**
 
+> **2026-12-28 M6 house_girl001 宿舍场景交互（安卡希雅-时之重奏 + 缘音回响）**
+> - **导入**：`Pipeline/ue/import_house_girl001.py`（回滚 `rollback_house_girl001.py`）由只读 `house_girl001_rich.json` 导入 `/Game/CBJQ/House/Girl001/`（48 mesh/72 实例/78 纹理/44 MI，2 材质回退 WorldOpaque，计数见 `house_import_report.json`）+ 地图 `/Game/Maps/L_House_Girl001`（默认 `CBJQHouseGameMode`）+ 14 条 house 脸部/身体动画（base girl001 与 variant girl001b_02）。
+> - **交互**：新增 `CBJQHouse.{h,cpp}` + `CBJQHouseGameMode.{h,cpp}` + HUD house 分支：RingLock.girl001 ↔ 缘音回响（skin01302）；默认 unit girl001b + skin01302（variant girl001b_02），未解锁回退 base 并打 `needs unlock`；E 交互/下一句、F QTE、Esc 返回 L_M5_Mission；主场景 F5/5 或 `-CBJQHouse=girl001` 进入；展示阶段 `-CBJQHouseStage=<idle|talk|qte|qteok|locked> -CBJQHouseShot=<png>`。
+> - **验证**：`Evidence/m6/character_house/`（`shots/` 5 张 1600×900：idle/locked/talk/qte/qteok、`logs/`、`gap.md`、report）；新增 3 单测（共 **33/33**，`ExpectedMinTests` 默认 33）。
+> - **回归**：gate `area01_house` ok=True；cook 8746/0/fallbackHits 0；standalone 74.4s logical 600.64s kills 77 waves 76 boss true+true shots 3622 hits 639 visual 4；audit fallback 0；manifest 107,901 B/222 tracked。README §31，plan 附录 Q。
+
 > **2026-12-28 M6 8 个非同构脸 UV 变体自有脸面具（`Snapshot`）**
 > - **做法**：新增 `Pipeline/ue/make_variant_face_masks.py`（base 脸网格标定 6 区域 3D 高斯 → 变体自身脸网格逐顶点求场 → 按变体自身 UV 光栅化 → 变体自身 albedo 相对唇红/发暗加权 → 同 seed_life 的 fbm 雀斑/泛红/油光）→ `make_skin_variant_derived.py` 不同构分支改用生成器（不再回退 base）；26 变体全 fallback []，182 张派生图（旧 166 哈希未变）。
 > - **回写**：`Pipeline/ue/apply_skin_variant_face_masks.py` 只改 8 变体（girl001b/001b_02/002b/002b_02/007a/007a_02/04/05）的 Skin_V2 `DetailAlbedoTex`/`OilMaskTex` 到自身 Derived；`rollback_skin_variant_face_masks.py` 按 `face_masks_before_state.json` 还原；`face_masks_apply_report.json` ok/0/0。007a_02/04 脸走共享 girl007a MI（同脸贴图，已更新）。

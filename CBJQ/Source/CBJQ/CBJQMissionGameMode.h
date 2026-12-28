@@ -86,6 +86,7 @@ protected:
 	FString PresetShotPath;
 	FString HudShotPath;
 	bool bPresetShotMode = false;
+	bool bPendingHouseOpen = false;
 	bool bPresetShotCaptured = false;
 	bool bPresetShotSceneReady = false;
 	bool bHudShotCaptured = false;

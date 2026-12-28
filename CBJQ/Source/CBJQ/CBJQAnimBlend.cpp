@@ -11,7 +11,7 @@ namespace
 		TEXT("CBJQ visual-only face/body animation crossfade (0=off legacy instant switch, 1=on). -CBJQNoAnimBlend disables."),
 		ECVF_Default);
 
-	int32 CachedEnabled = -1;
+	int32 ABCachedEnabled = -1;
 	int32 CachedProbeInit = 0;
 	float CachedProbeAlpha = -1.f;
 }
@@ -20,25 +20,25 @@ namespace CBJQAnimBlend
 {
 	bool IsEnabled()
 	{
-		if (CachedEnabled >= 0) return CachedEnabled != 0;
+		if (ABCachedEnabled >= 0) return ABCachedEnabled != 0;
 		FString Value;
 		if (FParse::Value(FCommandLine::Get(), TEXT("CBJQAnimBlend="), Value))
 		{
 			Value.TrimStartAndEndInline();
-			CachedEnabled = (Value == TEXT("0") || Value.Equals(TEXT("off"), ESearchCase::IgnoreCase) || Value.Equals(TEXT("false"), ESearchCase::IgnoreCase)) ? 0 : 1;
-			return CachedEnabled != 0;
+			ABCachedEnabled = (Value == TEXT("0") || Value.Equals(TEXT("off"), ESearchCase::IgnoreCase) || Value.Equals(TEXT("false"), ESearchCase::IgnoreCase)) ? 0 : 1;
+			return ABCachedEnabled != 0;
 		}
 		if (FParse::Param(FCommandLine::Get(), TEXT("CBJQNoAnimBlend")))
 		{
-			CachedEnabled = 0;
+			ABCachedEnabled = 0;
 			return false;
 		}
-		CachedEnabled = 0;
+		ABCachedEnabled = 0;
 		if (IConsoleVariable* CVar = IConsoleManager::Get().FindConsoleVariable(TEXT("r.CBJQ.AnimBlend")))
 		{
-			CachedEnabled = CVar->GetInt() != 0 ? 1 : 0;
+			ABCachedEnabled = CVar->GetInt() != 0 ? 1 : 0;
 		}
-		return CachedEnabled != 0;
+		return ABCachedEnabled != 0;
 	}
 
 	float GetProbeAlpha()

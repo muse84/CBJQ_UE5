@@ -11,30 +11,30 @@ namespace
 		TEXT("CBJQ visual-only face expression state machine (0=off, 1=on). -CBJQFaceExpr=<name> forces one, -CBJQNoFaceExpr disables."),
 		ECVF_Default);
 
-	int32 CachedEnabled = -1;
-	bool bCachedForcedParsed = false;
-	FString CachedForced;
+	int32 FECachedEnabled = -1;
+	bool bFECachedForcedParsed = false;
+	FString FECachedForced;
 
-	void ParseOnce()
+	void FEParseOnce()
 	{
-		if (CachedEnabled >= 0) return;
+		if (FECachedEnabled >= 0) return;
 		FString Value;
 		bool bHasForced = FParse::Value(FCommandLine::Get(), TEXT("CBJQFaceExpr="), Value);
 		if (bHasForced) Value.TrimStartAndEndInline();
 		if (FParse::Param(FCommandLine::Get(), TEXT("CBJQNoFaceExpr")) || (bHasForced && (Value == TEXT("0") || Value.Equals(TEXT("off"), ESearchCase::IgnoreCase) || Value.Equals(TEXT("none"), ESearchCase::IgnoreCase))))
 		{
-			CachedEnabled = 0;
-			CachedForced.Reset();
-			bCachedForcedParsed = true;
+			FECachedEnabled = 0;
+			FECachedForced.Reset();
+			bFECachedForcedParsed = true;
 			return;
 		}
-		CachedEnabled = 0;
+		FECachedEnabled = 0;
 		if (IConsoleVariable* CVar = IConsoleManager::Get().FindConsoleVariable(TEXT("r.CBJQ.FaceExpr")))
 		{
-			CachedEnabled = CVar->GetInt() != 0 ? 1 : 0;
+			FECachedEnabled = CVar->GetInt() != 0 ? 1 : 0;
 		}
-		CachedForced = bHasForced ? Value.ToLower() : FString();
-		bCachedForcedParsed = true;
+		FECachedForced = bHasForced ? Value.ToLower() : FString();
+		bFECachedForcedParsed = true;
 	}
 }
 
@@ -183,13 +183,13 @@ namespace CBJQFaceExpr
 
 	bool IsEnabled()
 	{
-		ParseOnce();
-		return CachedEnabled != 0;
+		FEParseOnce();
+		return FECachedEnabled != 0;
 	}
 
 	FString GetForcedName()
 	{
-		ParseOnce();
-		return CachedForced;
+		FEParseOnce();
+		return FECachedForced;
 	}
 }

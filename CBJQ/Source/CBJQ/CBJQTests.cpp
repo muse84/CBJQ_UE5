@@ -10,6 +10,7 @@
 #include "CBJQAnimBlend.h"
 #include "CBJQCharacterSkin.h"
 #include "CBJQCharacterUnit.h"
+#include "CBJQHouse.h"
 
 #if WITH_DEV_AUTOMATION_TESTS
 
@@ -770,3 +771,72 @@ CBJQ_SIMPLE_TEST(FCBJQM6UnitOutfitResolutionTest, "CBJQ.M6.Unit.UnitAndOutfitRes
 	return true;
 }
 
+CBJQ_SIMPLE_TEST(FCBJQM6HouseUnlockTest, "CBJQ.M6.House.RingLockOutfitUnlock")
+{
+	auto U = CBJQHouse::ResolveOutfit(TEXT("girl001"), true);
+	TestEqual(TEXT("unlocked unit"), U.UnitId, FString(TEXT("girl001b")));
+	TestEqual(TEXT("unlocked outfit skin"), U.OutfitSkinId, FString(TEXT("skin01302")));
+	TestEqual(TEXT("unlocked outfit name"), U.OutfitName, FString(TEXT("缘音回响")));
+	TestEqual(TEXT("unlocked variant"), U.Variant, FString(TEXT("girl001b_02")));
+	TestTrue(TEXT("unlocked flag"), U.bRingLockUnlocked);
+	TestFalse(TEXT("unlocked not fallback"), U.bFallbackBase);
+	auto L = CBJQHouse::ResolveOutfit(TEXT("girl001"), false);
+	TestEqual(TEXT("locked falls back to slot base unit"), L.UnitId, FString(TEXT("girl001")));
+	TestEqual(TEXT("locked falls back to base outfit"), L.OutfitSkinId, FString(TEXT("skin01101")));
+	TestTrue(TEXT("locked marks fallback"), L.bFallbackBase);
+	TestFalse(TEXT("locked not unlocked"), L.bRingLockUnlocked);
+	TestTrue(TEXT("locked note mentions unlock"), L.UnlockNote.Contains(TEXT("needs unlock")));
+	TestTrue(TEXT("ringlock girl001 skin01302"), CBJQHouse::RingLockOutfitUnlocked(TEXT("girl001"), TEXT("skin01302")));
+	TestFalse(TEXT("ringlock girl001 other outfit"), CBJQHouse::RingLockOutfitUnlocked(TEXT("girl001"), TEXT("skin01301")));
+	TestFalse(TEXT("ringlock other girl"), CBJQHouse::RingLockOutfitUnlocked(TEXT("girl002"), TEXT("skin01302")));
+	const FString Hud = CBJQHouse::HudLine(U);
+	TestTrue(TEXT("hud has display name"), Hud.Contains(TEXT("安卡希雅-时之重奏")));
+	TestTrue(TEXT("hud has outfit name"), Hud.Contains(TEXT("缘音回响")));
+	TestTrue(TEXT("hud has variant"), Hud.Contains(TEXT("girl001b_02")));
+	return true;
+}
+
+CBJQ_SIMPLE_TEST(FCBJQM6HouseInteractionTest, "CBJQ.M6.House.InteractionStateMachine")
+{
+	CBJQHouse::FInteraction I;
+	TestTrue(TEXT("starts idle"), I.State == CBJQHouse::EInteractState::Idle);
+	TestFalse(TEXT("idle ignores interact"), I.PressInteract());
+	TestEqual(TEXT("idle face"), I.FaceSuffix(), FString(TEXT("house_dialogue_rest_idle01")));
+	TestEqual(TEXT("idle body"), I.BodySuffix(), FString(TEXT("house_stand01")));
+	TestTrue(TEXT("start"), I.Start());
+	TestTrue(TEXT("talking"), I.State == CBJQHouse::EInteractState::Talking);
+	TestEqual(TEXT("talk face"), I.FaceSuffix(), FString(TEXT("house_dialogue_talk01")));
+	TestEqual(TEXT("talk body"), I.BodySuffix(), FString(TEXT("house_knee_idle01")));
+	TestEqual(TEXT("line 0"), CBJQHouse::FInteraction::LineText(0), FString(TEXT("来得正好，我有事问你。")));
+	TestTrue(TEXT("advance line 1"), I.PressInteract());
+	TestEqual(TEXT("line index 1"), I.LineIndex, 1);
+	TestTrue(TEXT("advance line 2"), I.PressInteract());
+	TestEqual(TEXT("line index 2"), I.LineIndex, 2);
+	TestTrue(TEXT("advance to qte"), I.PressInteract());
+	TestTrue(TEXT("qte pending"), I.State == CBJQHouse::EInteractState::QTEPending);
+	TestEqual(TEXT("qte key"), CBJQHouse::FInteraction::QtePromptKey(), FString(TEXT("F")));
+	TestEqual(TEXT("qte face"), I.FaceSuffix(), FString(TEXT("house_dialogue_happy01")));
+	TestFalse(TEXT("qte wrong key fails"), I.PressQte(false));
+	TestEqual(TEXT("qte fail count"), I.QteFails, 1);
+	TestTrue(TEXT("still qte"), I.State == CBJQHouse::EInteractState::QTEPending);
+	TestTrue(TEXT("qte correct"), I.PressQte(true));
+	TestTrue(TEXT("qte result"), I.State == CBJQHouse::EInteractState::QTEResult);
+	TestEqual(TEXT("result face smile"), I.FaceSuffix(), FString(TEXT("house_dialogue_smile01")));
+	TestFalse(TEXT("result face not looped"), I.bFaceLoop());
+	I.Advance(1.0);
+	TestTrue(TEXT("result holds before 1.6s"), I.State == CBJQHouse::EInteractState::QTEResult);
+	I.Advance(0.7);
+	TestTrue(TEXT("returns idle"), I.State == CBJQHouse::EInteractState::Idle);
+	TestEqual(TEXT("idle line reset"), I.LineIndex, 0);
+	return true;
+}
+
+CBJQ_SIMPLE_TEST(FCBJQM6HouseReturnPathTest, "CBJQ.M6.House.ReturnToMainPath")
+{
+	TestEqual(TEXT("house map"), CBJQHouse::HouseMapPath(), FString(TEXT("/Game/Maps/L_House_Girl001")));
+	TestEqual(TEXT("main map"), CBJQHouse::MainMapPath(), FString(TEXT("/Game/Maps/L_M5_Mission")));
+	TestEqual(TEXT("back map"), CBJQHouse::BackMapPath(), FString(TEXT("/Game/Maps/L_M5_Mission")));
+	TestEqual(TEXT("entry girl001"), CBJQHouse::EntryMapFor(TEXT("girl001")), FString(TEXT("/Game/Maps/L_House_Girl001")));
+	TestEqual(TEXT("entry other girl defers to house001 scene"), CBJQHouse::EntryMapFor(TEXT("girl002")), FString(TEXT("/Game/Maps/L_House_Girl001")));
+	return true;
+}

@@ -78,6 +78,9 @@ public:
 public:
 	/** Hit reaction: active slot plays a short complain/doubt one-shot, then returns to its mission state. */
 	void NotifyFaceHit();
+	/** House/dorm dialogue override: forces face/body clip suffixes (house_dialogue_* / house_*) until cleared. */
+	void SetHouseAnimOverride(const FString& FaceSuffix, const FString& BodySuffix, bool bFaceLoop = true);
+	void ClearHouseAnimOverride();
 
 	void BindOperativeSlot(int32 SlotIndex, const FString& CharacterId);
 	bool LoadWeaponStatsForCharacter(const FString& CharacterId);
@@ -131,6 +134,13 @@ protected:
 	bool bBodyAnimInvalidLogged = false;
 	double BodyShootUntil = 0.0;
 
+	bool bHouseAnimOverride = false;
+	FString HouseFaceSuffixApplied;
+	FString HouseBodySuffixApplied;
+	FString HouseFaceAsset;
+	FString HouseBodyAsset;
+	bool bHouseFaceLoop = true;
+	bool bHouseAnimLogged = false;
 	bool bEyeSaccadeActive = false;
 	bool bEyeSaccadeLogged = false;
 	float EyeSaccadeYaw = 0.f;

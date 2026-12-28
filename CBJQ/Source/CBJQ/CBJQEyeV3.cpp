@@ -11,7 +11,7 @@ namespace
 		TEXT("CBJQ visual-only eye micro-saccade during rest_idle01 (0=off, 1=on). -CBJQNoEyeSaccade disables."),
 		ECVF_Default);
 
-	int32 CachedEnabled = -1;
+	int32 FECachedEnabled = -1;
 
 	uint32 SaccadeHash(int32 SlotIndex, int32 Index)
 	{
@@ -61,22 +61,22 @@ namespace CBJQEyeV3
 
 	bool IsSaccadeEnabled()
 	{
-		if (CachedEnabled >= 0) return CachedEnabled != 0;
+		if (FECachedEnabled >= 0) return FECachedEnabled != 0;
 		FString Value;
 		const bool bHasValue = FParse::Value(FCommandLine::Get(), TEXT("CBJQEyeSaccade="), Value);
 		if (bHasValue) Value.TrimStartAndEndInline();
 		if (FParse::Param(FCommandLine::Get(), TEXT("CBJQNoEyeSaccade"))
 			|| (bHasValue && (Value == TEXT("0") || Value.Equals(TEXT("off"), ESearchCase::IgnoreCase))))
 		{
-			CachedEnabled = 0;
+			FECachedEnabled = 0;
 			return false;
 		}
-		CachedEnabled = 0;
+		FECachedEnabled = 0;
 		if (IConsoleVariable* CVar = IConsoleManager::Get().FindConsoleVariable(TEXT("r.CBJQ.EyeSaccade")))
 		{
-			CachedEnabled = CVar->GetInt() != 0 ? 1 : 0;
+			FECachedEnabled = CVar->GetInt() != 0 ? 1 : 0;
 		}
-		return CachedEnabled != 0;
+		return FECachedEnabled != 0;
 	}
 
 	bool IsSuffixAllowedForSaccade(const FString& GirlId, const FString& Suffix)

@@ -11,28 +11,28 @@ namespace
 		TEXT("CBJQ visual-only body animation state machine (0=off, 1=on). -CBJQBodyAnim=<name> forces one, -CBJQNoBodyAnim disables."),
 		ECVF_Default);
 
-	int32 CachedEnabled = -1;
-	FString CachedForced;
+	int32 BodyAnimCachedEnabled = -1;
+	FString BodyAnimCachedForced;
 
-	void ParseOnce()
+	void BodyAnimParseOnce()
 	{
-		if (CachedEnabled >= 0) return;
+		if (BodyAnimCachedEnabled >= 0) return;
 		FString Value;
 		const bool bHasForced = FParse::Value(FCommandLine::Get(), TEXT("CBJQBodyAnim="), Value);
 		if (bHasForced) Value.TrimStartAndEndInline();
 		if (FParse::Param(FCommandLine::Get(), TEXT("CBJQNoBodyAnim"))
 			|| (bHasForced && (Value == TEXT("0") || Value.Equals(TEXT("off"), ESearchCase::IgnoreCase) || Value.Equals(TEXT("none"), ESearchCase::IgnoreCase))))
 		{
-			CachedEnabled = 0;
-			CachedForced.Reset();
+			BodyAnimCachedEnabled = 0;
+			BodyAnimCachedForced.Reset();
 			return;
 		}
-		CachedEnabled = 0;
+		BodyAnimCachedEnabled = 0;
 		if (IConsoleVariable* CVar = IConsoleManager::Get().FindConsoleVariable(TEXT("r.CBJQ.BodyAnim")))
 		{
-			CachedEnabled = CVar->GetInt() != 0 ? 1 : 0;
+			BodyAnimCachedEnabled = CVar->GetInt() != 0 ? 1 : 0;
 		}
-		CachedForced = bHasForced ? Value.ToLower() : FString();
+		BodyAnimCachedForced = bHasForced ? Value.ToLower() : FString();
 	}
 }
 
@@ -142,13 +142,13 @@ namespace CBJQBodyAnim
 
 	bool IsEnabled()
 	{
-		ParseOnce();
-		return CachedEnabled != 0;
+		BodyAnimParseOnce();
+		return BodyAnimCachedEnabled != 0;
 	}
 
 	FString GetForcedName()
 	{
-		ParseOnce();
-		return CachedForced;
+		BodyAnimParseOnce();
+		return BodyAnimCachedForced;
 	}
 }

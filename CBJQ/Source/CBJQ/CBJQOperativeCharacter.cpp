@@ -566,8 +566,96 @@ void ACBJQOperativeCharacter::NotifyFaceHit()
 	++FaceExprHitSerial;
 }
 
+void ACBJQOperativeCharacter::ClearHouseAnimOverride()
+{
+	bHouseAnimOverride = false;
+	HouseFaceSuffixApplied.Reset();
+	HouseBodySuffixApplied.Reset();
+	HouseFaceAsset.Reset();
+	HouseBodyAsset.Reset();
+	bHouseAnimLogged = false;
+}
+
+void ACBJQOperativeCharacter::SetHouseAnimOverride(const FString& FaceSuffix, const FString& BodySuffix, bool bFaceLoop)
+{
+	bHouseAnimOverride = true;
+	bHouseFaceLoop = bFaceLoop;
+	const FString Girl = FCBJQCharacterSkin::MatchGirl(BoundCharacterId);
+	if (Girl.IsEmpty()) return;
+	const FString Variant = AppliedSkinVariant;
+
+	auto ResolveAnim = [&](bool bFace, const FString& Suffix) -> FString
+	{
+		TArray<FString> Cands;
+		if (!Variant.IsEmpty())
+		{
+			Cands.Add(bFace ? FCBJQCharacterSkin::FaceAnimPath(Girl, Variant, Suffix) : FCBJQCharacterSkin::BodyAnimPath(Girl, Variant, Suffix));
+		}
+		Cands.Add(FString::Printf(TEXT("/Game/CBJQ/Characters/%s/Anims/%s/%s_%s"), *Girl, bFace ? TEXT("Face") : TEXT("Body"), *Girl, *Suffix));
+		for (const FString& P : Cands)
+		{
+			if (LoadObject<UAnimSequence>(nullptr, *P)) return P;
+		}
+		return FString();
+	};
+
+	bool bChanged = false;
+	if (FaceSuffix != HouseFaceSuffixApplied || !HouseFaceAsset.IsEmpty() && !FaceMesh)
+	{
+		const FString Path = ResolveAnim(true, FaceSuffix);
+		if (!Path.IsEmpty())
+		{
+			if (UAnimSequence* Anim = LoadObject<UAnimSequence>(nullptr, *Path))
+			{
+				if (FaceMesh)
+				{
+					FaceMesh->SetAnimationMode(EAnimationMode::AnimationSingleNode);
+					FaceMesh->PlayAnimation(Anim, bFaceLoop);
+				}
+				HouseFaceAsset = Path;
+				HouseFaceSuffixApplied = FaceSuffix;
+				bChanged = true;
+			}
+			else
+			{
+				UE_LOG(LogTemp, Warning, TEXT("CBJQ_HOUSE_ANIM_MISSING face suffix=%s path=%s"), *FaceSuffix, *Path);
+			}
+		}
+		else
+		{
+			UE_LOG(LogTemp, Warning, TEXT("CBJQ_HOUSE_ANIM_MISSING face suffix=%s"), *FaceSuffix);
+			HouseFaceSuffixApplied = FaceSuffix;
+		}
+	}
+	if (BodySuffix != HouseBodySuffixApplied)
+	{
+		const FString Path = ResolveAnim(false, BodySuffix);
+		UAnimSequence* Anim = Path.IsEmpty() ? nullptr : LoadObject<UAnimSequence>(nullptr, *Path);
+		if (Anim && GetMesh())
+		{
+			GetMesh()->SetAnimationMode(EAnimationMode::AnimationSingleNode);
+			GetMesh()->PlayAnimation(Anim, true);
+			HouseBodyAsset = Path;
+			HouseBodySuffixApplied = BodySuffix;
+			bChanged = true;
+		}
+		else
+		{
+			UE_LOG(LogTemp, Warning, TEXT("CBJQ_HOUSE_ANIM_MISSING body suffix=%s path=%s"), *BodySuffix, *Path);
+			HouseBodySuffixApplied = BodySuffix;
+		}
+	}
+	if (bChanged || !bHouseAnimLogged)
+	{
+		bHouseAnimLogged = true;
+		UE_LOG(LogTemp, Display, TEXT("CBJQ_HOUSE_ANIM id=%s variant=%s face=%s face_path=%s body=%s body_path=%s loop=%d"),
+			*BoundCharacterId, *Variant, *HouseFaceSuffixApplied, *HouseFaceAsset, *HouseBodySuffixApplied, *HouseBodyAsset, bFaceLoop ? 1 : 0);
+	}
+}
+
 void ACBJQOperativeCharacter::UpdateFaceExpression(double Now)
 {
+	if (bHouseAnimOverride) return;
 	if (!FaceMesh) return;
 	ACBJQMissionGameMode* GM = GetWorld() ? Cast<ACBJQMissionGameMode>(GetWorld()->GetAuthGameMode()) : nullptr;
 	const bool bPreset = GM && GM->IsPresetShotMode();
@@ -773,6 +861,7 @@ void ACBJQOperativeCharacter::UpdateFaceExpression(double Now)
 
 void ACBJQOperativeCharacter::UpdateBodyAnimation(double Now)
 {
+	if (bHouseAnimOverride) return;
 	USkeletalMeshComponent* BodyMesh = GetMesh();
 	if (!BodyMesh) return;
 	ACBJQMissionGameMode* GM = GetWorld() ? Cast<ACBJQMissionGameMode>(GetWorld()->GetAuthGameMode()) : nullptr;

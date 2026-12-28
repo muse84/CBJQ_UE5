@@ -1,6 +1,6 @@
 param(
     [string]$Filter = 'CBJQ',
-    [int]$ExpectedMinTests = 26,
+    [int]$ExpectedMinTests = 33,
     [switch]$SkipTests
 )
 $ErrorActionPreference = 'Stop'
