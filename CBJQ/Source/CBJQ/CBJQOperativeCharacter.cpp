@@ -348,10 +348,11 @@ bool ACBJQOperativeCharacter::ApplyOperativeVisuals()
 			// R1 eye realism pilot (default OFF): -CBJQRealismPilot or r.CBJQ.PilotEye=1 swaps the eye slot to the V4 pilot MI.
 			{
 				static TAutoConsoleVariable<int32> PilotEyeCVar(
-					TEXT("r.CBJQ.PilotEye"), 0,
-					TEXT("R1 eye realism pilot: 1 = use /Game/CBJQ/RealismPilot/Eye/MI_<girl>_eye01_V4_inst on the eye slot (default 0 = M_Char_Eye_V3)."),
+					TEXT("r.CBJQ.PilotEye"), 1,
+					TEXT("R1 eye realism pilot: 1 = use /Game/CBJQ/RealismPilot/Eye/MI_<girl>_eye01_V4_inst on the eye slot (default 1 = Eye V4; 0 or -CBJQNoPilotEye returns to M_Char_Eye_V3)."),
 					ECVF_Default);
-				const bool bPilotEye = PilotEyeCVar.GetValueOnAnyThread() != 0 || FParse::Param(FCommandLine::Get(), TEXT("CBJQRealismPilot"));
+				const bool bPilotEye = !FParse::Param(FCommandLine::Get(), TEXT("CBJQNoPilotEye"))
+					&& (PilotEyeCVar.GetValueOnAnyThread() != 0 || FParse::Param(FCommandLine::Get(), TEXT("CBJQRealismPilot")));
 				if (bPilotEye && FaceMesh)
 				{
 					const FString PilotGirl = FCBJQCharacterSkin::MatchGirl(BoundCharacterId);
@@ -386,6 +387,69 @@ bool ACBJQOperativeCharacter::ApplyOperativeVisuals()
 				bFaceExprLogged = false;
 			}
 			bFace = true;
+		}
+	}
+
+	// R1 skin-texture realism pilot (default OFF): r.CBJQ.PilotSkin 1=dn030 / 2=dn045, or -CBJQRealismPilot (=dn030 when cvar 0).
+	{
+		static TAutoConsoleVariable<int32> PilotSkinCVar(
+			TEXT("r.CBJQ.PilotSkin"), 0,
+			TEXT("R1 skin texture realism pilot: 0=off (default), 1=denoise0.30 pilot albedo, 2=denoise0.45 pilot albedo. -CBJQRealismPilot enables 1 when cvar is 0."),
+			ECVF_Default);
+		int32 PilotSkinMode = PilotSkinCVar.GetValueOnAnyThread();
+		if (PilotSkinMode == 0 && FParse::Param(FCommandLine::Get(), TEXT("CBJQRealismPilot"))) PilotSkinMode = 1;
+		if (PilotSkinMode == 1 || PilotSkinMode == 2)
+		{
+			const TCHAR* PilotTag = (PilotSkinMode == 1) ? TEXT("dn030") : TEXT("dn045");
+			const FString PilotGirl = FCBJQCharacterSkin::MatchGirl(BoundCharacterId);
+			if (FaceMesh && PilotGirl == TEXT("girl001") && AppliedSkinVariant.IsEmpty())
+			{
+				const FString PilotFaceMI = FString::Printf(TEXT("/Game/CBJQ/RealismPilot/Skin/MI_UpgradeFace_girl001_face01_PilotSkin_%s"), PilotTag);
+				if (UMaterialInterface* PilotMat = LoadObject<UMaterialInterface>(nullptr, *PilotFaceMI))
+				{
+					const TArray<FName> PilotSlotNames = FaceMesh->GetMaterialSlotNames();
+					for (int32 pi = 0; pi < FaceMesh->GetNumMaterials(); ++pi)
+					{
+						if (PilotSlotNames.IsValidIndex(pi))
+						{
+							const FString SN = PilotSlotNames[pi].ToString();
+							if (SN.Contains(TEXT("face01_inst")) && !SN.Contains(TEXT("shadow")))
+							{
+								FaceMesh->SetMaterial(pi, PilotMat);
+								UE_LOG(LogTemp, Display, TEXT("CBJQ_REALISM_PILOT skin=%s id=%s part=face slot_name=%s mi=%s"), PilotTag, *BoundCharacterId, *SN, *PilotFaceMI);
+							}
+						}
+					}
+				}
+				else
+				{
+					UE_LOG(LogTemp, Warning, TEXT("CBJQ_REALISM_PILOT skin=%s id=%s part=face mi_missing=%s"), PilotTag, *BoundCharacterId, *PilotFaceMI);
+				}
+			}
+			if (GetMesh() && PilotGirl == TEXT("girl007") && AppliedSkinVariant == TEXT("girl007a_04"))
+			{
+				const FString PilotBodyMI = FString::Printf(TEXT("/Game/CBJQ/RealismPilot/Skin/MI_girl007a_04_body00_PilotSkin_%s"), PilotTag);
+				if (UMaterialInterface* PilotMat = LoadObject<UMaterialInterface>(nullptr, *PilotBodyMI))
+				{
+					const TArray<FName> PilotSlotNames = GetMesh()->GetMaterialSlotNames();
+					for (int32 pi = 0; pi < GetMesh()->GetNumMaterials(); ++pi)
+					{
+						if (PilotSlotNames.IsValidIndex(pi))
+						{
+							const FString SN = PilotSlotNames[pi].ToString();
+							if (SN.Contains(TEXT("body00")) && !SN.Contains(TEXT("shadow")))
+							{
+								GetMesh()->SetMaterial(pi, PilotMat);
+								UE_LOG(LogTemp, Display, TEXT("CBJQ_REALISM_PILOT skin=%s id=%s part=body slot_name=%s mi=%s"), PilotTag, *BoundCharacterId, *SN, *PilotBodyMI);
+							}
+						}
+					}
+				}
+				else
+				{
+					UE_LOG(LogTemp, Warning, TEXT("CBJQ_REALISM_PILOT skin=%s id=%s part=body mi_missing=%s"), PilotTag, *BoundCharacterId, *PilotBodyMI);
+				}
+			}
 		}
 	}
 

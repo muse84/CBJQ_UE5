@@ -33,15 +33,18 @@ def crop_box(im, box):
 
 
 def main():
-    outdir = os.path.join(EV, 'tex_compare')
+    outdir = os.environ.get('PILOT_OUT', os.path.join(EV, 'tex_compare'))
+    before_dir = os.environ.get('PILOT_BEFORE', os.path.join(EV, 'shots_before'))
+    after_dir = os.environ.get('PILOT_AFTER', os.path.join(EV, 'shots_after'))
+    metrics_name = os.environ.get('PILOT_METRICS', 'metrics_eye_v4.json')
     os.makedirs(outdir, exist_ok=True)
     metrics = {'roi': 'eye_diag eye ROI from character_eye_v3/roi_boxes.json', 'pairs': {}}
     for s in (0, 1):
         for n in (0, 1, 2):
             g = GIRLS[n]
             name = 's%d_slot%d' % (s, n)
-            pb = os.path.join(EV, 'shots_before', 'before_%s.png' % name)
-            pa = os.path.join(EV, 'shots_after', 'after_%s.png' % name)
+            pb = os.path.join(before_dir, 'before_%s.png' % name)
+            pa = os.path.join(after_dir, 'after_%s.png' % name)
             if not (os.path.isfile(pb) and os.path.isfile(pa)):
                 continue
             ib = Image.open(pb); ia = Image.open(pa)
@@ -80,7 +83,7 @@ def main():
             d2.text((4, 4), '%s %s BEFORE face' % (g, name), fill=(235, 235, 235))
             d2.text((fw + 12, 4), 'AFTER V4 face', fill=(235, 235, 235))
             fb2.save(os.path.join(outdir, 'face_%s_before_after.png' % name))
-    with io.open(os.path.join(EV, 'metrics_eye_v4.json'), 'w', encoding='utf-8') as f:
+    with io.open(os.path.join(EV, metrics_name), 'w', encoding='utf-8') as f:
         json.dump(metrics, f, ensure_ascii=False, indent=1)
     for k, v in metrics['pairs'].items():
         print(k, v['girl'], 'eyeMAE', v['eye_mae_rgb'], 'faceMAE', v['face_mae_rgb'], 'dLum', v['eye_roi']['d_mean_lum'],

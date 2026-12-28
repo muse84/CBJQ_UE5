@@ -2,6 +2,12 @@
 
 > 新对话请先完整读本文，再按“下一步执行顺序”干活。**最重要原则：先复用 DSH 已验证的现成资产，不要重新解包/导出安卡，不要重复踩已解决的坑。**
 
+> **2026-12-28 R1 续：眼睛 V4 默认启用 + 贴图写实化模型试点（RealVisXL + Tile）**
+> - **A**：`r.CBJQ.PilotEye` 默认改 **1**（V4 默认）；`r.CBJQ.PilotEye=0` 或 `-CBJQNoPilotEye` 回退 V3，`-CBJQRealismPilot` 兼容；默认 12 张重拍 `Evidence/m6/realism_pilot/default_v4/` 日志 eye=1、无编译失败/灰格，metrics eye ROI MAE 0.0056–0.0189。
+> - **B 模型**：RealVisXL_V5.0_fp16 + TTPLanet ControlNet Tile Realistic v1 fp16 已下载到 `D:\ComfyUI9070\models\{checkpoints,controlnet}`（仓库外，SHA 见 `realism_pilot/models.md`）；ComfyUI 0.47.0 用 start-trf.bat 跑 API，生成后已停。
+> - **输入/工作流**：`Pipeline/make_realism_masks.py`（skin-only mask，脸覆盖 0.8966 / body 0.999）；`Pipeline/realism_tex_img2img.py`（Tile 1.0、steps 28、CFG 4.5、dpmpp_2m/karras、seed 20261228、denoise 0.30/0.45、mask 外回贴）→ 4 张 `tex_src/` 输出 + workflow JSON。
+> - **UE 试点（默认关）**：`Pipeline/ue/apply_realism_skin_pilot.py` → `/Game/CBJQ/RealismPilot/Skin/` 4 贴图 + 4 MI；`r.CBJQ.PilotSkin`（0 默认/1 dn030/2 dn045）或 `-CBJQRealismPilot` 开启；`skin_shots/` 12 张前后对比 + `skin_metrics.json`（face MAE 0.142、ΔSat +0.0125/+0.0169；body MAE 0.0027/0.0039；无新增过曝）。建议保持默认关、可选 dn030；不扩 30 套。README §35、realism_pilot README 第 5 节。
+
 > **2026-12-28 写实化试点 R1（环境探针 + 眼睛 V4，默认关闭）**
 > - 环境：`Evidence/m6/realism_pilot/env.md`（ComfyUI9070/ROCm 可用，但只有 Flux/Anima/MOSS 模型，无 SDXL 写实/ControlNet/upscale；30 分钟内跑不了，步骤 2 贴图 A/B 跳过未做假图）。
 > - 眼睛 V4：`Pipeline/make_eye_v4_textures.py` + `Pipeline/ue/character_eye_v4_pilot.py` → `/Game/CBJQ/RealismPilot/Eye/M_Char_Eye_V4`（克隆 V3 母材质）+ 3 个 `MI_girl00X_eye01_V4_inst` + 6 张贴图；C++ `-CBJQRealismPilot` / `r.CBJQ.PilotEye=1` 才替换 eye01_inst 槽，默认 0 不变；`CBJQ_REALISM_PILOT` 日志。

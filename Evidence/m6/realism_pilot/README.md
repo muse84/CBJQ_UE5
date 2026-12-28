@@ -44,3 +44,35 @@
 - **眼睛 V4**：观感收益明确且风险低（眼型/色相不变、无新增过曝、默认路径零影响），可先把 `r.CBJQ.PilotEye` 默认切 1 再考虑把 V4 参数并回 V3 默认；建议先看截图 `tex_compare/eye_s0_slot0_before_after.png` 等确认美术口径。
 - **贴图写实化**：本轮因模型缺失未做，**不建议**盲目扩到 30 套 outfit；待下载 SDXL 写实 checkpoint + ControlNet Tile 后先在 girl001 脸 + 1 个露肤变体做 2 档 denoise A/B，确认“保留辨识度的细节提升”再评估扩展到 30 套的成本（每套脸/身体/油光/唇红 mask 与 UV 对齐，约 2–4 张/套，人工目视成本高）。
 - 下一步：R4/R5 可试 CHORD/Materialize PBR 派生、UE_CelLit/发影、Substrate Toon BSDF（UE5.9 实验性先实测）；本轮不展开。
+
+## 5. R1 后续：V4 默认启用 + 贴图写实化试点（2026-12-28 晚，HEAD 1d545b7 起）
+
+### 5.1 眼睛 V4 设为默认（用户确认）
+- `r.CBJQ.PilotEye` 默认值 0→**1**；`-CBJQRealismPilot` 仍兼容（保持开启）；新增 `-CBJQNoPilotEye` 且 `r.CBJQ.PilotEye=0` 可回退到 `M_Char_Eye_V3`。默认启动日志出现 `CBJQ_REALISM_PILOT eye=1 slot=0/1/2 id=girl001/002/007 mi=/Game/CBJQ/RealismPilot/Eye/MI_girl00X_eye01_V4_inst`。
+- 重拍：`default_v4/before_v3/`（`-CBJQNoPilotEye`，12 张中日志 eye 0 次）与 `default_v4/after_v4_default/`（无开关参数，12 张日志均 eye=1）各 6 张 1600×900（3 槽 × Realistic/Original，`-CBJQPresetCloseupEye=30` HQ）。指标 `default_v4/metrics.json`：eye ROI MAE 0.0056–0.0189、face MAE 0.0036–0.0143、Δlum −0.0011~−0.0092、Δsat −0.0009~+0.0053、clip_hi 变化 0；日志无 `Failed to compile`、无默认材质灰格。
+- 对比板：`default_v4/tex_compare/`（12 张眼 ROI 4× + 6 张 face）。
+
+### 5.2 模型下载（仓库外）
+见 `models.md`：RealVisXL_V5.0_fp16（6.46GB，SHA `6a35a785…3b80`）与 TTPLanet ControlNet Tile Realistic v1 fp16（2.33GB，SHA `fa2a5f2f…173c`），放 `D:\ComfyUI9070\models\{checkpoints,controlnet}`，并行 Range 下载约 40 分钟，SHA 与 HF oid 一致；未进 Git。
+
+### 5.3 输入 / mask（skin-only）
+- 脚本 `Pipeline/make_realism_masks.py` → `tex_src/`：
+  - 脸：`T_girl001_face01_d.png`（1024×1024，来自 `Evidence/m6/character_materials/src_tex`）→ `girl001_face01_d.png`；mask 覆盖率 0.8966。
+  - 身体：`G:/cbjq_recon/work/characters_unpack/meshes/girl007a_04/.../girl007a_04_body00_d.png`(1024×1024，皮肤贴图；body01 为服装) → `girl007a_04_body00_d.png`；mask 覆盖率 0.999。
+- mask 规则：肤色暖色区间（r>0.28，r>g×1.03，r>b×1.10，g>b×0.82，亮度 0.20–0.94，饱和 0.10–0.62），排除高饱和红唇区域（dilate 9），去掉暗色线稿/头发/眼白/服装，形态学开闭 + 高斯羽化；可视化 `tex_src/*_mask_overlay.png`（绿色=重绘皮肤区）。唇统一排除、不重绘；发片/眉眼线/服装/饰品靠颜色分割排除且 mask 外逐像素回贴原图。
+- 限制：颜色分割为启发式，不含 UV 区域先验；脸图集下方重复眼/唇图块有些非皮肤色被漏检或皮肤色块被包含，但 mask 外固定回原图，不改变非皮肤区域。
+
+### 5.4 ComfyUI img2img（`Pipeline/realism_tex_img2img.py`）
+- 内置节点 API 工作流：CheckpointLoaderSimple(RealVisXL_V5.0_fp16) → CLIPTextEncode(pos/neg) → LoadImage(input/mask) → ImageToMask(red) → ControlNetLoader(TTPLANET_Controlnet_Tile_realistic_v1_fp16) → ControlNetApplyAdvanced(strength **1.0**, 0..1) → VAEEncode → KSampler(steps 28, CFG 4.5, dpmpp_2m, karras, seed 20261228, denoise 0.30/0.45) → VAEDecode → ImageCompositeMasked(destination=原图, source=解码, mask) → SaveImage。
+- Prompt：`photorealistic natural human skin texture, fine detailed pores, subtle micro skin lines, natural warm skin tone, soft subsurface scattering, realistic shading, preserve the exact face/body shape, keep identity and makeup unchanged, neutral studio lighting, high detail`；negative：`cartoon, anime, illustration, painting, 3d render, plastic skin, airbrushed, overly smooth, doll, waxy, greasy, oily shine, color shift, extra features, deformed, text, watermark, overexposed, harsh shadows`。
+- 服务：`D:\ComfyUI9070\start-trf.bat`（ROCm，127.0.0.1:8188，ComfyUI 0.47.0），生成完已停止。耗时：face dn030 54.3s（首载+编译）、face dn045 12.6s、body dn030 16.1s、body dn045 14.1s。
+- 产物：`tex_src/{girl001_face01_d,girl007a_04_body00_d}_{dn030,dn045}.png` + 每张 `_workflow.json`（固定 seed/参数可复现），共 4 张 1024×1024；相对原图：face MSE/像素变化集中在皮肤区（mask 外为原像素），dn030 与 dn045 目视均为平滑自然肤色、略提亮/微增纹理，没有明显“假/糊/油”；dn045 与 dn030 差别不大（dn045 略更强对比/饱和度）。
+
+### 5.5 UE 试点（默认关闭）
+- 脚本 `Pipeline/ue/apply_realism_skin_pilot.py`：导入 4 张试点贴图到 `/Game/CBJQ/RealismPilot/Skin/Textures/T_Char_{girl001_FaceReal_d,girl007a_04_BodyReal_d}_{dn030,dn045}`；复制原 MI 生成 4 个试点 MI（只替换 `DiffuseTex`）：`MI_UpgradeFace_girl001_face01_PilotSkin_dn0{30,45}`、`MI_girl007a_04_body00_PilotSkin_dn0{30,45}`，原默认 MI/贴图全部未改（`skin_pilot_apply_report.json` ok=true）。
+- 开关：C++ `r.CBJQ.PilotSkin`（默认 **0**；1=dn030，2=dn045）或 `-CBJQRealismPilot`（cvar=0 时视为 dn030）；`ApplyOperativeVisuals` 仅在开启时把 girl001 base 的 `face01_inst` 族槽替换为试点脸 MI，把 girl007a_04 的 `body00` 槽替换为试点身体 MI，并打 `CBJQ_REALISM_PILOT skin=dn0XX id=.. part=face/body slot_name=.. mi=..` 日志；关闭时零影响。
+- 验证：`skin_shots/` 12 张 1600×900（face=slot0 girl001 base 近景；body=slot2 unit girl007a + skin07203 全身 `-Body`；各 before/dn030/dn045 × Realistic/Original；全部 ok，日志命中试点 MI）；`tex_compare/skin_{face,body}_s{0,1}_compare.png`；`skin_metrics.json`：
+  - face s0：dn030 ΔLum −0.017 / ΔSat +0.0125 / ΔLap +0.0093 / ROI MAE 0.142；dn045 ΔLum −0.017 / ΔSat +0.0169 / ΔLap +0.0097 / MAE 0.142；s1：ΔLum ≈0、ΔSat ≈0、MAE 0.013–0.015；clip_hi 变化 0。
+  - body s0：dn030 MAE 0.0027、ΔSat +0.0015；dn045 MAE 0.0039、ΔSat +0.0043；s1：MAE 0.013–0.014；clip_hi 变化 ≤2e-5（无新增过曝）。
+- 目视结论：脸近景 after 肤质更均匀、略亮、毛孔/细纹感略有提升（Tile 提饱和约 +0.01–0.02 符合社区实测），无接缝/错位/过曝/塑胶油光；全身镜头下皮肤变化较轻微，服装/发/饰品不受影响；dn030 与 dn045 观感接近，dn030 更保守保真。
+- 建议：**不要**直接把 skin pilot 设默认；如要展示可选 dn030（`r.CBJQ.PilotSkin=1` 或 `-CBJQRealismPilot`）保留开关。扩展到 30 套 outfit 收益/成本不划算：每套需 Face/Body mask 生成+UV 对齐+人工目视，且本试点为 1024 全集重绘只换 DiffuseTex，对远景/多数镜头几乎不可见；更值得投入的是 PBR 派生（CHORD/Materialize）或细分材质参数，而不是全量 img2img。用户选择：保持默认关（推荐）或默认 dn030；若要更强写实可试 dn045，但需更高分辨率/更精细 mask。

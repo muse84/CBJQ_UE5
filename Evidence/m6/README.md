@@ -505,3 +505,14 @@ python Pipeline\make_build_manifest.py
 - **验证**：`Evidence/m6/realism_pilot/shots_before|shots_after/` 各 6 张 1600×900（3 槽 × Realistic/Original，`-CBJQPresetCloseupEye=30`，全部 ok）；`tex_compare/` 12 张眼 ROI 4× 对比板 + 6 张 face 对比板；`metrics_eye_v4.json`：eye ROI MAE 0.0067–0.0206、face MAE 0.0046–0.0138、Δlum −0.0011~−0.0088、Δsat −0.0004~+0.0045、clip_hi 变化 0；目视眼型/虹膜色相保持、无死眼/翻白/穿模/灰格。
 - **步骤 2 贴图写实化 A/B**：未执行（缺 SDXL/Tile 模型），无假图；模型就绪后的目标、workflow 与试点 MI/开关方案见 `realism_pilot/README.md`。
 - 回归：C++ **33/33**（未新增测试，`ExpectedMinTests=33`）；gate `area01_realism` ok=True；full audit fallback 0；manifest 重生成；未改默认表现（开关默认 0）、玩法数值/任务/默认灯光/OpenSR/FSR/area02/L_M5_DemoLevel_1021。
+
+## 35. 2026-12-28 R1 续：眼睛 V4 默认启用 + 贴图写实化下模型试点（RealVisXL + Tile）
+
+- **A 眼睛 V4 默认**：`r.CBJQ.PilotEye` 默认 0→**1**；保留 `r.CBJQ.PilotEye=0` 与新增 `-CBJQNoPilotEye` 回退 V3；`-CBJQRealismPilot` 兼容。默认截图 `Evidence/m6/realism_pilot/default_v4/after_v4_default/` 12 张（3 槽 × Realistic/Original，`-CBJQPresetCloseupEye=30`）日志均 `CBJQ_REALISM_PILOT eye=1`，对照 `before_v3/`（`-CBJQNoPilotEye`）eye 日志 0 次；`default_v4/metrics.json` eye ROI MAE 0.0056–0.0189、Δlum −0.0011~−0.0092、clip 0、无编译失败/灰格。默认表现仅改眼睛；`M_Char_Eye_V3` 与默认眼 MI 未覆盖（V4 仍是独立母材质+3 试点 MI）。
+- **B 模型下载**（`realism_pilot/models.md`）：RealVisXL_V5.0_fp16（6.46GB，SHA `6a35a785…3b80`）+ TTPLanet ControlNet Tile Realistic v1 fp16（2.33GB，SHA `fa2a5f2f…173c`），放 `D:\ComfyUI9070\models\{checkpoints,controlnet}`（仓库外，不进 Git）；12 线程 Range 并行约 40 分钟，SHA 与 HF oid 一致；ComfyUI 0.47.0 用 `start-trf.bat` 启动/停止，未改全局配置/未装自定义节点。
+- **输入/mask**：`Pipeline/make_realism_masks.py` 生成 skin-only mask（肤色区间+排除高饱和唇/发/眼/服装+羽化），输入为 girl001 base face01 albedo（1024，覆盖 0.8966）与 girl007a_04 body00 albedo（1024，覆盖 0.999），overlay 在 `tex_src/*_mask_overlay.png`。
+- **ComfyUI img2img**：`Pipeline/realism_tex_img2img.py` 内置 API 工作流（RealVisXL + ControlNet Tile weight/strength 1.0，steps 28、CFG 4.5、dpmpp_2m/karras、seed 20261228，denoise 0.30/0.45，mask 外原图 ImageCompositeMasked）；产出 4 张 1024×1024 PNG + 每张 workflow JSON 到 `realism_pilot/tex_src/`（face/body × dn030/dn045），耗时 12.6–54.3s/张。
+- **UE 试点（默认关闭）**：`Pipeline/ue/apply_realism_skin_pilot.py` 导入 4 张试点贴图 + 4 个复制自默认 MI 的试点 MI 到 `/Game/CBJQ/RealismPilot/Skin/`（只替换 DiffuseTex）；C++ `r.CBJQ.PilotSkin`（默认 0；1=dn030/2=dn045）或 `-CBJQRealismPilot` 才替换 girl001 base 脸与 girl007a_04 body00 槽，日志 `CBJQ_REALISM_PILOT skin=..`。默认贴图/MI 未改。
+- **验证**：`skin_shots/` 12 张 1600×900（face 近景 + girl007a_04 全身，before/dn030/dn045 × 两风格，全 ok）；`tex_compare/skin_*_compare.png`；`skin_metrics.json`：face s0 MAE 0.142、ΔSat +0.0125/+0.0169、ΔLap +0.009、ΔLum −0.017；body s0 MAE 0.0027/0.0039、ΔSat +0.0015/+0.0043；clip_hi 无新增。目视：肤色更均匀微亮、细纹略增，无假面/糊/油/接缝/过曝；dn030 与 dn045 接近，dn030 更保守。
+- **建议**：skin pilot 保持默认关，展示可用 dn030（或 dn045 对比）；不建议扩 30 套（成本/收益低，远景不可见）；优先 CHORD/Materialize PBR 或材质参数细化。详见 `realism_pilot/README.md` 第 5 节。
+- 回归：C++ **33/33**（未新增测试）；gate `area01_realism` ok=True；audit fallback 0；manifest 重生成；未改玩法数值/任务/默认灯光/OpenSR/FSR/area02/L_M5_DemoLevel_1021；模型/权重未进 Git。
