@@ -533,3 +533,13 @@ python Pipeline\make_build_manifest.py
 - 出图：新增只读机位 `-CBJQPresetBodyMid`（腰/胸至头，肩/臂/手占屏）；`body_v3/compare/shots_mid/` 12 张 1920×1080 No-NR HQ（before+m1..m5 × Realistic/Original）；对比板 `mid_board_s0/s1.png`（2400+ px 宽，标注档位）；1:1 裁切 `one_to_one/{shoulder,arm,hand}_s{0,1}_<mode>.png`；`metrics.json`：s0 MAE 0.0033–0.0061、PSNR 36.6–44.9，s1 MAE 0.0046–0.0158、PSNR 31.7–41.8；ΔSat 方案2 +0.008~+0.012 / PBR-only ≈−0.001；clipped_hi 0 增量。
 - 接缝/观感：方案 2 1:1 无岛间接缝、肤色连续；方案 3 零接缝零色偏、仅细微光影/粗糙度变化。推荐首选方案 3 PBR 强档（=4，零风险可扩其他露肤时装），要可见重绘选方案 2 dn065（=2）或 dn055（=1）；全部默认关。README §37、`realism_pilot/body_v3/README.md`。
 - 回归：C++ **33/33**；gate `area01_bodytex3` ok=True；audit fallback 0；manifest 重生成；ComfyUI 用后已停；模型/工具未入 Git。
+
+## 38. 2026-12-29 R1-C 皮肤材质试点（颗粒细节 + 干湿/油光 + SSS 透红，默认关）
+
+- 细节法线：PoreTiling 脸 5→12/16、身体 8→14/20；FinePoreTiling 9/11→14/16 与 18/22；PoreStrength 0.70/0.80(脸)·0.65(身)→1.20 / 1.55·1.50；FinePoreStrength→0.80/1.00·0.75/0.95。
+- 粗糙度破碎：`Pipeline/make_skin_c_roughness.py` 生成 12 张 `T_Char_<g>_{Face,Body}RoughC_{weak,strong}_r.png`（脸 0.24–0.58/0.22–0.62，身体 0.34–0.54/0.30–0.58；低频块 0.12/0.18 + 高频 0.04/0.06 + OilMask 油区 −0.10/−0.14 + 干燥 +0.03/+0.05），导入 `Characters/<girl>/Derived/RealismC/`；Specular 0.40–0.42→0.46/0.50，OilStrength/OilSpecBoost 提升。
+- SSS：新 SP `SP_Char_Skin_CWeak/CStrong`（MeanFreePathDistance 1.6/2.0、Color (1.0,0.28,0.18)/(1.0,0.25,0.16)、Scattering 0.80/0.85）；新母材质 `M_Char_Skin_CWeak/CStrong`（克隆 `M_Char_Skin_V2` 只换 SP，SubsurfaceColor 连线不变）；SubsurfaceStrength 0.45/0.38→0.70/0.90。
+- 开关与 MI：`Pipeline/ue/apply_realism_skin_c.py` 建 18 个 MI 到 `/Game/CBJQ/RealismPilot/SkinC/{weak,strong}/`（3 槽 × face/face_inst_2/body × 2 档）；`r.CBJQ.PilotSkinC` 默认 0（1=weak 2=strong）或 `-CBJQRealismPilotC`；日志 `CBJQ_REALISM_PILOT skinC=..`；默认 MI/材质/贴图未动。
+- 验收：`skin_c/shots/` 18 张 1920×1080 No-NR HQ（Realistic + Original 高对比背光 SSS 组）；对比板 `skin_c/compare/board_s{0,1}_slot{0,1,2}.png`（2880 宽）；1:1 裁切 `one_to_one/`；`metrics.json`：脸 MAE weak 0.008–0.023/strong 0.017–0.024，肩臂 0.008–0.034/0.015–0.034；Δlum/Δsat≈0；ΔLap weak 略增、strong 略柔；无新增过曝（+≤8px）。
+- 结论：纯材质零接缝；weak 自然克制、strong 透红/颗粒更强但脸略柔亮；**推荐弱档（`r.CBJQ.PilotSkinC=1`）**，默认保持 0；详见 `realism_pilot/skin_c/README.md`。
+- 回归：C++ **33/33**；gate `area01_skinfine` ok=True；audit fallback 0；manifest 重生成。

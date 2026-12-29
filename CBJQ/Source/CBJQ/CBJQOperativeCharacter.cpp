@@ -496,6 +496,44 @@ bool ACBJQOperativeCharacter::ApplyOperativeVisuals()
 		}
 	}
 
+	// R1-C skin material pilot (default OFF): detail tiling/strength + RoughC breakup + SSS SP; r.CBJQ.PilotSkinC 1=weak 2=strong, or -CBJQRealismPilotC(=weak).
+	{
+		static TAutoConsoleVariable<int32> PilotSkinCCVar(
+			TEXT("r.CBJQ.PilotSkinC"), 0,
+			TEXT("R1-C skin detail/roughness/SSS pilot: 0=off (default), 1=weak, 2=strong. -CBJQRealismPilotC enables weak when cvar is 0."),
+			ECVF_Default);
+		int32 PilotSkinCMode = PilotSkinCCVar.GetValueOnAnyThread();
+		if (PilotSkinCMode == 0 && FParse::Param(FCommandLine::Get(), TEXT("CBJQRealismPilotC"))) PilotSkinCMode = 1;
+		if ((PilotSkinCMode == 1 || PilotSkinCMode == 2) && (FaceMesh || GetMesh()))
+		{
+			const TCHAR* PilotTier = (PilotSkinCMode == 1) ? TEXT("weak") : TEXT("strong");
+			auto ReplaceSkinC = [&](USkeletalMeshComponent* Comp, const TCHAR* Part, bool bFace)
+			{
+				if (!Comp) return;
+				const TArray<FName> SlotNames = Comp->GetMaterialSlotNames();
+				for (int32 i = 0; i < Comp->GetNumMaterials(); ++i)
+				{
+					if (!SlotNames.IsValidIndex(i)) continue;
+					const FString SN = SlotNames[i].ToString();
+					const bool bMatch = bFace ? (SN.Contains(TEXT("face01_inst")) && !SN.Contains(TEXT("shadow")))
+						: (SN.Contains(TEXT("body00_inst")) && !SN.Contains(TEXT("shadow")));
+					if (!bMatch) continue;
+					UMaterialInterface* Cur = Comp->GetMaterial(i);
+					if (!Cur) continue;
+					const FString CurName = Cur->GetName();
+					const FString PilotMI = FString::Printf(TEXT("/Game/CBJQ/RealismPilot/SkinC/%s/%s"), PilotTier, *CurName);
+					if (UMaterialInterface* PM = LoadObject<UMaterialInterface>(nullptr, *PilotMI))
+					{
+						Comp->SetMaterial(i, PM);
+						UE_LOG(LogTemp, Display, TEXT("CBJQ_REALISM_PILOT skinC=%s id=%s part=%s slot_name=%s src=%s mi=%s"), PilotTier, *BoundCharacterId, Part, *SN, *CurName, *PilotMI);
+					}
+				}
+			};
+			ReplaceSkinC(FaceMesh, TEXT("face"), true);
+			ReplaceSkinC(GetMesh(), TEXT("body"), false);
+		}
+	}
+
 	bool bWeapon = false;
 	if (WeaponMesh)
 	{

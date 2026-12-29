@@ -92,3 +92,11 @@
 - 开关：`r.CBJQ.PilotBody` 默认 0；1=整张 dn055，2=整张 dn065，3=PBR 弱，4=PBR 强，5=整张 dn055+PBR 强；`-CBJQRealismPilot2`=4；只作用 girl007a_04 body00。
 - 中近景机位：新增只读 `-CBJQPresetBodyMid`（腰/胸到头顶，肩/臂/手清晰）；`body_v3/compare/shots_mid/` 12 张 1920×1080 No-NR HQ（before + m1..m5 × Realistic/Original），并排对比板 `mid_board_s0.png`/`mid_board_s1.png`（2400+ 宽，标注档位），1:1 裁切 `one_to_one/{shoulder,arm,hand}_s{0,1}_<mode>.png`，`metrics.json`：s0 MAE m1 0.0048 / m2 0.0061 / m3 0.0041 / m4 0.0033 / m5 0.0053（PSNR 36.6–44.9），s1 MAE 0.0046–0.0158（PSNR 31.7–41.8），ΔSat：方案 2 +0.008~+0.012、PBR-only ~−0.001；过曝增量 0。
 - 目视结论：方案 2 整张无岛间接缝、无脏/油/过曝，变化可见但克制；方案 3 零接缝、零色偏、仅光影/粗糙度略细腻（m4 强档比 m3 略明显）。推荐：**首选方案 3 PBR 强档（=4）**（零风险、可扩其他露肤 outfit），想肉眼可见重绘选方案 2 `tile085_dn065`（=2）或 dn055（=1）；全部默认关。
+
+## 8. R1-C 皮肤材质试点（颗粒 + 干湿/油光 + SSS 透红，纯材质层，默认关，2026-12-29）
+
+- 详见 `skin_c/README.md`。`Pipeline/make_skin_c_roughness.py` 生成 12 张 RoughC（girl001/002/007 × Face/Body × weak/strong，`skin_c/rough_src/`）：旧 Rough 线性范围重映射（脸 0.28–0.54→0.24–0.58 / 0.22–0.62，身体 0.41–0.43→0.34–0.54 / 0.30–0.58），叠低频块 0.12/0.18 + 高频颗粒 0.04/0.06 + OilMask 油区压低（0.10/0.14）+ 干燥区抬升（0.03/0.05）。
+- `Pipeline/ue/apply_realism_skin_c.py`：新 SP `SP_Char_Skin_CWeak/CStrong`（distance 1.6/2.0、color (1.0,0.28,0.18)/(1.0,0.25,0.16)、scattering 0.80/0.85）、新母材质 `M_Char_Skin_CWeak/CStrong`（克隆 `M_Char_Skin_V2`，只换 SP）、18 个试点 MI 到 `/Game/CBJQ/RealismPilot/SkinC/{weak,strong}/`（3 槽 × face/face_inst_2/body × 2 档；PoreTiling 脸 12/16 身体 14/20、PoreStrength 1.20/1.55、FinePoreStrength 0.75–1.0、Specular 0.46/0.50、SubsurfaceStrength 0.70/0.90、OilStrength/OilSpecBoost 提升、RoughnessTex=RoughC）。
+- 开关：`r.CBJQ.PilotSkinC` 默认 0；1=weak 2=strong；`-CBJQRealismPilotC`=weak；替换 face/face_inst_2/body00 槽并按当前 MI 名查找 SkinC 同名 MI，日志 `CBJQ_REALISM_PILOT skinC=..`。默认 MI/材质/贴图不动，纯材质层无接缝。
+- 出图：`skin_c/shots/` 18 张 1920×1080 No-NR HQ（3 槽 × before/weak/strong × Realistic/Original，Original 作高对比背光 SSS 观察组）；对比板 `skin_c/compare/board_s{0,1}_slot{0,1,2}.png`（2880 宽，标注档位）；1:1 裁切 `one_to_one/`；`metrics.json`：脸 MAE weak 0.008–0.023 / strong 0.017–0.024，肩臂 weak 0.008–0.034 / strong 0.015–0.034；Δlum/Δsat ≈0；ΔLap weak +0.0001~+0.0021、strong −0.0017~+0.0005；过曝增量 ≤1 px（Original slot1 肩臂 +8/+5 px，<0.001%）。
+- 目视/结论：weak 颗粒更清晰、无塑料/蜡像/脏感，SSS 温和透红；strong 透红与颗粒更强、脸略柔亮；**推荐弱档（=1）**，默认保持 0；若要默认建议只把 weak 并入默认（待用户确认）。

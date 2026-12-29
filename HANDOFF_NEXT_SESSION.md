@@ -8,6 +8,12 @@
 > - 出图：新增只读 `-CBJQPresetBodyMid`；`body_v3/compare/shots_mid/` 12 张 1920×1080 No-NR HQ；对比板 `mid_board_s0/s1.png`；1:1 裁切 `one_to_one/`；`metrics.json`（s0 MAE 0.0033–0.0061、s1 0.0046–0.0158、无过曝）。
 > - 结论：首选 PBR 强档（=4，零接缝零色偏可扩其他露肤时装）；要可见重绘选方案 2 dn065（=2）；默认全关。README §37、`body_v3/README.md`、plan 附录 W。
 
+> **2026-12-29 R1-C 皮肤材质试点（颗粒 + 粗糙度破碎 + SSS 透红，默认关）**
+> - 派生：`Pipeline/make_skin_c_roughness.py` → 12 张 RoughC（`skin_c/rough_src/`，脸 0.22–0.62/身体 0.30–0.58，低频/高频破碎+OilMask 油区/干燥区）；`Pipeline/ue/apply_realism_skin_c.py` → 新 SP `SP_Char_Skin_CWeak/CStrong`（distance 1.6/2.0、scattering 0.80/0.85）、母材质 `M_Char_Skin_CWeak/CStrong`、18 个 MI 到 `/Game/CBJQ/RealismPilot/SkinC/{weak,strong}/`。
+> - 参数：PoreTiling 脸 12/16、身体 14/20；PoreStrength 1.20/1.55(脸)·1.20/1.50(身)；FinePoreStrength 0.75–1.0；Specular 0.46/0.50；SubsurfaceStrength 0.70/0.90；OilStrength/OilSpecBoost 提升；RoughnessTex=RoughC。
+> - 开关：`r.CBJQ.PilotSkinC` 默认 0（1 weak/2 strong）或 `-CBJQRealismPilotC`；日志 `CBJQ_REALISM_PILOT skinC=..`；默认 MI/材质/贴图不动。
+> - 图/指标：`skin_c/shots/` 18 张 1920×1080 No-NR HQ；板 `skin_c/compare/board_s{0,1}_slot{0,1,2}.png`（2880 宽）；`metrics.json`（脸 MAE 0.008–0.024、肩臂 0.008–0.034、Δlum/Δsat≈0、无新增过曝）。推荐弱档（=1）；默认保持 0；纯材质零接缝。README §38、plan 附录 X。
+
 > **2026-12-28 R1-B2 身体皮肤第二档（UV 岛拆分 + dn055/dn065/noTile + 派生法线，默认关）**
 > - UV 岛：`Pipeline/body_v2_uv_islands.py` → 18 岛/16 皮肤岛/11 唯一 crop（girl007a_04 body00，1024²，mask 0.644），overlay/crops 在 `Evidence/m6/realism_pilot/body_v2/tex_src/`。
 > - img2img：`Pipeline/body_v2_img2img.py`（RealVisXL V5.0 + Tile 0.85，steps 28/CFG 4.5/dpmpp_2m/karras/seed 20261228）→ dn055/dn065/noTile 三档整图 + workflows；33 次全 ok；ComfyUI 用后已停。
