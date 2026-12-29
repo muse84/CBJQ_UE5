@@ -457,16 +457,20 @@ bool ACBJQOperativeCharacter::ApplyOperativeVisuals()
 	{
 		static TAutoConsoleVariable<int32> PilotBodyCVar(
 			TEXT("r.CBJQ.PilotBody"), 0,
-			TEXT("R1-B2 body skin pilot (girl007a_04 body00): 0=off (default), 1=dn055, 2=dn065, 3=noTile, 4=best dn065+derived PBR. -CBJQRealismPilot2 enables 4 when cvar is 0."),
+			TEXT("R1-B3 body skin pilot (girl007a_04 body00): 0=off(default), 1=whole tile085_dn055, 2=whole tile085_dn065, 3=PBR-only weak(1.0/1.15), 4=PBR-only strong(1.4/1.3), 5=whole tile085_dn055+PBR strong. -CBJQRealismPilot2 enables 4 when cvar is 0."),
 			ECVF_Default);
 		int32 PilotBodyMode = PilotBodyCVar.GetValueOnAnyThread();
 		if (PilotBodyMode == 0 && FParse::Param(FCommandLine::Get(), TEXT("CBJQRealismPilot2"))) PilotBodyMode = 4;
-		if (PilotBodyMode >= 1 && PilotBodyMode <= 4 && GetMesh())
+		if (PilotBodyMode >= 1 && PilotBodyMode <= 5 && GetMesh())
 		{
 			const FString PilotGirl = FCBJQCharacterSkin::MatchGirl(BoundCharacterId);
 			if (PilotGirl == TEXT("girl007") && AppliedSkinVariant == TEXT("girl007a_04"))
 			{
-				const TCHAR* BodyTag = (PilotBodyMode == 1) ? TEXT("dn055") : (PilotBodyMode == 2) ? TEXT("dn065") : (PilotBodyMode == 3) ? TEXT("noTile") : TEXT("best");
+				const TCHAR* BodyTag = (PilotBodyMode == 1) ? TEXT("v3_tile085_dn055")
+					: (PilotBodyMode == 2) ? TEXT("v3_tile085_dn065")
+					: (PilotBodyMode == 3) ? TEXT("v3_pbr_weak")
+					: (PilotBodyMode == 4) ? TEXT("v3_pbr_strong")
+					: TEXT("v3_tile085_dn055_pbr");
 				const FString PilotBodyMI = FString::Printf(TEXT("/Game/CBJQ/RealismPilot/Body/MI_girl007a_04_body00_PilotBody_%s"), BodyTag);
 				if (UMaterialInterface* PilotMat = LoadObject<UMaterialInterface>(nullptr, *PilotBodyMI))
 				{

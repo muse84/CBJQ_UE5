@@ -648,6 +648,7 @@ void ACBJQMissionGameMode::SetupCloseupCamera()
 
 	// -CBJQPresetBody (with -CBJQPresetCloseup=slotN): frame the whole operative instead of the face.
 	const bool bBodyShot = FParse::Param(FCommandLine::Get(), TEXT("CBJQPresetBody"));
+	const bool bMidShot = FParse::Param(FCommandLine::Get(), TEXT("CBJQPresetBodyMid"));
 	int32 TargetSlot = -1;
 	int32 TargetEnemy = -1;
 	const FString T = CloseupTarget.ToLower();
@@ -709,6 +710,18 @@ void ACBJQMissionGameMode::SetupCloseupCamera()
 			FaceHeight = BodyH * 1.04f;
 			FaceBounds = FBoxSphereBounds(FaceCenter, FVector(0.f, 0.f, FaceHeight * 0.5f), FaceHeight * 0.5f);
 			Kind = TEXT("bodyshot");
+		}
+		if (bMidShot && TargetCh->GetMesh())
+		{
+			// R1-B3 mid-closeup: waist/chest-to-head framing (shoulder/arm/hand skin large), read-only camera flag.
+			if (TargetCh->WeaponMesh) TargetCh->WeaponMesh->SetVisibility(true);
+			const FBoxSphereBounds BB = TargetCh->GetMesh()->Bounds;
+			const float BodyH = static_cast<float>(BB.BoxExtent.Z) * 2.f;
+			FaceCenter = BB.Origin + FVector(0.f, 0.f, BodyH * 0.18f);
+			FaceHeight = BodyH * 0.58f;
+			FaceBounds = FBoxSphereBounds(FaceCenter, FVector(0.f, 0.f, FaceHeight * 0.5f), FaceHeight * 0.5f);
+			Kind = TEXT("bodymid");
+			UE_LOG(LogTemp, Display, TEXT("CBJQ_M6_CLOSEUP_BODYMID id=%s center=%s face_h=%.3f"), *IdLabel, *FaceCenter.ToString(), FaceHeight);
 		}
 		if (CloseupEyeLiftDeg != 0.f)
 		{
@@ -788,7 +801,7 @@ void ACBJQMissionGameMode::SetupCloseupCamera()
 		if (SZ.X > 0 && SZ.Y > 0) { VpW = SZ.X; VpH = SZ.Y; }
 	}
 	const float FovH = 35.f;
-	const float TargetFrac = TargetSlot >= 0 ? (bBodyShot ? 0.84f : 0.48f) : 0.42f;
+	const float TargetFrac = TargetSlot >= 0 ? (bBodyShot ? 0.84f : (bMidShot ? 0.72f : 0.48f)) : 0.42f;
 	const float TargetPx = TargetFrac * static_cast<float>(VpH);
 	const float TanH = FMath::Tan(FMath::DegreesToRadians(FovH * 0.5f));
 	const float TanV = TanH * (static_cast<float>(VpH) / static_cast<float>(FMath::Max(1, VpW)));

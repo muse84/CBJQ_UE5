@@ -2,6 +2,12 @@
 
 > 新对话请先完整读本文，再按“下一步执行顺序”干活。**最重要原则：先复用 DSH 已验证的现成资产，不要重新解包/导出安卡，不要重复踩已解决的坑。**
 
+> **2026-12-29 R1-B3 身体写实第三轮（方案 2 整张 img2img / 方案 3 PBR-only，1920×1080 中近景，默认关）**
+> - 方案 2：`Pipeline/body_v3_img2img.py` 整张 girl007a_04 body00 一次过（Tile 0.85，dn055/dn065/noTile）→ `body_v3/tex_src/` + workflow；无岛间接缝。
+> - 方案 3：`apply_realism_body_v3.py` 建 PBR-only 弱/强（normal 1.0/1.15、1.4/1.3，pore 1.0/1.2，DiffuseTex 原图、AO 不烘 BaseColor）及组合 MI；`r.CBJQ.PilotBody` 默认 0（1 dn055/2 dn065/3 PBR 弱/4 PBR 强/5 dn055+PBR），`-CBJQRealismPilot2`=4；只作用 girl007a_04 body00。
+> - 出图：新增只读 `-CBJQPresetBodyMid`；`body_v3/compare/shots_mid/` 12 张 1920×1080 No-NR HQ；对比板 `mid_board_s0/s1.png`；1:1 裁切 `one_to_one/`；`metrics.json`（s0 MAE 0.0033–0.0061、s1 0.0046–0.0158、无过曝）。
+> - 结论：首选 PBR 强档（=4，零接缝零色偏可扩其他露肤时装）；要可见重绘选方案 2 dn065（=2）；默认全关。README §37、`body_v3/README.md`、plan 附录 W。
+
 > **2026-12-28 R1-B2 身体皮肤第二档（UV 岛拆分 + dn055/dn065/noTile + 派生法线，默认关）**
 > - UV 岛：`Pipeline/body_v2_uv_islands.py` → 18 岛/16 皮肤岛/11 唯一 crop（girl007a_04 body00，1024²，mask 0.644），overlay/crops 在 `Evidence/m6/realism_pilot/body_v2/tex_src/`。
 > - img2img：`Pipeline/body_v2_img2img.py`（RealVisXL V5.0 + Tile 0.85，steps 28/CFG 4.5/dpmpp_2m/karras/seed 20261228）→ dn055/dn065/noTile 三档整图 + workflows；33 次全 ok；ComfyUI 用后已停。

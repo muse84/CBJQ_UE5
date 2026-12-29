@@ -525,3 +525,11 @@ python Pipeline\make_build_manifest.py
 - UE 试点默认关：`Pipeline/ue/apply_realism_body_pilot.py` → `/Game/CBJQ/RealismPilot/Body/` 7 贴图 + 4 MI；C++ `r.CBJQ.PilotBody`（默认 0；1=dn055/2=dn065/3=noTile/4=best）或 `-CBJQRealismPilot2`；新增只读 `-CBJQPresetCloseupArm` 手臂近景机位；默认表现不变（仅眼睛 V4 默认）。
 - 验收（`body_v2/compare/`）：手臂近景 10 张 1600×900 + 全身 2 张 + 1:1 裁切/对比板 + `metrics.json`：s0 MAE dn055 0.0115/PSNR 34.74/ΔSat +0.021、dn065 0.0150/31.56/+0.033、noTile 0.0189/29.92/+0.027、best 0.0288/28.63/+0.023；无过曝；**1:1 可见岛边界色块/明暗带接缝**（best 更明显）。结论：变化看得出来，但接缝明显，不建议默认/扩时装；演示推荐保守 dn055；需先做岛间色彩融合再考虑生产。详见 `realism_pilot/body_v2/README.md`。
 - 回归：C++ **33/33**（未新增测试）；gate `area01_bodytex` ok=True；audit fallback 0；manifest 重生成；模型/工具未入 Git，ComfyUI 已停止。
+
+## 37. 2026-12-29 R1-B3 身体皮肤第三轮（方案 2 整张 img2img / 方案 3 PBR-only，中近景 1920×1080，默认关）
+
+- 方案 2：`Pipeline/body_v3_img2img.py` 整张 girl007a_04 body00（1024²，skin mask 0.644）一次过 RealVisXL+Tile 0.85（steps 28/CFG 4.5/dpmpp_2m/karras/seed 20261228），`tile085_dn055`/`tile085_dn065`/`noTile_dn055` 输出到 `body_v3/tex_src/` + workflow；整张生成消除 B2 岛间色块/硬边接缝，Tile 提饱和 +0.009~+0.012，无过曝。
+- 方案 3：复用 `pbr_src/BodySkinDetail_{n,r,ao}`；`apply_realism_body_v3.py` 建 `v3_pbr_weak`(1.0/1.15/1.0) 与 `v3_pbr_strong`(1.4/1.3/1.2) 等 6 个 MI（DiffuseTex 原图、AO 不烘 BaseColor）；`r.CBJQ.PilotBody` 默认 0：1 整张 dn055 / 2 整张 dn065 / 3 PBR 弱 / 4 PBR 强 / 5 整张 dn055+PBR 强；`-CBJQRealismPilot2`=4。
+- 出图：新增只读机位 `-CBJQPresetBodyMid`（腰/胸至头，肩/臂/手占屏）；`body_v3/compare/shots_mid/` 12 张 1920×1080 No-NR HQ（before+m1..m5 × Realistic/Original）；对比板 `mid_board_s0/s1.png`（2400+ px 宽，标注档位）；1:1 裁切 `one_to_one/{shoulder,arm,hand}_s{0,1}_<mode>.png`；`metrics.json`：s0 MAE 0.0033–0.0061、PSNR 36.6–44.9，s1 MAE 0.0046–0.0158、PSNR 31.7–41.8；ΔSat 方案2 +0.008~+0.012 / PBR-only ≈−0.001；clipped_hi 0 增量。
+- 接缝/观感：方案 2 1:1 无岛间接缝、肤色连续；方案 3 零接缝零色偏、仅细微光影/粗糙度变化。推荐首选方案 3 PBR 强档（=4，零风险可扩其他露肤时装），要可见重绘选方案 2 dn065（=2）或 dn055（=1）；全部默认关。README §37、`realism_pilot/body_v3/README.md`。
+- 回归：C++ **33/33**；gate `area01_bodytex3` ok=True；audit fallback 0；manifest 重生成；ComfyUI 用后已停；模型/工具未入 Git。
