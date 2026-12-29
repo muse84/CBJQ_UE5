@@ -217,8 +217,10 @@ protected:
 	bool bSkillAnimFaceToSkillAim = false;
 	double SeenSkillCastTimes[3] = { -1.0, -1.0, -1.0 };
 	TSet<FString> SkillAnimMissingLogged;
+	TSet<FString> SkillSkeletonLogged; // variant|role -> skeleton compare logged once
 	FString PresetSkillAppliedKey;
 	bool bPresetSkillMissingLogged = false;
+	bool CheckSkillMontageSkeleton(USkeletalMeshComponent* BodyMesh, UAnimMontage* Montage, const FString& UnitId, const FString& RoleNameStr, const FString& Variant);
 	void SyncSkillCastFromTeam(double Now);
 	void StartSkillAnim(double Now, ECBJQSkillSlotKind Kind, const FCBJQSkillDef& Def);
 	void StopSkillAnim(bool bInterrupted);

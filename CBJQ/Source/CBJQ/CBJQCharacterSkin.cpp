@@ -41,6 +41,11 @@ const TArray<FCBJQSkinEntry>& FCBJQCharacterSkin::Entries()
 		{ TEXT("girl007"), TEXT("skin07202"), TEXT("girl007a_02") },
 		{ TEXT("girl007"), TEXT("skin07203"), TEXT("girl007a_04") },
 		{ TEXT("girl007"), TEXT("skin07204"), TEXT("girl007a_05") },
+		{ TEXT("girl020"), TEXT("skin20102"), TEXT("girl020_02") },
+		{ TEXT("girl020"), TEXT("skin20103"), TEXT("girl020_03") },
+		{ TEXT("girl020"), TEXT("skin20104"), TEXT("girl020_04") },
+		{ TEXT("girl020"), TEXT("skin20201"), TEXT("girl020a") },
+		{ TEXT("girl020"), TEXT("skin20202"), TEXT("girl020a_02") },
 	};
 	return List;
 }

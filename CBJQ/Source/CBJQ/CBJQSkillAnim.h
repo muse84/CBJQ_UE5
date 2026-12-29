@@ -19,8 +19,21 @@ struct FCBJQSkillAnimDecision
 	FString MontagePath;          // /Game/.../AM_<unit>_<role>, empty when not playable
 };
 
+/** Order-sensitive skeleton bone-list comparison (mesh skeleton vs montage skeleton). */
+struct FCBJQBoneCompareResult
+{
+	bool bSameOrder = false; // same length and every index has the same bone name
+	bool bSameSet = false;   // same length and same set of bone names
+	int32 Matched = 0;       // mesh bones whose name exists in the anim bone list
+	int32 MeshTotal = 0;
+	int32 AnimTotal = 0;
+};
+
 namespace CBJQSkillAnim
 {
+	/** Compare mesh skeleton bone names with the animation skeleton bone names (order-sensitive). */
+	FCBJQBoneCompareResult CompareBones(const TArray<FName>& MeshBones, const TArray<FName>& AnimBones);
+
 	/** "Normal" / "Burst" / "Support". */
 	const TCHAR* RoleName(ECBJQSkillSlotKind Kind);
 

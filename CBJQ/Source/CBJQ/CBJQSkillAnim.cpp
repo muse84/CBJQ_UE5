@@ -59,6 +59,31 @@ namespace
 
 namespace CBJQSkillAnim
 {
+	FCBJQBoneCompareResult CompareBones(const TArray<FName>& MeshBones, const TArray<FName>& AnimBones)
+	{
+		FCBJQBoneCompareResult R;
+		R.MeshTotal = MeshBones.Num();
+		R.AnimTotal = AnimBones.Num();
+		TSet<FName> AnimSet;
+		AnimSet.Reserve(AnimBones.Num());
+		for (const FName& N : AnimBones) AnimSet.Add(N);
+		for (const FName& N : MeshBones)
+		{
+			if (AnimSet.Contains(N)) ++R.Matched;
+		}
+		bool bOrder = R.MeshTotal == R.AnimTotal;
+		if (bOrder)
+		{
+			for (int32 i = 0; i < MeshBones.Num(); ++i)
+			{
+				if (MeshBones[i] != AnimBones[i]) { bOrder = false; break; }
+			}
+		}
+		R.bSameOrder = bOrder;
+		R.bSameSet = (R.MeshTotal == R.AnimTotal) && (R.Matched == R.MeshTotal);
+		return R;
+	}
+
 	const TCHAR* RoleName(ECBJQSkillSlotKind Kind)
 	{
 		switch (Kind)

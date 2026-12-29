@@ -7,6 +7,7 @@
 #include "CBJQAnimBlend.h"
 #include "CBJQSkillAnim.h"
 #include "Animation/AnimMontage.h"
+#include "Animation/Skeleton.h"
 #include "Misc/CommandLine.h"
 #include "Misc/Parse.h"
 #include "CBJQTeamSubsystem.h"
@@ -1768,6 +1769,11 @@ void ACBJQOperativeCharacter::StartSkillAnim(double Now, ECBJQSkillSlotKind Kind
 		}
 		return;
 	}
+	const FString ActiveVariant = FCBJQCharacterSkin::GetVariantForGirl(BoundCharacterId);
+	if (!CheckSkillMontageSkeleton(BodyMesh, Montage, UnitId, D.RoleName, ActiveVariant))
+	{
+		return; // skin variant skeleton differs from the montage skeleton: fall back to the timeline logic
+	}
 	const double TimelineDuration = FMath::Max(0.05, Def.MontageLength > 0.05 ? Def.MontageLength : Def.GetCastLockDuration());
 	bSkillAnimActive = true;
 	SkillAnimMontage = Montage;
@@ -1817,6 +1823,44 @@ void ACBJQOperativeCharacter::StopSkillAnim(bool bInterrupted)
 	bBodyProg = true;
 }
 
+bool ACBJQOperativeCharacter::CheckSkillMontageSkeleton(USkeletalMeshComponent* BodyMesh, UAnimMontage* Montage, const FString& UnitId, const FString& RoleNameStr, const FString& Variant)
+{
+	const FString VarTag = Variant.IsEmpty() ? FString(TEXT("base")) : Variant;
+	auto CollectBones = [](const USkeleton* Skel) -> TArray<FName>
+	{
+		TArray<FName> Out;
+		if (!Skel) return Out;
+		const FReferenceSkeleton& Ref = Skel->GetReferenceSkeleton();
+		Out.Reserve(Ref.GetNum());
+		for (int32 i = 0; i < Ref.GetNum(); ++i) Out.Add(Ref.GetBoneName(i));
+		return Out;
+	};
+	const USkeletalMesh* MeshAsset = BodyMesh ? BodyMesh->GetSkeletalMeshAsset() : nullptr;
+	const USkeleton* MeshSkel = MeshAsset ? MeshAsset->GetSkeleton() : nullptr;
+	const USkeleton* AnimSkel = Montage ? Montage->GetSkeleton() : nullptr;
+	const FCBJQBoneCompareResult C = CBJQSkillAnim::CompareBones(CollectBones(MeshSkel), CollectBones(AnimSkel));
+	const int32 Total = FMath::Max(C.MeshTotal, C.AnimTotal);
+	const FString Key = VarTag + TEXT("|") + RoleNameStr;
+	if (!C.bSameOrder)
+	{
+		// The variant's own skeleton differs from the montage skeleton (different bone set/order): do not play, fall back.
+		if (!SkillSkeletonLogged.Contains(Key))
+		{
+			SkillSkeletonLogged.Add(Key);
+			UE_LOG(LogTemp, Warning, TEXT("CBJQ_SKILL_ANIM_SKELETON_MISMATCH slot=%d unit=%s variant=%s role=%s same=%d order=%d matched=%d/%d; fallback=timeline"),
+				BoundSlotIndex, *UnitId, *VarTag, *RoleNameStr, C.bSameSet ? 1 : 0, C.bSameOrder ? 1 : 0, C.Matched, Total);
+		}
+		return false;
+	}
+	if (!SkillSkeletonLogged.Contains(Key))
+	{
+		SkillSkeletonLogged.Add(Key);
+		UE_LOG(LogTemp, Display, TEXT("CBJQ_SKILL_ANIM_SKELETON slot=%d unit=%s variant=%s role=%s same=%d order=%d matched=%d/%d"),
+			BoundSlotIndex, *UnitId, *VarTag, *RoleNameStr, C.bSameSet ? 1 : 0, C.bSameOrder ? 1 : 0, C.Matched, Total);
+	}
+	return true;
+}
+
 bool ACBJQOperativeCharacter::ApplyPresetSkillDiag(const FString& RoleName, float T, USkeletalMeshComponent* BodyMesh)
 {
 	if (!BodyMesh) return false;
@@ -1842,6 +1886,10 @@ bool ACBJQOperativeCharacter::ApplyPresetSkillDiag(const FString& RoleName, floa
 			UE_LOG(LogTemp, Warning, TEXT("CBJQ_SKILL_PRESET_MISSING slot=%d unit=%s role=%s montage=%s"), BoundSlotIndex, *UnitId, CBJQSkillAnim::RoleName(Kind), *Path);
 		}
 		return false;
+	}
+	if (!CheckSkillMontageSkeleton(BodyMesh, Montage, UnitId, CBJQSkillAnim::RoleName(Kind), FCBJQCharacterSkin::GetVariantForGirl(BoundCharacterId)))
+	{
+		return false; // skeleton mismatch: keep the normal preset body pose, do not play the montage
 	}
 	const float Len = Montage->GetPlayLength();
 	const float ClampedT = FMath::Clamp(T, 0.f, FMath::Max(0.f, Len - 0.001f));

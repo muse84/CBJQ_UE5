@@ -597,16 +597,17 @@ CBJQ_SIMPLE_TEST(FCBJQM6CharacterAnimBlendTest, "CBJQ.M6.Character.AnimBlend")
 
 CBJQ_SIMPLE_TEST(FCBJQM6CharacterSkinResolveTest, "CBJQ.M6.Character.SkinResolve")
 {
-	int32 N1 = 0, N2 = 0, N7 = 0;
+	int32 N1 = 0, N2 = 0, N7 = 0, N20 = 0;
 	for (const FCBJQSkinEntry& E : FCBJQCharacterSkin::Entries())
 	{
 		const FString G(E.Girl);
-		if (G == TEXT("girl001")) ++N1; else if (G == TEXT("girl002")) ++N2; else if (G == TEXT("girl007")) ++N7;
+		if (G == TEXT("girl001")) ++N1; else if (G == TEXT("girl002")) ++N2; else if (G == TEXT("girl007")) ++N7; else if (G == TEXT("girl020")) ++N20;
 	}
 	TestEqual(TEXT("girl001 skin variants = 7"), N1, 7);
 	TestEqual(TEXT("girl002 skin variants = 10"), N2, 10);
 	TestEqual(TEXT("girl007 skin variants = 4"), N7, 4);
-	TestEqual(TEXT("total skins = 21"), FCBJQCharacterSkin::Entries().Num(), 21);
+	TestEqual(TEXT("girl020 skin variants = 5"), N20, 5);
+	TestEqual(TEXT("total skins = 26"), FCBJQCharacterSkin::Entries().Num(), 26);
 
 	TestEqual(TEXT("normalize trims+lowercases"), FCBJQCharacterSkin::NormalizeToken(TEXT("  Skin01201 ")), FString(TEXT("skin01201")));
 	TestEqual(TEXT("normalize base -> 0"), FCBJQCharacterSkin::NormalizeToken(TEXT("base")), FString(TEXT("0")));
@@ -628,6 +629,71 @@ CBJQ_SIMPLE_TEST(FCBJQM6CharacterSkinResolveTest, "CBJQ.M6.Character.SkinResolve
 	TestEqual(TEXT("variant index"), FCBJQCharacterSkin::VariantIndexForGirl(TEXT("girl001"), TEXT("skin01201")), 3);
 	TestEqual(TEXT("base index"), FCBJQCharacterSkin::VariantIndexForGirl(TEXT("girl001"), TEXT("0")), 0);
 	TestEqual(TEXT("variant for index 0 empty"), FCBJQCharacterSkin::VariantForIndex(TEXT("girl001"), 0), FString());
+	// girl020 family entries (A.2): r.CBJQ.Skin / -CBJQSkin now resolves all 5 outfits.
+	TestEqual(TEXT("girl020 skin id -> variant"), FCBJQCharacterSkin::ResolveTokenForGirl(TEXT("girl020"), TEXT("skin20102"), false), FString(TEXT("girl020_02")));
+	TestEqual(TEXT("girl020 unit skin id -> girl020a"), FCBJQCharacterSkin::ResolveTokenForGirl(TEXT("girl020"), TEXT("skin20201"), false), FString(TEXT("girl020a")));
+	TestEqual(TEXT("girl020 last skin"), FCBJQCharacterSkin::ResolveTokenForGirl(TEXT("girl020"), TEXT("skin20202"), false), FString(TEXT("girl020a_02")));
+	TestEqual(TEXT("girl020 index 1 -> girl020_02"), FCBJQCharacterSkin::ResolveTokenForGirl(TEXT("girl020"), TEXT("1"), false), FString(TEXT("girl020_02")));
+	TestEqual(TEXT("girl020 index 5 -> girl020a_02"), FCBJQCharacterSkin::ResolveTokenForGirl(TEXT("girl020"), TEXT("5"), false), FString(TEXT("girl020a_02")));
+	TestEqual(TEXT("girl020 variant index"), FCBJQCharacterSkin::VariantIndexForGirl(TEXT("girl020"), TEXT("skin20202")), 5);
+	TestEqual(TEXT("girl020 skin dir"), FCBJQCharacterSkin::SkinDir(TEXT("girl020"), TEXT("girl020_02")), FString(TEXT("/Game/CBJQ/Characters/girl020/Skins/girl020_02")));
+	TestEqual(TEXT("girl020 body mesh path"), FCBJQCharacterSkin::BodyMeshPath(TEXT("girl020"), TEXT("girl020_02")), FString(TEXT("/Game/CBJQ/Characters/girl020/Skins/girl020_02/Meshes/girl020_02_Body.girl020_02_Body")));
+	return true;
+}
+
+CBJQ_SIMPLE_TEST(FCBJQBoneCompareTest, "CBJQ.SkillAnim.CompareBones")
+{
+	FCBJQBoneCompareResult R = CBJQSkillAnim::CompareBones({ TEXT("root"), TEXT("spine"), TEXT("head") }, { TEXT("root"), TEXT("spine"), TEXT("head") });
+	TestTrue(TEXT("same order"), R.bSameOrder);
+	TestTrue(TEXT("same set"), R.bSameSet);
+	TestEqual(TEXT("matched 3/3"), R.Matched, 3);
+	TestEqual(TEXT("mesh total"), R.MeshTotal, 3);
+	TestEqual(TEXT("anim total"), R.AnimTotal, 3);
+	R = CBJQSkillAnim::CompareBones({ TEXT("root"), TEXT("head"), TEXT("spine") }, { TEXT("root"), TEXT("spine"), TEXT("head") });
+	TestFalse(TEXT("shuffled not same order"), R.bSameOrder);
+	TestTrue(TEXT("shuffled same set"), R.bSameSet);
+	TestEqual(TEXT("shuffled matched 3/3"), R.Matched, 3);
+	R = CBJQSkillAnim::CompareBones({ TEXT("root"), TEXT("spine") }, { TEXT("root"), TEXT("spine"), TEXT("head") });
+	TestFalse(TEXT("missing bone not same order"), R.bSameOrder);
+	TestFalse(TEXT("missing bone not same set"), R.bSameSet);
+	TestEqual(TEXT("missing matched 2/3"), R.Matched, 2);
+	R = CBJQSkillAnim::CompareBones({ TEXT("root"), TEXT("spine"), TEXT("head"), TEXT("extra") }, { TEXT("root"), TEXT("spine"), TEXT("head") });
+	TestFalse(TEXT("extra bone not same order"), R.bSameOrder);
+	TestFalse(TEXT("extra bone not same set"), R.bSameSet);
+	TestEqual(TEXT("extra matched 3/4"), R.Matched, 3);
+	R = CBJQSkillAnim::CompareBones({}, {});
+	TestTrue(TEXT("empty same order"), R.bSameOrder);
+	TestTrue(TEXT("empty same set"), R.bSameSet);
+	// outfit variant skeleton vs owning unit skeleton (probe values: girl001a_02 has 262 bones, 221 matched against 228).
+	R = CBJQSkillAnim::CompareBones({ TEXT("A"), TEXT("B"), TEXT("C") }, { TEXT("A"), TEXT("D"), TEXT("B") });
+	TestFalse(TEXT("partial overlap not same order"), R.bSameOrder);
+	TestFalse(TEXT("partial overlap not same set"), R.bSameSet);
+	TestEqual(TEXT("partial matched 2/3"), R.Matched, 2);
+	return true;
+}
+
+CBJQ_SIMPLE_TEST(FCBJQM6CharacterSkinOutfitUnitTest, "CBJQ.SkillAnim.OutfitVariantStaysInOwningUnit")
+{
+	// An outfit token selects an outfit inside the owning unit; the skill montage is always AM_<unit>_<role>.
+	FCBJQCharacterUnit::FResolved R = FCBJQCharacterUnit::ResolveForGirl(TEXT("girl001"), TEXT("girl001a"), TEXT("skin01202"), false);
+	TestTrue(TEXT("outfit resolves"), R.Unit != nullptr && R.Outfit != nullptr);
+	if (R.Unit && R.Outfit)
+	{
+		TestEqual(TEXT("unit id girl001a"), FString(R.Unit->UnitId), FString(TEXT("girl001a")));
+		TestEqual(TEXT("outfit variant girl001a_02"), FString(R.Outfit->Variant), FString(TEXT("girl001a_02")));
+		TestEqual(TEXT("montage still AM_girl001a_Burst"), CBJQSkillAnim::MontageAssetPath(R.Unit->UnitId, ECBJQSkillSlotKind::Burst),
+			FString(TEXT("/Game/CBJQ/Characters/girl001/Montages/AM_girl001a_Burst")));
+		TestEqual(TEXT("native skin entry resolves same variant"), FCBJQCharacterSkin::ResolveTokenForGirl(TEXT("girl001"), TEXT("skin01202"), false), FString(TEXT("girl001a_02")));
+	}
+	R = FCBJQCharacterUnit::ResolveForGirl(TEXT("girl020"), TEXT("girl020a"), TEXT("skin20202"), false);
+	TestTrue(TEXT("girl020a outfit resolves"), R.Unit != nullptr && R.Outfit != nullptr);
+	if (R.Unit && R.Outfit)
+	{
+		TestEqual(TEXT("unit id girl020a"), FString(R.Unit->UnitId), FString(TEXT("girl020a")));
+		TestEqual(TEXT("outfit variant girl020a_02"), FString(R.Outfit->Variant), FString(TEXT("girl020a_02")));
+		TestEqual(TEXT("montage AM_girl020a_Support"), CBJQSkillAnim::MontageAssetPath(R.Unit->UnitId, ECBJQSkillSlotKind::Support),
+			FString(TEXT("/Game/CBJQ/Characters/girl020/Montages/AM_girl020a_Support")));
+	}
 	return true;
 }
 
