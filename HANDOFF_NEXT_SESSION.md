@@ -2,6 +2,12 @@
 
 > 新对话请先完整读本文，再按“下一步执行顺序”干活。**最重要原则：先复用 DSH 已验证的现成资产，不要重新解包/导出安卡，不要重复踩已解决的坑。**
 
+> **2026-12-29 FSR 宿主 × NeuralHub v0.9.0 DLSS-NR 外部实验（暂停，外部 opt-in，不改默认；dlss5_nr_external §10 + host_fsr/README.md、plan 附录 Z）**
+> - DLL 310.8.0.0 被 NeuralHub 接受（153 tensors match，HT 网络；CC 需 310.9.16+，未下载）；工具装 `%LOCALAPPDATA%\Danielblnc\NeuralHub`，DLL 副本 `G:\tools_dlss5\NeuralHub\dll\`。
+> - `UnrealEditor-Cmd -game` 实际加载 version.dll stub + neuralhub_host 并挂钩 FFX；但需两个进程级 workaround：`-ini:Engine:[ConsoleVariables]:r.FidelityFX.FI.Enabled=0`（否则首帧 `FFXD3D12Backend.cpp:888` 因 FSR-FG 被 hook 断言崩溃），以及把游戏 FSR 4.1.2/4.0.2 DLL 复制到 `Engine\Binaries\Win64`（否则 NeuralHub 4001 文件夹扫描 CUT 预载自带 4.1.1/4.0.1）。
+> - 生效证据：日志 HT 权重 140.8 MB、`running at the upscaler (pre-upscale)`、`nrdx: pre-upscale copy 1067x601/949x534`（913 次）、VRAM 预留 ours 478–497 MB、交互日志 GPU work 2.856 ms/frame；`backend=fsr` + FSR provider 4.1.2。End overlay 截图未采到。
+> - 同机位 preset（1423×889，FSR-only→FSR+NR）：Realistic MAE 8.08/PSNR 26.81/锐度 0.944×；Original MAE 9.17/PSNR 25.59/锐度 0.95×；无花屏/拖影，差异以轻微色调/对比为主（含 idle 相位差），无显著材质重绘，NR 不更锐 → 与 Magpie 0.46 对照后判定：继续暂停，不接默认/CI；引擎目录已清理恢复。
+
 > **2026-12-29 当前材质 × FSR 4.1.2 冒烟/回归（默认后端仍 OpenSR；README §39、plan 附录 Y）**
 > - `run_standalone_m6.ps1` 新增 `-ExtraArgs`（进程级传 `-EnablePlugins=FSR -CBJQUpscaler=fsr`，默认行为不变）；C++ 33/33。
 > - FSR standalone（`upscale_backends/fsr_regress/`，1280×720 TS10）报告完整：cleared、logical 602.08s、77 kills/76 waves、boss 完成、fallback 0、4 角色，日志 `backend=fsr` + FSR provider 4.1.2，无编译失败/Device lost；但**进程 exit=777004**（任务结束/退出阶段 EXCEPTION_ACCESS_VIOLATION 0x3d8，引擎栈，崩溃 `UECC-Windows-BAF121E14F28957D0D4B89BC5C5FF7AA_0000`）；`fsr_retry`(640×360 TS20) 与 `fsr2`(1280×720 TS10) 均 exit=0 干净退出 → 间歇性退出崩溃 1/3，开放风险待定位。
