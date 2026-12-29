@@ -7,7 +7,7 @@ import os
 from PIL import Image, ImageDraw, ImageFont
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-EV = os.path.join(ROOT, 'Evidence', 'm6', 'skill_anim')
+EV = os.path.join(ROOT, 'Evidence', 'm6', os.environ.get('CBJQ_SKILL_EVID_SUBDIR', 'skill_anim'))
 RAW = os.path.join(EV, 'raw')
 OUT = os.path.join(EV, 'boards')
 os.makedirs(OUT, exist_ok=True)

@@ -983,6 +983,18 @@ CBJQ_SIMPLE_TEST(FCBJQSkillAnimInterruptTest, "CBJQ.SkillAnim.InterruptOnHitSwit
 	return true;
 }
 
+CBJQ_SIMPLE_TEST(FCBJQSkillVfxTimingTest, "CBJQ.SkillAnim.VfxTriggerTime")
+{
+	// multi-segment: start of the last segment; single segment: 50%; clamp [0.05, len-0.05].
+	TestEqual(TEXT("multi uses last segment start"), CBJQSkillAnim::ComputeVfxTriggerTime(true, 1.25f, 2.5f), 1.25f);
+	TestEqual(TEXT("single uses half length"), CBJQSkillAnim::ComputeVfxTriggerTime(false, 0.f, 2.0f), 1.0f);
+	TestEqual(TEXT("single girl001 Burst 3.2s -> 1.6"), CBJQSkillAnim::ComputeVfxTriggerTime(false, 0.f, 3.2f), 1.6f);
+	TestEqual(TEXT("clamp low"), CBJQSkillAnim::ComputeVfxTriggerTime(false, 0.f, 0.04f), 0.05f);
+	TestEqual(TEXT("clamp high"), CBJQSkillAnim::ComputeVfxTriggerTime(true, 5.0f, 1.0f), 0.95f);
+	TestEqual(TEXT("zero length clamps to low"), CBJQSkillAnim::ComputeVfxTriggerTime(false, 0.f, 0.f), 0.05f);
+	return true;
+}
+
 CBJQ_SIMPLE_TEST(FCBJQSkillAnimYawTest, "CBJQ.SkillAnim.StepYawTowardSkill")
 {
 	TestEqual(TEXT("0->90 step 54"), CBJQSkillAnim::StepYawTowardSkill(0.f, 90.f, 0.1f), 54.f);

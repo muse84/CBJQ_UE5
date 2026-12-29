@@ -221,6 +221,22 @@ protected:
 	FString PresetSkillAppliedKey;
 	bool bPresetSkillMissingLogged = false;
 	bool CheckSkillMontageSkeleton(USkeletalMeshComponent* BodyMesh, UAnimMontage* Montage, const FString& UnitId, const FString& RoleNameStr, const FString& Variant);
+	// Montage-timed cast VFX (visual only): each successful cast queues one entry that fires exactly once
+	// at its trigger time (a queue so overlapping casts never drop or duplicate a VFX group).
+	struct FCBJQPendingSkillVfx
+	{
+		double StartTime = 0.0;
+		float TriggerT = 0.0f;
+		float Len = 0.0f;
+		ECBJQSkillSlotKind Kind = ECBJQSkillSlotKind::Normal;
+		FString UnitId;
+		int32 SkillId = 0;
+		FString Role;
+	};
+	TArray<FCBJQPendingSkillVfx> SkillVfxQueue;
+	bool ResolveSkillVfxTiming(ECBJQSkillSlotKind Kind, const FCBJQSkillDef& Def, const FString& UnitId, float& OutTriggerT, float& OutLen);
+	void SpawnCastVfx(ECBJQSkillSlotKind Kind, const FString& UnitId, int32 SkillId, const FString& RoleStr, const TCHAR* Mode, float TriggerT, float Len);
+	void StartSkillVfx(double Now, ECBJQSkillSlotKind Kind, const FCBJQSkillDef& Def, const FString& UnitId);
 	void SyncSkillCastFromTeam(double Now);
 	void StartSkillAnim(double Now, ECBJQSkillSlotKind Kind, const FCBJQSkillDef& Def);
 	void StopSkillAnim(bool bInterrupted);

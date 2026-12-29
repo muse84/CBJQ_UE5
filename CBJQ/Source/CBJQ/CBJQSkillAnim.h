@@ -7,6 +7,8 @@
 
 class USkeletalMesh;
 class USkeleton;
+class UAnimMontage;
+class UAnimSequence;
 
 /** Pure skill-animation decision (visual only; no gameplay values changed). */
 struct FCBJQSkillAnimDecision
@@ -58,6 +60,12 @@ namespace CBJQSkillAnim
 	/** FixedTurn step toward target yaw (degrees). */
 	float StepYawTowardSkill(float CurrentYaw, float TargetYaw, float DeltaSeconds, float SpeedDegPerSec = 540.f);
 
+	/**
+	 * Cast VFX trigger time inside the montage (seconds, real playback time):
+	 * multi-segment = start of the last segment; single segment = 50% of the length; clamp [0.05, len-0.05].
+	 */
+	float ComputeVfxTriggerTime(bool bMultiSegment, float LastSegmentStart, float EffectiveLength);
+
 	/** r.CBJQ.SkillAnim (default 1); -CBJQNoSkillAnim or -CBJQSkillAnim=0/off disables. */
 	bool IsEnabled();
 
@@ -76,4 +84,8 @@ class CBJQ_API UCBJQSkillAnimRepairLibrary : public UBlueprintFunctionLibrary
 public:
 	UFUNCTION(BlueprintCallable, Category = "CBJQ")
 	static bool LinkMeshSkeleton(USkeletalMesh* Mesh, USkeleton* Skeleton);
+
+	/** Rebuild a montage's single DefaultSlot track as back-to-back segments of the given sequences (in order). */
+	UFUNCTION(BlueprintCallable, Category = "CBJQ")
+	static bool SetMontageSegments(UAnimMontage* Montage, const TArray<UAnimSequence*>& Sequences, float RateScale);
 };

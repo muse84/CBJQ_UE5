@@ -7,6 +7,7 @@
 #include "CBJQAnimBlend.h"
 #include "CBJQSkillAnim.h"
 #include "Animation/AnimMontage.h"
+#include "Animation/AnimCompositeBase.h"
 #include "Animation/Skeleton.h"
 #include "Misc/CommandLine.h"
 #include "Misc/Parse.h"
@@ -655,6 +656,18 @@ void ACBJQOperativeCharacter::Tick(float DeltaSeconds)
 			}
 			const float NewYaw = CBJQSkillAnim::StepYawTowardSkill(GetActorRotation().Yaw, TargetYaw, DeltaSeconds);
 			SetActorRotation(FRotator(0.f, NewYaw, 0.f));
+		}
+	}
+
+	// Montage-timed cast VFX: each queued cast fires exactly once at its trigger time (even if the montage was interrupted).
+	for (int32 VfxIdx = SkillVfxQueue.Num() - 1; VfxIdx >= 0; --VfxIdx)
+	{
+		const FCBJQPendingSkillVfx& P = SkillVfxQueue[VfxIdx];
+		if (Now - P.StartTime >= P.TriggerT)
+		{
+			const FCBJQPendingSkillVfx Copy = P;
+			SkillVfxQueue.RemoveAt(VfxIdx);
+			SpawnCastVfx(Copy.Kind, Copy.UnitId, Copy.SkillId, Copy.Role, TEXT("montage"), Copy.TriggerT, Copy.Len);
 		}
 	}
 
@@ -1589,20 +1602,8 @@ void ACBJQOperativeCharacter::HandleCastRequest(ECBJQSkillSlotKind Kind)
 			bSkillMoveLockApplied = true;
 			GetCharacterMovement()->DisableMovement();
 		}
-		// Skill-cast VFX: billboard energy ring + glow core + orbiting sparks (Normal=cyan, Burst=magenta).
-		const bool bBurstCast = Kind == ECBJQSkillSlotKind::Burst;
-		const FLinearColor SkillColor = bBurstCast ? FLinearColor(1.0f, 0.42f, 0.88f) : FLinearColor(0.18f, 0.78f, 1.0f);
-		const FVector SkillOrigin = GetActorLocation() + FVector(0.f, 0.f, 60.f);
-		SpawnVFXSprite(SkillOrigin, SkillColor, bBurstCast ? 2.6f : 1.8f, 0.32f, 3);
-		SpawnVFXSprite(SkillOrigin, SkillColor, bBurstCast ? 1.3f : 0.9f, 0.26f, 0);
-		const int32 NumSparks = bBurstCast ? 12 : 8;
-		const float RingRadius = bBurstCast ? 110.f : 75.f;
-		for (int32 i = 0; i < NumSparks; ++i)
-		{
-			const float Ang = (2.f * PI * i) / static_cast<float>(NumSparks);
-			const FVector Loc = SkillOrigin + FVector(FMath::Cos(Ang) * RingRadius, FMath::Sin(Ang) * RingRadius, 18.f);
-			SpawnVFXSprite(Loc, SkillColor, bBurstCast ? 0.24f : 0.18f, 0.34f, 1);
-		}
+		// Skill-cast VFX are triggered from SyncSkillCastFromTeam (covers both player HandleCastRequest
+		// and GM auto DebugCastSkill casts; the Team slot LastCastWorldTime change is the single source).
 	}
 	ReportMessage(R.Reason);
 }
@@ -1739,6 +1740,13 @@ void ACBJQOperativeCharacter::SyncSkillCastFromTeam(double Now)
 			if (bActive && Last > 0.0)
 			{
 				StartSkillAnim(Now, Kinds[i], *Defs[i]);
+				if (Kinds[i] != ECBJQSkillSlotKind::Support)
+				{
+					FString VfxUnit;
+					if (Team->TeamState.Slots.IsValidIndex(BoundSlotIndex) && !Slot.UnitId.IsEmpty()) VfxUnit = Slot.UnitId;
+					if (VfxUnit.IsEmpty()) VfxUnit = BoundCharacterId;
+					StartSkillVfx(Now, Kinds[i], *Defs[i], VfxUnit);
+				}
 			}
 		}
 	}
@@ -1821,6 +1829,82 @@ void ACBJQOperativeCharacter::StopSkillAnim(bool bInterrupted)
 	BodyAnimState = ECBJQBodyAnimState::Off;
 	BodyAnimAssetPath.Reset();
 	bBodyProg = true;
+}
+
+bool ACBJQOperativeCharacter::ResolveSkillVfxTiming(ECBJQSkillSlotKind Kind, const FCBJQSkillDef& Def, const FString& UnitId, float& OutTriggerT, float& OutLen)
+{
+	if (!CBJQSkillAnim::IsEnabled()) return false;
+	UAnimMontage* Montage = LoadSkillMontage(CBJQSkillAnim::MontageAssetPath(UnitId, Kind));
+	USkeletalMeshComponent* BodyMesh = GetMesh();
+	if (!Montage || !BodyMesh) return false;
+	// Same skeleton compatibility rule as playback (silent here; StartSkillAnim / ApplyPresetSkillDiag log it).
+	auto Collect = [](const USkeleton* Skel) -> TArray<FName>
+	{
+		TArray<FName> Out;
+		if (!Skel) return Out;
+		const FReferenceSkeleton& Ref = Skel->GetReferenceSkeleton();
+		Out.Reserve(Ref.GetNum());
+		for (int32 i = 0; i < Ref.GetNum(); ++i) Out.Add(Ref.GetBoneName(i));
+		return Out;
+	};
+	const USkeletalMesh* MeshAsset = BodyMesh->GetSkeletalMeshAsset();
+	const USkeleton* MeshSkel = MeshAsset ? MeshAsset->GetSkeleton() : nullptr;
+	if (!CBJQSkillAnim::CompareBones(Collect(MeshSkel), Collect(Montage->GetSkeleton())).bSameOrder) return false;
+	if (Montage->SlotAnimTracks.Num() == 0) return false;
+	const FAnimTrack& Track = Montage->SlotAnimTracks[0].AnimTrack;
+	const int32 NumSeg = Track.AnimSegments.Num();
+	if (NumSeg <= 0) return false;
+	const float Rate = FMath::Max(0.01f, Montage->RateScale);
+	const float EffLen = static_cast<float>(Montage->GetPlayLength()) / Rate;
+	const float LastStart = Track.AnimSegments.Last().StartPos / Rate;
+	OutLen = EffLen;
+	OutTriggerT = CBJQSkillAnim::ComputeVfxTriggerTime(NumSeg > 1, LastStart, EffLen);
+	return true;
+}
+
+void ACBJQOperativeCharacter::StartSkillVfx(double Now, ECBJQSkillSlotKind Kind, const FCBJQSkillDef& Def, const FString& UnitId)
+{
+	// Skill-cast VFX: billboard energy ring + glow core + orbiting sparks (Normal=cyan, Burst=magenta).
+	// When a skill montage will play, delay the group to the montage trigger time
+	// (multi-segment: start of the last segment; single segment: 50% of the length); otherwise immediate.
+	float TriggerT = 0.f;
+	float VfxLen = 0.f;
+	if (ResolveSkillVfxTiming(Kind, Def, UnitId, TriggerT, VfxLen))
+	{
+		FCBJQPendingSkillVfx P;
+		P.StartTime = Now;
+		P.TriggerT = TriggerT;
+		P.Len = VfxLen;
+		P.Kind = Kind;
+		P.UnitId = UnitId;
+		P.SkillId = Def.SkillId;
+		P.Role = CBJQSkillAnim::RoleName(Kind);
+		SkillVfxQueue.Add(P);
+	}
+	else
+	{
+		const float TimelineLen = static_cast<float>(FMath::Max(0.05, Def.MontageLength > 0.05 ? Def.MontageLength : Def.GetCastLockDuration()));
+		SpawnCastVfx(Kind, UnitId, Def.SkillId, CBJQSkillAnim::RoleName(Kind), TEXT("immediate"), 0.f, TimelineLen);
+	}
+}
+
+void ACBJQOperativeCharacter::SpawnCastVfx(ECBJQSkillSlotKind Kind, const FString& UnitId, int32 SkillId, const FString& RoleStr, const TCHAR* Mode, float TriggerT, float Len)
+{
+	const bool bBurstCast = Kind == ECBJQSkillSlotKind::Burst;
+	const FLinearColor SkillColor = bBurstCast ? FLinearColor(1.0f, 0.42f, 0.88f) : FLinearColor(0.18f, 0.78f, 1.0f);
+	const FVector SkillOrigin = GetActorLocation() + FVector(0.f, 0.f, 60.f);
+	SpawnVFXSprite(SkillOrigin, SkillColor, bBurstCast ? 2.6f : 1.8f, 0.32f, 3);
+	SpawnVFXSprite(SkillOrigin, SkillColor, bBurstCast ? 1.3f : 0.9f, 0.26f, 0);
+	const int32 NumSparks = bBurstCast ? 12 : 8;
+	const float RingRadius = bBurstCast ? 110.f : 75.f;
+	for (int32 i = 0; i < NumSparks; ++i)
+	{
+		const float Ang = (2.f * PI * i) / static_cast<float>(NumSparks);
+		const FVector Loc = SkillOrigin + FVector(FMath::Cos(Ang) * RingRadius, FMath::Sin(Ang) * RingRadius, 18.f);
+		SpawnVFXSprite(Loc, SkillColor, bBurstCast ? 0.24f : 0.18f, 0.34f, 1);
+	}
+	UE_LOG(LogTemp, Display, TEXT("CBJQ_SKILL_VFX slot=%d unit=%s role=%s id=%d mode=%s t=%.3f len=%.3f"),
+		BoundSlotIndex, *UnitId, *RoleStr, SkillId, Mode, TriggerT, Len);
 }
 
 bool ACBJQOperativeCharacter::CheckSkillMontageSkeleton(USkeletalMeshComponent* BodyMesh, UAnimMontage* Montage, const FString& UnitId, const FString& RoleNameStr, const FString& Variant)

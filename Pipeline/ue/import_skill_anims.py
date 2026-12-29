@@ -21,9 +21,9 @@ import traceback
 import unreal
 
 ROOT = os.environ.get('CBJQ_WORK_ROOT', r'G:\CBJQ_UE5')
-EVID = os.path.join(ROOT, 'Evidence', 'm6', 'skill_anim')
-PROBE = os.path.join(EVID, 'probe_skill_anims.json')
-REPORT_PATH = os.path.join(EVID, 'import_report.json')
+EVID = os.path.join(ROOT, 'Evidence', 'm6', os.environ.get('CBJQ_SKILL_EVID_SUBDIR', 'skill_anim'))
+PROBE = os.environ.get('CBJQ_SKILL_PROBE_FILE') or os.path.join(EVID, 'probe_skill_anims.json')
+REPORT_PATH = os.environ.get('CBJQ_SKILL_IMPORT_REPORT') or os.path.join(EVID, 'import_report.json')
 ROLLBACK = os.environ.get('CBJQ_SKILL_ROLLBACK', '0') == '1'
 
 # unit -> role -> ordered clip base names (main first, then sub-segments)
@@ -43,8 +43,8 @@ SELECT = {
     'girl002a': {'Normal': ['girl002a_wp01a_skill01_01'],
                  'Burst': ['girl002a_wp01a_skill03', 'girl002a_wp01a_skill03_02'],
                  'Support': ['girl002a_wp01a_skill04']},
-    'girl002b': {'Normal': [],
-                 'Burst': ['girl002b_wp07a_skill03'],
+    'girl002b': {'Normal': ['girl002b_wp07a_skill01_f'],
+                 'Burst': ['girl002b_wp07a_skill03', 'girl002b_wp07a_skill03_release', 'girl002b_wp07a_skill03_release_loop', 'girl002b_wp07a_skill03_release_end'],
                  'Support': ['girl002b_wp07a_skill04']},
     'girl007': {'Normal': ['girl007_wp01a_skill02'],
                 'Burst': ['girl007_wp01a_skill03'],
@@ -52,11 +52,11 @@ SELECT = {
     'girl007a': {'Normal': ['girl007a_wp01a_skill01a'],
                  'Burst': ['girl007a_wp01a_skill03'],
                  'Support': ['girl007a_wp01a_skill04']},
-    'girl020': {'Normal': ['girl020_wp04a_skill01_shoot_01'],
+    'girl020': {'Normal': ['girl020_wp04a_skill01_stand_start', 'girl020_wp04a_skill01_shoot_01', 'girl020_wp04a_skill01_shoot_02', 'girl020_wp04a_skill01_shoot_03', 'girl020_wp04a_skill01_stand_end'],
                 'Burst': ['girl020_wp04a_skill03'],
                 'Support': ['girl020_wp04a_skill04']},
-    'girl020a': {'Normal': [],
-                 'Burst': ['girl020a_wp07a_skill03a'],
+    'girl020a': {'Normal': ['girl020a_wp07a_skill01a'],
+                 'Burst': ['girl020a_wp07a_skill03a', 'girl020a_wp07a_skill03b'],
                  'Support': ['girl020a_wp07a_skill04']},
 }
 
@@ -309,6 +309,7 @@ except Exception:
     REPORT['errors'].append(traceback.format_exc())
 finally:
     REPORT['finished'] = time.strftime('%Y-%m-%d %H:%M:%S')
+    os.makedirs(os.path.dirname(REPORT_PATH), exist_ok=True)
     with open(REPORT_PATH, 'w', encoding='utf-8') as f:
         json.dump(REPORT, f, ensure_ascii=False, indent=2)
     try:

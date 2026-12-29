@@ -5,6 +5,9 @@
 #include "Misc/Parse.h"
 #include "Engine/SkeletalMesh.h"
 #include "UObject/Package.h"
+#include "Animation/AnimMontage.h"
+#include "Animation/AnimCompositeBase.h"
+#include "Animation/AnimSequence.h"
 
 namespace
 {
@@ -157,6 +160,15 @@ namespace CBJQSkillAnim
 		return FMath::FixedTurn(CurrentYaw, TargetYaw, SpeedDegPerSec * DeltaSeconds);
 	}
 
+	float ComputeVfxTriggerTime(bool bMultiSegment, float LastSegmentStart, float EffectiveLength)
+	{
+		const float Len = FMath::Max(0.f, EffectiveLength);
+		const float Raw = bMultiSegment ? LastSegmentStart : Len * 0.5f;
+		const float Lo = 0.05f;
+		const float Hi = FMath::Max(Lo, Len - 0.05f);
+		return FMath::Clamp(Raw, Lo, Hi);
+	}
+
 	bool IsEnabled()
 	{
 		SkillAnimParseOnce();
@@ -183,4 +195,34 @@ bool UCBJQSkillAnimRepairLibrary::LinkMeshSkeleton(USkeletalMesh* Mesh, USkeleto
 	Mesh->SetSkeleton(Skeleton);
 	Mesh->MarkPackageDirty();
 	return Mesh->GetSkeleton() == Skeleton;
+}
+
+bool UCBJQSkillAnimRepairLibrary::SetMontageSegments(UAnimMontage* Montage, const TArray<UAnimSequence*>& Sequences, float RateScale)
+{
+	if (!Montage || Sequences.Num() == 0) return false;
+	Montage->Modify();
+	if (Montage->SlotAnimTracks.Num() == 0)
+	{
+		FSlotAnimationTrack Track;
+		Track.SlotName = FName(TEXT("DefaultSlot"));
+		Montage->SlotAnimTracks.Add(Track);
+	}
+	FAnimTrack& Track = Montage->SlotAnimTracks[0].AnimTrack;
+	Track.AnimSegments.Reset();
+	float Running = 0.f;
+	for (UAnimSequence* Seq : Sequences)
+	{
+		if (!Seq) continue;
+		FAnimSegment Seg;
+		Seg.SetAnimReference(Seq, true);
+		Seg.AnimPlayRate = 1.f;
+		Seg.LoopingCount = 1;
+		Seg.StartPos = Running;
+		Running += Seg.GetLength();
+		Track.AnimSegments.Add(Seg);
+	}
+	Montage->RateScale = RateScale > 0.f ? RateScale : 1.f;
+	Montage->SetCompositeLength(Running);
+	Montage->MarkPackageDirty();
+	return Track.AnimSegments.Num() > 0;
 }

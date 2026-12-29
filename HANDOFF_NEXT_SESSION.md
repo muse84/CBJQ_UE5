@@ -1,5 +1,11 @@
 # 《尘白禁区》UE5 重建项目 — 新对话交接文档（2026-12-24）
 
+> **2026-12-30 M6 技能动画 B 档：30/30 技能、多段 Montage、montage 时机 VFX**
+> - 缺口补齐：girl002b Normal 主段 `skill01_f`（2.3333s）/ girl020a Normal 主段 `skill01a`（3.3333s）→ 30/30；脚本 `Pipeline/probe_skill_anims_v2.py`，报告 `Evidence/m6/skill_anim_b/{probe_skill_anims_v2,import_report_v2,montage_report_v2}.json` + `gap.md`；导入 47/47（`import_skill_anims.py` 支持 `CBJQ_SKILL_EVID_SUBDIR/CBJQ_SKILL_PROBE_FILE/CBJQ_SKILL_IMPORT_REPORT`）。
+> - 多段 Montage：`UCBJQSkillAnimRepairLibrary::SetMontageSegments`（C++，单 slot track 顺序 FAnimSegment，Default section 覆盖全轨，SetCompositeLength）+ `build_skill_montages.py` 重写（复用已有 montage 原地重建）；30/30 ok，12 个多段；girl001 N/B/S RateScale=Σ段长/真值（2.0 / 1.03938 / 5.3791，effective 0.9667/4.2333/0.7808 误差 0）；段边界对比图 6 张 + `boundary_compare_board.jpg`（差异 58.3%/6.4%/29.3%）。
+> - VFX 时机：`CBJQSkillAnim::ComputeVfxTriggerTime`（多段=最后一段起点，单段=50%，clamp）；`SyncSkillCastFromTeam` 入队（覆盖玩家与 GM auto），Tick 到点触发一次 `CBJQ_SKILL_VFX ... mode=montage|immediate t=.. len=..`；颜色/数量不变，玩法/伤害/CD/SkillInfo 未改。日志摘录 `skill_anim_b/vfx_log_excerpt.txt`。
+> - 证据：`skill_anim_b/raw/` 30 张 1600×900（30/30 ok，MISSING 0）+ `boards/` 10 板 + overview + `raw_b/` 6 张；`auto10_stats.json`（`area01_skills_b_auto10`）：10/10 cleared、kills 77×8+76×2、SKILL_ANIM 579、SKILL_VFX 579 == skillCasts 579、MISSING 0、INTERRUPT 123。
+> - 测试/回归：C++ **41/41**（+VfxTriggerTime，ExpectedMinTests 41）；gate `area01_skills` ok=True（cook 8766/0、anim 60 == VFX 60 == casts 60、fallback 0、audit fallback 0、manifest 117,276 B/275 files）。README §41 B 部分，plan 附录 AC。
 > **2026-12-30 M6 技能动画 A 档：皮肤变体骨架检查 + girl020 皮肤入口 + 26 变体证据**
 > - 探测 `Pipeline/ue/probe_skill_variant_skins.py` → `Evidence/m6/skill_anim_variants/variant_skeleton_probe.{json,md}` + `gap.md`：26 变体中 6 个 unit 变体与 owning unit 骨架同序同集，20 个非 unit 服装变体骨架不一致（骨数/顺序不同）。
 > - C++：`CBJQSkillAnim::CompareBones` + `CBJQOperativeCharacter::CheckSkillMontageSkeleton`（`StartSkillAnim`/`ApplyPresetSkillDiag` 播放前比较 mesh/montage 骨架）；兼容打 `CBJQ_SKILL_ANIM_SKELETON`，不一致打 `CBJQ_SKILL_ANIM_SKELETON_MISMATCH ... fallback=timeline`（每 variant+role 一次）；`FCBJQCharacterSkin::Entries()` 补 girl020 族 5 项（总 26）；C++ **40/40**（`ExpectedMinTests` 40，+CompareBones/OutfitVariantStaysInOwningUnit，SkinResolve 26 项）。
