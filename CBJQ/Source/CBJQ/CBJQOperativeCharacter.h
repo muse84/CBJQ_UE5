@@ -12,6 +12,7 @@ class UCameraComponent;
 class USkeletalMeshComponent;
 class UStaticMeshComponent;
 class UAnimSequence;
+class UAnimMontage;
 
 UCLASS()
 class CBJQ_API ACBJQOperativeCharacter : public ACharacter
@@ -96,6 +97,8 @@ public:
 	UFUNCTION(BlueprintCallable, Category="CBJQ|Debug") void DebugCastSkill(ECBJQSkillSlotKind Kind);
 	UFUNCTION(BlueprintCallable, Category="CBJQ|Debug") void DebugCastSkillByName(const FString& KindName);
 	UFUNCTION(BlueprintCallable, Category="CBJQ|Debug") FString DebugGetSkillTimelineState() const;
+	/** True while a skill AnimMontage is playing on the Body mesh (HUD shot trigger / diagnostics). */
+	bool IsSkillAnimActive() const { return bSkillAnimActive; }
 
 	void OverrideWeaponSpec(const FCBJQWeaponSpec& NewSpec);
 	bool ImportWeaponOverrideJson(const FString& JsonText, FString& OutError);
@@ -199,4 +202,26 @@ protected:
 	bool ToggleCoverInternal();
 	void FinishSkillTimeline(double Now);
 	void ReportMessage(const FString& Msg);
+
+	// M6 skill AnimMontage playback (visual only; r.CBJQ.SkillAnim / -CBJQNoSkillAnim).
+	UPROPERTY() TObjectPtr<UAnimMontage> SkillAnimMontage;
+	UPROPERTY() TMap<FString, TObjectPtr<UAnimMontage>> SkillAnimMontageCache;
+	bool bSkillAnimActive = false;
+	double SkillAnimStartTime = -1.0;
+	double SkillAnimDuration = 0.0;
+	FString SkillAnimUnitId;
+	FString ActiveSkillRole;
+	FString ActiveSkillAnimPath;
+	FString ActiveSkillAnimSource;
+	ECBJQSkillSlotKind SkillAnimKind = ECBJQSkillSlotKind::Normal;
+	bool bSkillAnimFaceToSkillAim = false;
+	double SeenSkillCastTimes[3] = { -1.0, -1.0, -1.0 };
+	TSet<FString> SkillAnimMissingLogged;
+	FString PresetSkillAppliedKey;
+	bool bPresetSkillMissingLogged = false;
+	void SyncSkillCastFromTeam(double Now);
+	void StartSkillAnim(double Now, ECBJQSkillSlotKind Kind, const FCBJQSkillDef& Def);
+	void StopSkillAnim(bool bInterrupted);
+	UAnimMontage* LoadSkillMontage(const FString& MontagePath);
+	bool ApplyPresetSkillDiag(const FString& RoleName, float T, USkeletalMeshComponent* BodyMesh);
 };

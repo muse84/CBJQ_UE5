@@ -1226,9 +1226,29 @@ void ACBJQMissionGameMode::Tick(float DeltaSeconds)
 	}
 	if (!HudShotPath.IsEmpty() && !bHudShotCaptured && bTeamReady && HUDWidget && FPlatformTime::Seconds() - StartWallTime >= 8.0)
 	{
-		bHudShotCaptured = true;
-		FScreenshotRequest::RequestScreenshot(HudShotPath, true, false);
-		UE_LOG(LogTemp, Display, TEXT("CBJQ_M6_HUD_SHOT path=%s"), *HudShotPath);
+		bool bSkillReady = true;
+		if (FParse::Param(FCommandLine::Get(), TEXT("CBJQHudShotOnSkill")))
+		{
+			// Diagnostics: capture the HUD only while the active operative is playing a skill AnimMontage.
+			bSkillReady = false;
+			if (UCBJQTeamSubsystem* Team = W->GetSubsystem<UCBJQTeamSubsystem>())
+			{
+				const int32 AS = Team->GetActiveSlot();
+				if (Team->SlotActors.IsValidIndex(AS) && Team->SlotActors[AS])
+				{
+					if (ACBJQOperativeCharacter* ACh = Cast<ACBJQOperativeCharacter>(Team->SlotActors[AS].Get()))
+					{
+						bSkillReady = ACh->IsSkillAnimActive();
+					}
+				}
+			}
+		}
+		if (bSkillReady)
+		{
+			bHudShotCaptured = true;
+			FScreenshotRequest::RequestScreenshot(HudShotPath, true, false);
+			UE_LOG(LogTemp, Display, TEXT("CBJQ_M6_HUD_SHOT path=%s"), *HudShotPath);
+		}
 	}
 
 	if (bAutoPlay && !Mission.IsActive() && !bReportWritten)

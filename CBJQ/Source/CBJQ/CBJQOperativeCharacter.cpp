@@ -5,6 +5,8 @@
 #include "CBJQCharacterUnit.h"
 #include "CBJQEyeV3.h"
 #include "CBJQAnimBlend.h"
+#include "CBJQSkillAnim.h"
+#include "Animation/AnimMontage.h"
 #include "Misc/CommandLine.h"
 #include "Misc/Parse.h"
 #include "CBJQTeamSubsystem.h"
@@ -177,6 +179,7 @@ void ACBJQOperativeCharacter::SetSlotPresentationActive(bool bActive)
 	{
 		DisableInput(nullptr);
 		GetCharacterMovement()->DisableMovement();
+		StopSkillAnim(true); // slot switch / hide: interrupt skill montage
 	}
 }
 
@@ -631,6 +634,29 @@ void ACBJQOperativeCharacter::Tick(float DeltaSeconds)
 		GetCharacterMovement()->SetMovementMode(MOVE_Walking);
 	}
 
+	// Skill AnimMontage playback: expire / interrupt / face skill aim direction.
+	if (bSkillAnimActive)
+	{
+		if (IsHidden())
+		{
+			StopSkillAnim(true);
+		}
+		else if (SkillAnimStartTime >= 0.0 && Now - SkillAnimStartTime >= SkillAnimDuration)
+		{
+			StopSkillAnim(false);
+		}
+		else if (bSkillAnimFaceToSkillAim)
+		{
+			float TargetYaw = GetActorRotation().Yaw;
+			if (const APlayerController* PC = Cast<APlayerController>(GetController()))
+			{
+				TargetYaw = PC->GetControlRotation().Yaw;
+			}
+			const float NewYaw = CBJQSkillAnim::StepYawTowardSkill(GetActorRotation().Yaw, TargetYaw, DeltaSeconds);
+			SetActorRotation(FRotator(0.f, NewYaw, 0.f));
+		}
+	}
+
 	if (bDrawFallbackCapsule && !GetMesh()->GetSkeletalMeshAsset() && !IsHidden())
 	{
 		DrawDebugCapsule(GetWorld(), GetActorLocation(), GetCapsuleComponent()->GetScaledCapsuleHalfHeight(), GetCapsuleComponent()->GetScaledCapsuleRadius(), FQuat::Identity, FColor::Cyan, false, -1.f, 0, 1.5f);
@@ -663,6 +689,7 @@ void ACBJQOperativeCharacter::UpdateCharacterLife(double Now)
 	}
 	const bool bBlinkHold = CBJQCharacterLife::IsBlinkHoldForDebug();
 	UpdateFaceExpression(Now);
+	SyncSkillCastFromTeam(Now);
 	UpdateBodyAnimation(Now);
 	const float EffectiveTime = bPresetFrozen ? CBJQCharacterLife::GetFrozenIdleTime() : static_cast<float>(Now);
 	if (!bLifePresetLogged)
@@ -744,6 +771,7 @@ void ACBJQOperativeCharacter::NotifyFaceHit()
 	if (!GetWorld()) return;
 	FaceExprHitUntil = GetWorld()->GetTimeSeconds() + 2.1;
 	++FaceExprHitSerial;
+	StopSkillAnim(true); // hit: interrupt skill montage
 }
 
 void ACBJQOperativeCharacter::ClearHouseAnimOverride()
@@ -1046,6 +1074,18 @@ void ACBJQOperativeCharacter::UpdateBodyAnimation(double Now)
 	if (!BodyMesh) return;
 	ACBJQMissionGameMode* GM = GetWorld() ? Cast<ACBJQMissionGameMode>(GetWorld()->GetAuthGameMode()) : nullptr;
 	const bool bPreset = GM && GM->IsPresetShotMode();
+	// While a skill montage is playing, pause the idle/aim/shoot body state machine.
+	if (bSkillAnimActive && !bPreset) return;
+	// Read-only preset diagnostics: -CBJQPresetSkill=<Normal|Burst|Support> -CBJQPresetSkillTime=<t>
+	// freezes the skill montage at t seconds (only in -CBJQPresetShot mode; no effect on gameplay).
+	if (bPreset)
+	{
+		const FString PresetRole = CBJQSkillAnim::GetPresetSkillRole();
+		if (!PresetRole.IsEmpty() && ApplyPresetSkillDiag(PresetRole, CBJQSkillAnim::GetPresetSkillTime(), BodyMesh))
+		{
+			return;
+		}
+	}
 	const float ProbeAlpha = CBJQAnimBlend::GetProbeAlpha();
 
 	auto LoadBodyAnim = [this](const FString& AssetPath) -> UAnimSequence*
@@ -1569,6 +1609,7 @@ void ACBJQOperativeCharacter::HandleCastRequest(ECBJQSkillSlotKind Kind)
 void ACBJQOperativeCharacter::FinishSkillTimeline(double Now)
 {
 	bSkillTimelineActive = false;
+	StopSkillAnim(false);
 	UCBJQTeamSubsystem* Team = GetWorld() ? GetWorld()->GetSubsystem<UCBJQTeamSubsystem>() : nullptr;
 	if (!Team) return;
 	const FCBJQSkillDef* Def = nullptr;
@@ -1661,4 +1702,155 @@ void ACBJQOperativeCharacter::ReportMessage(const FString& Msg)
 {
 	LastActionMessage = Msg;
 	UE_LOG(LogTemp, Display, TEXT("[CBJQ] Slot%d(%s): %s"), BoundSlotIndex, *BoundCharacterId, *Msg);
+}
+
+UAnimMontage* ACBJQOperativeCharacter::LoadSkillMontage(const FString& MontagePath)
+{
+	if (MontagePath.IsEmpty()) return nullptr;
+	if (TObjectPtr<UAnimMontage>* Found = SkillAnimMontageCache.Find(MontagePath))
+	{
+		if (*Found) return *Found;
+	}
+	const FString AssetName = FPaths::GetBaseFilename(MontagePath);
+	const FString ObjectPath = MontagePath + TEXT(".") + AssetName;
+	UAnimMontage* Montage = LoadObject<UAnimMontage>(nullptr, *ObjectPath);
+	if (Montage) SkillAnimMontageCache.Add(MontagePath, Montage);
+	return Montage;
+}
+
+void ACBJQOperativeCharacter::SyncSkillCastFromTeam(double Now)
+{
+	UWorld* W = GetWorld();
+	if (!W) return;
+	UCBJQTeamSubsystem* Team = W->GetSubsystem<UCBJQTeamSubsystem>();
+	if (!Team || !Team->TeamState.Slots.IsValidIndex(BoundSlotIndex)) return;
+	FCBJQOperativePersistentState& Slot = Team->TeamState.Slots[BoundSlotIndex];
+	const ECBJQSkillSlotKind Kinds[3] = { ECBJQSkillSlotKind::Normal, ECBJQSkillSlotKind::Burst, ECBJQSkillSlotKind::Support };
+	const FCBJQSkillDef* Defs[3] = { &Slot.NormalSkill, &Slot.BurstSkill, &Slot.SupportSkill };
+	const FCBJQSkillRuntimeState* Rts[3] = { &Slot.NormalRuntime, &Slot.BurstRuntime, &Slot.SupportRuntime };
+	const bool bActive = Team->GetActiveSlot() == BoundSlotIndex;
+	for (int32 i = 0; i < 3; ++i)
+	{
+		const double Last = Rts[i]->LastCastWorldTime;
+		if (Last > SeenSkillCastTimes[i] + 1e-6)
+		{
+			SeenSkillCastTimes[i] = Last;
+			if (bActive && Last > 0.0)
+			{
+				StartSkillAnim(Now, Kinds[i], *Defs[i]);
+			}
+		}
+	}
+}
+
+void ACBJQOperativeCharacter::StartSkillAnim(double Now, ECBJQSkillSlotKind Kind, const FCBJQSkillDef& Def)
+{
+	USkeletalMeshComponent* BodyMesh = GetMesh();
+	if (!BodyMesh || bHouseAnimOverride) return;
+	UCBJQTeamSubsystem* Team = GetWorld() ? GetWorld()->GetSubsystem<UCBJQTeamSubsystem>() : nullptr;
+	FString UnitId;
+	if (Team && Team->TeamState.Slots.IsValidIndex(BoundSlotIndex) && !Team->TeamState.Slots[BoundSlotIndex].UnitId.IsEmpty())
+	{
+		UnitId = Team->TeamState.Slots[BoundSlotIndex].UnitId;
+	}
+	if (UnitId.IsEmpty()) UnitId = BoundCharacterId;
+	const FString Path = CBJQSkillAnim::MontageAssetPath(UnitId, Kind);
+	const bool bEnabled = CBJQSkillAnim::IsEnabled();
+	UAnimMontage* Montage = bEnabled ? LoadSkillMontage(Path) : nullptr;
+	const FCBJQSkillAnimDecision D = CBJQSkillAnim::Decide(UnitId, Kind, Def, bEnabled, Montage != nullptr);
+	if (!D.bPlay)
+	{
+		if (bEnabled && Montage == nullptr && !SkillAnimMissingLogged.Contains(Path))
+		{
+			SkillAnimMissingLogged.Add(Path);
+			UE_LOG(LogTemp, Warning, TEXT("CBJQ_SKILL_ANIM_MISSING slot=%d unit=%s role=%s id=%d montage=%s; fallback=timeline"),
+				BoundSlotIndex, *UnitId, CBJQSkillAnim::RoleName(Kind), Def.SkillId, *Path);
+		}
+		return;
+	}
+	const double TimelineDuration = FMath::Max(0.05, Def.MontageLength > 0.05 ? Def.MontageLength : Def.GetCastLockDuration());
+	bSkillAnimActive = true;
+	SkillAnimMontage = Montage;
+	SkillAnimUnitId = UnitId;
+	ActiveSkillRole = D.RoleName;
+	ActiveSkillAnimPath = D.MontagePath;
+	ActiveSkillAnimSource = Def.MontagePath;
+	SkillAnimKind = Kind;
+	SkillAnimStartTime = Now;
+	SkillAnimDuration = TimelineDuration;
+	bSkillAnimFaceToSkillAim = D.bFaceToSkillAim;
+	bBodyProg = false;
+	// No AnimBlueprint in this project: single-node playback accepts a UAnimMontage directly
+	// (UAnimSingleNodeInstance::SetAnimationAsset -> RestartMontage -> Montage_Play on the slot track).
+	BodyMesh->SetAnimationMode(EAnimationMode::AnimationSingleNode);
+	BodyMesh->PlayAnimation(Montage, false);
+	if (D.bLockMove)
+	{
+		SkillMoveLockEndWorldTime = FMath::Max(SkillMoveLockEndWorldTime, Now + FMath::Max(TimelineDuration, Def.GetCastLockDuration()));
+		bSkillMoveLockApplied = true;
+		GetCharacterMovement()->DisableMovement();
+	}
+	UE_LOG(LogTemp, Display, TEXT("CBJQ_SKILL_ANIM slot=%d unit=%s role=%s id=%d montage=%s len=%.3f actual=%.3f src=%s canmove=%d turn=%s"),
+		BoundSlotIndex, *UnitId, *D.RoleName, Def.SkillId, *D.MontagePath, TimelineDuration,
+		static_cast<double>(Montage->GetPlayLength()), *Def.MontagePath, Def.bCanMove ? 1 : 0, *Def.TurnType);
+}
+
+void ACBJQOperativeCharacter::StopSkillAnim(bool bInterrupted)
+{
+	if (!bSkillAnimActive) return;
+	bSkillAnimActive = false;
+	if (USkeletalMeshComponent* BodyMesh = GetMesh())
+	{
+		BodyMesh->Stop();
+	}
+	if (bInterrupted)
+	{
+		UE_LOG(LogTemp, Display, TEXT("CBJQ_SKILL_ANIM_INTERRUPT slot=%d unit=%s role=%s"), BoundSlotIndex, *SkillAnimUnitId, *ActiveSkillRole);
+	}
+	SkillAnimMontage = nullptr;
+	ActiveSkillRole.Reset();
+	ActiveSkillAnimPath.Reset();
+	// Force UpdateBodyAnimation to re-play the current task state (Idle/Combat) on the next frame.
+	bBodyAnimLogged = false;
+	BodyAnimState = ECBJQBodyAnimState::Off;
+	BodyAnimAssetPath.Reset();
+	bBodyProg = true;
+}
+
+bool ACBJQOperativeCharacter::ApplyPresetSkillDiag(const FString& RoleName, float T, USkeletalMeshComponent* BodyMesh)
+{
+	if (!BodyMesh) return false;
+	ECBJQSkillSlotKind Kind = ECBJQSkillSlotKind::Normal;
+	if (RoleName.Equals(TEXT("Burst"), ESearchCase::IgnoreCase)) Kind = ECBJQSkillSlotKind::Burst;
+	else if (RoleName.Equals(TEXT("Support"), ESearchCase::IgnoreCase)) Kind = ECBJQSkillSlotKind::Support;
+	UCBJQTeamSubsystem* Team = GetWorld() ? GetWorld()->GetSubsystem<UCBJQTeamSubsystem>() : nullptr;
+	FString UnitId;
+	if (Team && Team->TeamState.Slots.IsValidIndex(BoundSlotIndex) && !Team->TeamState.Slots[BoundSlotIndex].UnitId.IsEmpty())
+	{
+		UnitId = Team->TeamState.Slots[BoundSlotIndex].UnitId;
+	}
+	if (UnitId.IsEmpty()) UnitId = BoundCharacterId;
+	const FString Path = CBJQSkillAnim::MontageAssetPath(UnitId, Kind);
+	const FString Key = FString::Printf(TEXT("%s|%s|%.3f"), *UnitId, CBJQSkillAnim::RoleName(Kind), T);
+	if (PresetSkillAppliedKey == Key) return true; // keep frozen
+	UAnimMontage* Montage = LoadSkillMontage(Path);
+	if (!Montage)
+	{
+		if (!bPresetSkillMissingLogged)
+		{
+			bPresetSkillMissingLogged = true;
+			UE_LOG(LogTemp, Warning, TEXT("CBJQ_SKILL_PRESET_MISSING slot=%d unit=%s role=%s montage=%s"), BoundSlotIndex, *UnitId, CBJQSkillAnim::RoleName(Kind), *Path);
+		}
+		return false;
+	}
+	const float Len = Montage->GetPlayLength();
+	const float ClampedT = FMath::Clamp(T, 0.f, FMath::Max(0.f, Len - 0.001f));
+	BodyMesh->SetAnimationMode(EAnimationMode::AnimationSingleNode);
+	BodyMesh->PlayAnimation(Montage, false);
+	BodyMesh->SetPosition(ClampedT, false);
+	BodyMesh->SetPlayRate(0.f);
+	PresetSkillAppliedKey = Key;
+	bBodyProg = false;
+	UE_LOG(LogTemp, Display, TEXT("CBJQ_SKILL_PRESET slot=%d unit=%s role=%s t=%.3f len=%.3f montage=%s"), BoundSlotIndex, *UnitId, CBJQSkillAnim::RoleName(Kind), ClampedT, Len, *Path);
+	return true;
 }

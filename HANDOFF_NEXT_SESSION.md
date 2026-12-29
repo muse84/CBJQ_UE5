@@ -1,5 +1,12 @@
 # 《尘白禁区》UE5 重建项目 — 新对话交接文档（2026-12-24）
 
+> **2026-12-29 M6 角色技能动画（10 unit × 3 技能 AnimMontage + C++ 播放 + girl020 skeleton 修复）**
+> - 盘点/导入/合成：`Pipeline/ue/probe_skill_anims.py`（`Evidence/m6/skill_anim/probe_skill_anims.json` + `gap.md`，30 技能 28 可播，缺 girl002b Normal 1202101、girl020a Normal 1120101）→ `import_skill_anims.py` 37 条 AnimSequence `/Game/CBJQ/Characters/<girl>/Anims/Skill/<unit>_<role>_<src>`（0 错）→ `build_skill_montages.py` 28 个 Montage `/Game/CBJQ/Characters/<girl>/Montages/AM_<unit>_<role>`（1 section Default/slot DefaultSlot，挂首段主序列；girl001 base 用真实 montageLength 调 rate_scale，误差 0）。均可 `CBJQ_SKILL_ROLLBACK=1` 回滚。
+> - C++：`CBJQSkillAnim.{h,cpp}`（CVar `r.CBJQ.SkillAnim` 默认 1，`-CBJQNoSkillAnim`/`-CBJQSkillAnim=0|off` 关闭；`-CBJQPresetSkill=<role> -CBJQPresetSkillTime=<t>` 只读诊断；`-CBJQHudShotOnSkill` 施放中 HUD 截图）；`CBJQOperativeCharacter` 通过 Team 槽 LastCastWorldTime 轮询触发单节点 `PlayAnimation(UAnimMontage)`；bCanMove=false 禁移动、FaceToSkillAim/FaceToAim 540°/s 转向、命中/切槽/隐藏/结束中断；缺失 warn 一次并回退旧时间轴；日志 `CBJQ_SKILL_ANIM ...` / `CBJQ_SKILL_ANIM_INTERRUPT` / `CBJQ_SKILL_ANIM_MISSING`；VFX/伤害时间点未改。
+> - **修复**：`/Game/CBJQ/Operators/girl020/Meshes/girl020_Body` 的 Skeleton 原为 null（girl020 base 所有动画曾不生效）；新 `Pipeline/ue/fix_girl020_body_skeleton.py` + `UCBJQSkillAnimRepairLibrary::LinkMeshSkeleton` 重挂已有 `girl020_Body_Skeleton`（不重导网格/骨骼/贴图）；`fix_girl020_skeleton_report.json` saved=true，日志 `has no skeleton` 0。
+> - 证据（`Evidence/m6/skill_anim/`）：`raw/` 33 张 1600×900（10 unit×3 Realistic + girl001×3 Original）、`boards/*_board.jpg` + `overview.jpg`、`hud_skill_shot.png`、`shots_run.json`（33 ok=True）、`import_report.json`、`montage_report.json`、`auto10_stats.json`。
+> - 测试/回归：C++ **38/38**（新增 5 个技能动画测试，`ExpectedMinTests=38`）；gate `area01_skills` ok=True（cook 8766/0；standalone 602.78s/77 kills/76 waves/boss true+true/skillCasts 58/SKILL_ANIM 58/MISSING 0/fallback 0）；audit fallback 0；manifest 114,992 B/262 files。10× auto（`area01_skills_auto10`）：10/10 cleared，kills 77×9+76×1，SKILL_ANIM 573、MISSING 0、INTERRUPT 118。
+> - 边界：未改玩法/灯光/默认 ini/Area02/1021；无复合多段 montage、无 curtail(_skip)、未导 face 技能 PSA。README §40，plan 附录 AA。
 > 新对话请先完整读本文，再按“下一步执行顺序”干活。**最重要原则：先复用 DSH 已验证的现成资产，不要重新解包/导出安卡，不要重复踩已解决的坑。**
 
 > **2026-12-29 FSR 宿主 × NeuralHub v0.9.0 DLSS-NR 外部实验（暂停，外部 opt-in，不改默认；dlss5_nr_external §10 + host_fsr/README.md、plan 附录 Z）**

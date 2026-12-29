@@ -1,0 +1,66 @@
+#pragma once
+
+#include "CoreMinimal.h"
+#include "Kismet/BlueprintFunctionLibrary.h"
+#include "CBJQTypes.h"
+#include "CBJQSkillAnim.generated.h"
+
+class USkeletalMesh;
+class USkeleton;
+
+/** Pure skill-animation decision (visual only; no gameplay values changed). */
+struct FCBJQSkillAnimDecision
+{
+	bool bPlay = false;           // montage asset resolved and animation enabled
+	bool bLockMove = false;       // !Def.bCanMove
+	bool bFaceToSkillAim = false; // turnType FaceToSkillAim / FaceToAim
+	FString UnitId;
+	FString RoleName;
+	FString MontagePath;          // /Game/.../AM_<unit>_<role>, empty when not playable
+};
+
+namespace CBJQSkillAnim
+{
+	/** "Normal" / "Burst" / "Support". */
+	const TCHAR* RoleName(ECBJQSkillSlotKind Kind);
+
+	/** First "girlNNN" prefix of a unit id (girl001a -> girl001). */
+	FString GirlFolder(const FString& UnitId);
+
+	/** /Game/CBJQ/Characters/<girl>/Montages/AM_<unit>_<role> */
+	FString MontageAssetPath(const FString& UnitId, ECBJQSkillSlotKind Kind);
+
+	/** /Game/CBJQ/Characters/<girl>/Anims/Skill/<unit>_<role>_<src> */
+	FString SequenceAssetPath(const FString& UnitId, ECBJQSkillSlotKind Kind, const FString& Src);
+
+	/** Resolve decision; missing montage or disabled animation -> bPlay=false, empty path (existing timeline fallback). */
+	FCBJQSkillAnimDecision Decide(const FString& UnitId, ECBJQSkillSlotKind Kind, const FCBJQSkillDef& Def, bool bAnimEnabled, bool bMontageExists);
+
+	/** true for ESkillTurn::FaceToSkillAim (and FaceToAim): face the skill aim direction during the montage. */
+	bool ShouldTurnToSkillAim(const FString& TurnType);
+
+	/** Interrupt montage on hit / slot switch / death / montage finished. */
+	bool ShouldInterruptOnEvent(bool bHit, bool bSlotSwitch, bool bDeath, bool bMontageFinished);
+
+	/** FixedTurn step toward target yaw (degrees). */
+	float StepYawTowardSkill(float CurrentYaw, float TargetYaw, float DeltaSeconds, float SpeedDegPerSec = 540.f);
+
+	/** r.CBJQ.SkillAnim (default 1); -CBJQNoSkillAnim or -CBJQSkillAnim=0/off disables. */
+	bool IsEnabled();
+
+	/** -CBJQPresetSkill=<Normal|Burst|Support> (empty when not requested). */
+	FString GetPresetSkillRole();
+
+	/** -CBJQPresetSkillTime=<t> frozen montage time in seconds (default 0). */
+	float GetPresetSkillTime();
+}
+
+/** Editor-only repair helper: link an existing USkeleton to an existing USkeletalMesh (no re-import). */
+UCLASS()
+class CBJQ_API UCBJQSkillAnimRepairLibrary : public UBlueprintFunctionLibrary
+{
+	GENERATED_BODY()
+public:
+	UFUNCTION(BlueprintCallable, Category = "CBJQ")
+	static bool LinkMeshSkeleton(USkeletalMesh* Mesh, USkeleton* Skeleton);
+};

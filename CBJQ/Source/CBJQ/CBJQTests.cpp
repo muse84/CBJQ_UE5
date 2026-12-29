@@ -11,6 +11,7 @@
 #include "CBJQCharacterSkin.h"
 #include "CBJQCharacterUnit.h"
 #include "CBJQHouse.h"
+#include "CBJQSkillAnim.h"
 
 #if WITH_DEV_AUTOMATION_TESTS
 
@@ -838,5 +839,90 @@ CBJQ_SIMPLE_TEST(FCBJQM6HouseReturnPathTest, "CBJQ.M6.House.ReturnToMainPath")
 	TestEqual(TEXT("back map"), CBJQHouse::BackMapPath(), FString(TEXT("/Game/Maps/L_M5_Mission")));
 	TestEqual(TEXT("entry girl001"), CBJQHouse::EntryMapFor(TEXT("girl001")), FString(TEXT("/Game/Maps/L_House_Girl001")));
 	TestEqual(TEXT("entry other girl defers to house001 scene"), CBJQHouse::EntryMapFor(TEXT("girl002")), FString(TEXT("/Game/Maps/L_House_Girl001")));
+	return true;
+}
+
+CBJQ_SIMPLE_TEST(FCBJQSkillAnimPathTest, "CBJQ.SkillAnim.UnitRoleMontageAndSequencePaths")
+{
+	const TCHAR* Units[] = { TEXT("girl001"), TEXT("girl001a"), TEXT("girl001b"), TEXT("girl002"), TEXT("girl002a"), TEXT("girl002b"), TEXT("girl007"), TEXT("girl007a"), TEXT("girl020"), TEXT("girl020a") };
+	const ECBJQSkillSlotKind Kinds[] = { ECBJQSkillSlotKind::Normal, ECBJQSkillSlotKind::Burst, ECBJQSkillSlotKind::Support };
+	TSet<FString> Seen;
+	for (const TCHAR* Unit : Units)
+	{
+		const FString Girl = CBJQSkillAnim::GirlFolder(Unit);
+		for (ECBJQSkillSlotKind Kind : Kinds)
+		{
+			const FString Path = CBJQSkillAnim::MontageAssetPath(Unit, Kind);
+			TestEqual(FString::Printf(TEXT("%s %s montage path"), Unit, CBJQSkillAnim::RoleName(Kind)), Path,
+				FString::Printf(TEXT("/Game/CBJQ/Characters/%s/Montages/AM_%s_%s"), *Girl, Unit, CBJQSkillAnim::RoleName(Kind)));
+			TestFalse(FString::Printf(TEXT("%s %s unique"), Unit, CBJQSkillAnim::RoleName(Kind)), Seen.Contains(Path));
+			Seen.Add(Path);
+		}
+	}
+	TestEqual(TEXT("girl001a folder"), CBJQSkillAnim::GirlFolder(TEXT("girl001a")), FString(TEXT("girl001")));
+	TestEqual(TEXT("girl020a folder"), CBJQSkillAnim::GirlFolder(TEXT("girl020a")), FString(TEXT("girl020")));
+	TestEqual(TEXT("sequence path"), CBJQSkillAnim::SequenceAssetPath(TEXT("girl001b"), ECBJQSkillSlotKind::Burst, TEXT("skill03")),
+		FString(TEXT("/Game/CBJQ/Characters/girl001/Anims/Skill/girl001b_Burst_skill03")));
+	TestEqual(TEXT("sequence path support"), CBJQSkillAnim::SequenceAssetPath(TEXT("girl020a"), ECBJQSkillSlotKind::Support, TEXT("skill04")),
+		FString(TEXT("/Game/CBJQ/Characters/girl020/Anims/Skill/girl020a_Support_skill04")));
+	TestEqual(TEXT("empty unit no path"), CBJQSkillAnim::MontageAssetPath(TEXT(""), ECBJQSkillSlotKind::Normal), FString());
+	return true;
+}
+
+CBJQ_SIMPLE_TEST(FCBJQSkillAnimDecideTest, "CBJQ.SkillAnim.DecideAndMissingFallback")
+{
+	FCBJQSkillDef Def;
+	Def.bCanMove = false;
+	Def.TurnType = TEXT("ESkillTurn::FaceToSkillAim");
+	FCBJQSkillAnimDecision D = CBJQSkillAnim::Decide(TEXT("girl001"), ECBJQSkillSlotKind::Burst, Def, true, true);
+	TestTrue(TEXT("enabled+exists plays"), D.bPlay);
+	TestEqual(TEXT("montage path"), D.MontagePath, FString(TEXT("/Game/CBJQ/Characters/girl001/Montages/AM_girl001_Burst")));
+	TestEqual(TEXT("role name"), D.RoleName, FString(TEXT("Burst")));
+	TestTrue(TEXT("bCanMove=false locks move"), D.bLockMove);
+	TestTrue(TEXT("FaceToSkillAim turns"), D.bFaceToSkillAim);
+	FCBJQSkillAnimDecision Missing = CBJQSkillAnim::Decide(TEXT("girl001"), ECBJQSkillSlotKind::Burst, Def, true, false);
+	TestFalse(TEXT("missing montage falls back"), Missing.bPlay);
+	TestTrue(TEXT("missing path empty"), Missing.MontagePath.IsEmpty());
+	FCBJQSkillAnimDecision Off = CBJQSkillAnim::Decide(TEXT("girl001"), ECBJQSkillSlotKind::Burst, Def, false, true);
+	TestFalse(TEXT("disabled falls back"), Off.bPlay);
+	TestTrue(TEXT("disabled path empty"), Off.MontagePath.IsEmpty());
+	Def.bCanMove = true;
+	FCBJQSkillAnimDecision Move = CBJQSkillAnim::Decide(TEXT("girl001a"), ECBJQSkillSlotKind::Normal, Def, true, true);
+	TestFalse(TEXT("bCanMove=true keeps move"), Move.bLockMove);
+	return true;
+}
+
+CBJQ_SIMPLE_TEST(FCBJQSkillAnimMoveTurnTest, "CBJQ.SkillAnim.CanMoveAndTurnRules")
+{
+	TestTrue(TEXT("FaceToSkillAim"), CBJQSkillAnim::ShouldTurnToSkillAim(TEXT("ESkillTurn::FaceToSkillAim")));
+	TestTrue(TEXT("FaceToAim"), CBJQSkillAnim::ShouldTurnToSkillAim(TEXT("ESkillTurn::FaceToAim")));
+	TestFalse(TEXT("FaceToCamera"), CBJQSkillAnim::ShouldTurnToSkillAim(TEXT("ESkillTurn::FaceToCamera")));
+	TestFalse(TEXT("None"), CBJQSkillAnim::ShouldTurnToSkillAim(TEXT("ESkillTurn::None")));
+	TestFalse(TEXT("empty"), CBJQSkillAnim::ShouldTurnToSkillAim(TEXT("")));
+	// Real unit_skills.json values: 1001301 bCanMove=false FaceToAim; 1001101 bCanMove=true FaceToSkillAim.
+	FCBJQSkillDef Burst; Burst.bCanMove = false; Burst.TurnType = TEXT("ESkillTurn::FaceToAim");
+	FCBJQSkillDef Normal; Normal.bCanMove = true; Normal.TurnType = TEXT("ESkillTurn::FaceToSkillAim");
+	TestTrue(TEXT("1001301 locks move"), CBJQSkillAnim::Decide(TEXT("girl001"), ECBJQSkillSlotKind::Burst, Burst, true, true).bLockMove);
+	TestFalse(TEXT("1001101 keeps move"), CBJQSkillAnim::Decide(TEXT("girl001"), ECBJQSkillSlotKind::Normal, Normal, true, true).bLockMove);
+	return true;
+}
+
+CBJQ_SIMPLE_TEST(FCBJQSkillAnimInterruptTest, "CBJQ.SkillAnim.InterruptOnHitSwitchDeathFinish")
+{
+	TestFalse(TEXT("no event"), CBJQSkillAnim::ShouldInterruptOnEvent(false, false, false, false));
+	TestTrue(TEXT("hit"), CBJQSkillAnim::ShouldInterruptOnEvent(true, false, false, false));
+	TestTrue(TEXT("slot switch"), CBJQSkillAnim::ShouldInterruptOnEvent(false, true, false, false));
+	TestTrue(TEXT("death"), CBJQSkillAnim::ShouldInterruptOnEvent(false, false, true, false));
+	TestTrue(TEXT("finished"), CBJQSkillAnim::ShouldInterruptOnEvent(false, false, false, true));
+	return true;
+}
+
+CBJQ_SIMPLE_TEST(FCBJQSkillAnimYawTest, "CBJQ.SkillAnim.StepYawTowardSkill")
+{
+	TestEqual(TEXT("0->90 step 54"), CBJQSkillAnim::StepYawTowardSkill(0.f, 90.f, 0.1f), 54.f);
+	TestEqual(TEXT("0->90 reaches target"), CBJQSkillAnim::StepYawTowardSkill(0.f, 90.f, 1.0f), 90.f);
+	TestEqual(TEXT("wrap 350->10 reaches 10"), CBJQSkillAnim::StepYawTowardSkill(350.f, 10.f, 0.1f), 10.f);
+	TestEqual(TEXT("wrap 350->90 shortest +100 step 54 -> 44"), CBJQSkillAnim::StepYawTowardSkill(350.f, 90.f, 0.1f), 44.f);
+	TestEqual(TEXT("zero dt keeps yaw"), CBJQSkillAnim::StepYawTowardSkill(12.f, 90.f, 0.f), 12.f);
 	return true;
 }
