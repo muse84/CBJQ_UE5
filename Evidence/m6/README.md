@@ -543,3 +543,18 @@ python Pipeline\make_build_manifest.py
 - 验收：`skin_c/shots/` 18 张 1920×1080 No-NR HQ（Realistic + Original 高对比背光 SSS 组）；对比板 `skin_c/compare/board_s{0,1}_slot{0,1,2}.png`（2880 宽）；1:1 裁切 `one_to_one/`；`metrics.json`：脸 MAE weak 0.008–0.023/strong 0.017–0.024，肩臂 0.008–0.034/0.015–0.034；Δlum/Δsat≈0；ΔLap weak 略增、strong 略柔；无新增过曝（+≤8px）。
 - 结论：纯材质零接缝；weak 自然克制、strong 透红/颗粒更强但脸略柔亮；**推荐弱档（`r.CBJQ.PilotSkinC=1`）**，默认保持 0；详见 `realism_pilot/skin_c/README.md`。
 - 回归：C++ **33/33**；gate `area01_skinfine` ok=True；audit fallback 0；manifest 重生成。
+
+## 39. 2026-12-29 当前材质 × FSR 4.1.2 冒烟与回归（默认后端仍 OpenSR）
+
+- C++：`Pipeline/build_and_test_cpp.ps1 -ExpectedMinTests 33` 通过（33/33）。
+- 脚本：`Pipeline/run_standalone_m6.ps1` 新增 `-ExtraArgs`（默认空，行为不变），用于进程级透传 `-EnablePlugins=FSR -CBJQUpscaler=fsr`；默认 ini 未改。
+- FSR standalone（`upscale_backends/fsr_regress/`，1280×720、TimeScale 10、`-UseCookedContent`）：
+  - `fsr`：报告 ok=true/cleared=true，logicalSeconds=602.078，kills=77/waves=76，boss 生成且击杀，shots=3815/hits=626，materialSlotsChecked=632，materialFallbackCount=0，visualCharactersApplied=4；日志 `backend=fsr`、`FSR Upscaling provider 4.1.2`、无 Failed to compile / Device lost。**但进程 exit=777004**：`CBJQ/Saved/Crashes/UECC-Windows-BAF121E14F28957D0D4B89BC5C5FF7AA_0000` 显示 `EXCEPTION_ACCESS_VIOLATION reading address 0x3d8`（SecondsSinceStart=79，任务结束/退出阶段，调用栈仅 UnrealEditor_Engine/Core + 系统模块，无 FSR/CBJQ 插件帧；日志停在 `CBJQ_M5_REPORT` 之后、无正常退出行）。
+  - `fsr_retry`（640×360、TimeScale 20）与 `fsr2`（1280×720、TimeScale 10）重试均 exit=0、正常 `LogExit: Exiting.`、无新崩溃、backend=fsr/provider 4.1.2（`fsr_retry` 日志另有 FFXFI 4.0.2）。
+  - 结论：FSR + 当前全部材质（Skin_V2/Hair_V2/Eye_V4 默认/Outfit Cloth+Metal/时装修复/house/girl020 等）渲染与任务结算正常，fallback 0；**FSR 路径存在间歇性退出崩溃（3 次中 1 次）**，此前 42 次 standalone（OpenSR）均为 exit 0，属未修复的开放风险。
+- Preset 同机位对比（1423×889，`preset_opensr` vs `preset_fsr`，`compare_vs_opensr.json`）：
+  - Realistic：MAE 2.484、PSNR 33.3845 dB；锐度 OpenSR 509.1341 → FSR 376.8251（0.7401×）；mean luma 111.379 vs 111.190。
+  - Original：MAE 4.078、PSNR 30.8333 dB；锐度 489.3844 → 332.7843（0.68×）；mean luma 95.519 vs 95.355。
+  - 2× 裁切（`fsr_regress/crops/crop_{realistic,original}_opensr_top_fsr_bottom.png`，上 OpenSR/下 FSR）目视：无花屏/块状伪影，发丝与布料轮廓完整，FSR 整体略柔；眼睛在该距离不可判。未调 FSR 锐度（默认 QualityMode）。
+- 默认路径回归 gate `area01_fsr`（`Evidence/m6/area01_fsr/gate_summary.json`，ok=True）：cook exit 0（assets 8766 / errors 0 / fallbackHits 0）；standalone exit 0（backend=opensr、OpenSR context READY、cleared=true、logicalSeconds=603.0645、77 kills/76 waves、boss 完成、materialFallbackCount=0、materialSlotsChecked=626、audioEvents 4140、hudPaintCount 7480）；full_material_audit exit 0（materialSlotsChecked=1660、instanceSlotsChecked=43525、materialFallbackCount=0）；manifest 114326 B / 262 tracked files。
+- 未改动：`DefaultEngine.ini` / `DefaultGame.ini`（默认后端 OpenSR）、玩法数值/任务/默认灯光、Area02、`L_M5_DemoLevel_1021`；Evidence 与工具均在仓库外/被 gitignore。风险跟踪：FSR 退出崩溃待定位（见上）。

@@ -9,6 +9,7 @@ param(
     [int]$TimeoutSec = 780,
     [double]$MinLogicalSeconds = 600,
     [string]$Demo = '',
+    [string]$ExtraArgs = '',
     [switch]$UseCookedContent
 )
 $ErrorActionPreference = 'Stop'
@@ -29,7 +30,8 @@ for ($i = 1; $i -le $RunCount; $i++) {
     $env:CBJQ_M5_LABEL = $label
     $cookedFlag = if ($UseCookedContent) { ' -UseCookedContent' } else { '' }
     $demoFlag = if ($Demo) { " -CBJQDemo=$Demo" } else { '' }
-    $args = "`"$uproj`" `"$Map`" -game -CBJQAuto -CBJQTimeScale=$TimeScale -CBJQReport=`"$report`" -CBJQLighting=$Lighting$demoFlag -windowed -ResX=$rx -ResY=$ry -unattended -nop4 -nosplash -DDC=NoZenLocalFallback$cookedFlag -abslog=`"$log`""
+    $extraArg = if ($ExtraArgs) { ' ' + $ExtraArgs } else { '' }
+    $args = "`"$uproj`" `"$Map`" -game -CBJQAuto -CBJQTimeScale=$TimeScale -CBJQReport=`"$report`" -CBJQLighting=$Lighting$demoFlag$extraArg -windowed -ResX=$rx -ResY=$ry -unattended -nop4 -nosplash -DDC=NoZenLocalFallback$cookedFlag -abslog=`"$log`""
     $started = Get-Date
     $p = Start-Process -FilePath $editor -ArgumentList $args -PassThru
     if (-not $p.WaitForExit($TimeoutSec * 1000)) {

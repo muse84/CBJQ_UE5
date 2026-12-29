@@ -2,6 +2,12 @@
 
 > 新对话请先完整读本文，再按“下一步执行顺序”干活。**最重要原则：先复用 DSH 已验证的现成资产，不要重新解包/导出安卡，不要重复踩已解决的坑。**
 
+> **2026-12-29 当前材质 × FSR 4.1.2 冒烟/回归（默认后端仍 OpenSR；README §39、plan 附录 Y）**
+> - `run_standalone_m6.ps1` 新增 `-ExtraArgs`（进程级传 `-EnablePlugins=FSR -CBJQUpscaler=fsr`，默认行为不变）；C++ 33/33。
+> - FSR standalone（`upscale_backends/fsr_regress/`，1280×720 TS10）报告完整：cleared、logical 602.08s、77 kills/76 waves、boss 完成、fallback 0、4 角色，日志 `backend=fsr` + FSR provider 4.1.2，无编译失败/Device lost；但**进程 exit=777004**（任务结束/退出阶段 EXCEPTION_ACCESS_VIOLATION 0x3d8，引擎栈，崩溃 `UECC-Windows-BAF121E14F28957D0D4B89BC5C5FF7AA_0000`）；`fsr_retry`(640×360 TS20) 与 `fsr2`(1280×720 TS10) 均 exit=0 干净退出 → 间歇性退出崩溃 1/3，开放风险待定位。
+> - Preset 对比（OpenSR vs FSR，1423×889，`compare_vs_opensr.json` + `crops/`）：Realistic MAE 2.484/PSNR 33.38/锐度 0.7401×；Original MAE 4.078/PSNR 30.83/锐度 0.68×；无花屏/伪影，FSR 略柔；未改锐度/默认 ini。
+> - 默认 OpenSR gate `area01_fsr` ok=True：cook 8766 assets/0 err；standalone 603.06s/77-76/boss 完成/fallback 0；audit 1660 slots+43525 inst/fallback 0；manifest 114326 B/262 files。未改玩法/灯光/Area02/1021。
+
 > **2026-12-29 R1-B3 身体写实第三轮（方案 2 整张 img2img / 方案 3 PBR-only，1920×1080 中近景，默认关）**
 > - 方案 2：`Pipeline/body_v3_img2img.py` 整张 girl007a_04 body00 一次过（Tile 0.85，dn055/dn065/noTile）→ `body_v3/tex_src/` + workflow；无岛间接缝。
 > - 方案 3：`apply_realism_body_v3.py` 建 PBR-only 弱/强（normal 1.0/1.15、1.4/1.3，pore 1.0/1.2，DiffuseTex 原图、AO 不烘 BaseColor）及组合 MI；`r.CBJQ.PilotBody` 默认 0（1 dn055/2 dn065/3 PBR 弱/4 PBR 强/5 dn055+PBR），`-CBJQRealismPilot2`=4；只作用 girl007a_04 body00。
