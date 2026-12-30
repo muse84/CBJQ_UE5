@@ -1,5 +1,11 @@
 # 《尘白禁区》UE5 重建项目 — 新对话交接文档（2026-12-24）
 
+> **2026-12-30 M6 登录界面（离线复刻原版 Login + 3D 登录场景 /Game/Maps/L_Login）**
+> - 原版对照 `Evidence/m6/login/original_logic.md`。C++ 新增 `CBJQLoginFlow.{h,cpp}`（状态机/GenerateToken/Token 持久化 GameUserSettings [CBJQ] LoginToken/VersionText W+ProjectVersion/MainMapPath/命令行解析）、`CBJQLoginWidget.{h,cpp}`（NativePaint + Slate 输入：账号输入/鼠标点击/Enter/Esc，按钮 开始游戏/切换账号/公告/退出游戏，公告/连接中/失败弹窗）、`CBJQLoginGameMode.{h,cpp}`（`r.CBJQ.Login` 默认 1，`-CBJQNoLogin`/`-CBJQLoginAuto`/`-CBJQLoginPresetState`/`-CBJQLoginPresetSwitch`/`-CBJQLoginConnectSec`/`-CBJQLoginGirl`/`-CBJQLoginShot`，日志 `CBJQ_LOGIN ...`，成功 OpenLevel `/Game/Maps/L_M5_Mission`）。
+> - 地图 `Pipeline/ue/build_login_level.py` → `/Game/Maps/L_Login`（暗背景 + 3 彩色方向光 + PPV/PlayerStart + GameMode 覆盖；运行时生成 girl001/002/007 现有 mesh 播 `<g>_ui_login01` 循环动画 + face）。`DefaultEngine.ini` `GameDefaultMap=/Game/Maps/L_Login`（EditorStartupMap 仍 L_Dev_Lookdev）；`run_cook_m6.ps1` 地图列表含 L_Login。
+> - 测试 **45/45**（+4 登录测试，ExpectedMinTests 45）。登录 gate `Pipeline/run_login_gate.ps1` ok=True：Logined 0.802s / token Tgame_1798595804 / W1.0.0.0 → L_M5_Mission cleared 77 kills / 56 casts==56 anim==56 vfx / MISSING 0；退出阶段 exit=777004（报告写完后 shutdown 崩溃，同 §39 同族，gate 记 exitCrashAfterReport=true）。
+> - 证据 `Evidence/m6/login/`：raw 6 张 1600×900 + board.jpg + login_report.json + level_build.json + gate_summary.json + original_logic.md。
+> - 回归 gate `area01_skills` ok=True（显式 map 不受 GameDefaultMap 影响；cook 含 L_Login 0 错；audit fallback 0；manifest 118,206 B/280 files）。README §43，plan 附录 AE。
 > **2026-12-30 M6 技能动画 C 档：技能文案对照审计 + 4 项选段修复**
 > - 对照表 `Pipeline/build_skill_text_table.py` → `Evidence/m6/skill_anim_c/{skill_text.json, skill_text.md}` 与 `audit.json`（A17/B4/C9/D0）、`gap.md`。
 > - B 修（改 `Pipeline/ue/import_skill_anims.py` 段表，重建 30/30 `montage_report_v3.json` ok=True、多段 11）：girl020 Normal stand_start→**stand_loop**→stand_end（1.3s，去掉 shoot_01/02/03）；girl001 Support 去 prop 单段 skill04（2.1s, rate 2.68955, eff 0.7808 误差 0）；girl001a Support 去 prop 单段 skill04（1.4s）；girl002a Normal 连发 5 段 skill01_01..05（3.5667s）。
