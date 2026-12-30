@@ -1259,6 +1259,25 @@ void ACBJQMissionGameMode::Tick(float DeltaSeconds)
 	}
 	if (QuitAtWall > 0.0 && FPlatformTime::Seconds() >= QuitAtWall)
 	{
+		// fix4: make sure the HUD screenshot is on disk before quitting (shutdown crash can race the async write).
+		if (!HudShotPath.IsEmpty() && bHudShotCaptured && !FPaths::FileExists(HudShotPath))
+		{
+			static double HudWaitStart = 0.0;
+			static double HudReqLast = 0.0;
+			const double HudNow = FPlatformTime::Seconds();
+			if (HudWaitStart <= 0.0) HudWaitStart = HudNow;
+			if (HudNow - HudWaitStart < 3.0)
+			{
+				if (HudNow - HudReqLast >= 0.4)
+				{
+					HudReqLast = HudNow;
+					FScreenshotRequest::RequestScreenshot(HudShotPath, true, false);
+					UE_LOG(LogTemp, Display, TEXT("CBJQ_M6_HUD_SHOT retry path=%s"), *HudShotPath);
+				}
+				return;
+			}
+			UE_LOG(LogTemp, Warning, TEXT("CBJQ_M6_HUD_SHOT missing_after_wait path=%s"), *HudShotPath);
+		}
 		QuitAtWall = -1.0;
 		if (APlayerController* PC = W->GetFirstPlayerController()) PC->ConsoleCommand(TEXT("quit"));
 		return;

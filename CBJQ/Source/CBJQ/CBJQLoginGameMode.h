@@ -1,6 +1,7 @@
 #pragma once
 
 #include "CoreMinimal.h"
+#include "UObject/StrongObjectPtr.h"
 #include "GameFramework/GameModeBase.h"
 #include "CBJQLoginFlow.h"
 #include "CBJQLoginGameMode.generated.h"
@@ -111,6 +112,32 @@ protected:
 	void SpawnScene();
 	void SetState(CBJQLogin::EState NewState, const FString& Why);
 	bool bSceneSpawned = false;
+	// fix4: loaded-version cache (LRU, up to 5) + neighbor preload + frame cap
+	struct FBGEntry
+	{
+		TStrongObjectPtr<UTexture2D> BgImage;
+		FString BgImageName;
+		FString Anims;
+		TArray<FCBJQLoginSpineInstance*> Layers;
+		~FBGEntry();
+	};
+	TMap<FString, TSharedPtr<FBGEntry>> BGCache;
+	TArray<FString> BGCacheOrder;
+	void StoreActiveToCache();
+	bool BuildBGEntry(const FString& Key, const CBJQLogin::FSpineVersionSpec& Spec, FBGEntry& OutEntry, FString& OutError);
+	void PreloadNeighborBG(int32 Dir);
+	int32 PreloadDoneForIndex = -1;
+	FString SwitchSeq;
+	int32 SwitchStep = 0;
+	double SwitchNextWall = 0.0;
+	int32 PreloadPendingDir = 0;
+	double PreloadScheduledWall = 0.0;
+	bool bLastLoadCached = false;
+	float PrevMaxFPS = 0.f;
+	bool bFPSCapped = false;
+	void RestoreFrameCap();
+	TArray<float> PerfFrameMs;
+	double PerfPrevTickWall = 0.0;
 	// fix3 perf stats (logged every 5s while in login)
 	double PerfLastWall = 0.0;
 	int32 PerfFrames = 0;

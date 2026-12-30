@@ -3,6 +3,7 @@ param(
     [string]$BG = '',
     [string]$Suffix = '',
     [int]$ShotDelay = 7,
+    [string]$ExtraArgs = '',
     [int]$TimeoutSec = 240
 )
 # Simplified start screen screenshots (default L_Login: original art + "点击进入游戏", no form), 1600x900.
@@ -23,7 +24,7 @@ $argsList = @(
     "`"$uproj`"", '"/Game/Maps/L_Login"', '-game', '-windowed', '-ResX=1600', '-ResY=900', '-unattended', '-nop4', '-nosplash',
     '-DDC=NoZenLocalFallback', "-abslog=`"$lg`"", '-CBJQUpscaler=tsr',
     '-ini:Engine:[ConsoleVariables]:r.ScreenPercentage=100',
-    "-CBJQLoginShot=`"$png`"", "-CBJQLoginShotDelay=$ShotDelay", $extra
+    "-CBJQLoginShot=`"$png`"", "-CBJQLoginShotDelay=$ShotDelay", $extra, $ExtraArgs
 ) -join ' '
 $env:__COMPAT_LAYER = 'HIGHDPIAWARE'
 $sw = [System.Diagnostics.Stopwatch]::StartNew()

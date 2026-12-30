@@ -18,6 +18,8 @@
 #include "MediaTexture.h"
 #include "FileMediaSource.h"
 #include "Misc/Paths.h"
+#include "HAL/IConsoleManager.h"
+#include "Misc/App.h"
 #include "Misc/FileHelper.h"
 #include "CBJQLoginSpine.h"
 #include "Dom/JsonObject.h"
@@ -114,6 +116,9 @@ double ACBJQLoginGameMode::GetWallNow() const
 
 void ACBJQLoginGameMode::EndPlay(const EEndPlayReason::Type EndPlayReason)
 {
+	RestoreFrameCap();
+	BGCache.Reset();
+	BGCacheOrder.Reset();
 	ClearSpine();
 	if (MediaPlayer)
 	{
@@ -175,6 +180,115 @@ void ACBJQLoginGameMode::LoadLoginLogo()
 		LogoTexture ? *LogoTexture->GetPathName() : TEXT("missing"), LogoWideTexture ? *LogoWideTexture->GetPathName() : TEXT("missing"));
 }
 
+ACBJQLoginGameMode::FBGEntry::~FBGEntry()
+{
+	for (FCBJQLoginSpineInstance* L : Layers) delete L;
+	Layers.Reset();
+}
+
+void ACBJQLoginGameMode::RestoreFrameCap()
+{
+	if (!bFPSCapped) return;
+	bFPSCapped = false;
+	if (IConsoleVariable* CV = IConsoleManager::Get().FindConsoleVariable(TEXT("t.MaxFPS")))
+	{
+		CV->Set(PrevMaxFPS, ECVF_SetByCode);
+	}
+}
+
+void ACBJQLoginGameMode::StoreActiveToCache()
+{
+	if (BGKey.IsEmpty() || SpineInstances.Num() == 0) return;
+	TSharedPtr<FBGEntry> Entry = MakeShared<FBGEntry>();
+	Entry->Layers = MoveTemp(SpineInstances);
+	SpineInstances.Reset();
+	Entry->BgImage.Reset(BgImageTexture);
+	Entry->BgImageName = BgImageName;
+	TArray<FString> Anims;
+	for (FCBJQLoginSpineInstance* L2 : Entry->Layers) { if (L2) Anims.Add(L2->GetAnimationName()); }
+	Entry->Anims = FString::Join(Anims, TEXT(","));
+	BGCache.Add(BGKey, Entry);
+	BGCacheOrder.Remove(BGKey);
+	BGCacheOrder.Add(BGKey);
+	// LRU: keep at most 5 versions
+	while (BGCache.Num() > 5 && BGCacheOrder.Num() > 0)
+	{
+		const FString Old = BGCacheOrder[0];
+		BGCacheOrder.RemoveAt(0);
+		if (Old == BGKey) continue;
+		BGCache.Remove(Old);
+	}
+}
+
+bool ACBJQLoginGameMode::BuildBGEntry(const FString& Key, const CBJQLogin::FSpineVersionSpec& Spec, FBGEntry& OutEntry, FString& OutError)
+{
+	if (!Spec.Bg.IsEmpty())
+	{
+		const FString BgPath = JoinAndCollapse(SpineBgRoot, Spec.Bg);
+		TArray<uint8> BgBytes;
+		if (FFileHelper::LoadFileToArray(BgBytes, *BgPath))
+		{
+			OutEntry.BgImage.Reset(FImageUtils::ImportBufferAsTexture2D(BgBytes));
+			if (OutEntry.BgImage.IsValid()) OutEntry.BgImageName = Spec.Bg;
+		}
+	}
+	TArray<FString> LoadedAnims;
+	for (const CBJQLogin::FSpineLayerSpec& L : Spec.Layers)
+	{
+		FCBJQLoginSpineInstance* Inst = new FCBJQLoginSpineInstance();
+		const FString AtlasPath = JoinAndCollapse(SpineRoot, L.Atlas);
+		const FString SkelPath = JoinAndCollapse(SpineRoot, L.Skel);
+		const FString PngPath = L.Png.IsEmpty() ? FString() : JoinAndCollapse(SpineRoot, L.Png);
+		if (Inst->Load(AtlasPath, SkelPath, PngPath))
+		{
+			OutEntry.Layers.Add(Inst);
+			LoadedAnims.Add(Inst->GetAnimationName());
+		}
+		else
+		{
+			delete Inst;
+			UE_LOG(LogTemp, Warning, TEXT("CBJQ_LOGIN_SPINE layer_failed key=%s atlas=%s skel=%s"), *Key, *AtlasPath, *SkelPath);
+		}
+	}
+	if (OutEntry.Layers.Num() == 0)
+	{
+		OutError = TEXT("no_layers");
+		return false;
+	}
+	OutEntry.Anims = FString::Join(LoadedAnims, TEXT(","));
+	return true;
+}
+
+void ACBJQLoginGameMode::PreloadNeighborBG(int32 Dir)
+{
+	const TArray<FString>& Keys = CBJQLogin::LoginBGKeys();
+	const int32 Count = Keys.Num();
+	if (Count <= 0) return;
+	int32 Idx = BGIndex - 1; // 0-based key index
+	Idx = ((Idx + Dir) % Count + Count) % Count;
+	const FString Key = Keys[Idx];
+	if (Key == BGKey || BGCache.Contains(Key)) return;
+	const CBJQLogin::FSpineVersionSpec* Spec = SpineSpecs.Find(Key);
+	if (!Spec) return;
+	const double T0 = FPlatformTime::Seconds();
+	TSharedPtr<FBGEntry> Entry = MakeShared<FBGEntry>();
+	FString Err;
+	if (BuildBGEntry(Key, *Spec, *Entry, Err))
+	{
+		BGCache.Add(Key, Entry);
+		BGCacheOrder.Remove(Key);
+		BGCacheOrder.Add(Key);
+		while (BGCache.Num() > 5 && BGCacheOrder.Num() > 0)
+		{
+			const FString Old = BGCacheOrder[0];
+			BGCacheOrder.RemoveAt(0);
+			if (Old == BGKey) continue;
+			BGCache.Remove(Old);
+		}
+		UE_LOG(LogTemp, Display, TEXT("CBJQ_LOGIN preload key=%s ms=%.1f cached=%d"), *Key, (FPlatformTime::Seconds() - T0) * 1000.0, BGCache.Num());
+	}
+}
+
 void ACBJQLoginGameMode::ApplyLoginBG(int32 Index)
 {
 	const TArray<FString>& Keys = CBJQLogin::LoginBGKeys();
@@ -185,7 +299,14 @@ void ACBJQLoginGameMode::ApplyLoginBG(int32 Index)
 	{
 		MediaPlayer->Close();
 	}
-	ClearSpine();
+	bLastLoadCached = false;
+	// fix4: move the currently active Spine version into the LRU cache instead of destroying it.
+	StoreActiveToCache();
+	for (FCBJQLoginSpineInstance* Inst : SpineInstances) delete Inst;
+	SpineInstances.Reset();
+	SpineTexture = nullptr;
+	BgImageTexture = nullptr;
+	BgImageName.Reset();
 	bBGIsVideo = false;
 	BackgroundTexture = nullptr;
 	BGKey.Reset();
@@ -224,43 +345,44 @@ void ACBJQLoginGameMode::ApplyLoginBG(int32 Index)
 	// Original Spine animation (route A) + original static background picture under it when this version has Spine data.
 	if (const CBJQLogin::FSpineVersionSpec* Spec = SpineSpecs.Find(Key))
 	{
-		// Bottom background picture (Bg/ art, drawn cover-aligned on the shared 2400x1080 canvas).
-		if (!Spec->Bg.IsEmpty())
+		// fix4: cache hit -> instant switch (no PNG decode / JSON parse).
+		if (TSharedPtr<FBGEntry>* HitPtr = BGCache.Find(Key))
 		{
-			const FString BgPath = JoinAndCollapse(SpineBgRoot, Spec->Bg);
-			TArray<uint8> BgBytes;
-			if (FFileHelper::LoadFileToArray(BgBytes, *BgPath))
+			TSharedPtr<FBGEntry> Hit = *HitPtr;
+			BGCache.Remove(Key);
+			BGCacheOrder.Remove(Key);
+			SpineInstances = MoveTemp(Hit->Layers);
+			BgImageTexture = Hit->BgImage.Get();
+			BgImageName = Hit->BgImageName;
+			Hit->BgImage.Reset();
+			if (SpineInstances.Num() > 0)
 			{
-				BgImageTexture = FImageUtils::ImportBufferAsTexture2D(BgBytes);
-				if (BgImageTexture) BgImageName = Spec->Bg;
+				SpineTexture = SpineInstances[0]->GetTexture();
+				BGKey = Key;
+				bLastLoadCached = true;
+				UE_LOG(LogTemp, Display, TEXT("CBJQ_LOGIN bg=%s source=spine_cached layers=%d bgimg=%s (%s) anims=%s index=%d/%d"),
+					*Key, SpineInstances.Num(), BgImageTexture ? TEXT("ok") : TEXT("missing"),
+					BgImageName.IsEmpty() ? TEXT("-") : *BgImageName, *Hit->Anims, Index, Total - 1);
+				return;
 			}
+			UE_LOG(LogTemp, Warning, TEXT("CBJQ_LOGIN cache_entry_empty key=%s; reloading"), *Key);
 		}
-		// Spine layers bottom -> top (e.g. 002 = sp_login_bg002_01 background scene + sp_login_bg002_02 character).
-		TArray<FString> LoadedAnims;
-		for (const CBJQLogin::FSpineLayerSpec& L : Spec->Layers)
+		FBGEntry Fresh;
+		FString Err;
+		if (BuildBGEntry(Key, *Spec, Fresh, Err))
 		{
-			FCBJQLoginSpineInstance* Inst = new FCBJQLoginSpineInstance();
-			const FString AtlasPath = JoinAndCollapse(SpineRoot, L.Atlas);
-			const FString SkelPath = JoinAndCollapse(SpineRoot, L.Skel);
-			const FString PngPath = L.Png.IsEmpty() ? FString() : JoinAndCollapse(SpineRoot, L.Png);
-			if (Inst->Load(AtlasPath, SkelPath, PngPath))
-			{
-				SpineInstances.Add(Inst);
-				LoadedAnims.Add(Inst->GetAnimationName());
-			}
-			else
-			{
-				delete Inst;
-				UE_LOG(LogTemp, Warning, TEXT("CBJQ_LOGIN_SPINE layer_failed key=%s atlas=%s skel=%s"), *Key, *AtlasPath, *SkelPath);
-			}
-		}
-		if (SpineInstances.Num() > 0)
-		{
+			SpineInstances = MoveTemp(Fresh.Layers);
+			BgImageTexture = Fresh.BgImage.Get();
+			BgImageName = Fresh.BgImageName;
 			SpineTexture = SpineInstances[0]->GetTexture();
 			BGKey = Key;
 			UE_LOG(LogTemp, Display, TEXT("CBJQ_LOGIN bg=%s source=spine layers=%d/%d bgimg=%s (%s) anims=%s index=%d/%d"),
 				*Key, SpineInstances.Num(), Spec->Layers.Num(), BgImageTexture ? TEXT("ok") : TEXT("missing"),
-				BgImageName.IsEmpty() ? TEXT("-") : *BgImageName, *FString::Join(LoadedAnims, TEXT(",")), Index, Total - 1);
+				BgImageName.IsEmpty() ? TEXT("-") : *BgImageName, *Fresh.Anims, Index, Total - 1);
+			// schedule neighbor preload (one version per idle tick, ~1.0s after this switch)
+			PreloadDoneForIndex = -1;
+			PreloadPendingDir = 0;
+			PreloadScheduledWall = GetWallNow() + 1.0;
 			return;
 		}
 		ClearSpine();
@@ -280,7 +402,7 @@ void ACBJQLoginGameMode::CycleLoginBG(int32 Delta)
 {
 	const double T0 = FPlatformTime::Seconds();
 	ApplyLoginBG(CBJQLogin::NextLoginBGIndex(BGIndex, Delta, CBJQLogin::LoginBGKeys().Num()));
-	UE_LOG(LogTemp, Display, TEXT("CBJQ_LOGIN switch key=%s ms=%.1f"), *BGKey, (FPlatformTime::Seconds() - T0) * 1000.0);
+	UE_LOG(LogTemp, Display, TEXT("CBJQ_LOGIN switch key=%s ms=%.1f cached=%d"), *BGKey, (FPlatformTime::Seconds() - T0) * 1000.0, bLastLoadCached ? 1 : 0);
 }
 
 void ACBJQLoginGameMode::SetState(CBJQLogin::EState NewState, const FString& Why)
@@ -316,6 +438,23 @@ void ACBJQLoginGameMode::BeginPlay()
 	// Original login art: default = original login.mp4 animation (Movies/login/login.mp4, MediaPlayer loop);
 	// -CBJQLoginBG=<001..025|dlcXX|plotlogin_1|2> picks one original per-version key art (T_BG_<key>); Left/Right cycles.
 	// If neither video nor texture is present, fall back to the 3D scene (girl001/002/007 ui_login01).
+	// fix4: cap the login screen to 60 fps (display refresh) unless -CBJQLoginUncapped (screenshots / benchmarks);
+	// the previous t.MaxFPS is restored when leaving the login map.
+	if (IConsoleVariable* FpsCV = IConsoleManager::Get().FindConsoleVariable(TEXT("t.MaxFPS")))
+	{
+		if (!FParse::Param(FCommandLine::Get(), TEXT("CBJQLoginUncapped")))
+		{
+			PrevMaxFPS = FpsCV->GetFloat();
+			FpsCV->Set(60.f, ECVF_SetByCode);
+			bFPSCapped = true;
+			UE_LOG(LogTemp, Display, TEXT("CBJQ_LOGIN fps_cap=60 prev=%.1f uncapped=0"), PrevMaxFPS);
+		}
+		else
+		{
+			UE_LOG(LogTemp, Display, TEXT("CBJQ_LOGIN fps_cap=0 uncapped=1"));
+		}
+	}
+	FParse::Value(FCommandLine::Get(), TEXT("CBJQLoginSwitchSeq="), SwitchSeq, false);
 	LoadLoginLogo();
 	LoadSpineRegistry();
 	{
@@ -395,6 +534,7 @@ void ACBJQLoginGameMode::StartConnecting(double Now, const TCHAR* Source)
 
 void ACBJQLoginGameMode::OpenMainMap()
 {
+	RestoreFrameCap();
 	if (bLevelOpenRequested) return;
 	bLevelOpenRequested = true;
 	const FString Map = CBJQLogin::PostLoginMapPath(CBJQLogin::IsLoginToMission());
@@ -414,9 +554,47 @@ void ACBJQLoginGameMode::Tick(float DeltaSeconds)
 	{
 		if (Inst && Inst->IsLoaded()) Inst->Advance(DeltaSeconds);
 	}
-	// fix3: once-per-5s perf log (fps = game ticks/s, paints = widget NativePaint calls/s, advance_ms = Spine advance cost)
+	// fix4 test hook: -CBJQLoginSwitchSeq=005,013,025,013 switches versions 0.7s apart (after the preload window).
+	if (!SwitchSeq.IsEmpty() && State == CBJQLogin::EState::Login && SwitchStep == 0 && SwitchNextWall <= 0.0) SwitchNextWall = Now + 3.0;
+	if (!SwitchSeq.IsEmpty() && SwitchNextWall > 0.0 && Now >= SwitchNextWall)
+	{
+		TArray<FString> Parts;
+		SwitchSeq.ParseIntoArray(Parts, TEXT(","));
+		if (SwitchStep < Parts.Num())
+		{
+			const int32 Idx = CBJQLogin::FindLoginBGIndex(Parts[SwitchStep]);
+			if (Idx >= 0) CycleLoginBG(Idx - BGIndex);
+			++SwitchStep;
+			SwitchNextWall = Now + 0.7;
+		}
+		else
+		{
+			SwitchNextWall = 0.0;
+			QuitAtWall = Now + 0.3;
+		}
+	}
+	// fix4: idle-frame neighbor preload (prev/next version) while staying on the login screen.
+	if (State == CBJQLogin::EState::Login && SpineInstances.Num() > 0)
+	{
+		if (PreloadDoneForIndex != BGIndex && Now >= PreloadScheduledWall)
+		{
+			PreloadDoneForIndex = BGIndex;
+			PreloadPendingDir = 1;
+		}
+		if (PreloadPendingDir != 0)
+		{
+			const int32 Dir = PreloadPendingDir;
+			PreloadPendingDir = 0;
+			PreloadNeighborBG(Dir);
+			if (Dir == 1) PreloadPendingDir = -1; // next tick: previous version
+		}
+	}
+	// fix3/fix4: once-per-5s perf log (fps, paints/s, advance_ms, frame p95, layers, key, state)
 	{
 		const double PerfNow = FPlatformTime::Seconds();
+		if (PerfPrevTickWall > 0.0) PerfFrameMs.Add(static_cast<float>((PerfNow - PerfPrevTickWall) * 1000.0));
+		PerfPrevTickWall = PerfNow;
+		while (PerfFrameMs.Num() > 2000) PerfFrameMs.RemoveAt(0, 1);
 		if (SpineInstances.Num() > 0)
 		{
 			PerfAdvMsSum += (PerfNow - PerfT0) * 1000.0;
@@ -432,10 +610,18 @@ void ACBJQLoginGameMode::Tick(float DeltaSeconds)
 		if (PerfDt >= 5.0)
 		{
 			const int32 Paints = (LoginWidget ? LoginWidget->PaintCount : 0) - PerfPaintLast;
-			UE_LOG(LogTemp, Display, TEXT("CBJQ_LOGIN perf fps=%.1f paints=%.1f/s advance_ms=%.3f layers=%d key=%s state=%s"),
-				PerfFrames / PerfDt, Paints / PerfDt, PerfAdvCount > 0 ? PerfAdvMsSum / PerfAdvCount : 0.0,
-				SpineInstances.Num(), *BGKey, CBJQLogin::StateName(State));
+			float P95 = 0.f;
+			if (PerfFrameMs.Num() > 0)
+			{
+				TArray<float> Sorted = PerfFrameMs;
+				Sorted.Sort();
+				P95 = Sorted[FMath::Clamp(FMath::RoundToInt(Sorted.Num() * 0.95f), 0, Sorted.Num() - 1)];
+			}
+			UE_LOG(LogTemp, Display, TEXT("CBJQ_LOGIN perf fps=%.1f paints=%.1f/s advance_ms=%.3f frame_p95_ms=%.2f layers=%d key=%s state=%s cache=%d"),
+				PerfFrames / PerfDt, Paints / PerfDt, PerfAdvCount > 0 ? PerfAdvMsSum / PerfAdvCount : 0.0, P95,
+				SpineInstances.Num(), *BGKey, CBJQLogin::StateName(State), BGCache.Num());
 			PerfLastWall = PerfNow;
+			PerfFrameMs.Reset();
 			PerfFrames = 0;
 			PerfPaintLast = LoginWidget ? LoginWidget->PaintCount : 0;
 			PerfAdvMsSum = 0.0;
