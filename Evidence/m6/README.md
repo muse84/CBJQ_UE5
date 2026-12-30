@@ -775,3 +775,18 @@ python Pipeline\make_build_manifest.py
 - **生命周期/过期结果**：`ApplyLoginBG` 递增 `BGGeneration` 并取消在途 `PreloadTask/FinalizeTask`；`StepFinalize` 每帧校验 `FinalizeGen == BGGeneration`、`FinalizeTask->Key != BGKey && !BGCache.Contains`，过期结果安全丢弃；新增 `EvictCacheLRU()` 永不淘汰当前激活版本与 stage0 正在 finalize 的版本；后台任务只持 shared_ptr 数据、不碰 UObject/裸 this。
 - **压测**：快速 30 次切换（0.12s 间隔，含 013/025/001/005/012/014/015/dlc01/002/020/006/009/021/022/024/017/018/019/023/007/008/010/011/016 往返）→ 无崩溃、正常退出，命中 4 次（max 2.7ms），未命中 26 次同步加载合计 2709ms；正常节奏 15 次（0.5s 间隔）→ 无崩溃，命中 7 次（max 1.6ms）。缓存回切截图 `fix6/shot013/start_013_cached.png`、`fix6/shot025/start_025_cached.png`（013/025 回切正常渲染并播放）。测试钩子新增 `-CBJQLoginSwitchInterval=`、`-CBJQLoginSwitchRepeats=`。
 - 测试 49/49；证据 `Evidence/m6/login/fix6/{report.json, stress_fast/, stress_500/, shot013/, shot025/}`。
+
+### 45.7 主界面 v8：L_Main 场景数据驱动（原版 MainMap / Entry_01 / Entry_06 dump）
+- 链路：`Login.lua -> GoToMainLevel -> Map.Open(2)` → `Game/Content/Maps/MainMap.umap`（UE 5 流式 hub：PersistentLevel 只有 `bp_ui_camera_actor_2` loc (220,-190,120) tag `MainCamera`，26 个 `LevelStreamingDynamic` 指向 Entry_01..07、Entry02Lighting/*、UI_DLC1Map、area09、party 等）。灯光/PPV 在流式子关卡里。
+- dump（CUE4Parse，`Evidence/m6/mainmenu/v8/dump/` → `orig_scene.json/.md`）：
+  - **Entry_01**（主 UI 场景）：CameraActor `fov15` FOV 15°；PPV `AutoExposureBias 0.25`、`VignetteIntensity 0.3`、`BloomThreshold 0.75`、`IndirectLightingColor (0.665,0.701,1.0)`、`IndirectLightingIntensity 0.8`、`ColorGammaMidtones (0.98,0.98,1.0)`、DOF far 150000；SkySphere（Sun height 0.863，Zenith 0.1086/0.1193/0.1458）；ExponentialHeightFog density 0.002、StartDistance 18000、volumetric on。
+  - **Entry_06**（天空/大气）：DirectionalLight `Intensity 2.0` 颜色 `(255,233,213)`、rot pitch -66.09 yaw -181.62、SpecularScale 0、shadow dist 5900；SkyLight `(235,243,255)` SLS_SpecifiedCubemap；SkyAtmosphere；PPV `ColorContrast 1.2927`、`BloomIntensity 0.1`、DOF blur 32/22.25。
+  - **Entry_02**：2 相机 / 3 相机组件。
+- 落地 `Pipeline/ue/build_main_level.py`：PPV 改 `bloom_intensity 0.10 / bloom_threshold 0.75 / vignette 0.30 / auto_exposure_bias 0.25 / color_contrast 1.29 / color_gamma_midtones (0.98,0.98,1.0) / indirect_lighting_color (0.665,0.701,1.0) / indirect_lighting_intensity 0.8`（曝光 1.0 锁定保留）；灯 rig 颜色：MainKeyWarm→Entry_06 太阳 `(1.0,0.914,0.835)`，MainFillCool→Entry_06 天光 `(0.922,0.953,1.0)`；灯位置/强度保持（我们的舞台是 2D 背景平面 + 运行时角色，强度不 1:1）。重建 L_Main `level_build.json ok=True warnings=0`。
+- 验证：测试 49/49；main gate ok=True 75.5s（59==59，MISSING 0）；login gate ok=True 72.6s（56==56）；raw 5 张重拍，`board_v8.jpg`（ref/v7/v8，观感与 v7 接近、白平衡略偏暖/蓝调）；`report.json` v8。
+- gap：UMapManager 的“主界面激活哪个 Entry_* 子关卡”逻辑未导出；天空/雾 MID、Entry_06 的 Sequence/植被/静态网格细节未 dump；相机 FOV 保持 38（Entry_01 15° 不适合我们的构图）。
+
+#### 45.7.1 原版角色/时装 MI 参数对照（v8 #3，2026-12-30）
+- 用 CUE4Parse dump 原版 MaterialInstanceConstant（`Evidence/m6/materials/dump/`），解析 **13** 个实例到 `Evidence/m6/materials/orig_mi.json`，聚合标量/向量/贴图槽参数并生成 `compare.md`（含与 R1-B/R1-C/Eye V4/头发/服装/武器对照表）。
+- 范围：`Materials/Character/Instance/toonrender_*_inst` 通用层 + `Characters/Girl/girl020/Materials/*`（27）+ girl007_01 / girl001_com01 部分；10 角色默认与 26 套时装的逐套 MI 受 dumpmany 上限未全量。
+- 本轮未改任何材质默认/CVar（R1-C 弱档、Eye V4 保持原状）；差异项与建议见 `compare.md`。

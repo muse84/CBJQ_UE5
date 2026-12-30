@@ -1,5 +1,9 @@
 # 《尘白禁区》UE5 重建项目 — 新对话交接文档（2026-12-24）
 
+> **2026-12-30 材质 MI 对照（v8 #3）**：dump 原版 MaterialInstanceConstant **13** 个 → `Evidence/m6/materials/orig_mi.json` + `compare.md`（标量/向量/贴图槽聚合 + 与 R1-B/R1-C/Eye V4 等对照）。未改默认材质/CVar；gap：10 角色默认 + 26 时装未全量 dump。README §45.7.1。
+> **2026-12-30 主界面 v8：L_Main 场景数据驱动（MainMap/Entry_01/Entry_06 dump）**
+> - 链路 Map.Open(2) → `Game/Content/Maps/MainMap.umap`（流式 hub，26 个子关卡）；灯光/PPV 在 Entry_01/06：Entry_01 PPV bias 0.25/vignette 0.3/bloomThreshold 0.75/indirect (0.665,0.701,1.0)x0.8/gammaMidtones 0.98/0.98/1.0；Entry_06 太阳 2.0 (255,233,213)、天光 (235,243,255)、contrast 1.2927、bloom 0.1。
+> - `Pipeline/ue/build_main_level.py` 应用上述 PPV + 灯色，L_Main 重建 ok=True；证据 `Evidence/m6/mainmenu/v8/{orig_scene.json,orig_scene.md,dump/}`、`board_v8.jpg`、report v8；main gate ok=True 75.5s、login gate ok=True 72.6s、测试 49/49；README §45.7。gap：激活子关卡逻辑/MID/Sequence 未 dump，FOV 保持 38。
 > **2026-12-30 登录 fix6：版本切换崩溃（Atlas loader 悬空）+ 不播放修复**
 > - 崩溃根因：`LoadPrepared` 用栈上 `FCBJQSpinePreparedLoader` 构造 `spine::Atlas`，`~Atlas` 回调 `loader->unload` → UAF；改为 `FImpl` 成员。不播放根因：缓存实例再激活未重置动画；新增 `Restart()`（由 `Load/LoadPrepared` 记录 Open/Stand 名，`clearTracks` 后重播 `_open -> _stand`），缓存命中必调。另有 `BGGeneration/FinalizeGen` 校验、切版本取消在途任务、`EvictCacheLRU()` 保护激活/正在 finalize 的版本。
 > - 压测：0.12s 间隔 30 次切换无崩溃（命中 max 2.7ms，未命中 26 次同步合计 2709ms）；0.5s 间隔 15 次无崩溃（命中 max 1.6ms）；回切截图 `fix6/shot013/start_013_cached.png`、`fix6/shot025/start_025_cached.png`；测试 49/49。钩子 `-CBJQLoginSwitchInterval=`, `-CBJQLoginSwitchRepeats=`。证据 `Evidence/m6/login/fix6/`；README §43.7.3。
