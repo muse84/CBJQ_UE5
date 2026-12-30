@@ -1,5 +1,10 @@
 # 《尘白禁区》UE5 重建项目 — 新对话交接文档（2026-12-24）
 
+> **2026-12-30 登录 fix1：原版底图垫底 + 多层 Spine + 左侧渐变遮罩**
+> - `Pipeline/make_login_spine_registry.py` → registry v2（26 版本全有 `bg`，共 27 层；002 两层 `sp_login_bg002_01`+`_02`；002 底图实测选 `bg_Login_bg002_01.png`；001 用 `bg_PlotLogin_001.png`；底图在 `Evidence/m6/login/orig/exported/.../Bg/` 运行期读盘）。
+> - C++：`CBJQLoginFlow::ParseSpineRegistryJson`；GameMode 加载 bg PNG + 多层 Spine（日志 `CBJQ_LOGIN bg=.. source=spine layers=N/M bgimg=ok (file) anims=..`）；`CBJQLoginSpine::AppendScreenVerts` 共享 2400×1080 虚拟画布 cover 对齐；Widget 顺序 底图→Spine 层→左侧渐变遮罩（560px 实底+260px 28 段衰减，无硬边）。测试 **47/47**（+`CBJQ.Login.SpineRegistryBgAndLayers`，ExpectedMinTests 47）。
+> - 证据 `Evidence/m6/login/fix1/`：raw 6 版本（001/002/005/012/020/025）+ 002 候选/层序 2 张 + `before_after_board.jpg`、`board_002_candidates.jpg`、`after_overview_board.jpg`、`report.json`。登录 gate ok=True（cleared、anim 57==vfx 57==casts 57、MISSING 0、exit 777004 报告后）。
+> - 未做 gap：screen/multiply/additive 混合（153/5651 slot=2.7%，020/022/025 特效层）；附加层 025_02/022_02/009_02/016_02 顺序未知未加；017 skel 解析异常回退静态图；资源仍读 Evidence 路径。README §43.4。
 > **2026-12-30 登录界面追加三：路线 A 落地——原版 Spine 3.8 动图实时播放（spine-cpp + Slate 自定义顶点）**
 > - `Pipeline/export_login_spine.py`（umodel `-export -spine -png`）导出 33 个登录 Spine 资源（`.atlas`+`.skel`=JSON 3.8.86+图集 `.png`，`orig/spine/`，manifest `login_spine_manifest.json`）；`login_spine_registry.json` 映射 **26 个版本**（001/002/004..025、dlc01、dlc03；`login_bg021` Scene 导不出为 gap；其余 17 版本无 Spine 用静态主图）。
 > - 运行时：`CBJQ/Source/CBJQ/ThirdParty/spine/{include,src}`（spine-cpp 3.8 官方源码，61 cpp/81 h，Spine Runtimes License）+ 新 `CBJQLoginSpine.{h,cpp}`（TextureLoader PNG→UTexture2D；SkeletonJson；AnimationState `_open→_stand`/`_stand` loop；Mesh/Region 附件→FSlateVertex）；`UCBJQLoginWidget` 用 `FSlateDrawElement::MakeCustomVerts` 全屏绘制；`ACBJQLoginGameMode::ApplyLoginBG` 对注册表版本优先 Spine（`CBJQ_LOGIN bg=.. source=spine`，Tick Advance，切版本释放），失败回退静态图/login.mp4/3D 场景；`←/→` 或 `-CBJQLoginBG=<key>` 切换。Build.cs +ImageCore/ImageWrapper + ThirdParty include。
