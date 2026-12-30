@@ -1,5 +1,9 @@
 # 《尘白禁区》UE5 重建项目 — 新对话交接文档（2026-12-24）
 
+> **2026-12-30 主界面 v4：大厅角色渲染对齐原版 + UI 细节**
+> - L_Main 灯光换 6 灯（KeyWarm 4.4 / FillCool 1.9 / FillWarm 1.5 / RimCyan 4.2 / RimWarm 2.8 / Top 1.5），PPV 改 bloom 0.35 / vignette 0.22 / bias 0.75 / min=max brightness 1.0（锁曝光）/ saturation 1.12 / contrast 1.06 / white_temp 6000（仅大厅，不影响 L_M5_Mission）。`Pipeline/ue/build_main_level.py` 重建 L_Main。
+> - `CBJQMainMenuGameMode::ApplyLobbyMaterials`：看板角色 face/body 皮肤槽换 `/Game/CBJQ/RealismPilot/SkinC/weak/<MI名>`（girl001 基础套 3 个命中；不改全局资产）；`Tick` 加呼吸 ±1.2cm/4.2s + ≤1.3° 摆动。Widget：设置按钮换齿轮 `T_Main_SettingGear`（Common s036，cut+import 重导）、红点/「+」改 `FSlateRoundedBoxBrush` 圆形、左下提示上移。
+> - 证据 `Evidence/m6/mainmenu/raw/` 5 张重拍 + `board_v4.jpg`（ref/v3/v4）+ report.json v4 节。测试 49/49；main gate ok=True（74.3s，58==58，MISSING 0）；login gate ok=True（72.7s）。README §45.3。gap：SkinC 只有 001/002/007 基础套、无程序化眨眼、时装缩略图缺、3D 房间/Spine 背景未做。
 > **2026-12-30 主界面 v3：原版质感精修（字体修复 + 参考图构图）**
 > - 参考 `Evidence/m6/mainmenu/ref/ref_taptap_cover.jpg`（TapTap 657326895993457669）+ `v3_orig_ref.md`（元素位置比例 + v2→v3 差异）。
 > - 字体：TTF 复制到 `CBJQ/Content/CBJQ/Fonts/`（HarmonyOS Sans SC Medium 正文 / HYZhengYuan-55W 标题），`CBJQMainWidget.cpp` 用 `FCompositeFont`+`FFontData(file)` 直接加载（修复 FontFace 豆腐块），标题/正文/数字截图正常。
