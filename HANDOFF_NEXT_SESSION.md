@@ -1,5 +1,10 @@
 # 《尘白禁区》UE5 重建项目 — 新对话交接文档（2026-12-24）
 
+> **2026-12-30 主界面（L_Main 大厅 v1 闭环）**
+> - 流程：`L_Login` 点击进入 → `/Game/Maps/L_Main` → 点「作战」→ `/Game/Maps/L_M5_Mission`。`-CBJQLoginToMission` 登录直进任务（`run_login_gate.ps1` 用它，仍 ok=True）；`-CBJQNoLogin` 直接进 L_Main；`-CBJQLoginAuto` 不变。`OpenMainMap` 走 `CBJQLogin::PostLoginMapPath`。
+> - 新地图：`Pipeline/ue/build_main_level.py` → `L_Main`（GameMode `CBJQMainMenuGameMode`，灯光同 L_Login，5 actors，ok=true；umap 本地不入 Git）。C++：`CBJQMainMenu.h/.cpp`（布局/命中/10 角色/时装归属计算）、`CBJQMainMenuGameMode.h/.cpp`、`CBJQMainWidget.h/.cpp`（透明底画 UI，3D 看板 ACBJQOperativeCharacter 站立 Z=96，镜头 Loc(360,40,150)→LookAt(0,70,95) FOV40；默认 girl001 skin01101 播 show_stand01/dlg_rest_idle01；←/→ 换 10 角色、↑/↓ 换归属时装、点角色循环现有待机片段、点「作战」进 L_M5_Mission、角色面板 10 卡+归属时装、设置面板 返回登录/退出游戏、宿舍→现有 L_House_Girl001、其余按钮「未开放」toast；Esc 关面板/开设置）。
+> - 测试 **49/49**（+`CBJQ.Main.LobbyLayoutAndSelection`，ExpectedMinTests 49）。Gate：`run_main_gate.ps1` ok=True（L_Login→L_Main→作战→L_M5_Mission cleared，57==57==57，MISSING 0，wall 74.3s）；`run_login_gate.ps1` ok=True（-CBJQLoginToMission，72.7s）。
+> - 证据 `Evidence/m6/mainmenu/`：raw 1600×900 `lobby_default.png`/`lobby_unit_outfit.png`(girl002a+skin02202)/`role_panel.png`/`mission_hud_1600.png` + gate `main_gate_summary.json` + `report.json` + `level_build.json`。README §45。gap：原版 UMG 坐标/图标未导出（功能分组摆位+文字/单位头像占位）、2D 背景 CG/Spine 背景未做、原版 8 看板互动动作未导出、任务/背包/图鉴/商城/抽卡/邮件/公告/新任务未开放、宿舍回 L_M5_Mission、玩家信息占位。
 > **2026-12-30 启动页简化（原版美术 + 点击进入）+ Blender 稳定目录**
 > - 默认 `L_Login` = 原版底图/Spine（或 login.mp4）+ LOGO + 左侧渐变 + 居中「点击进入游戏」提示；无账号/切换/服务器/公告/退出表单。点击任意处 / Enter / Space 单次进入（`OnEnterRequested`→`StartConnecting`，token 路径不变）；←/→ 切版本，点击不切；Esc 退出；`-CBJQFullLogin` 恢复旧表单（`run_login_shots.ps1` 自动带）。`-CBJQLoginSimInput=click|key` 供 gate 模拟输入。
 > - 测试 **48/48**（+`CBJQ.Login.SimpleStartClickToEnter`）；`run_login_gate.ps1` 默认模拟点击：ok=True、simple=True、enterReq=True、cleared、anim 57==vfx 57==casts 57、MISSING 0、exit 777004（已知）。截图 `Evidence/m6/login/simple_start/`（start_default / start_005 + report.json）。
