@@ -1,5 +1,8 @@
 # 《尘白禁区》UE5 重建项目 — 新对话交接文档（2026-12-24）
 
+> **2026-12-30 登录界面追加：改用原版登录背景图 `pic_login_bg001`（umodel 从只读 pak 导出 → `/Game/CBJQ/Login/T_Login_BG`）**
+> - `Pipeline/ue/import_login_assets.py` 导入 2400×1080 原版图；`ACBJQLoginGameMode` 有该贴图时不生成 3D 角色场景、`UCBJQLoginWidget` 全屏铺图+左侧暗遮罩（缺贴图回退 3D `ui_login01` 场景）。原版 `login.mp4` 动态视频仍在只读 `samples_media/login.mp4`（未接，可选后续 MediaPlayer）。
+> - 6 张 1600×900 重拍 + `board.jpg` 更新；登录 gate ok=True（Logined 0.801s / 任务 cleared / anim 55==vfx 55==casts 55 / MISSING 0 / exit 777004 报告后崩溃）。README §43.1。
 > **2026-12-30 M6 登录界面（离线复刻原版 Login + 3D 登录场景 /Game/Maps/L_Login）**
 > - 原版对照 `Evidence/m6/login/original_logic.md`。C++ 新增 `CBJQLoginFlow.{h,cpp}`（状态机/GenerateToken/Token 持久化 GameUserSettings [CBJQ] LoginToken/VersionText W+ProjectVersion/MainMapPath/命令行解析）、`CBJQLoginWidget.{h,cpp}`（NativePaint + Slate 输入：账号输入/鼠标点击/Enter/Esc，按钮 开始游戏/切换账号/公告/退出游戏，公告/连接中/失败弹窗）、`CBJQLoginGameMode.{h,cpp}`（`r.CBJQ.Login` 默认 1，`-CBJQNoLogin`/`-CBJQLoginAuto`/`-CBJQLoginPresetState`/`-CBJQLoginPresetSwitch`/`-CBJQLoginConnectSec`/`-CBJQLoginGirl`/`-CBJQLoginShot`，日志 `CBJQ_LOGIN ...`，成功 OpenLevel `/Game/Maps/L_M5_Mission`）。
 > - 地图 `Pipeline/ue/build_login_level.py` → `/Game/Maps/L_Login`（暗背景 + 3 彩色方向光 + PPV/PlayerStart + GameMode 覆盖；运行时生成 girl001/002/007 现有 mesh 播 `<g>_ui_login01` 循环动画 + face）。`DefaultEngine.ini` `GameDefaultMap=/Game/Maps/L_Login`（EditorStartupMap 仍 L_Dev_Lookdev）；`run_cook_m6.ps1` 地图列表含 L_Login。
