@@ -42,8 +42,12 @@ public:
 	bool IsBGVideo() const { return bBGIsVideo; }
 	const FString& GetBGKey() const { return BGKey; }
 	void CycleLoginBG(int32 Delta);
-	/** Original Spine animation playback for versions that have Spine data (route A). */
-	FCBJQLoginSpineInstance* GetSpine() const { return SpineInstance; }
+	/** Original Spine animation playback for versions that have Spine data (route A): ordered layers (bottom -> top). */
+	FCBJQLoginSpineInstance* GetSpine() const { return SpineInstances.Num() > 0 ? SpineInstances[0] : nullptr; }
+	const TArray<FCBJQLoginSpineInstance*>& GetSpineLayers() const { return SpineInstances; }
+	/** Bottom static background picture for the active version (original Bg/ art, drawn under the Spine layers). */
+	UTexture2D* GetBgImageTexture() const { return BgImageTexture; }
+	const FString& GetBgImageName() const { return BgImageName; }
 
 	void OnStartPressed();
 	void OnSwitchAccountPressed();
@@ -81,11 +85,12 @@ protected:
 	void ApplyLoginBG(int32 Index);
 	void LoadLoginLogo();
 	UPROPERTY() TObjectPtr<UTexture2D> SpineTexture;
-	TMap<FString, FString> SpineAtlasMap;
-	TMap<FString, FString> SpineSkelMap;
-	TMap<FString, FString> SpinePngMap;
+	UPROPERTY() TObjectPtr<UTexture2D> BgImageTexture;
+	FString BgImageName;
+	TMap<FString, CBJQLogin::FSpineVersionSpec> SpineSpecs;
 	FString SpineRoot;
-	FCBJQLoginSpineInstance* SpineInstance = nullptr;
+	FString SpineBgRoot;
+	TArray<FCBJQLoginSpineInstance*> SpineInstances;
 	void LoadSpineRegistry();
 	void ClearSpine();
 	UPROPERTY() TObjectPtr<ACameraActor> LoginCamera;

@@ -1096,3 +1096,62 @@ CBJQ_SIMPLE_TEST(FCBJQLoginArtTest, "CBJQ.Login.BackgroundVersionsAndLogo")
 	TestTrue(TEXT("video path non-empty"), !GetLoginVideoPath().IsEmpty());
 	return true;
 }
+
+CBJQ_SIMPLE_TEST(FCBJQLoginSpineRegistryTest, "CBJQ.Login.SpineRegistryBgAndLayers")
+{
+	using namespace CBJQLogin;
+	const FString Sample = TEXT("{\"bgRoot\": \"../Bg/\", \"versions\": {\"001\": {\"bg\": \"bg_PlotLogin_001.png\", \"layers\": [{\"atlas\": \"a.atlas\", \"skel\": \"a.skel\", \"png\": \"a.png\"}]}, \"002\": {\"bg\": \"bg_PlotLogin_002.png\", \"layers\": [{\"atlas\": \"l1.atlas\", \"skel\": \"l1.skel\", \"png\": \"l1.png\"}, {\"atlas\": \"l2.atlas\", \"skel\": \"l2.skel\", \"png\": \"l2.png\"}]}, \"legacy\": {\"atlas\": \"x.atlas\", \"skel\": \"x.skel\", \"png\": \"x.png\"}}}");
+	TMap<FString, FSpineVersionSpec> Versions;
+	FString BgRoot;
+	TestTrue(TEXT("parse sample registry"), ParseSpineRegistryJson(Sample, Versions, BgRoot));
+	TestEqual(TEXT("bgRoot"), BgRoot, FString(TEXT("../Bg/")));
+	TestEqual(TEXT("3 versions"), Versions.Num(), 3);
+	if (const FSpineVersionSpec* V1 = Versions.Find(TEXT("001")))
+	{
+		TestEqual(TEXT("001 bg"), V1->Bg, FString(TEXT("bg_PlotLogin_001.png")));
+		TestEqual(TEXT("001 layers"), V1->Layers.Num(), 1);
+		TestEqual(TEXT("001 atlas"), V1->Layers.Num() > 0 ? V1->Layers[0].Atlas : FString(), FString(TEXT("a.atlas")));
+	}
+	if (const FSpineVersionSpec* V2 = Versions.Find(TEXT("002")))
+	{
+		TestEqual(TEXT("002 bg"), V2->Bg, FString(TEXT("bg_PlotLogin_002.png")));
+		TestEqual(TEXT("002 two layers"), V2->Layers.Num(), 2);
+		TestEqual(TEXT("002 layer order 1"), V2->Layers.Num() > 1 ? V2->Layers[0].Atlas : FString(), FString(TEXT("l1.atlas")));
+		TestEqual(TEXT("002 layer order 2"), V2->Layers.Num() > 1 ? V2->Layers[1].Atlas : FString(), FString(TEXT("l2.atlas")));
+	}
+	if (const FSpineVersionSpec* VL = Versions.Find(TEXT("legacy")))
+	{
+		TestEqual(TEXT("legacy fallback single layer"), VL->Layers.Num(), 1);
+		TestEqual(TEXT("legacy atlas"), VL->Layers.Num() > 0 ? VL->Layers[0].Atlas : FString(), FString(TEXT("x.atlas")));
+	}
+	TestFalse(TEXT("garbage rejected"), ParseSpineRegistryJson(TEXT("not json"), Versions, BgRoot));
+	// Real registry on disk (local Evidence): all versions carry a bg picture and >=1 Spine layer.
+	const FString Real = FPaths::ConvertRelativePathToFull(FPaths::Combine(FPaths::ProjectDir(), TEXT("../Evidence/m6/login/orig/spine/login_spine_registry.json")));
+	FString RealText;
+	if (FFileHelper::LoadFileToString(RealText, *Real))
+	{
+		TMap<FString, FSpineVersionSpec> RealVersions;
+		FString RealBgRoot;
+		TestTrue(TEXT("real registry parses"), ParseSpineRegistryJson(RealText, RealVersions, RealBgRoot));
+		TestTrue(TEXT("real registry >= 26 versions"), RealVersions.Num() >= 26);
+		int32 WithBg = 0, TotalLayers = 0, MissingLayer = 0;
+		for (const auto& Pair : RealVersions)
+		{
+			if (!Pair.Value.Bg.IsEmpty()) ++WithBg;
+			TotalLayers += Pair.Value.Layers.Num();
+			if (Pair.Value.Layers.Num() < 1) ++MissingLayer;
+		}
+		TestEqual(TEXT("all versions have bg"), WithBg, RealVersions.Num());
+		TestEqual(TEXT("no version without layer"), MissingLayer, 0);
+		TestTrue(TEXT("26+ layers total (002 has 2)"), TotalLayers >= RealVersions.Num() + 1);
+		if (const FSpineVersionSpec* V2 = RealVersions.Find(TEXT("002")))
+		{
+			TestEqual(TEXT("real 002 two layers"), V2->Layers.Num(), 2);
+		}
+		if (const FSpineVersionSpec* V1 = RealVersions.Find(TEXT("001")))
+		{
+			TestEqual(TEXT("real 001 bg"), V1->Bg, FString(TEXT("bg_PlotLogin_001.png")));
+		}
+	}
+	return true;
+}

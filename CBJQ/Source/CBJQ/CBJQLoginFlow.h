@@ -82,4 +82,23 @@ namespace CBJQLogin
 	FString GetLoginBGArg();
 	/** -CBJQLoginVideo=<mp4> (default G:/cbjq_recon/samples_media/login.mp4, read-only sample). */
 	FString GetLoginVideoPath();
+
+	/** One Spine layer of a login version (paths relative to the registry directory). */
+	struct FSpineLayerSpec
+	{
+		FString Atlas;
+		FString Skel;
+		FString Png;
+	};
+	/** One login version: static background picture (relative to bgRoot) + ordered Spine layers. */
+	struct FSpineVersionSpec
+	{
+		FString Bg;
+		TArray<FSpineLayerSpec> Layers;
+	};
+	/**
+	 * Parse login_spine_registry.json v2 ({"bgRoot": "...", "versions": {"001": {"bg": "...", "layers": [{"atlas","skel","png"}]}}}).
+	 * Legacy entries without "layers" fall back to a single layer from the top-level atlas/skel/png fields.
+	 */
+	bool ParseSpineRegistryJson(const FString& JsonText, TMap<FString, FSpineVersionSpec>& OutVersions, FString& OutBgRoot);
 }

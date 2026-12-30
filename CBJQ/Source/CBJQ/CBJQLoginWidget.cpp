@@ -115,20 +115,59 @@ int32 UCBJQLoginWidget::NativePaint(const FPaintArgs& Args, const FGeometry& All
 	ACBJQLoginGameMode* GM = GetLoginGM();
 	if (!GM) return L;
 
-	// Original login background: looped login.mp4 (MediaTexture) or per-version key art (full-screen, cover 16:9).
+	// Shared 2400x1080 virtual canvas (cover): original background picture + Spine layers align on it.
+	const float CoverS = FMath::Max(static_cast<float>(Size.X) / 2400.f, static_cast<float>(Size.Y) / 1080.f);
+	const float CanvasOX = (static_cast<float>(Size.X) - 2400.f * CoverS) * 0.5f;
+	const float CanvasOY = (static_cast<float>(Size.Y) - 1080.f * CoverS) * 0.5f;
+	auto DrawLeftShade = [&]()
+	{
+		// Smooth left shade: solid 560px, then alpha fades 560->820px (no hard edge at the screen centre).
+		const float SolidW = 560.f * S;
+		const float FadeW = 260.f * S;
+		const FLinearColor Shade(0.01f, 0.015f, 0.03f, 0.58f);
+		DrawBox(OutDrawElements, L + 1, AllottedGeometry, FVector2D(0.f, 0.f), FVector2D(SolidW, Size.Y), Shade);
+		const int32 Steps = 28;
+		for (int32 i = 0; i < Steps; ++i)
+		{
+			const float A0 = static_cast<float>(i) / Steps;
+			const float A1 = static_cast<float>(i + 1) / Steps;
+			const float X0 = SolidW + FadeW * A0;
+			const float X1 = SolidW + FadeW * A1;
+			const float Alpha = Shade.A * (1.f - (A0 + A1) * 0.5f);
+			DrawBox(OutDrawElements, L + 1, AllottedGeometry, FVector2D(X0, 0.f), FVector2D(X1 - X0 + 1.f, Size.Y), FLinearColor(Shade.R, Shade.G, Shade.B, Alpha));
+		}
+		DrawBox(OutDrawElements, L + 2, AllottedGeometry, FVector2D(0.f, Size.Y - 150.f * S), FVector2D(Size.X, 150.f * S), FLinearColor(0.01f, 0.015f, 0.03f, 0.35f));
+	};
 	DrawBox(OutDrawElements, L, AllottedGeometry, FVector2D(0.f, 0.f), Size, FLinearColor(0.01f, 0.012f, 0.02f, 1.f));
 	bool bSpineDrawn = false;
-	if (FCBJQLoginSpineInstance* Sp = GM->GetSpine())
+	const TArray<FCBJQLoginSpineInstance*>& Spines = GM->GetSpineLayers();
+	if (Spines.Num() > 0)
 	{
-		if (Sp->IsLoaded() && Sp->GetTexture())
+		// 1) bottom original background picture (cover-fit inside the shared canvas).
+		if (UTexture2D* BgTex = GM->GetBgImageTexture())
 		{
+			const float TW = static_cast<float>(BgTex->GetSizeX());
+			const float TH = static_cast<float>(BgTex->GetSizeY());
+			if (TW > 1.f && TH > 1.f)
+			{
+				const float ImgS = FMath::Max(2400.f / TW, 1080.f / TH) * CoverS;
+				const FVector2D ImgSize(TW * ImgS, TH * ImgS);
+				const FVector2D ImgPos(CanvasOX + (2400.f * CoverS - ImgSize.X) * 0.5f, CanvasOY + (1080.f * CoverS - ImgSize.Y) * 0.5f);
+				FSlateImageBrush BgBrush(BgTex, FVector2f(static_cast<float>(ImgSize.X), static_cast<float>(ImgSize.Y)), FSlateColor(FLinearColor::White));
+				FSlateDrawElement::MakeBox(OutDrawElements, L, AllottedGeometry.ToPaintGeometry(ImgSize, FSlateLayoutTransform(ImgPos)), &BgBrush, ESlateDrawEffect::None, FLinearColor::White);
+			}
+		}
+		// 2) Spine layers bottom -> top on the same canvas with one shared slow camera push/pan.
+		const double Now = GM->GetWallNow();
+		const float Zoom = 1.02f + 0.02f * FMath::Sin(static_cast<float>(Now) * 0.25f);
+		const float PanX = 10.f * FMath::Sin(static_cast<float>(Now) * 0.20f);
+		const float PanY = 4.f * FMath::Sin(static_cast<float>(Now) * 0.13f);
+		for (FCBJQLoginSpineInstance* Sp : Spines)
+		{
+			if (!Sp || !Sp->IsLoaded() || !Sp->GetTexture()) continue;
 			TArray<FSlateVertex> Verts;
 			TArray<SlateIndex> Idx;
-			const double Now = GM->GetWallNow();
-			const float Zoom = 1.02f + 0.02f * FMath::Sin(static_cast<float>(Now) * 0.25f);
-			const float PanX = 10.f * FMath::Sin(static_cast<float>(Now) * 0.20f);
-			const float PanY = 4.f * FMath::Sin(static_cast<float>(Now) * 0.13f);
-			Sp->AppendScreenVerts(AllottedGeometry, Zoom, PanX, PanY, Verts, Idx);
+			Sp->AppendScreenVerts(AllottedGeometry, CanvasOX, CanvasOY, CoverS, Zoom, PanX, PanY, Verts, Idx);
 			if (Verts.Num() > 0 && Idx.Num() > 0)
 			{
 				FSlateBrush Brush;
@@ -142,8 +181,7 @@ int32 UCBJQLoginWidget::NativePaint(const FPaintArgs& Args, const FGeometry& All
 	}
 	if (bSpineDrawn)
 	{
-		DrawBox(OutDrawElements, L + 1, AllottedGeometry, FVector2D(0.f, 0.f), FVector2D(640.f * S, Size.Y), FLinearColor(0.01f, 0.015f, 0.03f, 0.58f));
-		DrawBox(OutDrawElements, L + 2, AllottedGeometry, FVector2D(0.f, Size.Y - 150.f * S), FVector2D(Size.X, 150.f * S), FLinearColor(0.01f, 0.015f, 0.03f, 0.35f));
+		DrawLeftShade();
 	}
 	else if (UTexture* BG = GM->GetActiveBGTexture())
 	{
@@ -158,8 +196,7 @@ int32 UCBJQLoginWidget::NativePaint(const FPaintArgs& Args, const FGeometry& All
 			else { ImgSize.X = Size.Y * TexAspect; ImgPos.X = (Size.X - ImgSize.X) * 0.5f; }
 			FSlateImageBrush BgBrush(BG, FVector2f(static_cast<float>(ImgSize.X), static_cast<float>(ImgSize.Y)), FSlateColor(FLinearColor::White));
 			FSlateDrawElement::MakeBox(OutDrawElements, L, AllottedGeometry.ToPaintGeometry(ImgSize, FSlateLayoutTransform(ImgPos)), &BgBrush, ESlateDrawEffect::None, FLinearColor::White);
-			DrawBox(OutDrawElements, L + 1, AllottedGeometry, FVector2D(0.f, 0.f), FVector2D(640.f * S, Size.Y), FLinearColor(0.01f, 0.015f, 0.03f, 0.58f));
-			DrawBox(OutDrawElements, L + 2, AllottedGeometry, FVector2D(0.f, Size.Y - 150.f * S), FVector2D(Size.X, 150.f * S), FLinearColor(0.01f, 0.015f, 0.03f, 0.35f));
+			DrawLeftShade();
 		}
 	}
 	else
@@ -229,8 +266,8 @@ int32 UCBJQLoginWidget::NativePaint(const FPaintArgs& Args, const FGeometry& All
 	DrawText(OutDrawElements, L + 2, AllottedGeometry, FVector2D(22.f * S, (Size.Y / S) - 40.f), GM->GetVersionText(), 16, FLinearColor(0.70f, 0.76f, 0.85f, 0.95f));
 	DrawText(OutDrawElements, L + 2, AllottedGeometry, FVector2D(22.f * S, (Size.Y / S) - 66.f), TEXT("服务器：本地离线"), 13, FLinearColor(0.55f, 0.62f, 0.72f, 0.85f));
 	{
-		const bool bSpine = GM->GetSpine() && GM->GetSpine()->IsLoaded();
-		const FString BgLabel = bSpine ? FString::Printf(TEXT("原版登录 Spine 动图 %s"), *GM->GetBGKey())
+		const int32 NumSpineLayers = GM->GetSpineLayers().Num();
+		const FString BgLabel = NumSpineLayers > 0 ? FString::Printf(TEXT("原版登录 Spine 动图 %s (%d 层)"), *GM->GetBGKey(), NumSpineLayers)
 			: (GM->IsBGVideo() ? FString(TEXT("原版登录动画 login.mp4")) : FString::Printf(TEXT("原版登录图 %s"), *GM->GetBGKey()));
 		DrawText(OutDrawElements, L + 2, AllottedGeometry, FVector2D(22.f * S, (Size.Y / S) - 88.f), BgLabel, 12, FLinearColor(0.62f, 0.70f, 0.82f, 0.85f));
 	}

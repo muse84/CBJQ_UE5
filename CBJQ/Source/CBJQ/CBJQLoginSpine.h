@@ -22,8 +22,12 @@ public:
 	/** Load atlas + skeleton JSON (+ atlas PNG texture) and start the looping "_stand" animation (chains "_open" -> "_stand" when present). */
 	bool Load(const FString& AtlasPath, const FString& SkeletonPath, const FString& TexturePath);
 	void Advance(float DeltaSeconds);
-	/** Emit window-space Slate vertices/indices for the full-screen fit (with zoom/pan camera approximation). */
-	void AppendScreenVerts(const FGeometry& Geometry, float Zoom, float PanX, float PanY, TArray<FSlateVertex>& OutVerts, TArray<SlateIndex>& OutIndices) const;
+	/**
+	 * Emit window-space Slate vertices/indices mapped into the shared 2400x1080 virtual canvas
+	 * (canvas origin/scale = cover transform of the screen; layer fits skeleton height into 1080, zoom/pan in canvas px).
+	 */
+	void AppendScreenVerts(const FGeometry& Geometry, float CanvasOriginX, float CanvasOriginY, float CanvasScale, float Zoom, float PanX, float PanY,
+		TArray<FSlateVertex>& OutVerts, TArray<SlateIndex>& OutIndices) const;
 
 	bool IsLoaded() const;
 	const FString& GetAnimationName() const;

@@ -13,6 +13,7 @@
 #include "Engine/World.h"
 #include "Engine/Engine.h"
 #include "Engine/Texture2D.h"
+#include "ImageUtils.h"
 #include "MediaPlayer.h"
 #include "MediaTexture.h"
 #include "FileMediaSource.h"
@@ -30,6 +31,13 @@
 
 namespace
 {
+	FString JoinAndCollapse(const FString& Base, const FString& Rel)
+	{
+		FString P = FPaths::Combine(Base, Rel);
+		FPaths::CollapseRelativeDirectories(P);
+		return P;
+	}
+
 	bool IsLoginEnabledRuntime()
 	{
 		const TCHAR* Cmd = FCommandLine::Get();
@@ -116,12 +124,14 @@ void ACBJQLoginGameMode::EndPlay(const EEndPlayReason::Type EndPlayReason)
 
 void ACBJQLoginGameMode::ClearSpine()
 {
-	if (SpineInstance)
+	for (FCBJQLoginSpineInstance* Inst : SpineInstances)
 	{
-		delete SpineInstance;
-		SpineInstance = nullptr;
+		delete Inst;
 	}
+	SpineInstances.Reset();
 	SpineTexture = nullptr;
+	BgImageTexture = nullptr;
+	BgImageName.Reset();
 }
 
 void ACBJQLoginGameMode::LoadSpineRegistry()
@@ -138,35 +148,17 @@ void ACBJQLoginGameMode::LoadSpineRegistry()
 		UE_LOG(LogTemp, Display, TEXT("CBJQ_LOGIN_SPINE registry_missing path=%s"), *RegPath);
 		return;
 	}
-	TSharedPtr<FJsonObject> RootObj;
-	const TSharedRef<TJsonReader<>> Reader = TJsonReaderFactory<>::Create(JsonText);
-	if (!FJsonSerializer::Deserialize(Reader, RootObj) || !RootObj.IsValid())
+	SpineRoot = FPaths::GetPath(RegPath);
+	FString BgRootRel;
+	if (!CBJQLogin::ParseSpineRegistryJson(JsonText, SpineSpecs, BgRootRel))
 	{
 		UE_LOG(LogTemp, Warning, TEXT("CBJQ_LOGIN_SPINE registry_parse_failed path=%s"), *RegPath);
 		return;
 	}
-	SpineRoot = FPaths::GetPath(RegPath);
-	const TSharedPtr<FJsonObject>* Versions = nullptr;
-	if (RootObj->TryGetObjectField(TEXT("versions"), Versions) && Versions)
-	{
-		for (const auto& Pair : (*Versions)->Values)
-		{
-			const TSharedPtr<FJsonObject>* Ent = nullptr;
-			if (!Pair.Value.IsValid() || !Pair.Value->TryGetObject(Ent) || !Ent) continue;
-			FString A, S, P;
-			(*Ent)->TryGetStringField(TEXT("atlas"), A);
-			(*Ent)->TryGetStringField(TEXT("skel"), S);
-			(*Ent)->TryGetStringField(TEXT("png"), P);
-			const FString KeyStr(*Pair.Key);
-			if (!A.IsEmpty() && !S.IsEmpty())
-			{
-				SpineAtlasMap.Add(KeyStr, FPaths::Combine(SpineRoot, A));
-				SpineSkelMap.Add(KeyStr, FPaths::Combine(SpineRoot, S));
-				if (!P.IsEmpty()) SpinePngMap.Add(KeyStr, FPaths::Combine(SpineRoot, P));
-			}
-		}
-	}
-	UE_LOG(LogTemp, Display, TEXT("CBJQ_LOGIN_SPINE registry versions=%d root=%s"), SpineAtlasMap.Num(), *SpineRoot);
+	SpineBgRoot = JoinAndCollapse(SpineRoot, BgRootRel.IsEmpty() ? FString(TEXT(".")) : BgRootRel);
+	int32 TotalLayers = 0;
+	for (const auto& Pair : SpineSpecs) TotalLayers += Pair.Value.Layers.Num();
+	UE_LOG(LogTemp, Display, TEXT("CBJQ_LOGIN_SPINE registry versions=%d layers=%d root=%s bgRoot=%s"), SpineSpecs.Num(), TotalLayers, *SpineRoot, *SpineBgRoot);
 }
 
 UTexture* ACBJQLoginGameMode::GetActiveBGTexture() const
@@ -229,21 +221,49 @@ void ACBJQLoginGameMode::ApplyLoginBG(int32 Index)
 		Index = 1; // fallback: first key art
 	}
 	const FString Key = Keys.IsValidIndex(Index - 1) ? Keys[Index - 1] : FString(TEXT("001"));
-	// Original Spine ate animation (route A) when this version has Spine data.
-	if (SpineAtlasMap.Contains(Key) && SpineSkelMap.Contains(Key))
+	// Original Spine animation (route A) + original static background picture under it when this version has Spine data.
+	if (const CBJQLogin::FSpineVersionSpec* Spec = SpineSpecs.Find(Key))
 	{
-		FCBJQLoginSpineInstance* Inst = new FCBJQLoginSpineInstance();
-		const FString Png = SpinePngMap.Contains(Key) ? SpinePngMap[Key] : FString();
-		if (Inst->Load(SpineAtlasMap[Key], SpineSkelMap[Key], Png))
+		// Bottom background picture (Bg/ art, drawn cover-aligned on the shared 2400x1080 canvas).
+		if (!Spec->Bg.IsEmpty())
 		{
-			SpineInstance = Inst;
-			SpineTexture = Inst->GetTexture();
+			const FString BgPath = JoinAndCollapse(SpineBgRoot, Spec->Bg);
+			TArray<uint8> BgBytes;
+			if (FFileHelper::LoadFileToArray(BgBytes, *BgPath))
+			{
+				BgImageTexture = FImageUtils::ImportBufferAsTexture2D(BgBytes);
+				if (BgImageTexture) BgImageName = Spec->Bg;
+			}
+		}
+		// Spine layers bottom -> top (e.g. 002 = sp_login_bg002_01 background scene + sp_login_bg002_02 character).
+		TArray<FString> LoadedAnims;
+		for (const CBJQLogin::FSpineLayerSpec& L : Spec->Layers)
+		{
+			FCBJQLoginSpineInstance* Inst = new FCBJQLoginSpineInstance();
+			const FString AtlasPath = JoinAndCollapse(SpineRoot, L.Atlas);
+			const FString SkelPath = JoinAndCollapse(SpineRoot, L.Skel);
+			const FString PngPath = L.Png.IsEmpty() ? FString() : JoinAndCollapse(SpineRoot, L.Png);
+			if (Inst->Load(AtlasPath, SkelPath, PngPath))
+			{
+				SpineInstances.Add(Inst);
+				LoadedAnims.Add(Inst->GetAnimationName());
+			}
+			else
+			{
+				delete Inst;
+				UE_LOG(LogTemp, Warning, TEXT("CBJQ_LOGIN_SPINE layer_failed key=%s atlas=%s skel=%s"), *Key, *AtlasPath, *SkelPath);
+			}
+		}
+		if (SpineInstances.Num() > 0)
+		{
+			SpineTexture = SpineInstances[0]->GetTexture();
 			BGKey = Key;
-			UE_LOG(LogTemp, Display, TEXT("CBJQ_LOGIN bg=%s source=spine anim=%s textures=%s index=%d/%d"),
-				*Key, *Inst->GetAnimationName(), SpineTexture ? TEXT("ok") : TEXT("missing"), Index, Total - 1);
+			UE_LOG(LogTemp, Display, TEXT("CBJQ_LOGIN bg=%s source=spine layers=%d/%d bgimg=%s (%s) anims=%s index=%d/%d"),
+				*Key, SpineInstances.Num(), Spec->Layers.Num(), BgImageTexture ? TEXT("ok") : TEXT("missing"),
+				BgImageName.IsEmpty() ? TEXT("-") : *BgImageName, *FString::Join(LoadedAnims, TEXT(",")), Index, Total - 1);
 			return;
 		}
-		delete Inst;
+		ClearSpine();
 		UE_LOG(LogTemp, Warning, TEXT("CBJQ_LOGIN bg=%s source=spine_failed; falling back to static picture"), *Key);
 	}
 	const FString Path = CBJQLogin::LoginBGAssetPath(Key);
@@ -298,7 +318,7 @@ void ACBJQLoginGameMode::BeginPlay()
 		const int32 ArgIdx = CBJQLogin::FindLoginBGIndex(CBJQLogin::GetLoginBGArg());
 		ApplyLoginBG(ArgIdx >= 0 ? ArgIdx : 0);
 	}
-	const bool bHasSpine = SpineInstance && SpineInstance->IsLoaded();
+	const bool bHasSpine = SpineInstances.Num() > 0;
 	if (!bHasSpine && !GetActiveBGTexture())
 	{
 		UE_LOG(LogTemp, Display, TEXT("CBJQ_LOGIN background=3d_scene (original login art missing)"));
@@ -380,9 +400,9 @@ void ACBJQLoginGameMode::Tick(float DeltaSeconds)
 {
 	Super::Tick(DeltaSeconds);
 	const double Now = GetWallNow();
-	if (SpineInstance && SpineInstance->IsLoaded())
+	for (FCBJQLoginSpineInstance* Inst : SpineInstances)
 	{
-		SpineInstance->Advance(DeltaSeconds);
+		if (Inst && Inst->IsLoaded()) Inst->Advance(DeltaSeconds);
 	}
 
 	if (State == CBJQLogin::EState::Connecting && !bHoldConnecting && Now >= ConnectEndWall)

@@ -175,19 +175,21 @@ void FCBJQLoginSpineInstance::Advance(float DeltaSeconds)
 	Impl->Skeleton->updateWorldTransform();
 }
 
-void FCBJQLoginSpineInstance::AppendScreenVerts(const FGeometry& Geometry, float Zoom, float PanX, float PanY, TArray<FSlateVertex>& OutVerts, TArray<SlateIndex>& OutIndices) const
+void FCBJQLoginSpineInstance::AppendScreenVerts(const FGeometry& Geometry, float CanvasOriginX, float CanvasOriginY, float CanvasScale, float Zoom, float PanX, float PanY,
+	TArray<FSlateVertex>& OutVerts, TArray<SlateIndex>& OutIndices) const
 {
 	if (!IsLoaded()) return;
-	const FVector2D Size = Geometry.GetLocalSize();
-	const float Fit = static_cast<float>(Size.Y) / BoundsH;
-	const float Scale = Fit * Zoom;
+	// Shared 2400x1080 virtual canvas: fit skeleton height to 1080, centre at canvas (1200,540), then apply cover transform.
+	const float Scale = (1080.f / BoundsH) * Zoom;
 	const float CX = BoundsX + BoundsW * 0.5f;
 	const float CY = BoundsY + BoundsH * 0.5f;
-	const float BaseX = static_cast<float>(Size.X) * 0.5f + PanX;
-	const float BaseY = static_cast<float>(Size.Y) * 0.5f + PanY;
+	const float BaseX = 1200.f + PanX;
+	const float BaseY = 540.f + PanY;
 	auto ToLocal = [&](float X, float Y) -> FVector2f
 	{
-		return FVector2f(BaseX + (X - CX) * Scale, BaseY - (Y - CY) * Scale);
+		const float CanvasX = BaseX + (X - CX) * Scale;
+		const float CanvasY = BaseY - (Y - CY) * Scale;
+		return FVector2f(CanvasOriginX + CanvasX * CanvasScale, CanvasOriginY + CanvasY * CanvasScale);
 	};
 	TArray<float> WorldVerts;
 	spine::Vector<spine::Slot*>& DrawOrder = Impl->Skeleton->getDrawOrder();

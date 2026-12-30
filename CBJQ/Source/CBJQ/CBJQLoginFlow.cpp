@@ -6,6 +6,9 @@
 #include "Misc/ConfigCacheIni.h"
 #include "Misc/Paths.h"
 #include "Misc/FileHelper.h"
+#include "Dom/JsonObject.h"
+#include "Serialization/JsonReader.h"
+#include "Serialization/JsonSerializer.h"
 
 namespace
 {
@@ -330,6 +333,55 @@ namespace CBJQLogin
 			P = TEXT("G:/cbjq_recon/samples_media/login.mp4");
 		}
 		return P;
+	}
+
+	bool ParseSpineRegistryJson(const FString& JsonText, TMap<FString, FSpineVersionSpec>& OutVersions, FString& OutBgRoot)
+	{
+		OutVersions.Reset();
+		OutBgRoot.Reset();
+		TSharedPtr<FJsonObject> RootObj;
+		const TSharedRef<TJsonReader<>> Reader = TJsonReaderFactory<>::Create(JsonText);
+		if (!FJsonSerializer::Deserialize(Reader, RootObj) || !RootObj.IsValid())
+		{
+			return false;
+		}
+		RootObj->TryGetStringField(TEXT("bgRoot"), OutBgRoot);
+		const TSharedPtr<FJsonObject>* Versions = nullptr;
+		if (!RootObj->TryGetObjectField(TEXT("versions"), Versions) || !Versions) return false;
+		for (const auto& Pair : (*Versions)->Values)
+		{
+			const TSharedPtr<FJsonObject>* Ent = nullptr;
+			if (!Pair.Value.IsValid() || !Pair.Value->TryGetObject(Ent) || !Ent) continue;
+			FSpineVersionSpec Spec;
+			(*Ent)->TryGetStringField(TEXT("bg"), Spec.Bg);
+			const TArray<TSharedPtr<FJsonValue>>* LayerArr = nullptr;
+			if ((*Ent)->TryGetArrayField(TEXT("layers"), LayerArr) && LayerArr)
+			{
+				for (const TSharedPtr<FJsonValue>& LV : *LayerArr)
+				{
+					const TSharedPtr<FJsonObject>* LO = nullptr;
+					if (!LV.IsValid() || !LV->TryGetObject(LO) || !LO) continue;
+					FSpineLayerSpec L;
+					(*LO)->TryGetStringField(TEXT("atlas"), L.Atlas);
+					(*LO)->TryGetStringField(TEXT("skel"), L.Skel);
+					(*LO)->TryGetStringField(TEXT("png"), L.Png);
+					if (!L.Atlas.IsEmpty() && !L.Skel.IsEmpty()) Spec.Layers.Add(L);
+				}
+			}
+			if (Spec.Layers.Num() == 0)
+			{
+				FSpineLayerSpec L;
+				(*Ent)->TryGetStringField(TEXT("atlas"), L.Atlas);
+				(*Ent)->TryGetStringField(TEXT("skel"), L.Skel);
+				(*Ent)->TryGetStringField(TEXT("png"), L.Png);
+				if (!L.Atlas.IsEmpty() && !L.Skel.IsEmpty()) Spec.Layers.Add(L);
+			}
+			if (Spec.Layers.Num() > 0)
+			{
+				OutVersions.Add(FString(*Pair.Key), Spec);
+			}
+		}
+		return OutVersions.Num() > 0;
 	}
 
 	/** Runtime helper used by the login game mode (CVar + command line). */
