@@ -1,5 +1,11 @@
 # 《尘白禁区》UE5 重建项目 — 新对话交接文档（2026-12-24）
 
+> **2026-12-30 主界面 v7：lobby 瑕疵修复 + 角色/设置面板按原版 UMG 重建**
+> - dump：`Evidence/m6/mainmenu/v7/dump/`（umg_role、umg_setup=真实设置页、uw_role_rightlist、uw_role_rolelist_new；umg_setting 只是保存按钮）；新 sprite 27 张（Role/Fashion/Login 等图集裁剪）导入 `/Game/CBJQ/MainUI/Icons/`（1335 资源 / 1281 帧图标）。
+> - lobby：福利卡去马赛克（只留 btn002_01 + btn002_03 原生 88）、删 Banner 占位、活动横幅单文字、底栏图标原生 52×44 深色剪影无白条、触摸互动改胶囊。
+> - 面板：角色面板=不透明浅色全屏（2×5 角色卡、时装行 bg005_03、大头像预览、BtnFold 关闭/相机/收藏）；设置面板=黑幕 0.7+左分类+右基础设置+返回登录/退出游戏两行+底部红条+右上关闭；命中区更新（测试 49/49）。
+> - 门禁：main ok=True 74.9s、login ok=True 72.7s（58==58，MISSING 0）。证据 `board_v7.jpg` / `board_v7_panels.jpg` / raw 6 张 / report.json v7 / README §45.6。
+> - gap：WidgetAnimation 关键帧未解析；uw_main_banner 无离线美术；角色预览用头像代替 3D 角色；设置项为静态行。
 > **2026-12-30 主界面 v6：角色中左 + 原版 sprite 对位 + 补齐元素 + 动画**
 > - 构图：`GMainCharLoc(0,126,96)` `GMainCamLoc(500,40,148)` FOV38 → 角色中心 x≈0.36、全身入画、右侧面板不遮挡；TouchZone/名牌同步 0.36。
 > - 精灵：探针 `allframes` dump 全部 Frames PaperSprite，裁 1252 张新图 → `v6/frames/` 导入 Icons（1309 成功/1 失败）；Widget 按 umg_main_tree.tsv brush 贴图（顶栏/公告/邮件/好友/活动/DLC/战斗/福利/基地/角色/底排/设置/小标记/气泡/归途道标）。

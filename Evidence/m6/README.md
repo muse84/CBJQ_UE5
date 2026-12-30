@@ -726,3 +726,14 @@ python Pipeline\make_build_manifest.py
 - 字体：复制 ZZGFjinghei.ttf（数字 100%）与 Project_Snow_Titan_Font.ttf 到 Content/CBJQ/Fonts；Titan 仅符号字体（中文缺字会豆腐），中文未用。
 - 验证：测试 **49/49**；截图重拍 6 张（lobby_default、lobby_unit_outfit、role_panel、setting_panel、lobby_bg002、mission_hud_1600）；`board_v6.jpg`（ref/v4/v5/v6）；main gate **ok=True**（74.2s，58==58，MISSING 0）；login gate **ok=True**（72.6s，55==55）。
 - gap：原版 `umg_role` / `umg_setting` 面板在 pak 中存在但本轮未 dump 重建（仍用原版 sprite 重排）；WidgetAnimation 关键帧未解析（用近似动画）；Banner 卡原图（uw_main_banner）未导；2 张精灵缺；Titan 字体中文不可用。
+
+### 45.6 主界面 v7：lobby 瑕疵修复 + 角色/设置面板按原版 UMG 重建（2026-12-30）
+- **UMG dump**（`Evidence/m6/mainmenu/v7/dump/`，v5probe）：`umg_role.json/_tree.tsv`（350 exports/73 行：浅色主题 ink 3C3D48，标题「角色」36 在 (248,12)，LeftList (40,93,290)，RightList (235.6,156)，BtnFold (232,959,170,84) 关闭，BtnCamera (512,969,105,70)，BtnLike (637,969,105,70)，装饰线 bg004_01/02/03）；`umg_setting` 只有保存按钮（20 exports）不是设置页，真实设置页是 **`umg_setup`**（`Game/Content/UI/UMG/SetUp/umg_setup.uasset`，143 exports/40 行：黑幕 0.7、左栏宽 372、标题「系统设置」HarmonyOS 46 at (44,61)、右标题「基础设置」38、右上关闭 (1885,38,65,66)、底部红条 F04928 0.6）；`uw_role_rightlist`（时装行）与 `uw_role_rolelist_new`（角色卡）。
+- **素材**：v5/v6 缺的 27 张 sprite 是 PaperSprite 包（非 Texture2D），经 v5probe tex 导出 Role/Fashion/Login/Account/Activity 图集再按 UV 裁剪到 `v7/frames/`；`Pipeline/ue/import_mainui_assets.py` 的目录加 `v7`，导入 1335 个资源（1281 帧图标，1 个无关错误）。
+- **lobby 4 处修复**：福利卡去掉拉伸的 12×12 `btn002_04/05` 马赛克，保留 `btn002_01` 渐变卡 + `btn002_03` 黄标原生 88×88，文字 40px；删除自加的「限时活动/敬请期待」占位（`uw_main_banner` 为在线动态横幅无离线图，gap）；活动横幅只留一个「活动」(151.3,654) +「可领取」(394.6,690)，去掉自带烘焙字的 `btn001_13` 与不存在的 `btn003_04`；底栏图标按原生 52×44 深色剪影放在文字左侧、底板只垫文字，不再出现白条/裁切；触摸互动改为半透明深色胶囊 + 呼吸点 + 白字。
+- **角色面板**（按 umg_role 重建）：不透明浅色全屏（层级抬到 lobby 之上，不再透字）；标题「角色」+ 红色竖条；10 张角色卡 2×5（46+col·126, 124+row·126, 120×118，头像 52、名 14px、Lv.80·N套、bg001_02 条）；时装行 4 行 (320, 214+k·88, 380×66) 用 `gui_role08_bg005_03` 竖条 + 选中深色底白字；右侧 440×560 大头像预览 + 名字/时装数；底部 BtnFold 关闭 / BtnCamera / BtnLike；命中区同步更新（RolePanel 全屏、RolePanelClose=BtnFold、UnitCards、OutfitRows）。
+- **设置面板**（按 umg_setup 重建）：黑幕 0.7 + 左栏「系统设置」46px + 4 分类（系统设置红条选中）+ 右栏「基础设置」38px + 4 信息行（画面质量 高/帧率上限 60/音量 开/运营模式 离线单机）+ 「返回登录」「退出游戏」两行操作 + 底部红条与说明 + 右上关闭按钮（common20 + common09_bg001_01 + common11_bg001_04 + common11_icon001_02）；命中区 SettingPanel (380,140,1480×860)、SettingClose (1838,34,66×66)、DialogBack (440,520,1000×84)、DialogQuit (440,630,1000×84)。
+- **字体**：中文只用 HYZHengYuan(标题)/HarmonyOS(正文)，ZZGFjinghei 用于数字，Project_Snow_Titan_Font 不再用于中文。
+- **测试/门禁**：测试 49/49；main gate ok=True 74.9s（58==58，MISSING 0，exit 777004）；login gate ok=True 72.7s（click 单次进入，58==58，MISSING 0）。
+- **证据**：`Evidence/m6/mainmenu/raw/` 6 张重拍（lobby_default、lobby_unit_outfit、role_panel、setting_panel、lobby_bg002、mission_hud_1600）；`board_v7.jpg`（ref/v4/v5/v6/v7）、`board_v7_panels.jpg`（角色/设置/换装）；`v7/dump_probe.md`；`report.json` 加 v7。
+- **gap**：WidgetAnimation 关键帧未解析（面板仍是 0.16s 滑入近似）；`uw_main_banner` 无离线美术；角色面板 3D 角色预览用头像替代、BackgroundBlur 用不透明浅底替代；设置项为静态信息行（无交互切换）。
