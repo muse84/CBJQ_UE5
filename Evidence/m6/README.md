@@ -751,3 +751,11 @@ python Pipeline\make_build_manifest.py
 - 数字：修复前 013 tick ~300fps、**paints 0.0/s**、advance 0.067ms、load 120.4ms；修复后 013 **paints 475.4/s == tick 475.6fps**（advance 0.059ms）、001 467.1/s、005 457.6/s、025 443.1/s；advance 0.03–0.15ms/帧；初次加载/切换解码 78–149ms（001 78 / 005 88 / 013 121 / 025 149）。
 - 验证：测试 49/49；main gate ok=True 75.5s（57==57，MISSING 0）；login gate 第 3 次 ok=True 74s（58==58，MISSING 0，exit 777004；前两次仅因 shutdown 崩溃前 HUD 截图未落盘 hudShotExists=False，玩法全过）。截图 `simple_start/start_{013,001,005,025}_fix3.png`；报告 `fix3/report.json`。
 - gap：切版本仍同步解码（78–149ms，60fps 下约 5–9 帧卡顿，未做已加载版本缓存）；-game 窗口 tick 未限帧（~450–500fps）；login gate HUD 截图在退出崩溃下偶发不落盘。
+
+#### 43.7.1 fix4 收尾：版本缓存/预加载 + 登录帧率上限 + HUD 截图落盘保护（2026-12-30）
+- **版本缓存与预加载**：`ACBJQLoginGameMode` 增加 LRU 缓存（最多 5 个已加载版本：Spine 实例 + 底图纹理）；切走时把当前版本移入缓存，命中直接恢复；当前版本激活 1.0s 后在空闲 Tick 帧各预载一次相邻版本（next/prev，仅对有 spine spec 的 key）。日志 `CBJQ_LOGIN preload key=.. ms=.. cached=N`、`CBJQ_LOGIN switch key=.. ms=.. cached=1`；测试钩子 `-CBJQLoginSwitchSeq=013,025,013,005`。
+  - 实测：缓存命中切换 **0.0–0.1ms**（目标 <16ms）；未缓存首次加载 013 110.1ms / 025 152.2ms；预载单次 92–194ms（014/012/006/004）。偏差：预载在游戏线程空闲帧做（非后台线程），预载瞬间有一次 90–190ms 卡顿；命中后切换 ≤0.1ms。
+- **登录帧率上限**：`BeginPlay` 设 `t.MaxFPS=60`（保存原值），`-CBJQLoginUncapped` 可关闭；`OpenMainMap()` 与 `EndPlay()` 恢复原值（不影响后续任务/gate）。日志 `CBJQ_LOGIN fps_cap=60 prev=.. uncapped=0`。
+  - 实测（013，1600×900）：cap **60.0fps / paints 60.0/s / frame_p95 16.70ms**（首个 5s 窗口含预载 56.9fps，p95 16.74ms）；`-CBJQLoginUncapped` **499.5fps / paints 499.5/s / p95 2.70ms**；切换窗口 p95 16.75ms（含两次未缓存加载）。
+- **HUD 截图落盘保护**：`CBJQMissionGameMode::Tick` 退出分支检测 `HudShotPath` 未落盘时每 0.4s 重发 `RequestScreenshot`，最多等 3s 再退出（`CBJQ_M6_HUD_SHOT retry`）。连续 3 次 login gate 全部 **ok=True**（74.0s / 74.6s / 74.8s；anim 57==57、57、58==58，MISSING 0，hudShotExists 均 True，exit 777004 已知退出崩溃）。
+- 测试 49/49；`run_login_simple_shots.ps1` 加 `-ExtraArgs`。证据 `Evidence/m6/login/fix4/{report.json, cap60/, uncapped/, switch/}`。

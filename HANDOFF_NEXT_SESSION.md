@@ -1,5 +1,9 @@
 # 《尘白禁区》UE5 重建项目 — 新对话交接文档（2026-12-24）
 
+> **2026-12-30 登录 fix4：版本 LRU 缓存/邻版预加载 + 登录帧率上限 60 + HUD 截图落盘保护**
+> - 缓存：LRU 5 个已加载版本，命中切换 **0.0–0.1ms**（未缓存 110–152ms）；激活 1s 后空闲 Tick 预载 next/prev（单次 92–194ms，游戏线程）。日志 `preload key=.. ms=.. cached=N`、`switch key=.. ms=.. cached=1`；钩子 `-CBJQLoginSwitchSeq=013,025,013,005`。
+> - 帧率：`t.MaxFPS=60`（`-CBJQLoginUncapped` 关闭），`OpenMainMap/EndPlay` 恢复。013 cap 后 60.0fps / paints 60.0/s / p95 16.70ms（未限 499.5fps / p95 2.70ms）。
+> - HUD 截图：退出前若未落盘每 0.4s 重发、最多等 3s。连续 3 次 login gate **ok=True**（74.0/74.6/74.8s，anim==vfx，MISSING 0，hudShotExists 均 True）。测试 49/49；`run_login_simple_shots.ps1 -ExtraArgs`。证据 `Evidence/m6/login/fix4/`；README §43.7.1。
 > **2026-12-30 登录 Spine fix3：每帧重绘 + 性能日志 + skel 审计**
 > - 根因：`UCBJQLoginWidget::NativeTick` 空，Slate 缓存不重绘（paints 0.0/s）→ 卡顿/部分不动。修：NativeTick 每帧 `Invalidate(EInvalidateWidgetReason::Paint)`；`CBJQMainWidget.cpp` 本地辅助改名 `MW_DrawBox/MW_DrawText/MW_DrawCenteredText`（unity 冲突）；`run_login_simple_shots.ps1` 加 `-ShotDelay`。
 > - 日志：`CBJQ_LOGIN perf fps=.. paints=.. advance_ms=..`（5s 一次）、`load_ms=`、`switch key=.. ms=..`。数字：013 paints 0.0/s → 475/s（tick 475fps），advance 0.06ms，加载 78–149ms（001/005/013/025）。26 版本 skel 全都有运动动画（`fix3/skel_audit.tsv`）。
