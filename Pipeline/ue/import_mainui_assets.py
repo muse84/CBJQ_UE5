@@ -107,6 +107,21 @@ def main():
                 REPORT['errors'].append('icon %s: %s' % (name, r))
     else:
         REPORT['errors'].append('sprites final dir missing: ' + FINAL)
+    # 2a) v5: original Frames/gui_* PaperSprite crops (uv/dim from CUE4Parse dump -> v5/frames/*.png),
+    # imported under their original gui_* names so UMG dumps map 1:1 to /Game/CBJQ/MainUI/Icons/<gui_name>.
+    V5_FRAMES = os.path.join(ROOT, 'Evidence', 'm6', 'mainmenu', 'v5', 'frames')
+    REPORT['v5Frames'] = {}
+    if os.path.isdir(V5_FRAMES):
+        for f in sorted(os.listdir(V5_FRAMES)):
+            if not f.lower().endswith('.png'):
+                continue
+            name = os.path.splitext(f)[0]
+            r = import_tex(os.path.join(V5_FRAMES, f), DST + '/Icons', name)
+            REPORT['v5Frames'][name] = r
+            if r.get('ok'):
+                REPORT['imported'] += 1
+            else:
+                REPORT['errors'].append('v5frame %s: %s' % (name, r))
     # 2b) original UI fonts
     REPORT['fonts'] = {}
     for fn, dest in FONTS:

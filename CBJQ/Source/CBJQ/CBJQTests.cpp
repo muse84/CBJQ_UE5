@@ -1239,10 +1239,19 @@ CBJQ_SIMPLE_TEST(FCBJQMainMenuFlowTest, "CBJQ.Main.LobbyLayoutAndSelection")
 	}
 	TestEqual(TEXT("level button"), HitTestMain(L, LevelCenter), EAction::Level);
 	TestEqual(TEXT("setting button center"), HitTestMain(L, SettingCenter), EAction::Setting);
-	TestEqual(TEXT("role button"), HitTestMain(L, FVector2D(90.f, 190.f)), EAction::Role);
-	TestEqual(TEXT("setting button"), HitTestMain(L, FVector2D(1480.f, 26.f)), EAction::Setting);
-	TestEqual(TEXT("dorm button"), HitTestMain(L, FVector2D(1400.f, 710.f)), EAction::Dorm);
+	TestEqual(TEXT("role button (original 1651,736,206,76)"), HitTestMain(L, FVector2D(1754.f, 774.f) * (900.f / 1080.f)), EAction::Role);
+	TestEqual(TEXT("setting button (original 1788,5,110,84)"), HitTestMain(L, FVector2D(1843.f, 47.f) * (900.f / 1080.f)), EAction::Setting);
+	TestEqual(TEXT("dorm button (original 1411,736,206,76)"), HitTestMain(L, FVector2D(1514.f, 774.f) * (900.f / 1080.f)), EAction::Dorm);
+	TestEqual(TEXT("notice button (original 28,361,166,97)"), HitTestMain(L, FVector2D(111.f, 409.f) * (900.f / 1080.f)), EAction::Notice);
+	TestEqual(TEXT("mail button (original 199,361,162,97)"), HitTestMain(L, FVector2D(280.f, 409.f) * (900.f / 1080.f)), EAction::Mail);
+	TestEqual(TEXT("activity banner (original 43,632,472,88)"), HitTestMain(L, FVector2D(279.f, 676.f) * (900.f / 1080.f)), EAction::NewTask);
+	TestEqual(TEXT("mission strip (original 1235,176,631,98)"), HitTestMain(L, FVector2D(1550.f, 225.f) * (900.f / 1080.f)), EAction::Mission);
+	TestEqual(TEXT("welfare (original 1345,580,512,128)"), HitTestMain(L, FVector2D(1600.f, 644.f) * (900.f / 1080.f)), EAction::Gacha);
+	TestEqual(TEXT("bottom handbook (original 1263,983,200,65)"), HitTestMain(L, FVector2D(1363.f, 1015.f) * (900.f / 1080.f)), EAction::Handbook);
+	TestEqual(TEXT("bottom bag (original 1461,983,200,65)"), HitTestMain(L, FVector2D(1561.f, 1015.f) * (900.f / 1080.f)), EAction::Bag);
+	TestEqual(TEXT("bottom shop (original 1656,983,200,65)"), HitTestMain(L, FVector2D(1756.f, 1015.f) * (900.f / 1080.f)), EAction::Shop);
 	TestEqual(TEXT("empty corner"), HitTestMain(L, FVector2D(5.f, 5.f)), EAction::None);
+	TestEqual(TEXT("touch zone over board character"), HitTestMain(L, FVector2D(1100.f, 700.f) * (900.f / 1080.f)), EAction::None);
 	for (const FButtonHit& A : L.Buttons)
 	{
 		for (const FButtonHit& B : L.Buttons)
@@ -1252,7 +1261,7 @@ CBJQ_SIMPLE_TEST(FCBJQMainMenuFlowTest, "CBJQ.Main.LobbyLayoutAndSelection")
 		}
 	}
 	const FMainLayout L2 = MakeMainLayout(FVector2D(1280.f, 720.f), 0);
-	TestEqual(TEXT("scaled role button"), HitTestMain(L2, FVector2D(90.f, 190.f) * (720.f / 900.f)), EAction::Role);
+	TestEqual(TEXT("scaled role button"), HitTestMain(L2, FVector2D(1754.f, 774.f) * (720.f / 1080.f)), EAction::Role);
 	// Role panel: unit cards (10) + outfit rows limited to the selected unit.
 	TestEqual(TEXT("10 unit cards"), L.UnitCards.Num(), 10);
 	TestEqual(TEXT("unit0 outfit rows"), L.OutfitRows.Num(), Units[0].OutfitCount);

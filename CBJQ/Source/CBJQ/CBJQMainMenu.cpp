@@ -165,12 +165,14 @@ namespace CBJQMain
 	FMainLayout MakeMainLayout(const FVector2D& Size, int32 UnitIndex)
 	{
 		FMainLayout L;
-		L.S = FMath::Max(0.25f, static_cast<float>(Size.Y) / 900.f);
+		// v5: original umg_main.lua layout on the 1920x1080 reference canvas (see Evidence/m6/mainmenu/v5/dump_probe.md),
+		// uniform-scaled by viewport height.
+		L.S = FMath::Max(0.25f, static_cast<float>(Size.Y) / 1080.f);
 		const float S = L.S;
 		auto R = [S](float X, float Y, float W, float H) { return FBox2D(FVector2D(X * S, Y * S), FVector2D((X + W) * S, (Y + H) * S)); };
 
-		L.TopBar = R(0.f, 0.f, 1600.f, 56.f);
-		L.TouchZone = R(700.f, 70.f, 880.f, 610.f);
+		L.TopBar = R(0.f, 0.f, 1920.f, 98.f);
+		L.TouchZone = R(700.f, 300.f, 720.f, 640.f);
 
 		auto Add = [&L](EAction A, float X, float Y, float W, float H, int32 Index = INDEX_NONE)
 		{
@@ -180,25 +182,24 @@ namespace CBJQMain
 			B.Box = FBox2D(FVector2D(X * L.S, Y * L.S), FVector2D((X + W) * L.S, (Y + H) * L.S));
 			L.Buttons.Add(B);
 		};
-		// Left function column (original-style grouping): mission / role / bag / handbook / shop / gacha / new task.
-		Add(EAction::Mission, 28.f, 110.f, 132.f, 46.f);
-		Add(EAction::Role, 28.f, 168.f, 132.f, 46.f);
-		Add(EAction::Bag, 28.f, 226.f, 132.f, 46.f);
-		Add(EAction::Handbook, 28.f, 284.f, 132.f, 46.f);
-		Add(EAction::Shop, 28.f, 342.f, 132.f, 46.f);
-		Add(EAction::Gacha, 28.f, 400.f, 132.f, 46.f);
-		Add(EAction::NewTask, 28.f, 458.f, 132.f, 40.f);
-		// Bottom right: dorm above the big battle button.
-		Add(EAction::Dorm, 1290.f, 684.f, 270.f, 56.f);
-		Add(EAction::Level, 1290.f, 752.f, 270.f, 104.f);
-		// Top-right utility buttons (inside the player info bar).
-		Add(EAction::Notice, 1196.f, 10.f, 110.f, 36.f);
-		Add(EAction::Mail, 1316.f, 10.f, 110.f, 36.f);
-		Add(EAction::Setting, 1436.f, 10.f, 110.f, 36.f);
+		// PanelLeft (0,0,558,1082): top icon row Mail/Notice + activity banner (MainActivity).
+		Add(EAction::Notice, 28.f, 361.f, 166.f, 97.f);
+		Add(EAction::Mail, 199.f, 361.f, 162.f, 97.f);
+		Add(EAction::NewTask, 43.f, 632.f, 472.f, 88.f);
+		// PanelRight (1161,0,718,1080): task strip, battle panel, welfare, base/role, bottom row.
+		Add(EAction::Mission, 1235.f, 176.f, 631.f, 98.f);
+		Add(EAction::Level, 1402.f, 365.f, 455.f, 140.f);
+		Add(EAction::Gacha, 1345.f, 580.f, 512.f, 128.f);
+		Add(EAction::Dorm, 1411.f, 736.f, 206.f, 76.f);
+		Add(EAction::Role, 1651.f, 736.f, 206.f, 76.f);
+		Add(EAction::Handbook, 1263.f, 983.f, 194.f, 65.f);
+		Add(EAction::Bag, 1461.f, 983.f, 194.f, 65.f);
+		Add(EAction::Shop, 1656.f, 983.f, 194.f, 65.f);
+		Add(EAction::Setting, 1788.f, 5.f, 110.f, 84.f);
 
 		// Role / outfit panel (left side, board character stays visible on the right).
-		L.RolePanel = R(40.f, 96.f, 820.f, 760.f);
-		L.RolePanelClose = R(812.f, 104.f, 36.f, 32.f);
+		L.RolePanel = R(56.f, 110.f, 900.f, 820.f);
+		L.RolePanelClose = R(920.f, 120.f, 40.f, 36.f);
 		const int32 NUnits = NumUnits();
 		for (int32 i = 0; i < NUnits; ++i)
 		{
@@ -207,7 +208,7 @@ namespace CBJQMain
 			FButtonHit B;
 			B.Action = EAction::UnitCard;
 			B.Index = i;
-			B.Box = R(60.f + Col * 154.f, 160.f + Row * 166.f, 144.f, 150.f);
+			B.Box = R(80.f + Col * 168.f, 190.f + Row * 184.f, 158.f, 168.f);
 			L.UnitCards.Add(B);
 		}
 		if (FCBJQCharacterUnit::AllUnits().IsValidIndex(UnitIndex))
@@ -218,16 +219,16 @@ namespace CBJQMain
 				FButtonHit B;
 				B.Action = EAction::OutfitRow;
 				B.Index = U.OutfitBegin + k;
-				B.Box = R(60.f + k * 200.f, 600.f, 184.f, 64.f);
+				B.Box = R(80.f + k * 220.f, 690.f, 200.f, 72.f);
 				L.OutfitRows.Add(B);
 			}
 		}
 
 		// Settings dialog.
-		L.SettingPanel = R(560.f, 280.f, 480.f, 300.f);
-		L.SettingClose = R(980.f, 290.f, 36.f, 32.f);
-		L.DialogBack = R(600.f, 470.f, 190.f, 60.f);
-		L.DialogQuit = R(810.f, 470.f, 190.f, 60.f);
+		L.SettingPanel = R(660.f, 330.f, 600.f, 360.f);
+		L.SettingClose = R(1210.f, 342.f, 40.f, 36.f);
+		L.DialogBack = R(710.f, 560.f, 230.f, 70.f);
+		L.DialogQuit = R(970.f, 560.f, 230.f, 70.f);
 		return L;
 	}
 
