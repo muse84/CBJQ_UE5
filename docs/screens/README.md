@@ -1,0 +1,17 @@
+# 关键截图（docs/screens）
+
+均为证据图的 1280px 宽压缩 JPG（原始 PNG/大图在本地 `Evidence/m6/...`，不入 Git）。
+
+| 文件 | 内容 | 来源 |
+|---|---|---|
+| `login_013.jpg` | 启动页 013 版（原版 Spine 动画 + 底图 + LOGO，点击进入） | Evidence/m6/login/fix7/start_013_fix7.png |
+| `login_025.jpg` | 启动页 025 版 | Evidence/m6/login/fix7/start_025_fix7.png |
+| `lobby_v8.jpg` | 主界面 v8 默认（原版背景 + 左栏图标 + 看板角色 + 作战/宿舍） | Evidence/m6/mainmenu/raw/lobby_default.png |
+| `lobby_outfit.jpg` | 主界面换角色/时装（girl002a + skin02202） | Evidence/m6/mainmenu/raw/lobby_unit_outfit.png |
+| `role_panel.jpg` | 角色/时装面板（umg_role 重建） | Evidence/m6/mainmenu/raw/role_panel.png |
+| `board_v8.jpg` | 主界面 v7 → v8 对比（ref / v7 / v8，场景数据驱动 PPV/灯色） | Evidence/m6/mainmenu/board_v8.jpg |
+| `skill_overview.jpg` | 10 角色 × 3 技能动作总览板 | Evidence/m6/skill_anim_b/boards/overview.jpg |
+| `skill_changes.jpg` | 技能 C 档（按文案修 4 项）改动前后对比 | Evidence/m6/skill_anim_c/boards/changed_before_after_board.jpg |
+| `sprite_uv_compare.jpg` | PaperSprite 精确 UV 切图 vs 旧连通域切图 | Evidence/m6/mainmenu/v8/sprite_uv_compare.jpg |
+| `skin_d.jpg` | 皮肤 R1-D 试点对比（默认关） | Evidence/m6/materials/after_skin_d.png |
+| `ref_mainui.jpg` | 原版主界面参考截图（TapTap 社区图） | Evidence/m6/mainmenu/ref/ref_taptap_cover.jpg |
