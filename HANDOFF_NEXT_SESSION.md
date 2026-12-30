@@ -1,5 +1,6 @@
 # 《尘白禁区》UE5 重建项目 — 新对话交接文档（2026-12-24）
 
+> **2026-12-30 PaperSprite 精确 UV 切图（v8 #4）**：PaperSprite BakedSourceUV/Dimension → `Evidence/m6/mainmenu/v8/sprite_uv.json`（15577 条，Main 图集 131 张）；新增 `Pipeline/cut_mainui_uv.py`（UV 精确裁剪，连通域 `cut_mainui_atlas.py` 留作回退）；UV 产物与现有 Icons 的 131 张帧图逐像素一致（无回归）；对比板 `sprite_uv_compare.jpg`。README §45.8。
 > **2026-12-30 材质 MI 对照（v8 #3）**：dump 原版 MaterialInstanceConstant **13** 个 → `Evidence/m6/materials/orig_mi.json` + `compare.md`（标量/向量/贴图槽聚合 + 与 R1-B/R1-C/Eye V4 等对照）。未改默认材质/CVar；gap：10 角色默认 + 26 时装未全量 dump。README §45.7.1。
 > **2026-12-30 主界面 v8：L_Main 场景数据驱动（MainMap/Entry_01/Entry_06 dump）**
 > - 链路 Map.Open(2) → `Game/Content/Maps/MainMap.umap`（流式 hub，26 个子关卡）；灯光/PPV 在 Entry_01/06：Entry_01 PPV bias 0.25/vignette 0.3/bloomThreshold 0.75/indirect (0.665,0.701,1.0)x0.8/gammaMidtones 0.98/0.98/1.0；Entry_06 太阳 2.0 (255,233,213)、天光 (235,243,255)、contrast 1.2927、bloom 0.1。

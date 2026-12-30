@@ -790,3 +790,9 @@ python Pipeline\make_build_manifest.py
 - 用 CUE4Parse dump 原版 MaterialInstanceConstant（`Evidence/m6/materials/dump/`），解析 **13** 个实例到 `Evidence/m6/materials/orig_mi.json`，聚合标量/向量/贴图槽参数并生成 `compare.md`（含与 R1-B/R1-C/Eye V4/头发/服装/武器对照表）。
 - 范围：`Materials/Character/Instance/toonrender_*_inst` 通用层 + `Characters/Girl/girl020/Materials/*`（27）+ girl007_01 / girl001_com01 部分；10 角色默认与 26 套时装的逐套 MI 受 dumpmany 上限未全量。
 - 本轮未改任何材质默认/CVar（R1-C 弱档、Eye V4 保持原状）；差异项与建议见 `compare.md`。
+
+### 45.8 PaperSprite 精确 UV 切图（替换连通域切图，v8 #4，2026-12-30）
+- `Evidence/m6/mainmenu/v6/dump/frames/*.uasset.json` 中 PaperSprite 的 `BakedSourceTexture / BakedSourceUV(x,y) / BakedSourceDimension(w,h)` 汇总到 `Evidence/m6/mainmenu/v8/sprite_uv.json`：共 15577 条记录（Mainnew2 图集 131 张，其余 Role/Fashion/Login 等 1252 张帧 json 全量汇总）。
+- 新增 `Pipeline/cut_mainui_uv.py`：读 sprite_uv.json 按 UV/Dimension 直接从 `Mainnew2/Textures/Main.png` 精确裁剪到 `Evidence/m6/mainmenu/v8/frames_uv/`；旧连通域切图 `cut_mainui_atlas.py` 保留（legacy `T_Main_*` 与无 UV 记录的 sprites 回退）。
+- 核对：现有 `/Game/CBJQ/MainUI/Icons/` 的 gui_* 帧图标（v5/v6/v7 共 136 张）本就出自同一批 PaperSprite UV dump；新脚本 UV 产物与现图 **131/131 逐像素一致**（meanAbs<0.5），无需重导即无回归；对比板 `Evidence/m6/mainmenu/v8/sprite_uv_compare.jpg`（左旧/右 UV）；大厅截图 `raw/lobby_default.png` 无回归。
+- 证据：`Evidence/m6/mainmenu/v8/{sprite_uv.json, sprite_uv_report.json, sprite_uv_compare.jpg, frames_uv/}`；测试 49/49。
