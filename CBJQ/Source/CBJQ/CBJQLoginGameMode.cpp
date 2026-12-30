@@ -1,0 +1,380 @@
+#include "CBJQLoginGameMode.h"
+#include "CBJQLoginWidget.h"
+#include "Engine/SkeletalMesh.h"
+#include "Animation/Skeleton.h"
+#include "Animation/SkeletalMeshActor.h"
+#include "Animation/AnimSequence.h"
+#include "Camera/CameraActor.h"
+#include "Camera/CameraComponent.h"
+#include "Components/SkeletalMeshComponent.h"
+#include "GameFramework/PlayerController.h"
+#include "Kismet/GameplayStatics.h"
+#include "Kismet/KismetSystemLibrary.h"
+#include "Engine/World.h"
+#include "Engine/Engine.h"
+#include "UnrealClient.h"
+#include "Misc/CommandLine.h"
+#include "Misc/Parse.h"
+#include "Misc/DateTime.h"
+#include "HAL/PlatformTime.h"
+
+namespace
+{
+	bool IsLoginEnabledRuntime()
+	{
+		const TCHAR* Cmd = FCommandLine::Get();
+		const bool bNoLogin = FParse::Param(Cmd, TEXT("CBJQNoLogin"));
+		FString Val;
+		const bool bHas = FParse::Value(Cmd, TEXT("CBJQLogin="), Val);
+		int32 CV = 1;
+		if (IConsoleVariable* Var = IConsoleManager::Get().FindConsoleVariable(TEXT("r.CBJQ.Login")))
+		{
+			CV = Var->GetInt();
+		}
+		const int32 Arg = CBJQLogin::ParseLoginCVarArg(Val, bHas);
+		if (Arg >= 0) CV = Arg;
+		return CBJQLogin::IsLoginRequired(bNoLogin, CV);
+	}
+
+	struct FLoginSceneSpec
+	{
+		const TCHAR* MeshCandidates[2];
+		const TCHAR* AnimCandidates[2];
+		const TCHAR* FaceMeshCandidates[2];
+		const TCHAR* FaceAnimCandidates[2];
+		FQuat HeadConj;
+	};
+
+	FLoginSceneSpec SceneSpecFor(const FString& GirlId)
+	{
+		if (GirlId == TEXT("girl002"))
+		{
+			return { { TEXT("/Game/CBJQ/Operators/girl002/Meshes/girl002_Body"), nullptr },
+				{ TEXT("/Game/CBJQ/Operators/girl002/Animations/Body/girl002_ui_login01"), nullptr },
+				{ TEXT("/Game/CBJQ/Operators/girl002/Meshes/girl002_Face"), nullptr },
+				{ TEXT("/Game/CBJQ/Operators/girl002/Animations/Face/girl002_a_stand01"), nullptr },
+				FQuat(-0.532753273f, 0.464946128f, -0.464946076f, 0.532751532f) };
+		}
+		if (GirlId == TEXT("girl007"))
+		{
+			return { { TEXT("/Game/CBJQ/Operators/girl007/Meshes/girl007_Body"), nullptr },
+				{ TEXT("/Game/CBJQ/Operators/girl007/Animations/Body/girl007_ui_login01"), nullptr },
+				{ TEXT("/Game/CBJQ/Operators/girl007/Meshes/girl007_Face"), nullptr },
+				{ TEXT("/Game/CBJQ/Operators/girl007/Animations/Face/girl007_a_stand01"), nullptr },
+				FQuat(-0.538793462f, 0.457932793f, -0.457932679f, 0.538792005f) };
+		}
+		return { { TEXT("/Game/CBJQ/Operators/girl001/Meshes/girl001_Body"), TEXT("/Game/Girl001/Library/girl001_anim_library/SkeletalMeshes/Girl001AnimLibrary") },
+			{ TEXT("/Game/CBJQ/Operators/girl001/Animations/Body/girl001_ui_login01"), TEXT("/Game/Girl001/Library/girl001_anim_library/SkeletalMeshes/Girl001AnimLibrarygirl001_ui_login01") },
+			{ TEXT("/Game/CBJQ/Operators/girl001/Meshes/girl001_Face"), TEXT("/Game/Girl001/Upgrade/Face/girl001_face01_skm/SkeletalMeshes/Girl001FaceUpgrade") },
+			{ TEXT("/Game/CBJQ/Operators/girl001/Animations/Face/girl001_a_stand01"), TEXT("/Game/Girl001/Upgrade/Face/Animations/FA_a_stand01") },
+			FQuat(0.530714775f, -0.467106201f, 0.466269193f, -0.531739282f) };
+	}
+
+	UAnimSequence* LoadFirstAnim(const TCHAR* const Paths[2], USkeletalMesh* MatchMesh)
+	{
+		for (int32 i = 0; i < 2; ++i)
+		{
+			if (!Paths[i]) continue;
+			UAnimSequence* A = LoadObject<UAnimSequence>(nullptr, Paths[i]);
+			if (!A) continue;
+			if (!MatchMesh || A->GetSkeleton() == MatchMesh->GetSkeleton()) return A;
+		}
+		return LoadObject<UAnimSequence>(nullptr, Paths[0]);
+	}
+}
+
+ACBJQLoginGameMode::ACBJQLoginGameMode()
+{
+	PrimaryActorTick.bCanEverTick = true;
+	DefaultPawnClass = nullptr;
+}
+
+double ACBJQLoginGameMode::GetWallNow() const
+{
+	return FPlatformTime::Seconds() - WallStart;
+}
+
+void ACBJQLoginGameMode::SetState(CBJQLogin::EState NewState, const FString& Why)
+{
+	State = NewState;
+	UE_LOG(LogTemp, Display, TEXT("CBJQ_LOGIN state=%s token=%s version=%s elapsed=%.3f why=%s"),
+		CBJQLogin::StateName(State), *AccountText, *Version, GetWallNow(), *Why);
+}
+
+void ACBJQLoginGameMode::BeginPlay()
+{
+	Super::BeginPlay();
+	WallStart = FPlatformTime::Seconds();
+	Version = CBJQLogin::VersionText();
+	GirlId = CBJQLogin::GetLoginGirl();
+	bAuto = CBJQLogin::IsAutoLogin();
+	ShotPath = CBJQLogin::GetShotPath();
+	PresetStateName = CBJQLogin::GetPresetStateName();
+	AccountText = CBJQLogin::LoadSavedToken();
+
+	UWorld* W = GetWorld();
+	if (!W) return;
+
+	if (!IsLoginEnabledRuntime())
+	{
+		UE_LOG(LogTemp, Display, TEXT("CBJQ_LOGIN state=Skip no_login=1 map=%s"), *CBJQLogin::MainMapPath());
+		OpenMainMap();
+		return;
+	}
+
+	SpawnScene();
+
+	if (APlayerController* PC = W->GetFirstPlayerController())
+	{
+		LoginWidget = CreateWidget<UCBJQLoginWidget>(PC, UCBJQLoginWidget::StaticClass());
+		if (LoginWidget)
+		{
+			LoginWidget->AddToViewport(10);
+			FInputModeUIOnly Mode;
+			Mode.SetWidgetToFocus(LoginWidget->TakeWidget());
+			Mode.SetLockMouseToViewportBehavior(EMouseLockMode::DoNotLock);
+			PC->SetInputMode(Mode);
+			PC->bShowMouseCursor = true;
+			LoginWidget->SetKeyboardFocus();
+		}
+	}
+
+	State = CBJQLogin::EState::Login;
+	if (FParse::Param(FCommandLine::Get(), TEXT("CBJQLoginPresetSwitch")))
+	{
+		// Preset diagnostic: show the account field after "切换账号" (new Tgame_<now> token written + saved).
+		AccountText = CBJQLogin::GenerateToken(FDateTime::UtcNow().ToUnixTimestamp());
+		CBJQLogin::SaveSavedToken(AccountText);
+		UE_LOG(LogTemp, Display, TEXT("CBJQ_LOGIN switch_account token=%s saved=1 preset=1"), *AccountText);
+	}
+	if (!PresetStateName.IsEmpty())
+	{
+		CBJQLogin::EState PS = CBJQLogin::EState::Login;
+		CBJQLogin::ParseState(PresetStateName, PS);
+		State = PS;
+		if (PS == CBJQLogin::EState::Connecting)
+		{
+			bHoldConnecting = true;
+			AccountText = AccountText.IsEmpty() ? CBJQLogin::GenerateToken(FDateTime::UtcNow().ToUnixTimestamp()) : AccountText;
+		}
+	}
+	else if (bAuto)
+	{
+		OnStartPressed();
+	}
+
+	UE_LOG(LogTemp, Display, TEXT("CBJQ_LOGIN state=%s token=%s version=%s elapsed=%.3f auto=%d preset=%s girl=%s connectSec=%.2f login=%d map=%s"),
+		CBJQLogin::StateName(State), *AccountText, *Version, GetWallNow(), bAuto ? 1 : 0,
+		PresetStateName.IsEmpty() ? TEXT("none") : *PresetStateName, *GirlId, CBJQLogin::GetConnectSeconds(), 1, *CBJQLogin::MainMapPath());
+}
+
+void ACBJQLoginGameMode::StartConnecting(double Now, const TCHAR* Source)
+{
+	AccountText = CBJQLogin::NormalizeAccount(AccountText);
+	FString TokenSource = TEXT("saved");
+	if (AccountText.IsEmpty())
+	{
+		AccountText = CBJQLogin::GenerateToken(FDateTime::UtcNow().ToUnixTimestamp());
+		TokenSource = TEXT("generated");
+	}
+	CBJQLogin::SaveSavedToken(AccountText);
+	ConnectStartWall = Now;
+	ConnectEndWall = Now + CBJQLogin::GetConnectSeconds();
+	UE_LOG(LogTemp, Display, TEXT("CBJQ_LOGIN token=%s token_source=%s connect_sec=%.2f saved=1"), *AccountText, *TokenSource, CBJQLogin::GetConnectSeconds());
+	SetState(CBJQLogin::Transition(State, CBJQLogin::EAction::Start), Source);
+}
+
+void ACBJQLoginGameMode::OpenMainMap()
+{
+	if (bLevelOpenRequested) return;
+	bLevelOpenRequested = true;
+	UE_LOG(LogTemp, Display, TEXT("CBJQ_LOGIN open_level map=%s"), *CBJQLogin::MainMapPath());
+	if (UWorld* W = GetWorld())
+	{
+		UGameplayStatics::OpenLevel(W, FName(*CBJQLogin::MainMapPath()));
+	}
+}
+
+void ACBJQLoginGameMode::Tick(float DeltaSeconds)
+{
+	Super::Tick(DeltaSeconds);
+	const double Now = GetWallNow();
+
+	if (State == CBJQLogin::EState::Connecting && !bHoldConnecting && Now >= ConnectEndWall)
+	{
+		const double Elapsed = Now - ConnectStartWall;
+		State = CBJQLogin::Transition(State, CBJQLogin::EAction::ConnectOk);
+		UE_LOG(LogTemp, Display, TEXT("CBJQ_LOGIN state=%s token=%s version=%s elapsed=%.3f"), CBJQLogin::StateName(State), *AccountText, *Version, Elapsed);
+		UE_LOG(LogTemp, Display, TEXT("CBJQ_LOGIN logined token=%s version=%s elapsed=%.3f girl=%s"), *AccountText, *Version, Elapsed, *GirlId);
+		OpenMainMap();
+		return;
+	}
+
+	if (!ShotPath.IsEmpty() && !bShotTaken && Now >= CBJQLogin::GetShotDelay())
+	{
+		bShotTaken = true;
+		FScreenshotRequest::RequestScreenshot(ShotPath, true, false);
+		UE_LOG(LogTemp, Display, TEXT("CBJQ_LOGIN shot=%s state=%s token=%s"), *ShotPath, CBJQLogin::StateName(State), *AccountText);
+		QuitAtWall = Now + 1.5;
+	}
+	if (QuitAtWall > 0.0 && Now >= QuitAtWall)
+	{
+		QuitAtWall = -1.0;
+		if (APlayerController* PC = GetWorld() ? GetWorld()->GetFirstPlayerController() : nullptr)
+		{
+			PC->ConsoleCommand(TEXT("quit"));
+		}
+	}
+}
+
+void ACBJQLoginGameMode::OnStartPressed()
+{
+	if (State != CBJQLogin::EState::Login) return;
+	StartConnecting(GetWallNow(), TEXT("start_button"));
+}
+
+void ACBJQLoginGameMode::OnSwitchAccountPressed()
+{
+	if (State != CBJQLogin::EState::Login) return;
+	const int64 Sec = FDateTime::UtcNow().ToUnixTimestamp();
+	FString NewToken = CBJQLogin::GenerateToken(Sec);
+	if (NewToken == CBJQLogin::NormalizeAccount(AccountText))
+	{
+		NewToken += TEXT("1");
+	}
+	AccountText = NewToken;
+	CBJQLogin::SaveSavedToken(AccountText);
+	UE_LOG(LogTemp, Display, TEXT("CBJQ_LOGIN switch_account token=%s saved=1"), *AccountText);
+}
+
+void ACBJQLoginGameMode::OnNoticePressed()
+{
+	if (State != CBJQLogin::EState::Login) return;
+	SetState(CBJQLogin::Transition(State, CBJQLogin::EAction::OpenNotice), TEXT("notice_button"));
+}
+
+void ACBJQLoginGameMode::OnCloseDialogPressed()
+{
+	if (State != CBJQLogin::EState::Notice && State != CBJQLogin::EState::ConnectFail) return;
+	SetState(CBJQLogin::Transition(State, CBJQLogin::EAction::CloseDialog), TEXT("dialog_ok"));
+}
+
+void ACBJQLoginGameMode::OnQuitPressed()
+{
+	UE_LOG(LogTemp, Display, TEXT("CBJQ_LOGIN quit_requested state=%s"), CBJQLogin::StateName(State));
+	UKismetSystemLibrary::QuitGame(this, GetWorld() ? GetWorld()->GetFirstPlayerController() : nullptr, EQuitPreference::Quit, false);
+}
+
+bool ACBJQLoginGameMode::AppendAccountChar(TCHAR Ch)
+{
+	if (State != CBJQLogin::EState::Login) return false;
+	if (AccountText.Len() >= 48) return false;
+	AccountText.AppendChar(Ch);
+	return true;
+}
+
+void ACBJQLoginGameMode::BackspaceAccountChar()
+{
+	if (State != CBJQLogin::EState::Login || AccountText.IsEmpty()) return;
+	AccountText.RemoveAt(AccountText.Len() - 1);
+}
+
+void ACBJQLoginGameMode::SpawnScene()
+{
+	UWorld* W = GetWorld();
+	if (!W) return;
+	const FLoginSceneSpec Spec = SceneSpecFor(GirlId);
+
+	USkeletalMesh* BodyMesh = nullptr;
+	UAnimSequence* BodyAnim = nullptr;
+	for (int32 i = 0; i < 2 && !BodyMesh; ++i)
+	{
+		if (!Spec.MeshCandidates[i]) continue;
+		USkeletalMesh* M = LoadObject<USkeletalMesh>(nullptr, Spec.MeshCandidates[i]);
+		if (!M) continue;
+		UAnimSequence* A = LoadFirstAnim(Spec.AnimCandidates, M);
+		if (A && A->GetSkeleton() == M->GetSkeleton())
+		{
+			BodyMesh = M;
+			BodyAnim = A;
+		}
+	}
+	if (!BodyMesh)
+	{
+		UE_LOG(LogTemp, Warning, TEXT("CBJQ_LOGIN scene_missing girl=%s body=1"), *GirlId);
+		return;
+	}
+	if (!BodyAnim)
+	{
+		BodyAnim = LoadFirstAnim(Spec.AnimCandidates, BodyMesh);
+	}
+	FActorSpawnParameters SP;
+	SP.SpawnCollisionHandlingOverride = ESpawnActorCollisionHandlingMethod::AlwaysSpawn;
+	BodyActor = W->SpawnActor<ASkeletalMeshActor>(ASkeletalMeshActor::StaticClass(), FVector(0.f, 0.f, 0.f), FRotator(0.f, 0.f, 0.f), SP);
+	if (BodyActor)
+	{
+		USkeletalMeshComponent* Comp = BodyActor->GetSkeletalMeshComponent();
+		if (Comp)
+		{
+			Comp->SetSkeletalMeshAsset(BodyMesh);
+			if (BodyAnim)
+			{
+				Comp->SetAnimationMode(EAnimationMode::AnimationSingleNode);
+				Comp->PlayAnimation(BodyAnim, true);
+			}
+		}
+	}
+	UE_LOG(LogTemp, Display, TEXT("CBJQ_LOGIN scene girl=%s body=%s anim=%s bones=%d"), *GirlId, *BodyMesh->GetPathName(), BodyAnim ? *BodyAnim->GetPathName() : TEXT("none"), BodyMesh->GetSkeleton() ? BodyMesh->GetSkeleton()->GetReferenceSkeleton().GetNum() : 0);
+
+	// Face mesh attached to the head socket with the rest-pose conjugation quaternion (same as the operative character).
+	if (BodyActor && BodyActor->GetSkeletalMeshComponent())
+	{
+		USkeletalMesh* FaceMesh = nullptr;
+		UAnimSequence* FaceAnim = nullptr;
+		for (int32 i = 0; i < 2 && !FaceMesh; ++i)
+		{
+			if (!Spec.FaceMeshCandidates[i]) continue;
+			USkeletalMesh* FM = LoadObject<USkeletalMesh>(nullptr, Spec.FaceMeshCandidates[i]);
+			if (!FM) continue;
+			UAnimSequence* FA = LoadFirstAnim(Spec.FaceAnimCandidates, FM);
+			if (FA && FA->GetSkeleton() == FM->GetSkeleton())
+			{
+				FaceMesh = FM;
+				FaceAnim = FA;
+			}
+		}
+		if (FaceMesh)
+		{
+			FaceActor = W->SpawnActor<ASkeletalMeshActor>(ASkeletalMeshActor::StaticClass(), FVector(0.f, 0.f, 0.f), FRotator(0.f, 0.f, 0.f), SP);
+			if (FaceActor)
+			{
+				USkeletalMeshComponent* FC = FaceActor->GetSkeletalMeshComponent();
+				if (FC)
+				{
+					FC->SetSkeletalMeshAsset(FaceMesh);
+					if (FaceAnim)
+					{
+						FC->SetAnimationMode(EAnimationMode::AnimationSingleNode);
+						FC->PlayAnimation(FaceAnim, true);
+					}
+					FC->AttachToComponent(BodyActor->GetSkeletalMeshComponent(), FAttachmentTransformRules::SnapToTargetNotIncludingScale, FName(TEXT("Bip001-Head")));
+					FC->SetRelativeLocation(FVector::ZeroVector);
+					FC->SetRelativeRotation(Spec.HeadConj);
+				}
+			}
+		}
+	}
+
+	// Camera: 3/4 front-right framing; the login panel occupies the left 620px of a 1600x900 screen.
+	const FVector CamLoc(365.f, 95.f, 158.f);
+	const FVector LookAt(0.f, 58.f, 102.f);
+	LoginCamera = W->SpawnActor<ACameraActor>(ACameraActor::StaticClass(), FTransform((LookAt - CamLoc).Rotation(), CamLoc), SP);
+	if (LoginCamera)
+	{
+		if (UCameraComponent* Cam = LoginCamera->GetCameraComponent()) Cam->SetFieldOfView(40.f);
+		if (APlayerController* PC = W->GetFirstPlayerController())
+		{
+			PC->SetViewTarget(LoginCamera);
+		}
+	}
+}

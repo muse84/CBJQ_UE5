@@ -12,6 +12,7 @@
 #include "CBJQCharacterUnit.h"
 #include "CBJQHouse.h"
 #include "CBJQSkillAnim.h"
+#include "CBJQLoginFlow.h"
 
 #if WITH_DEV_AUTOMATION_TESTS
 
@@ -1002,5 +1003,76 @@ CBJQ_SIMPLE_TEST(FCBJQSkillAnimYawTest, "CBJQ.SkillAnim.StepYawTowardSkill")
 	TestEqual(TEXT("wrap 350->10 reaches 10"), CBJQSkillAnim::StepYawTowardSkill(350.f, 10.f, 0.1f), 10.f);
 	TestEqual(TEXT("wrap 350->90 shortest +100 step 54 -> 44"), CBJQSkillAnim::StepYawTowardSkill(350.f, 90.f, 0.1f), 44.f);
 	TestEqual(TEXT("zero dt keeps yaw"), CBJQSkillAnim::StepYawTowardSkill(12.f, 90.f, 0.f), 12.f);
+	return true;
+}
+
+CBJQ_SIMPLE_TEST(FCBJQLoginFlowTest, "CBJQ.Login.StateMachineAndFlags")
+{
+	using namespace CBJQLogin;
+	TestEqual(TEXT("start Login->Connecting"), Transition(EState::Login, EAction::Start), EState::Connecting);
+	TestEqual(TEXT("start ignored when Connecting"), Transition(EState::Connecting, EAction::Start), EState::Connecting);
+	TestEqual(TEXT("connect ok -> Logined"), Transition(EState::Connecting, EAction::ConnectOk), EState::Logined);
+	TestEqual(TEXT("connect fail -> ConnectFail"), Transition(EState::Connecting, EAction::ConnectFail), EState::ConnectFail);
+	TestEqual(TEXT("close dialog ConnectFail -> Login"), Transition(EState::ConnectFail, EAction::CloseDialog), EState::Login);
+	TestEqual(TEXT("open notice Login -> Notice"), Transition(EState::Login, EAction::OpenNotice), EState::Notice);
+	TestEqual(TEXT("close dialog Notice -> Login"), Transition(EState::Notice, EAction::CloseDialog), EState::Login);
+	TestEqual(TEXT("switch account stays Login"), Transition(EState::Login, EAction::SwitchAccount), EState::Login);
+	TestEqual(TEXT("connect ok ignored in Login"), Transition(EState::Login, EAction::ConnectOk), EState::Login);
+	TestTrue(TEXT("login required default"), IsLoginRequired(false, 1));
+	TestFalse(TEXT("-CBJQNoLogin skips"), IsLoginRequired(true, 1));
+	TestFalse(TEXT("cvar 0 skips"), IsLoginRequired(false, 0));
+	TestEqual(TEXT("parse -CBJQLogin=off"), ParseLoginCVarArg(TEXT("off"), true), 0);
+	TestEqual(TEXT("parse -CBJQLogin=0"), ParseLoginCVarArg(TEXT("0"), true), 0);
+	TestEqual(TEXT("parse -CBJQLogin=1"), ParseLoginCVarArg(TEXT("1"), true), 1);
+	TestEqual(TEXT("parse -CBJQLogin empty"), ParseLoginCVarArg(TEXT(""), true), 1);
+	TestEqual(TEXT("parse absent"), ParseLoginCVarArg(TEXT("0"), false), -1);
+	EState S = EState::Notice;
+	TestTrue(TEXT("parse state"), ParseState(TEXT("connectfail"), S));
+	TestEqual(TEXT("parsed ConnectFail"), S, EState::ConnectFail);
+	TestFalse(TEXT("parse bogus"), ParseState(TEXT("nope"), S));
+	return true;
+}
+
+CBJQ_SIMPLE_TEST(FCBJQLoginTokenTest, "CBJQ.Login.TokenGenerateAndNormalize")
+{
+	using namespace CBJQLogin;
+	TestEqual(TEXT("token format"), GenerateToken(1700000000), FString(TEXT("Tgame_1700000000")));
+	TestTrue(TEXT("token prefix"), GenerateToken(42).StartsWith(TEXT("Tgame_")));
+	TestEqual(TEXT("normalize trims"), NormalizeAccount(TEXT("  Tgame_7 \n")), FString(TEXT("Tgame_7")));
+	TestEqual(TEXT("empty stays empty"), NormalizeAccount(TEXT("   ")), FString());
+	TestEqual(TEXT("empty token means auto generate"), NormalizeAccount(FString()), FString());
+	return true;
+}
+
+CBJQ_SIMPLE_TEST(FCBJQLoginPersistenceTest, "CBJQ.Login.TokenPersistenceRoundTrip")
+{
+	using namespace CBJQLogin;
+	const FString TempIni = FPaths::ProjectSavedDir() / TEXT("LoginFlowTest.ini");
+	TestTrue(TEXT("write temp ini"), WriteIniString(TEXT("CBJQ"), TEXT("LoginToken"), TEXT("Tgame_12345"), *TempIni));
+	TestEqual(TEXT("read temp ini"), ReadIniString(TEXT("CBJQ"), TEXT("LoginToken"), *TempIni), FString(TEXT("Tgame_12345")));
+	WriteIniString(TEXT("CBJQ"), TEXT("LoginToken"), TEXT("  Tgame_678  "), *TempIni);
+	TestEqual(TEXT("normalized load"), NormalizeAccount(ReadIniString(TEXT("CBJQ"), TEXT("LoginToken"), *TempIni)), FString(TEXT("Tgame_678")));
+	const FString Prev = LoadSavedToken();
+	TestTrue(TEXT("save saved token"), SaveSavedToken(TEXT("Tgame_99999")));
+	TestEqual(TEXT("load saved token"), LoadSavedToken(), FString(TEXT("Tgame_99999")));
+	SaveSavedToken(Prev);
+	TestEqual(TEXT("restored saved token"), LoadSavedToken(), Prev);
+	return true;
+}
+
+CBJQ_SIMPLE_TEST(FCBJQLoginMiscTest, "CBJQ.Login.VersionMapAndPreset")
+{
+	using namespace CBJQLogin;
+	TestEqual(TEXT("main map"), MainMapPath(), FString(TEXT("/Game/Maps/L_M5_Mission")));
+	TestEqual(TEXT("login map"), LoginMapPath(), FString(TEXT("/Game/Maps/L_Login")));
+	const FString V = VersionText();
+	TestTrue(TEXT("version starts with W"), V.StartsWith(TEXT("W")));
+	TestTrue(TEXT("version has digits"), V.Len() >= 2);
+	TestTrue(TEXT("connect seconds positive"), GetConnectSeconds() > 0.f);
+	const FString G = GetLoginGirl();
+	TestTrue(TEXT("login girl valid"), G == TEXT("girl001") || G == TEXT("girl002") || G == TEXT("girl007"));
+	const FString P = GetPresetStateName();
+	TestTrue(TEXT("preset state empty or valid"), P.IsEmpty() || P == TEXT("Login") || P == TEXT("Connecting") || P == TEXT("Notice") || P == TEXT("ConnectFail"));
+	TestTrue(TEXT("shot delay positive"), GetShotDelay() > 0.f);
 	return true;
 }

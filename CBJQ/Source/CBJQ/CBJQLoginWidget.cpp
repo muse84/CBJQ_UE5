@@ -1,0 +1,285 @@
+#include "CBJQLoginWidget.h"
+#include "CBJQLoginGameMode.h"
+#include "CBJQLoginFlow.h"
+#include "Styling/CoreStyle.h"
+#include "Rendering/DrawElements.h"
+#include "Engine/World.h"
+#include "Input/Events.h"
+#include "Input/Reply.h"
+#include "InputCoreTypes.h"
+#include "Framework/Application/SlateApplication.h"
+
+namespace
+{
+	// 1600x900 design-space layout; scaled uniformly by (viewport height / 900).
+	struct FLoginLayout
+	{
+		float S = 1.f;
+		FBox2D AccountBox;
+		FBox2D BtnStart;
+		FBox2D BtnSwitch;
+		FBox2D BtnNotice;
+		FBox2D BtnQuit;
+		FBox2D DialogOk;
+		FBox2D DialogPanel;
+	};
+
+	FLoginLayout MakeLayout(const FVector2D& Size)
+	{
+		FLoginLayout L;
+		L.S = FMath::Max(0.25f, static_cast<float>(Size.Y) / 900.f);
+		auto R = [&L](float X, float Y, float W, float H) { return FBox2D(FVector2D(X * L.S, Y * L.S), FVector2D((X + W) * L.S, (Y + H) * L.S)); };
+		L.AccountBox = R(150.f, 470.f, 330.f, 44.f);
+		L.BtnStart = R(150.f, 540.f, 330.f, 52.f);
+		L.BtnSwitch = R(150.f, 606.f, 330.f, 40.f);
+		L.BtnNotice = R(150.f, 656.f, 158.f, 36.f);
+		L.BtnQuit = R(322.f, 656.f, 158.f, 36.f);
+		L.DialogPanel = R(460.f, 250.f, 680.f, 340.f);
+		L.DialogOk = R(720.f, 520.f, 160.f, 44.f);
+		return L;
+	}
+
+	void DrawBox(FSlateWindowElementList& Out, int32 Layer, const FGeometry& Geo, const FVector2D& Pos, const FVector2D& Size, const FLinearColor& Color)
+	{
+		FSlateDrawElement::MakeBox(Out, Layer, Geo.ToPaintGeometry(Size, FSlateLayoutTransform(Pos)), FCoreStyle::Get().GetBrush("WhiteBrush"), ESlateDrawEffect::None, Color);
+	}
+
+	void DrawText(FSlateWindowElementList& Out, int32 Layer, const FGeometry& Geo, const FVector2D& Pos, const FString& Text, int32 Size, const FLinearColor& Color)
+	{
+		FSlateDrawElement::MakeText(Out, Layer, Geo.ToPaintGeometry(FVector2D(900.f, Size + 16.f), FSlateLayoutTransform(Pos)), FText::FromString(Text),
+			FCoreStyle::GetDefaultFontStyle("Bold", Size), ESlateDrawEffect::None, Color);
+	}
+
+	void DrawButton(FSlateWindowElementList& Out, int32 Layer, const FGeometry& Geo, const FBox2D& Box, const FString& Label, int32 FontSize, bool bPrimary, bool bHover)
+	{
+		const FVector2D Pos = Box.Min;
+		const FVector2D Size = Box.GetSize();
+		const FLinearColor Fill = bPrimary ? (bHover ? FLinearColor(0.15f, 0.55f, 0.85f, 0.95f) : FLinearColor(0.10f, 0.42f, 0.68f, 0.92f))
+			: (bHover ? FLinearColor(0.16f, 0.20f, 0.27f, 0.95f) : FLinearColor(0.08f, 0.10f, 0.14f, 0.88f));
+		const FLinearColor Border(0.55f, 0.82f, 1.f, 0.85f);
+		DrawBox(Out, Layer, Geo, Pos, Size, Fill);
+		DrawBox(Out, Layer + 1, Geo, Pos, FVector2D(Size.X, 2.f), Border);
+		DrawBox(Out, Layer + 1, Geo, FVector2D(Pos.X, Pos.Y + Size.Y - 2.f), FVector2D(Size.X, 2.f), Border);
+		DrawBox(Out, Layer + 1, Geo, Pos, FVector2D(2.f, Size.Y), Border);
+		DrawBox(Out, Layer + 1, Geo, FVector2D(Pos.X + Size.X - 2.f, Pos.Y), FVector2D(2.f, Size.Y), Border);
+		DrawText(Out, Layer + 2, Geo, FVector2D(Pos.X + 18.f * (Size.Y / (bPrimary ? 52.f : 40.f)), Pos.Y + (Size.Y - FontSize * 1.35f) * 0.5f), Label, FontSize, FLinearColor(0.95f, 0.98f, 1.f, 1.f));
+	}
+}
+
+ACBJQLoginGameMode* UCBJQLoginWidget::GetLoginGM() const
+{
+	const UWorld* W = GetWorld();
+	return W ? Cast<ACBJQLoginGameMode>(W->GetAuthGameMode()) : nullptr;
+}
+
+void UCBJQLoginWidget::NativeConstruct()
+{
+	Super::NativeConstruct();
+	SetIsFocusable(true);
+	SetKeyboardFocus();
+}
+
+void UCBJQLoginWidget::NativeTick(const FGeometry& MyGeometry, float InDeltaTime)
+{
+	Super::NativeTick(MyGeometry, InDeltaTime);
+}
+
+int32 UCBJQLoginWidget::FindButtonAt(const FGeometry& Geo, const FVector2D& Local) const
+{
+	const ACBJQLoginGameMode* GM = GetLoginGM();
+	if (!GM) return -1;
+	FLoginLayout L = MakeLayout(Geo.GetLocalSize());
+	const CBJQLogin::EState St = GM->GetLoginState();
+	if (St == CBJQLogin::EState::Notice || St == CBJQLogin::EState::ConnectFail)
+	{
+		return L.DialogOk.IsInside(Local) ? 4 : -1;
+	}
+	if (St != CBJQLogin::EState::Login) return -1;
+	if (L.BtnStart.IsInside(Local)) return 0;
+	if (L.BtnSwitch.IsInside(Local)) return 1;
+	if (L.BtnNotice.IsInside(Local)) return 2;
+	if (L.BtnQuit.IsInside(Local)) return 3;
+	return -1;
+}
+
+int32 UCBJQLoginWidget::NativePaint(const FPaintArgs& Args, const FGeometry& AllottedGeometry, const FSlateRect& MyCullingRect,
+	FSlateWindowElementList& OutDrawElements, int32 LayerId, const FWidgetStyle& InWidgetStyle, bool bParentEnabled) const
+{
+	++PaintCount;
+	int32 L = LayerId + 1;
+	const FVector2D Size = AllottedGeometry.GetLocalSize();
+	const float S = FMath::Max(0.25f, static_cast<float>(Size.Y) / 900.f);
+	ACBJQLoginGameMode* GM = GetLoginGM();
+	if (!GM) return L;
+
+	// Left dark gradient panel behind the login controls (keeps the 3D scene visible on the right).
+	DrawBox(OutDrawElements, L, AllottedGeometry, FVector2D(0.f, 0.f), FVector2D(620.f * S, Size.Y), FLinearColor(0.015f, 0.02f, 0.035f, 0.78f));
+	DrawBox(OutDrawElements, L + 1, AllottedGeometry, FVector2D(620.f * S, 0.f), FVector2D(3.f * S, Size.Y), FLinearColor(0.25f, 0.65f, 0.95f, 0.55f));
+
+	// Title / logo (text only: original logo texture not imported).
+	DrawText(OutDrawElements, L + 2, AllottedGeometry, FVector2D(120.f * S, 150.f * S), TEXT("尘白禁区"), 62, FLinearColor(0.96f, 0.98f, 1.f, 1.f));
+	DrawText(OutDrawElements, L + 2, AllottedGeometry, FVector2D(124.f * S, 232.f * S), TEXT("SNOWBREAK: CONTAINMENT ZONE"), 19, FLinearColor(0.55f, 0.82f, 1.f, 0.95f));
+	DrawText(OutDrawElements, L + 2, AllottedGeometry, FVector2D(124.f * S, 262.f * S), TEXT("OFFLINE LOGIN  ·  离线复刻"), 14, FLinearColor(0.62f, 0.68f, 0.78f, 0.9f));
+
+	// Server row + account row.
+	DrawText(OutDrawElements, L + 2, AllottedGeometry, FVector2D(150.f * S, 415.f * S), TEXT("服务器"), 16, FLinearColor(0.62f, 0.70f, 0.82f, 1.f));
+	DrawText(OutDrawElements, L + 2, AllottedGeometry, FVector2D(230.f * S, 415.f * S), TEXT("本地离线"), 18, FLinearColor(0.85f, 0.95f, 0.80f, 1.f));
+	DrawText(OutDrawElements, L + 2, AllottedGeometry, FVector2D(150.f * S, 444.f * S), TEXT("账号"), 16, FLinearColor(0.62f, 0.70f, 0.82f, 1.f));
+	{
+		FLoginLayout Lay = MakeLayout(Size);
+		const FVector2D P = Lay.AccountBox.Min;
+		const FVector2D Sz = Lay.AccountBox.GetSize();
+		const bool bEditing = GM->GetLoginState() == CBJQLogin::EState::Login;
+		DrawBox(OutDrawElements, L + 2, AllottedGeometry, P, Sz, FLinearColor(0.03f, 0.045f, 0.07f, 0.92f));
+		const FLinearColor BD = bEditing ? FLinearColor(0.45f, 0.80f, 1.f, 0.95f) : FLinearColor(0.30f, 0.36f, 0.45f, 0.8f);
+		DrawBox(OutDrawElements, L + 3, AllottedGeometry, P, FVector2D(Sz.X, 2.f), BD);
+		DrawBox(OutDrawElements, L + 3, AllottedGeometry, FVector2D(P.X, P.Y + Sz.Y - 2.f), FVector2D(Sz.X, 2.f), BD);
+		DrawBox(OutDrawElements, L + 3, AllottedGeometry, P, FVector2D(2.f, Sz.Y), BD);
+		DrawBox(OutDrawElements, L + 3, AllottedGeometry, FVector2D(P.X + Sz.X - 2.f, P.Y), FVector2D(2.f, Sz.Y), BD);
+		const FString& Acc = GM->GetAccountText();
+		if (Acc.IsEmpty())
+		{
+			DrawText(OutDrawElements, L + 4, AllottedGeometry, FVector2D(P.X + 12.f, P.Y + 11.f * S), TEXT("留空则自动生成账号"), 14, FLinearColor(0.45f, 0.50f, 0.58f, 0.9f));
+		}
+		else
+		{
+			DrawText(OutDrawElements, L + 4, AllottedGeometry, FVector2D(P.X + 12.f, P.Y + 10.f * S), Acc, 17, FLinearColor(0.92f, 0.96f, 1.f, 1.f));
+		}
+		if (bEditing && FMath::Fmod(GM->GetWallNow(), 1.0f) < 0.55f)
+		{
+			const float CaretX = P.X + 12.f + Acc.Len() * 9.5f * S + 2.f;
+			DrawBox(OutDrawElements, L + 4, AllottedGeometry, FVector2D(FMath::Min(CaretX, P.X + Sz.X - 12.f), P.Y + 8.f * S), FVector2D(2.f, Sz.Y - 16.f * S), FLinearColor(0.85f, 0.95f, 1.f, 0.9f));
+		}
+		const FVector2D M = HoverLocal;
+		DrawButton(OutDrawElements, L + 3, AllottedGeometry, Lay.BtnStart, TEXT("开始游戏"), 22, true, Lay.BtnStart.IsInside(M));
+		DrawButton(OutDrawElements, L + 3, AllottedGeometry, Lay.BtnSwitch, TEXT("切换账号"), 15, false, Lay.BtnSwitch.IsInside(M));
+		DrawButton(OutDrawElements, L + 3, AllottedGeometry, Lay.BtnNotice, TEXT("公告"), 15, false, Lay.BtnNotice.IsInside(M));
+		DrawButton(OutDrawElements, L + 3, AllottedGeometry, Lay.BtnQuit, TEXT("退出游戏"), 15, false, Lay.BtnQuit.IsInside(M));
+	}
+	DrawText(OutDrawElements, L + 2, AllottedGeometry, FVector2D(150.f * S, 712.f * S), TEXT("Enter 开始游戏  ·  Esc 关闭弹窗  ·  点击按钮操作"), 13, FLinearColor(0.55f, 0.62f, 0.72f, 0.85f));
+
+	// Version (bottom-left, W + ProjectVersion) and server note (bottom-right).
+	DrawText(OutDrawElements, L + 2, AllottedGeometry, FVector2D(22.f * S, (Size.Y / S) - 40.f), GM->GetVersionText(), 16, FLinearColor(0.70f, 0.76f, 0.85f, 0.95f));
+	DrawText(OutDrawElements, L + 2, AllottedGeometry, FVector2D(22.f * S, (Size.Y / S) - 66.f), TEXT("服务器：本地离线"), 13, FLinearColor(0.55f, 0.62f, 0.72f, 0.85f));
+
+	const CBJQLogin::EState St = GM->GetLoginState();
+	if (St == CBJQLogin::EState::Connecting)
+	{
+		DrawBox(OutDrawElements, L + 8, AllottedGeometry, FVector2D(0.f, 0.f), Size, FLinearColor(0.01f, 0.015f, 0.025f, 0.62f));
+		DrawBox(OutDrawElements, L + 9, AllottedGeometry, FVector2D(620.f * S, 400.f * S), FVector2D(360.f * S, 72.f * S), FLinearColor(0.04f, 0.06f, 0.10f, 0.95f));
+		DrawText(OutDrawElements, L + 10, AllottedGeometry, FVector2D(700.f * S, 422.f * S), TEXT("正在连接…"), 24, FLinearColor(0.90f, 0.96f, 1.f, 1.f));
+		const int32 Dots = static_cast<int32>(GM->GetWallNow() * 3.0f) % 4;
+		DrawText(OutDrawElements, L + 10, AllottedGeometry, FVector2D(880.f * S, 428.f * S), FString::ChrN(Dots, TEXT('.')), 22, FLinearColor(0.55f, 0.82f, 1.f, 1.f));
+		DrawText(OutDrawElements, L + 10, AllottedGeometry, FVector2D(700.f * S, 486.f * S), FString::Printf(TEXT("离线连接 %s (%.1fs)"), *GM->GetAccountText(), CBJQLogin::GetConnectSeconds()), 13, FLinearColor(0.55f, 0.62f, 0.72f, 0.9f));
+	}
+	else if (St == CBJQLogin::EState::Notice || St == CBJQLogin::EState::ConnectFail)
+	{
+		DrawBox(OutDrawElements, L + 8, AllottedGeometry, FVector2D(0.f, 0.f), Size, FLinearColor(0.01f, 0.015f, 0.025f, 0.66f));
+		FLoginLayout Lay = MakeLayout(Size);
+		const FVector2D P = Lay.DialogPanel.Min;
+		const FVector2D Sz = Lay.DialogPanel.GetSize();
+		DrawBox(OutDrawElements, L + 9, AllottedGeometry, P, Sz, FLinearColor(0.04f, 0.055f, 0.09f, 0.97f));
+		const FLinearColor BD(0.45f, 0.80f, 1.f, 0.9f);
+		DrawBox(OutDrawElements, L + 10, AllottedGeometry, P, FVector2D(Sz.X, 2.f), BD);
+		DrawBox(OutDrawElements, L + 10, AllottedGeometry, FVector2D(P.X, P.Y + Sz.Y - 2.f), FVector2D(Sz.X, 2.f), BD);
+		DrawBox(OutDrawElements, L + 10, AllottedGeometry, P, FVector2D(2.f, Sz.Y), BD);
+		DrawBox(OutDrawElements, L + 10, AllottedGeometry, FVector2D(P.X + Sz.X - 2.f, P.Y), FVector2D(2.f, Sz.Y), BD);
+		const bool bNotice = St == CBJQLogin::EState::Notice;
+		DrawText(OutDrawElements, L + 11, AllottedGeometry, FVector2D(P.X + 34.f, P.Y + 26.f), bNotice ? TEXT("公告 · 离线复刻说明") : TEXT("连接失败"), 24, FLinearColor(0.95f, 0.98f, 1.f, 1.f));
+		DrawBox(OutDrawElements, L + 11, AllottedGeometry, FVector2D(P.X + 34.f, P.Y + 70.f), FVector2D(Sz.X - 68.f, 2.f), FLinearColor(0.3f, 0.42f, 0.55f, 0.8f));
+		if (bNotice)
+		{
+			const TArray<FString> Lines = {
+				TEXT("本作为《尘白禁区》离线单机复刻版，不连接任何真实服务器。"),
+				TEXT("点击「开始游戏」将使用本地账号进入主关卡（/Game/Maps/L_M5_Mission）。"),
+				TEXT("账号保存在本机 GameUserSettings [CBJQ] LoginToken。"),
+				TEXT("原版 XGSDK / 实名防沉迷 / 扫码 / 区服选择 / 语言切换 / 版本更新下载 / 改名引导 已略去。"),
+				TEXT("原版流程：Login -> RequestLoginParam -> DownloadServer -> ConnectServer -> Logined -> 主关卡。") };
+			float Y = P.Y + 90.f;
+			for (const FString& Ln : Lines)
+			{
+				DrawText(OutDrawElements, L + 11, AllottedGeometry, FVector2D(P.X + 34.f, Y), Ln, 15, FLinearColor(0.84f, 0.90f, 0.97f, 1.f));
+				Y += 34.f;
+			}
+		}
+		else
+		{
+			DrawText(OutDrawElements, L + 11, AllottedGeometry, FVector2D(P.X + 34.f, P.Y + 104.f), TEXT("无法连接服务器（预设失败状态）。"), 17, FLinearColor(1.f, 0.72f, 0.66f, 1.f));
+			DrawText(OutDrawElements, L + 11, AllottedGeometry, FVector2D(P.X + 34.f, P.Y + 144.f), TEXT("点击「确定」返回登录页重新开始。"), 15, FLinearColor(0.84f, 0.90f, 0.97f, 1.f));
+		}
+		DrawButton(OutDrawElements, L + 11, AllottedGeometry, Lay.DialogOk, TEXT("确定"), 18, true, Lay.DialogOk.IsInside(HoverLocal));
+	}
+	return L + 12;
+}
+
+FReply UCBJQLoginWidget::NativeOnMouseMove(const FGeometry& InGeometry, const FPointerEvent& InMouseEvent)
+{
+	HoverLocal = InGeometry.AbsoluteToLocal(InMouseEvent.GetScreenSpacePosition());
+	return FReply::Unhandled();
+}
+
+FReply UCBJQLoginWidget::NativeOnMouseButtonDown(const FGeometry& InGeometry, const FPointerEvent& InMouseEvent)
+{
+	ACBJQLoginGameMode* GM = GetLoginGM();
+	if (!GM) return FReply::Unhandled();
+	const FVector2D Local = InGeometry.AbsoluteToLocal(InMouseEvent.GetScreenSpacePosition());
+	const int32 Idx = FindButtonAt(InGeometry, Local);
+	switch (Idx)
+	{
+	case 0: GM->OnStartPressed(); break;
+	case 1: GM->OnSwitchAccountPressed(); break;
+	case 2: GM->OnNoticePressed(); break;
+	case 3: GM->OnQuitPressed(); break;
+	case 4: GM->OnCloseDialogPressed(); break;
+	default: break;
+	}
+	SetKeyboardFocus();
+	InvalidateLayoutAndVolatility();
+	return FReply::Handled();
+}
+
+FReply UCBJQLoginWidget::NativeOnKeyChar(const FGeometry& InGeometry, const FCharacterEvent& InCharacterEvent)
+{
+	ACBJQLoginGameMode* GM = GetLoginGM();
+	if (!GM || GM->GetLoginState() != CBJQLogin::EState::Login) return FReply::Unhandled();
+	const TCHAR Ch = InCharacterEvent.GetCharacter();
+	if (Ch >= 32 && Ch != 127)
+	{
+		if (GM->AppendAccountChar(Ch))
+		{
+			InvalidateLayoutAndVolatility();
+		}
+	}
+	return FReply::Handled();
+}
+
+FReply UCBJQLoginWidget::NativeOnKeyDown(const FGeometry& InGeometry, const FKeyEvent& InKeyEvent)
+{
+	ACBJQLoginGameMode* GM = GetLoginGM();
+	if (!GM) return FReply::Unhandled();
+	const FKey Key = InKeyEvent.GetKey();
+	const CBJQLogin::EState St = GM->GetLoginState();
+	if (Key == EKeys::Enter)
+	{
+		if (St == CBJQLogin::EState::Login) GM->OnStartPressed();
+		else if (St == CBJQLogin::EState::Notice || St == CBJQLogin::EState::ConnectFail) GM->OnCloseDialogPressed();
+		InvalidateLayoutAndVolatility();
+		return FReply::Handled();
+	}
+	if (Key == EKeys::Escape)
+	{
+		if (St == CBJQLogin::EState::Notice || St == CBJQLogin::EState::ConnectFail)
+		{
+			GM->OnCloseDialogPressed();
+			InvalidateLayoutAndVolatility();
+			return FReply::Handled();
+		}
+	}
+	if (Key == EKeys::BackSpace && St == CBJQLogin::EState::Login)
+	{
+		GM->BackspaceAccountChar();
+		InvalidateLayoutAndVolatility();
+		return FReply::Handled();
+	}
+	return FReply::Unhandled();
+}

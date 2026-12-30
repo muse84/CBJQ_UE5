@@ -1,0 +1,39 @@
+param(
+    [string]$OutDir = 'Evidence\m6\login\raw',
+    [string[]]$States = @('Login', 'Switch', 'Notice', 'Connecting', 'ConnectFail'),
+    [int]$TimeoutSec = 240
+)
+# Login screen preset-state screenshots (1600x900, HQ No-NR settings same as other login-era shots):
+#   Login / Notice / Connecting / ConnectFail via -CBJQLoginPresetState=<state>; Switch via -CBJQLoginPresetSwitch.
+# Each run uses -CBJQLoginShot=<png> [-CBJQLoginShotDelay=<s>] and quits after capture.
+$ErrorActionPreference = 'Stop'
+$root = 'G:\CBJQ_UE5'
+$evid = Join-Path $root $OutDir
+New-Item -ItemType Directory -Force -Path $evid | Out-Null
+$editor = 'D:\Epic Games\UE_5.9\UE_5.9\Engine\Binaries\Win64\UnrealEditor-Cmd.exe'
+$uproj = Join-Path $root 'CBJQ\CBJQ.uproject'
+$log = @()
+foreach ($st in $States) {
+    $name = 'login_' + $st.ToLower()
+    $png = Join-Path $evid ($name + '.png')
+    $lg = Join-Path $evid ($name + '.log')
+    foreach ($p in @($png, $lg)) { if (Test-Path -LiteralPath $p) { Remove-Item -LiteralPath $p -Force } }
+    $extra = ''
+    if ($st -eq 'Switch') { $extra = '-CBJQLoginPresetSwitch' } else { $extra = "-CBJQLoginPresetState=$st" }
+    $argsList = @(
+        "`"$uproj`"", '"/Game/Maps/L_Login"', '-game', '-windowed', '-ResX=1600', '-ResY=900', '-unattended', '-nop4', '-nosplash',
+        '-DDC=NoZenLocalFallback', "-abslog=`"$lg`"", '-CBJQUpscaler=tsr',
+        '-ini:Engine:[ConsoleVariables]:r.ScreenPercentage=100',
+        "-CBJQLoginShot=`"$png`"", '-CBJQLoginShotDelay=7', $extra
+    ) -join ' '
+    $env:__COMPAT_LAYER = 'HIGHDPIAWARE'
+    $sw = [System.Diagnostics.Stopwatch]::StartNew()
+    $p = Start-Process -FilePath $editor -ArgumentList $argsList -PassThru
+    $timedOut = -not $p.WaitForExit($TimeoutSec * 1000)
+    if ($timedOut) { try { $p.Kill() } catch {} }
+    $sw.Stop()
+    $okShot = Test-Path -LiteralPath $png
+    $log += [pscustomobject]@{ state = $st; name = $name; exit = if ($timedOut) { -1 } else { $p.ExitCode }; wallSeconds = [Math]::Round($sw.Elapsed.TotalSeconds, 1); shot = $okShot; png = $png; log = $lg }
+    Write-Output ("$name ok=$okShot exit=$($p.ExitCode) wall=$([Math]::Round($sw.Elapsed.TotalSeconds,1))s png=$png")
+}
+$log | ConvertTo-Json -Depth 4 | Set-Content -LiteralPath (Join-Path $root 'Evidence\m6\login\shots_run.json') -Encoding UTF8

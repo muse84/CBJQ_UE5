@@ -1,0 +1,67 @@
+#pragma once
+
+#include "CoreMinimal.h"
+#include "GameFramework/GameModeBase.h"
+#include "CBJQLoginFlow.h"
+#include "CBJQLoginGameMode.generated.h"
+
+class UCBJQLoginWidget;
+class ACameraActor;
+class ASkeletalMeshActor;
+
+/**
+ * Offline login map (/Game/Maps/L_Login) game mode.
+ * Shows UCBJQLoginWidget over a 3D scene (existing girl001/002/007 mesh playing <girl>_ui_login01),
+ * runs the offline state machine (Login -> Connecting -> Logined) and opens /Game/Maps/L_M5_Mission.
+ * Switches: r.CBJQ.Login (default 1), -CBJQNoLogin, -CBJQLoginAuto, -CBJQLoginPresetState=<Login|Connecting|Notice|ConnectFail>,
+ * -CBJQLoginConnectSec=<f>, -CBJQLoginGirl=<girl001|girl002|girl007>, -CBJQLoginShot=<png> [-CBJQLoginShotDelay=<f>].
+ */
+UCLASS()
+class CBJQ_API ACBJQLoginGameMode : public AGameModeBase
+{
+	GENERATED_BODY()
+
+public:
+	ACBJQLoginGameMode();
+	virtual void BeginPlay() override;
+	virtual void Tick(float DeltaSeconds) override;
+
+	CBJQLogin::EState GetLoginState() const { return State; }
+	const FString& GetAccountText() const { return AccountText; }
+	FString GetVersionText() const { return Version; }
+	double GetWallNow() const;
+
+	void OnStartPressed();
+	void OnSwitchAccountPressed();
+	void OnNoticePressed();
+	void OnCloseDialogPressed();
+	void OnQuitPressed();
+	bool AppendAccountChar(TCHAR Ch);
+	void BackspaceAccountChar();
+
+	UPROPERTY() TObjectPtr<UCBJQLoginWidget> LoginWidget;
+
+protected:
+	CBJQLogin::EState State = CBJQLogin::EState::Login;
+	FString AccountText;
+	FString Version;
+	FString GirlId = TEXT("girl001");
+	FString PresetStateName;
+	FString ShotPath;
+	bool bAuto = false;
+	bool bHoldConnecting = false;
+	bool bShotTaken = false;
+	bool bLevelOpenRequested = false;
+	double WallStart = 0.0;
+	double ConnectStartWall = 0.0;
+	double ConnectEndWall = 0.0;
+	double QuitAtWall = -1.0;
+	UPROPERTY() TObjectPtr<ACameraActor> LoginCamera;
+	UPROPERTY() TObjectPtr<ASkeletalMeshActor> BodyActor;
+	UPROPERTY() TObjectPtr<ASkeletalMeshActor> FaceActor;
+
+	void StartConnecting(double Now, const TCHAR* Source);
+	void OpenMainMap();
+	void SpawnScene();
+	void SetState(CBJQLogin::EState NewState, const FString& Why);
+};
