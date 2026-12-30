@@ -1,5 +1,11 @@
 # 《尘白禁区》UE5 重建项目 — 新对话交接文档（2026-12-24）
 
+> **2026-12-30 M6 技能动画 C 档：技能文案对照审计 + 4 项选段修复**
+> - 对照表 `Pipeline/build_skill_text_table.py` → `Evidence/m6/skill_anim_c/{skill_text.json, skill_text.md}` 与 `audit.json`（A17/B4/C9/D0）、`gap.md`。
+> - B 修（改 `Pipeline/ue/import_skill_anims.py` 段表，重建 30/30 `montage_report_v3.json` ok=True、多段 11）：girl020 Normal stand_start→**stand_loop**→stand_end（1.3s，去掉 shoot_01/02/03）；girl001 Support 去 prop 单段 skill04（2.1s, rate 2.68955, eff 0.7808 误差 0）；girl001a Support 去 prop 单段 skill04（1.4s）；girl002a Normal 连发 5 段 skill01_01..05（3.5667s）。
+> - C gap（未改）：girl007 Support 无 dodge PSA 无位移；girl001b Burst 12s 无法验证；girl007a Normal 蓄力引爆段无证据；6 个 Burst curtail `_skip` 在 recon 无任何 skip PSA（未改 C++/未开 CVar）。
+> - 证据：`skill_anim_c/changed/` 6 张 1600×900 + `boards/changed_before_after_board.jpg`；`auto10_stats.json`（`area01_skills_c_auto10`）：10/10 cleared、kills 77×7+76×3、SKILL_ANIM 581 == SKILL_VFX 581 == skillCasts 581、MISSING 0、fallback 0。
+> - 测试/回归：无 C++ 改动 **41/41**；gate `area01_skills` ok=True（cook 8766/0；standalone 59/59/59；audit fallback 0；manifest 117,300 B/278 files）。README §42，plan 附录 AD。提交：修复 `9683376` + 文档。
 > **2026-12-30 M6 技能动画 B 档：30/30 技能、多段 Montage、montage 时机 VFX**
 > - 缺口补齐：girl002b Normal 主段 `skill01_f`（2.3333s）/ girl020a Normal 主段 `skill01a`（3.3333s）→ 30/30；脚本 `Pipeline/probe_skill_anims_v2.py`，报告 `Evidence/m6/skill_anim_b/{probe_skill_anims_v2,import_report_v2,montage_report_v2}.json` + `gap.md`；导入 47/47（`import_skill_anims.py` 支持 `CBJQ_SKILL_EVID_SUBDIR/CBJQ_SKILL_PROBE_FILE/CBJQ_SKILL_IMPORT_REPORT`）。
 > - 多段 Montage：`UCBJQSkillAnimRepairLibrary::SetMontageSegments`（C++，单 slot track 顺序 FAnimSegment，Default section 覆盖全轨，SetCompositeLength）+ `build_skill_montages.py` 重写（复用已有 montage 原地重建）；30/30 ok，12 个多段；girl001 N/B/S RateScale=Σ段长/真值（2.0 / 1.03938 / 5.3791，effective 0.9667/4.2333/0.7808 误差 0）；段边界对比图 6 张 + `boundary_compare_board.jpg`（差异 58.3%/6.4%/29.3%）。
