@@ -1,5 +1,8 @@
 # 《尘白禁区》UE5 重建项目 — 新对话交接文档（2026-12-24）
 
+> **2026-12-30 主界面 v5：按原版 UMG 解包重建大厅布局**
+> - CUE4Parse 探针 `Pipeline/v5_probe/Program.cs`（find/dump/dumpmany/tex）+ `analyze_umg.py` 解出 umg_main（3541 exports、543 行布局树，见 `Evidence/m6/mainmenu/v5/dump_probe.md`）；原版精灵为 `Frames/gui_*_png` PaperSprite（UV/Dimension 指向图集），按元数据裁 136 张 → `v5/frames/` → 导入 `/Game/CBJQ/MainUI/Icons/<gui_name>`。
+> - `CBJQMain::MakeMainLayout` 改 1920×1080 原版坐标（公告/邮件 28/199,361；活动 43,632,472,88；任务 1235,176,631,98；战斗 1402,365,455,140；福利 1345,580,512,128；基地/角色 1411/1651,736；图鉴/背包/商城 1263/1461/1656,983,194,65；设置 1788,5,110,84）；Widget 用原版 sprite+文案；底部按钮宽 194 防重叠。测试 49/49；截图 5 张 + `board_v5.jpg`（ref/v4/v5）+ report.json v5；main gate ok=True 74.4s 58==58 MISSING0；login gate ok=True 72.7s 57==57。README §45.4。gap：好友/编队/DLC/Banner/小标记未接、WidgetAnimation 未做、3D 房间/Spine 背景未做、部分字体未导。
 > **2026-12-30 主界面 v4：大厅角色渲染对齐原版 + UI 细节**
 > - L_Main 灯光换 6 灯（KeyWarm 4.4 / FillCool 1.9 / FillWarm 1.5 / RimCyan 4.2 / RimWarm 2.8 / Top 1.5），PPV 改 bloom 0.35 / vignette 0.22 / bias 0.75 / min=max brightness 1.0（锁曝光）/ saturation 1.12 / contrast 1.06 / white_temp 6000（仅大厅，不影响 L_M5_Mission）。`Pipeline/ue/build_main_level.py` 重建 L_Main。
 > - `CBJQMainMenuGameMode::ApplyLobbyMaterials`：看板角色 face/body 皮肤槽换 `/Game/CBJQ/RealismPilot/SkinC/weak/<MI名>`（girl001 基础套 3 个命中；不改全局资产）；`Tick` 加呼吸 ±1.2cm/4.2s + ≤1.3° 摆动。Widget：设置按钮换齿轮 `T_Main_SettingGear`（Common s036，cut+import 重导）、红点/「+」改 `FSlateRoundedBoxBrush` 圆形、左下提示上移。
