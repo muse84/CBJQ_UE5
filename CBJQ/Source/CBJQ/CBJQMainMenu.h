@@ -23,7 +23,7 @@ namespace CBJQMain
 		Setting,    // 设置 panel (back to login / quit)
 		Mail,       // 邮件 (not open)
 		Notice,     // 公告 (not open)
-		NewTask,    // 新任务 (not open)
+		NewTask, Friend, Formation, DLCCard, Banner, ReturnAct,    // 新任务 (not open)
 		PanelClose,
 		UnitCard,   // Index = unit index
 		OutfitRow,  // Index = global outfit index

@@ -27,8 +27,8 @@ namespace
 {
 	// Board character capsule centre at Z=96 (CharacterMovement capsule half-height) so its feet rest at Z=0.
 	// Camera pulled back for a full-body framing in the right 55-70% of the screen (FOV 38).
-	const FVector GMainCharLoc(0.f, 0.f, 96.f);
-	const FVector GMainCamLoc(430.f, 40.f, 148.f);
+	const FVector GMainCharLoc(0.f, 126.f, 96.f); // v6: centre-left stage (screen x ~0.36)
+	const FVector GMainCamLoc(500.f, 40.f, 148.f); // v6: pulled back so the full body fits between the top bar and bottom row
 	const FVector GMainCamLookAt(0.f, 80.f, 92.f);
 
 	void SetStringCVar(const TCHAR* Name, const FString& Value)

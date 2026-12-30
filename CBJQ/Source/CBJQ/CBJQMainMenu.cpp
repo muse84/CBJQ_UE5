@@ -23,6 +23,11 @@ namespace CBJQMain
 		case EAction::Setting: return TEXT("设置");
 		case EAction::Mail: return TEXT("邮件");
 		case EAction::Notice: return TEXT("公告");
+		case EAction::Friend: return TEXT("好友");
+		case EAction::Formation: return TEXT("编队");
+		case EAction::DLCCard: return TEXT("DLC");
+		case EAction::Banner: return TEXT("活动");
+		case EAction::ReturnAct: return TEXT("归途道标");
 		case EAction::NewTask: return TEXT("新任务");
 		default: return TEXT("");
 		}
@@ -172,7 +177,7 @@ namespace CBJQMain
 		auto R = [S](float X, float Y, float W, float H) { return FBox2D(FVector2D(X * S, Y * S), FVector2D((X + W) * S, (Y + H) * S)); };
 
 		L.TopBar = R(0.f, 0.f, 1920.f, 98.f);
-		L.TouchZone = R(700.f, 300.f, 720.f, 640.f);
+		L.TouchZone = R(300.f, 280.f, 820.f, 660.f); // board character is now centre-left (~x 690)
 
 		auto Add = [&L](EAction A, float X, float Y, float W, float H, int32 Index = INDEX_NONE)
 		{
