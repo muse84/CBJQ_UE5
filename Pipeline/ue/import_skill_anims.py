@@ -30,17 +30,20 @@ ROLLBACK = os.environ.get('CBJQ_SKILL_ROLLBACK', '0') == '1'
 SELECT = {
     'girl001': {'Normal': ['girl001_wp04a_skill01_a', 'girl001_wp04a_skill01_b'],
                 'Burst': ['girl001_wp04a_skill03_01', 'girl001_wp04a_skill03_02'],
-                'Support': ['girl001_wp04a_skill04', 'girl001_wp04a_skill04_prop']},
+                # C: skill04_prop is a prop-specific clip (64f like base throw, not a chronological 2nd body segment);
+                # real montageLength 0.7808s on a 2x2.07s concat forced rate 5.38x -> single throw clip.
+                'Support': ['girl001_wp04a_skill04']},
     'girl001a': {'Normal': ['girl001a_wp04a_skill01'],
                  'Burst': ['girl001a_wp04a_skill03_01', 'girl001a_wp04a_skill03_02'],
-                 'Support': ['girl001a_wp04a_skill04', 'girl001a_wp04a_skill04_prop']},
+                 'Support': ['girl001a_wp04a_skill04']},
     'girl001b': {'Normal': ['girl001b_wp10a_skill01_01', 'girl001b_wp10a_skill01_02'],
                  'Burst': ['girl001b_wp10a_skill03', 'girl001b_wp10a_skill03_02'],
                  'Support': ['girl001b_wp10a_skill04']},
     'girl002': {'Normal': ['girl002_wp01a_skill02'],
                 'Burst': ['girl002_wp01a_skill03_01', 'girl002_wp01a_skill03_02'],
                 'Support': ['girl002_wp01a_skill04']},
-    'girl002a': {'Normal': ['girl002a_wp01a_skill01_01'],
+    # C: 文案「持续发射冰牙 / 可手动停止发射」→ numbered firing stream skill01_01..05 (01_03->01_04 seam 0.03 deg).
+    'girl002a': {'Normal': ['girl002a_wp01a_skill01_01', 'girl002a_wp01a_skill01_02', 'girl002a_wp01a_skill01_03', 'girl002a_wp01a_skill01_04', 'girl002a_wp01a_skill01_05'],
                  'Burst': ['girl002a_wp01a_skill03', 'girl002a_wp01a_skill03_02'],
                  'Support': ['girl002a_wp01a_skill04']},
     'girl002b': {'Normal': ['girl002b_wp07a_skill01_f'],
@@ -52,7 +55,9 @@ SELECT = {
     'girl007a': {'Normal': ['girl007a_wp01a_skill01a'],
                  'Burst': ['girl007a_wp01a_skill03'],
                  'Support': ['girl007a_wp01a_skill04']},
-    'girl020': {'Normal': ['girl020_wp04a_skill01_stand_start', 'girl020_wp04a_skill01_shoot_01', 'girl020_wp04a_skill01_shoot_02', 'girl020_wp04a_skill01_shoot_03', 'girl020_wp04a_skill01_stand_end'],
+    # C: 文案「长按进入蓄法 / 满时自动结束」→ stand_start -> stand_loop -> stand_end (loop->end seam 0.67 deg);
+    # shoot_01/02/03 are firing poses paired with shoot_0X_end (seam 0.36-0.59 deg), not part of the channel animation.
+    'girl020': {'Normal': ['girl020_wp04a_skill01_stand_start', 'girl020_wp04a_skill01_stand_loop', 'girl020_wp04a_skill01_stand_end'],
                 'Burst': ['girl020_wp04a_skill03'],
                 'Support': ['girl020_wp04a_skill04']},
     'girl020a': {'Normal': ['girl020a_wp07a_skill01a'],
