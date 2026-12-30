@@ -110,7 +110,7 @@ def main():
     # 2a) v5: original Frames/gui_* PaperSprite crops (uv/dim from CUE4Parse dump -> v5/frames/*.png),
     # imported under their original gui_* names so UMG dumps map 1:1 to /Game/CBJQ/MainUI/Icons/<gui_name>.
     REPORT['v5Frames'] = {}
-    for fdir in ('v5', 'v6'):
+    for fdir in ('v5', 'v6', 'v7'):
         V5_FRAMES = os.path.join(ROOT, 'Evidence', 'm6', 'mainmenu', fdir, 'frames')
         if not os.path.isdir(V5_FRAMES):
             continue

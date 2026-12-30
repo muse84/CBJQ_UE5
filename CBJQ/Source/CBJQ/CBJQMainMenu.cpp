@@ -202,18 +202,19 @@ namespace CBJQMain
 		Add(EAction::Shop, 1656.f, 983.f, 194.f, 65.f);
 		Add(EAction::Setting, 1788.f, 5.f, 110.f, 84.f);
 
-		// Role / outfit panel (left side, board character stays visible on the right).
-		L.RolePanel = R(56.f, 110.f, 900.f, 820.f);
-		L.RolePanelClose = R(920.f, 120.f, 40.f, 36.f);
+		// Role / outfit panel rebuilt from umg_role (1920x1080): full-screen light screen.
+		L.RolePanel = R(0.f, 0.f, 1920.f, 1080.f);
+		L.RolePanelClose = R(232.f, 959.f, 170.f, 84.f); // BtnFold
 		const int32 NUnits = NumUnits();
 		for (int32 i = 0; i < NUnits; ++i)
 		{
-			const int32 Row = i / 5;
-			const int32 Col = i % 5;
+			const int32 Row = i / 2;
+			const int32 Col = i % 2;
 			FButtonHit B;
 			B.Action = EAction::UnitCard;
 			B.Index = i;
-			B.Box = R(80.f + Col * 168.f, 190.f + Row * 184.f, 158.f, 168.f);
+			const int32 Col2 = i % 2;
+			B.Box = R(46.f + Col2 * 126.f, 124.f + (i / 2) * 126.f, 120.f, 118.f);
 			L.UnitCards.Add(B);
 		}
 		if (FCBJQCharacterUnit::AllUnits().IsValidIndex(UnitIndex))
@@ -224,16 +225,16 @@ namespace CBJQMain
 				FButtonHit B;
 				B.Action = EAction::OutfitRow;
 				B.Index = U.OutfitBegin + k;
-				B.Box = R(80.f + k * 220.f, 690.f, 200.f, 72.f);
+				B.Box = R(320.f, 214.f + k * 88.f, 380.f, 66.f);
 				L.OutfitRows.Add(B);
 			}
 		}
 
-		// Settings dialog.
-		L.SettingPanel = R(660.f, 330.f, 600.f, 360.f);
-		L.SettingClose = R(1210.f, 342.f, 40.f, 36.f);
-		L.DialogBack = R(710.f, 560.f, 230.f, 70.f);
-		L.DialogQuit = R(970.f, 560.f, 230.f, 70.f);
+		// Settings (umg_setup layout): dimmed full screen + left category column + right panel.
+		L.SettingPanel = R(380.f, 140.f, 1480.f, 860.f);
+		L.SettingClose = R(1838.f, 34.f, 66.f, 66.f);
+		L.DialogBack = R(440.f, 520.f, 1000.f, 84.f);
+		L.DialogQuit = R(440.f, 630.f, 1000.f, 84.f);
 		return L;
 	}
 
