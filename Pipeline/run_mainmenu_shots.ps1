@@ -1,5 +1,6 @@
 param(
     [string]$OutDir = 'Evidence\m6\mainmenu\raw',
+    [string]$ExtraArgs = '',
     [int]$TimeoutSec = 240
 )
 # Main lobby screenshots (1600x900): default lobby, role/outfit switched, role panel.
@@ -26,7 +27,7 @@ foreach ($s in $shots) {
         "`"$uproj`"", '"/Game/Maps/L_Main"', '-game', '-windowed', '-ResX=1600', '-ResY=900', '-unattended', '-nop4', '-nosplash',
         '-DDC=NoZenLocalFallback', "-abslog=`"$lg`"", '-CBJQUpscaler=tsr',
         '-ini:Engine:[ConsoleVariables]:r.ScreenPercentage=100',
-        "-CBJQMainShot=`"$png`"", '-CBJQMainShotDelay=8', $s.extra
+        "-CBJQMainShot=`"$png`"", '-CBJQMainShotDelay=8', $s.extra, $ExtraArgs
     ) -join ' '
     $env:__COMPAT_LAYER = 'HIGHDPIAWARE'
     $sw = [System.Diagnostics.Stopwatch]::StartNew()

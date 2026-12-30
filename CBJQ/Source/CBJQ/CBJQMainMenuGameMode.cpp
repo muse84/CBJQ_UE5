@@ -290,6 +290,14 @@ void ACBJQMainMenuGameMode::ApplyLobbyMaterials()
 	if (!BoardChar) return;
 	// Lobby-only skin upgrade: reuse the R1-C "weak" RealismPilot MI set (detail tiling + RoughC breakup +
 	// SSS) on the board character instance. Loaded by MI name so the global MI assets are never modified.
+	// v8: optional low-risk R1-D pilot (clone of weak with Specular 0.46->0.62, SubsurfaceStrength 0.70->0.82,
+	// OilSpecBoost_body 0.08->0.12, nudged toward original MI values); default OFF (r.CBJQ.PilotSkinD=0).
+	static TAutoConsoleVariable<int32> PilotSkinDCVar(
+		TEXT("r.CBJQ.PilotSkinD"),
+		0,
+		TEXT("v8 lobby skin pilot D (higher specular/SSS/oil toward original MI values): 0=off (default SkinC weak), 1=SkinD weak"));
+	const bool bSkinD = PilotSkinDCVar.GetValueOnAnyThread() != 0 || FParse::Param(FCommandLine::Get(), TEXT("CBJQPilotSkinD"));
+	const TCHAR* SkinFolder = bSkinD ? TEXT("SkinD/weak") : TEXT("SkinC/weak");
 	TArray<USkeletalMeshComponent*> Comps;
 	if (USkeletalMeshComponent* BodyComp = BoardChar->GetMesh()) Comps.Add(BodyComp);
 	if (BoardChar->FaceMesh) Comps.Add(BoardChar->FaceMesh);
@@ -304,7 +312,7 @@ void ACBJQMainMenuGameMode::ApplyLobbyMaterials()
 			if (!bSkinSlot) continue;
 			UMaterialInterface* Cur = Comp->GetMaterial(i);
 			if (!Cur) continue;
-			const FString Path = FString::Printf(TEXT("/Game/CBJQ/RealismPilot/SkinC/weak/%s"), *Cur->GetName());
+			const FString Path = FString::Printf(TEXT("/Game/CBJQ/RealismPilot/%s/%s"), SkinFolder, *Cur->GetName());
 			if (UMaterialInterface* LobbyMI = LoadObject<UMaterialInterface>(nullptr, *Path))
 			{
 				Comp->SetMaterial(i, LobbyMI);
@@ -312,8 +320,8 @@ void ACBJQMainMenuGameMode::ApplyLobbyMaterials()
 			}
 		}
 	}
-	UE_LOG(LogTemp, Display, TEXT("CBJQ_MAIN lobby_mat applied=%d unit=%s outfit=%s source=SkinC/weak"), LobbyMatApplied,
-		FCBJQCharacterUnit::AllUnits()[UnitIndex].UnitId, FCBJQCharacterUnit::Outfits()[OutfitIndex].SkinId);
+	UE_LOG(LogTemp, Display, TEXT("CBJQ_MAIN lobby_mat applied=%d unit=%s outfit=%s source=%s"), LobbyMatApplied,
+		FCBJQCharacterUnit::AllUnits()[UnitIndex].UnitId, FCBJQCharacterUnit::Outfits()[OutfitIndex].SkinId, SkinFolder);
 }
 
 void ACBJQMainMenuGameMode::SetToast(const FString& Text, float Sec)

@@ -1,5 +1,8 @@
 # 《尘白禁区》UE5 重建项目 — 新对话交接文档（2026-12-24）
 
+> **2026-12-30 原版 MI 全量 dump + R1-D 皮肤试点（v8 #3 补全）**
+> - 全量：30 目录（10 默认 + 26 时装，6 套共用）+ 5 CommonFace，553 key → 506 MaterialInstanceConstant 解析到 `Evidence/m6/materials/orig_mi_full.json`（96 标量/20 向量/15 贴图），汇总 `orig_mi_full.md`（30/30 目录覆盖）、对照 `compare_full.md`（差异分 A 可低成本改 / B 需新机制 / C 忽略）。
+> - 落地：`apply_realism_skin_d.py` 克隆 SkinC/weak → SkinD/weak（Specular 0.46→0.62、SubsurfaceStrength 0.70→0.82、OilSpecBoost_body 0.08→0.12）；C++ 新增 `r.CBJQ.PilotSkinD`（默认 0）/`-CBJQPilotSkinD`；before/after `Evidence/m6/materials/after_skin_d.png`。默认不变；测试 49/49、main gate ok=True。README §45.7.2。
 > **2026-12-30 PaperSprite 精确 UV 切图（v8 #4）**：PaperSprite BakedSourceUV/Dimension → `Evidence/m6/mainmenu/v8/sprite_uv.json`（15577 条，Main 图集 131 张）；新增 `Pipeline/cut_mainui_uv.py`（UV 精确裁剪，连通域 `cut_mainui_atlas.py` 留作回退）；UV 产物与现有 Icons 的 131 张帧图逐像素一致（无回归）；对比板 `sprite_uv_compare.jpg`。README §45.8。
 > **2026-12-30 材质 MI 对照（v8 #3）**：dump 原版 MaterialInstanceConstant **13** 个 → `Evidence/m6/materials/orig_mi.json` + `compare.md`（标量/向量/贴图槽聚合 + 与 R1-B/R1-C/Eye V4 等对照）。未改默认材质/CVar；gap：10 角色默认 + 26 时装未全量 dump。README §45.7.1。
 > **2026-12-30 主界面 v8：L_Main 场景数据驱动（MainMap/Entry_01/Entry_06 dump）**
