@@ -22,6 +22,10 @@
     {
       "Name": "CBJQUpscale",
       "Enabled": true
+    },
+    {
+      "Name": "WmfMedia",
+      "Enabled": true
     }
   ]
 }

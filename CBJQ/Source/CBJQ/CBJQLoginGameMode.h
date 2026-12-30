@@ -9,6 +9,9 @@ class UCBJQLoginWidget;
 class ACameraActor;
 class ASkeletalMeshActor;
 class UTexture2D;
+class UTexture;
+class UMediaPlayer;
+class UMediaTexture;
 
 /**
  * Offline login map (/Game/Maps/L_Login) game mode.
@@ -25,13 +28,19 @@ class CBJQ_API ACBJQLoginGameMode : public AGameModeBase
 public:
 	ACBJQLoginGameMode();
 	virtual void BeginPlay() override;
+	virtual void EndPlay(const EEndPlayReason::Type EndPlayReason) override;
 	virtual void Tick(float DeltaSeconds) override;
 
 	CBJQLogin::EState GetLoginState() const { return State; }
 	const FString& GetAccountText() const { return AccountText; }
 	FString GetVersionText() const { return Version; }
 	double GetWallNow() const;
-	UTexture2D* GetBackgroundTexture() const { return BackgroundTexture; }
+	/** Current background: original login video (MediaTexture) or the selected original version key art. */
+	UTexture* GetActiveBGTexture() const;
+	UTexture2D* GetLogoTexture() const { return LogoTexture; }
+	bool IsBGVideo() const { return bBGIsVideo; }
+	const FString& GetBGKey() const { return BGKey; }
+	void CycleLoginBG(int32 Delta);
 
 	void OnStartPressed();
 	void OnSwitchAccountPressed();
@@ -59,6 +68,15 @@ protected:
 	double ConnectEndWall = 0.0;
 	double QuitAtWall = -1.0;
 	UPROPERTY() TObjectPtr<UTexture2D> BackgroundTexture;
+	UPROPERTY() TObjectPtr<UTexture2D> LogoTexture;
+	UPROPERTY() TObjectPtr<UTexture2D> LogoWideTexture;
+	UPROPERTY() TObjectPtr<UMediaPlayer> MediaPlayer;
+	UPROPERTY() TObjectPtr<UMediaTexture> MediaTexture;
+	int32 BGIndex = 0;
+	bool bBGIsVideo = false;
+	FString BGKey;
+	void ApplyLoginBG(int32 Index);
+	void LoadLoginLogo();
 	UPROPERTY() TObjectPtr<ACameraActor> LoginCamera;
 	UPROPERTY() TObjectPtr<ASkeletalMeshActor> BodyActor;
 	UPROPERTY() TObjectPtr<ASkeletalMeshActor> FaceActor;
@@ -67,4 +85,5 @@ protected:
 	void OpenMainMap();
 	void SpawnScene();
 	void SetState(CBJQLogin::EState NewState, const FString& Why);
+	bool bSceneSpawned = false;
 };

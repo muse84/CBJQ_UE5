@@ -1,6 +1,8 @@
 param(
     [string]$OutDir = 'Evidence\m6\login\raw',
     [string[]]$States = @('Login', 'Switch', 'Notice', 'Connecting', 'ConnectFail'),
+    [string]$BG = '',
+    [string]$Suffix = '',
     [int]$TimeoutSec = 240
 )
 # Login screen preset-state screenshots (1600x900, HQ No-NR settings same as other login-era shots):
@@ -12,14 +14,15 @@ $evid = Join-Path $root $OutDir
 New-Item -ItemType Directory -Force -Path $evid | Out-Null
 $editor = 'D:\Epic Games\UE_5.9\UE_5.9\Engine\Binaries\Win64\UnrealEditor-Cmd.exe'
 $uproj = Join-Path $root 'CBJQ\CBJQ.uproject'
-$log = @()
+$all = @()
 foreach ($st in $States) {
-    $name = 'login_' + $st.ToLower()
+    $name = 'login_' + $st.ToLower() + $Suffix
     $png = Join-Path $evid ($name + '.png')
     $lg = Join-Path $evid ($name + '.log')
     foreach ($p in @($png, $lg)) { if (Test-Path -LiteralPath $p) { Remove-Item -LiteralPath $p -Force } }
     $extra = ''
     if ($st -eq 'Switch') { $extra = '-CBJQLoginPresetSwitch' } else { $extra = "-CBJQLoginPresetState=$st" }
+    if ($BG) { $extra += " -CBJQLoginBG=$BG" }
     $argsList = @(
         "`"$uproj`"", '"/Game/Maps/L_Login"', '-game', '-windowed', '-ResX=1600', '-ResY=900', '-unattended', '-nop4', '-nosplash',
         '-DDC=NoZenLocalFallback', "-abslog=`"$lg`"", '-CBJQUpscaler=tsr',
@@ -33,7 +36,14 @@ foreach ($st in $States) {
     if ($timedOut) { try { $p.Kill() } catch {} }
     $sw.Stop()
     $okShot = Test-Path -LiteralPath $png
-    $log += [pscustomobject]@{ state = $st; name = $name; exit = if ($timedOut) { -1 } else { $p.ExitCode }; wallSeconds = [Math]::Round($sw.Elapsed.TotalSeconds, 1); shot = $okShot; png = $png; log = $lg }
+    $entry = [pscustomobject]@{ state = $st; name = $name; bg = $BG; exit = if ($timedOut) { -1 } else { $p.ExitCode }; wallSeconds = [Math]::Round($sw.Elapsed.TotalSeconds, 1); shot = $okShot; png = $png; log = $lg }
+    $all += $entry
     Write-Output ("$name ok=$okShot exit=$($p.ExitCode) wall=$([Math]::Round($sw.Elapsed.TotalSeconds,1))s png=$png")
 }
-$log | ConvertTo-Json -Depth 4 | Set-Content -LiteralPath (Join-Path $root 'Evidence\m6\login\shots_run.json') -Encoding UTF8
+$shotsPath = Join-Path $evid 'shots_run.json'
+$merged = @{}
+if (Test-Path -LiteralPath $shotsPath) {
+    try { foreach ($o in @(Get-Content -LiteralPath $shotsPath -Raw -Encoding UTF8 | ConvertFrom-Json)) { if ($o.name) { $merged[$o.name] = $o } } } catch {}
+}
+foreach ($e in $all) { $merged[$e.name] = $e }
+@($merged.Values | Sort-Object name) | ConvertTo-Json -Depth 4 | Set-Content -LiteralPath $shotsPath -Encoding UTF8

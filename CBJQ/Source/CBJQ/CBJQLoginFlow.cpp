@@ -272,6 +272,66 @@ namespace CBJQLogin
 		return V;
 	}
 
+	const TArray<FString>& LoginBGKeys()
+	{
+		static const TArray<FString> Keys = {
+			TEXT("001"), TEXT("002"), TEXT("004"), TEXT("005"), TEXT("006"), TEXT("007"), TEXT("008"), TEXT("009"), TEXT("010"),
+			TEXT("011"), TEXT("012"), TEXT("013"), TEXT("014"), TEXT("015"), TEXT("016"), TEXT("017"), TEXT("018"), TEXT("019"),
+			TEXT("020"), TEXT("021"), TEXT("022"), TEXT("023"), TEXT("024"), TEXT("025"),
+			TEXT("dlc01"), TEXT("dlc02"), TEXT("dlc03"), TEXT("dlc04"), TEXT("dlc05"), TEXT("dlc06"), TEXT("dlc07"), TEXT("dlc08"),
+			TEXT("dlc09"), TEXT("dlc10"), TEXT("dlc11"), TEXT("dlc13"), TEXT("dlc15"), TEXT("dlc21"), TEXT("dlc22"), TEXT("dlc23"), TEXT("dlc24"),
+			TEXT("plotlogin_1"), TEXT("plotlogin_2") };
+		return Keys;
+	}
+
+	int32 FindLoginBGIndex(const FString& Key)
+	{
+		FString K = Key;
+		K.TrimStartAndEndInline();
+		K.ToLowerInline();
+		if (K.IsEmpty() || K == TEXT("video") || K == TEXT("mp4") || K == TEXT("default")) return 0;
+		const TArray<FString>& Keys = LoginBGKeys();
+		for (int32 i = 0; i < Keys.Num(); ++i)
+		{
+			if (Keys[i].Equals(K, ESearchCase::IgnoreCase)) return i + 1;
+		}
+		return -1;
+	}
+
+	int32 NextLoginBGIndex(int32 Index, int32 Delta, int32 KeyCount)
+	{
+		const int32 Total = FMath::Max(1, KeyCount + 1);
+		int32 Next = (Index + Delta) % Total;
+		if (Next < 0) Next += Total;
+		return Next;
+	}
+
+	FString LoginBGAssetPath(const FString& Key)
+	{
+		return FString::Printf(TEXT("/Game/CBJQ/Login/BG/T_BG_%s"), *Key);
+	}
+
+	FString GetLoginBGArg()
+	{
+		FString K;
+		if (FParse::Value(FCommandLine::Get(), TEXT("CBJQLoginBG="), K))
+		{
+			K.TrimStartAndEndInline();
+			K.ToLowerInline();
+		}
+		return K;
+	}
+
+	FString GetLoginVideoPath()
+	{
+		FString P;
+		if (!FParse::Value(FCommandLine::Get(), TEXT("CBJQLoginVideo="), P) || P.IsEmpty())
+		{
+			P = TEXT("G:/cbjq_recon/samples_media/login.mp4");
+		}
+		return P;
+	}
+
 	/** Runtime helper used by the login game mode (CVar + command line). */
 	bool IsLoginEnabledRuntime()
 	{

@@ -1076,3 +1076,23 @@ CBJQ_SIMPLE_TEST(FCBJQLoginMiscTest, "CBJQ.Login.VersionMapAndPreset")
 	TestTrue(TEXT("shot delay positive"), GetShotDelay() > 0.f);
 	return true;
 }
+
+CBJQ_SIMPLE_TEST(FCBJQLoginArtTest, "CBJQ.Login.BackgroundVersionsAndLogo")
+{
+	using namespace CBJQLogin;
+	const TArray<FString>& Keys = LoginBGKeys();
+	TestEqual(TEXT("43 original versions"), Keys.Num(), 43);
+	TestEqual(TEXT("empty -> video index 0"), FindLoginBGIndex(TEXT("")), 0);
+	TestEqual(TEXT("video -> 0"), FindLoginBGIndex(TEXT("video")), 0);
+	TestEqual(TEXT("001 -> 1"), FindLoginBGIndex(TEXT("001")), 1);
+	TestEqual(TEXT("025 -> 24"), FindLoginBGIndex(TEXT("025")), 24);
+	TestEqual(TEXT("dlc24 index"), FindLoginBGIndex(TEXT("dlc24")), 41);
+	TestEqual(TEXT("case-insensitive"), FindLoginBGIndex(TEXT(" DLC01 ")), 25);
+	TestEqual(TEXT("invalid -> -1"), FindLoginBGIndex(TEXT("nope")), -1);
+	TestEqual(TEXT("asset path"), LoginBGAssetPath(TEXT("002")), FString(TEXT("/Game/CBJQ/Login/BG/T_BG_002")));
+	TestEqual(TEXT("next wraps forward"), NextLoginBGIndex(43, 1, 43), 0);
+	TestEqual(TEXT("next wraps backward"), NextLoginBGIndex(0, -1, 43), 43);
+	TestEqual(TEXT("next plain"), NextLoginBGIndex(5, 1, 43), 6);
+	TestTrue(TEXT("video path non-empty"), !GetLoginVideoPath().IsEmpty());
+	return true;
+}

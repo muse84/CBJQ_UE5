@@ -114,18 +114,24 @@ int32 UCBJQLoginWidget::NativePaint(const FPaintArgs& Args, const FGeometry& All
 	ACBJQLoginGameMode* GM = GetLoginGM();
 	if (!GM) return L;
 
-	// Original login background picture (full-screen, cover 16:9) when available; dark left gradient over it.
-	if (UTexture2D* BG = GM->GetBackgroundTexture())
+	// Original login background: looped login.mp4 (MediaTexture) or per-version key art (full-screen, cover 16:9).
+	DrawBox(OutDrawElements, L, AllottedGeometry, FVector2D(0.f, 0.f), Size, FLinearColor(0.01f, 0.012f, 0.02f, 1.f));
+	if (UTexture* BG = GM->GetActiveBGTexture())
 	{
-		const float TexAspect = static_cast<float>(BG->GetSizeX()) / FMath::Max(1.f, static_cast<float>(BG->GetSizeY()));
-		const float ScrAspect = static_cast<float>(Size.X) / FMath::Max(1.f, static_cast<float>(Size.Y));
-		FVector2D ImgPos(0.f, 0.f), ImgSize = Size;
-		if (ScrAspect > TexAspect) { ImgSize.Y = Size.X / TexAspect; ImgPos.Y = (Size.Y - ImgSize.Y) * 0.5f; }
-		else { ImgSize.X = Size.Y * TexAspect; ImgPos.X = (Size.X - ImgSize.X) * 0.5f; }
-		FSlateImageBrush BgBrush(BG, FVector2f(static_cast<float>(ImgSize.X), static_cast<float>(ImgSize.Y)), FSlateColor(FLinearColor::White));
-		FSlateDrawElement::MakeBox(OutDrawElements, L, AllottedGeometry.ToPaintGeometry(ImgSize, FSlateLayoutTransform(ImgPos)), &BgBrush, ESlateDrawEffect::None, FLinearColor::White);
-		DrawBox(OutDrawElements, L + 1, AllottedGeometry, FVector2D(0.f, 0.f), FVector2D(660.f * S, Size.Y), FLinearColor(0.01f, 0.015f, 0.03f, 0.62f));
-		DrawBox(OutDrawElements, L + 2, AllottedGeometry, FVector2D(0.f, Size.Y - 150.f * S), FVector2D(Size.X, 150.f * S), FLinearColor(0.01f, 0.015f, 0.03f, 0.35f));
+		const float TexW = BG->GetSurfaceWidth();
+		const float TexH = BG->GetSurfaceHeight();
+		if (TexW > 1.f && TexH > 1.f)
+		{
+			const float TexAspect = TexW / TexH;
+			const float ScrAspect = static_cast<float>(Size.X) / FMath::Max(1.f, static_cast<float>(Size.Y));
+			FVector2D ImgPos(0.f, 0.f), ImgSize = Size;
+			if (ScrAspect > TexAspect) { ImgSize.Y = Size.X / TexAspect; ImgPos.Y = (Size.Y - ImgSize.Y) * 0.5f; }
+			else { ImgSize.X = Size.Y * TexAspect; ImgPos.X = (Size.X - ImgSize.X) * 0.5f; }
+			FSlateImageBrush BgBrush(BG, FVector2f(static_cast<float>(ImgSize.X), static_cast<float>(ImgSize.Y)), FSlateColor(FLinearColor::White));
+			FSlateDrawElement::MakeBox(OutDrawElements, L, AllottedGeometry.ToPaintGeometry(ImgSize, FSlateLayoutTransform(ImgPos)), &BgBrush, ESlateDrawEffect::None, FLinearColor::White);
+			DrawBox(OutDrawElements, L + 1, AllottedGeometry, FVector2D(0.f, 0.f), FVector2D(640.f * S, Size.Y), FLinearColor(0.01f, 0.015f, 0.03f, 0.58f));
+			DrawBox(OutDrawElements, L + 2, AllottedGeometry, FVector2D(0.f, Size.Y - 150.f * S), FVector2D(Size.X, 150.f * S), FLinearColor(0.01f, 0.015f, 0.03f, 0.35f));
+		}
 	}
 	else
 	{
@@ -134,10 +140,24 @@ int32 UCBJQLoginWidget::NativePaint(const FPaintArgs& Args, const FGeometry& All
 		DrawBox(OutDrawElements, L + 1, AllottedGeometry, FVector2D(620.f * S, 0.f), FVector2D(3.f * S, Size.Y), FLinearColor(0.25f, 0.65f, 0.95f, 0.55f));
 	}
 
-	// Title / logo (text only: original logo texture not imported).
-	DrawText(OutDrawElements, L + 2, AllottedGeometry, FVector2D(120.f * S, 150.f * S), TEXT("尘白禁区"), 62, FLinearColor(0.96f, 0.98f, 1.f, 1.f));
-	DrawText(OutDrawElements, L + 2, AllottedGeometry, FVector2D(124.f * S, 232.f * S), TEXT("SNOWBREAK: CONTAINMENT ZONE"), 19, FLinearColor(0.55f, 0.82f, 1.f, 0.95f));
-	DrawText(OutDrawElements, L + 2, AllottedGeometry, FVector2D(124.f * S, 262.f * S), TEXT("OFFLINE LOGIN  ·  离线复刻"), 14, FLinearColor(0.62f, 0.68f, 0.78f, 0.9f));
+	// Original logo (resource id 1008000 = gui_login_icon01_00_Mul) with a same-texture shadow (like Logoshadow).
+	if (UTexture2D* Logo = GM->GetLogoTexture())
+	{
+		const float LogoAspect = static_cast<float>(Logo->GetSizeX()) / FMath::Max(1.f, static_cast<float>(Logo->GetSizeY()));
+		const FVector2D LogoSize(250.f * S, 250.f * S / LogoAspect);
+		const FVector2D LogoPos(118.f * S, 104.f * S);
+		FSlateImageBrush Shadow(Logo, FVector2f(static_cast<float>(LogoSize.X), static_cast<float>(LogoSize.Y)), FSlateColor(FLinearColor(0.f, 0.f, 0.f, 0.55f)));
+		FSlateDrawElement::MakeBox(OutDrawElements, L + 2, AllottedGeometry.ToPaintGeometry(LogoSize, FSlateLayoutTransform(LogoPos + FVector2D(5.f, 6.f) * S)), &Shadow, ESlateDrawEffect::None, FLinearColor(0.f, 0.f, 0.f, 0.55f));
+		FSlateImageBrush LogoBrush(Logo, FVector2f(static_cast<float>(LogoSize.X), static_cast<float>(LogoSize.Y)), FSlateColor(FLinearColor::White));
+		FSlateDrawElement::MakeBox(OutDrawElements, L + 3, AllottedGeometry.ToPaintGeometry(LogoSize, FSlateLayoutTransform(LogoPos)), &LogoBrush, ESlateDrawEffect::None, FLinearColor::White);
+		DrawText(OutDrawElements, L + 4, AllottedGeometry, FVector2D(124.f * S, LogoPos.Y + LogoSize.Y + 8.f * S), TEXT("SNOWBREAK: CONTAINMENT ZONE  ·  OFFLINE LOGIN"), 14, FLinearColor(0.86f, 0.92f, 1.f, 0.95f));
+	}
+	else
+	{
+		DrawText(OutDrawElements, L + 2, AllottedGeometry, FVector2D(120.f * S, 150.f * S), TEXT("尘白禁区"), 62, FLinearColor(0.96f, 0.98f, 1.f, 1.f));
+		DrawText(OutDrawElements, L + 2, AllottedGeometry, FVector2D(124.f * S, 232.f * S), TEXT("SNOWBREAK: CONTAINMENT ZONE"), 19, FLinearColor(0.55f, 0.82f, 1.f, 0.95f));
+		DrawText(OutDrawElements, L + 2, AllottedGeometry, FVector2D(124.f * S, 262.f * S), TEXT("OFFLINE LOGIN  ·  离线复刻"), 14, FLinearColor(0.62f, 0.68f, 0.78f, 0.9f));
+	}
 
 	// Server row + account row.
 	DrawText(OutDrawElements, L + 2, AllottedGeometry, FVector2D(150.f * S, 415.f * S), TEXT("服务器"), 16, FLinearColor(0.62f, 0.70f, 0.82f, 1.f));
@@ -174,11 +194,15 @@ int32 UCBJQLoginWidget::NativePaint(const FPaintArgs& Args, const FGeometry& All
 		DrawButton(OutDrawElements, L + 3, AllottedGeometry, Lay.BtnNotice, TEXT("公告"), 15, false, Lay.BtnNotice.IsInside(M));
 		DrawButton(OutDrawElements, L + 3, AllottedGeometry, Lay.BtnQuit, TEXT("退出游戏"), 15, false, Lay.BtnQuit.IsInside(M));
 	}
-	DrawText(OutDrawElements, L + 2, AllottedGeometry, FVector2D(150.f * S, 712.f * S), TEXT("Enter 开始游戏  ·  Esc 关闭弹窗  ·  点击按钮操作"), 13, FLinearColor(0.55f, 0.62f, 0.72f, 0.85f));
+	DrawText(OutDrawElements, L + 2, AllottedGeometry, FVector2D(150.f * S, 712.f * S), TEXT("Enter 开始游戏 · Esc 关闭弹窗 · ←/→ 切换原版背景 · 点击按钮"), 13, FLinearColor(0.55f, 0.62f, 0.72f, 0.85f));
 
-	// Version (bottom-left, W + ProjectVersion) and server note (bottom-right).
+	// Version (bottom-left, W + ProjectVersion), current original background and server note.
 	DrawText(OutDrawElements, L + 2, AllottedGeometry, FVector2D(22.f * S, (Size.Y / S) - 40.f), GM->GetVersionText(), 16, FLinearColor(0.70f, 0.76f, 0.85f, 0.95f));
 	DrawText(OutDrawElements, L + 2, AllottedGeometry, FVector2D(22.f * S, (Size.Y / S) - 66.f), TEXT("服务器：本地离线"), 13, FLinearColor(0.55f, 0.62f, 0.72f, 0.85f));
+	{
+		const FString BgLabel = GM->IsBGVideo() ? FString(TEXT("原版登录动画 login.mp4")) : FString::Printf(TEXT("原版登录图 %s"), *GM->GetBGKey());
+		DrawText(OutDrawElements, L + 2, AllottedGeometry, FVector2D(22.f * S, (Size.Y / S) - 88.f), BgLabel, 12, FLinearColor(0.62f, 0.70f, 0.82f, 0.85f));
+	}
 
 	const CBJQLogin::EState St = GM->GetLoginState();
 	if (St == CBJQLogin::EState::Connecting)
@@ -296,6 +320,12 @@ FReply UCBJQLoginWidget::NativeOnKeyDown(const FGeometry& InGeometry, const FKey
 	if (Key == EKeys::BackSpace && St == CBJQLogin::EState::Login)
 	{
 		GM->BackspaceAccountChar();
+		InvalidateLayoutAndVolatility();
+		return FReply::Handled();
+	}
+	if (St == CBJQLogin::EState::Login && (Key == EKeys::Left || Key == EKeys::Right))
+	{
+		GM->CycleLoginBG(Key == EKeys::Right ? 1 : -1);
 		InvalidateLayoutAndVolatility();
 		return FReply::Handled();
 	}

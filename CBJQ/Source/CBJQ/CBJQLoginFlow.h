@@ -69,4 +69,17 @@ namespace CBJQLogin
 	bool IsAutoLogin();
 	/** -CBJQLoginShotDelay=<f> (default 6.0 s). */
 	float GetShotDelay();
+
+	/** Original login background versions (one key art per login_bg id + DLC picture variants), ordered. */
+	const TArray<FString>& LoginBGKeys();
+	/** -CBJQLoginBG=<key>: empty/"video" -> 0 (original login.mp4 animation); "001".."025"/"dlcXX"/"plotlogin_1|2" -> 1..N; invalid -> -1. */
+	int32 FindLoginBGIndex(const FString& Key);
+	/** Cycle helper over indices 0..KeyCount (0 = original video), wrapping around. */
+	int32 NextLoginBGIndex(int32 Index, int32 Delta, int32 KeyCount);
+	/** /Game/CBJQ/Login/BG/T_BG_<key> */
+	FString LoginBGAssetPath(const FString& Key);
+	/** -CBJQLoginBG= (raw token, trimmed/lowercased; empty when absent). */
+	FString GetLoginBGArg();
+	/** -CBJQLoginVideo=<mp4> (default G:/cbjq_recon/samples_media/login.mp4, read-only sample). */
+	FString GetLoginVideoPath();
 }

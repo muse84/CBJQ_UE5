@@ -13,6 +13,10 @@
 #include "Engine/World.h"
 #include "Engine/Engine.h"
 #include "Engine/Texture2D.h"
+#include "MediaPlayer.h"
+#include "MediaTexture.h"
+#include "FileMediaSource.h"
+#include "Misc/Paths.h"
 #include "UnrealClient.h"
 #include "Misc/CommandLine.h"
 #include "Misc/Parse.h"
@@ -95,6 +99,89 @@ double ACBJQLoginGameMode::GetWallNow() const
 	return FPlatformTime::Seconds() - WallStart;
 }
 
+void ACBJQLoginGameMode::EndPlay(const EEndPlayReason::Type EndPlayReason)
+{
+	if (MediaPlayer)
+	{
+		MediaPlayer->Close();
+	}
+	Super::EndPlay(EndPlayReason);
+}
+
+UTexture* ACBJQLoginGameMode::GetActiveBGTexture() const
+{
+	if (bBGIsVideo && MediaTexture) return MediaTexture;
+	return BackgroundTexture;
+}
+
+void ACBJQLoginGameMode::LoadLoginLogo()
+{
+	LogoTexture = LoadObject<UTexture2D>(nullptr, TEXT("/Game/CBJQ/Login/T_Login_Logo.T_Login_Logo"));
+	LogoWideTexture = LoadObject<UTexture2D>(nullptr, TEXT("/Game/CBJQ/Login/T_Login_LogoWide.T_Login_LogoWide"));
+	UE_LOG(LogTemp, Display, TEXT("CBJQ_LOGIN logo main=%s wide=%s"),
+		LogoTexture ? *LogoTexture->GetPathName() : TEXT("missing"), LogoWideTexture ? *LogoWideTexture->GetPathName() : TEXT("missing"));
+}
+
+void ACBJQLoginGameMode::ApplyLoginBG(int32 Index)
+{
+	const TArray<FString>& Keys = CBJQLogin::LoginBGKeys();
+	const int32 Total = Keys.Num() + 1; // 0 = original login.mp4 animation, 1..N = per-version key art
+	Index = ((Index % Total) + Total) % Total;
+	BGIndex = Index;
+	if (MediaPlayer && MediaPlayer->IsPlaying())
+	{
+		MediaPlayer->Close();
+	}
+	bBGIsVideo = false;
+	BackgroundTexture = nullptr;
+	BGKey.Reset();
+	if (Index == 0)
+	{
+		const FString Video = CBJQLogin::GetLoginVideoPath();
+		if (FPaths::FileExists(Video))
+		{
+			if (!MediaPlayer)
+			{
+				MediaPlayer = NewObject<UMediaPlayer>(this, TEXT("CBJQLoginMediaPlayer"));
+				MediaPlayer->SetLooping(true);
+			}
+			if (!MediaTexture)
+			{
+				MediaTexture = NewObject<UMediaTexture>(this, TEXT("CBJQLoginMediaTexture"));
+				MediaTexture->SetMediaPlayer(MediaPlayer);
+				MediaTexture->UpdateResource();
+			}
+			UFileMediaSource* Src = NewObject<UFileMediaSource>(this);
+			Src->SetFilePath(Video);
+			const bool bOpened = MediaPlayer->OpenSource(Src);
+			const bool bPlayed = bOpened ? MediaPlayer->Play() : false;
+			if (bOpened)
+			{
+				bBGIsVideo = true;
+				BGKey = TEXT("video_login");
+				UE_LOG(LogTemp, Display, TEXT("CBJQ_LOGIN bg=%s source=video file=%s index=0 played=%d"), *BGKey, *Video, bPlayed ? 1 : 0);
+				return;
+			}
+			UE_LOG(LogTemp, Warning, TEXT("CBJQ_LOGIN bg=video_open_failed file=%s; falling back to 001 picture"), *Video);
+		}
+		Index = 1; // fallback: first key art
+	}
+	const FString Key = Keys.IsValidIndex(Index - 1) ? Keys[Index - 1] : FString(TEXT("001"));
+	const FString Path = CBJQLogin::LoginBGAssetPath(Key);
+	BackgroundTexture = LoadObject<UTexture2D>(nullptr, *Path);
+	if (!BackgroundTexture)
+	{
+		BackgroundTexture = LoadObject<UTexture2D>(nullptr, TEXT("/Game/CBJQ/Login/T_Login_BG.T_Login_BG"));
+	}
+	BGKey = BackgroundTexture ? Key : FString();
+	UE_LOG(LogTemp, Display, TEXT("CBJQ_LOGIN bg=%s source=texture asset=%s index=%d/%d"), *BGKey, *Path, Index, Total - 1);
+}
+
+void ACBJQLoginGameMode::CycleLoginBG(int32 Delta)
+{
+	ApplyLoginBG(CBJQLogin::NextLoginBGIndex(BGIndex, Delta, CBJQLogin::LoginBGKeys().Num()));
+}
+
 void ACBJQLoginGameMode::SetState(CBJQLogin::EState NewState, const FString& Why)
 {
 	State = NewState;
@@ -123,18 +210,17 @@ void ACBJQLoginGameMode::BeginPlay()
 		return;
 	}
 
-	// Original login background picture (Startup/UI/Picture/pic_login_bg001, imported as /Game/CBJQ/Login/T_Login_BG):
-	// when present the login screen shows the original artwork full-screen (like the original login video bg) and
-	// the 3D character scene is skipped; otherwise fall back to the 3D scene with girl001/002/007 ui_login01.
-	BackgroundTexture = LoadObject<UTexture2D>(nullptr, TEXT("/Game/CBJQ/Login/T_Login_BG.T_Login_BG"));
-	if (BackgroundTexture)
+	// Original login art: default = original login.mp4 animation (Movies/login/login.mp4, MediaPlayer loop);
+	// -CBJQLoginBG=<001..025|dlcXX|plotlogin_1|2> picks one original per-version key art (T_BG_<key>); Left/Right cycles.
+	// If neither video nor texture is present, fall back to the 3D scene (girl001/002/007 ui_login01).
+	LoadLoginLogo();
 	{
-		UE_LOG(LogTemp, Display, TEXT("CBJQ_LOGIN background=original texture=/Game/CBJQ/Login/T_Login_BG size=%dx%d"),
-			BackgroundTexture->GetSizeX(), BackgroundTexture->GetSizeY());
+		const int32 ArgIdx = CBJQLogin::FindLoginBGIndex(CBJQLogin::GetLoginBGArg());
+		ApplyLoginBG(ArgIdx >= 0 ? ArgIdx : 0);
 	}
-	else
+	if (!GetActiveBGTexture())
 	{
-		UE_LOG(LogTemp, Display, TEXT("CBJQ_LOGIN background=3d_scene (original texture missing)"));
+		UE_LOG(LogTemp, Display, TEXT("CBJQ_LOGIN background=3d_scene (original login art missing)"));
 		SpawnScene();
 	}
 
