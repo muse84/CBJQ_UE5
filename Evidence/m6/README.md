@@ -716,3 +716,13 @@ python Pipeline\make_build_manifest.py
 - 功能映射不变（战斗→L_M5_Mission、角色面板、基地→L_House_Girl001、设置→返回登录/退出；其余未开放 toast）；灯光/PPV/SkinC weak/呼吸摆动沿用 v4。
 - 验证：测试 **49/49**（`CBJQ.Main.LobbyLayoutAndSelection` 改为校验 1920 原版坐标，含不重叠检查）；5 张截图重拍；`board_v5.jpg`（ref/v4/v5）；main gate **ok=True**（74.4s，58==58，MISSING 0）；login gate **ok=True**（72.7s，57==57）。
 - gap：好友/编队/DLC 卡/Banner 卡/小标记未接；WidgetAnimation 未实现；3D 看板房间/Spine 2D 背景未做；ZZGFjinghei/Project_Snow_Titan_Font 字体未导；角色/设置面板为 1920 重排非原版 UMG 面板。
+
+### 45.5 主界面 v6：角色中左构图 + 原版 sprite 对位 + 缺项补齐 + 动画（2026-12-30）
+- 构图：`CBJQMainMenuGameMode.cpp` `GMainCharLoc(0,126,96)`、`GMainCamLoc(500,40,148)`、lookAt 不变，FOV 38 —— 角色中心 x≈0.36 屏宽、全身在顶栏(0.09)与底排(0.91)之间、不被右侧面板(x≥1235/1920)遮挡；TouchZone/名牌同步到 0.36。
+- 精灵：探针加 `allframes` 模式 dump pak 全部 `/Frames/*.uasset`（约 1700 PaperSprite），按 BakedSourceUV/Dimension 裁出 1252 张新图 → `v6/frames/` 并导入 Icons（总 1309 成功，1 个失败）；v5 136 张 + v6 1252 张。缺 2 张（gui_common29_other001_01、pic_main08_02）。
+- Widget 按 umg_main_tree.tsv brush 列贴原图：顶栏 gui_main05_bg002_01；公告/邮件/好友 gui_role08_other007_02/ gui_common08_btn009_03 玻璃底板（压暗）+ gui_main09_icon001_07/06/08；活动 gui_main09_btn001_13 + gui_main05_btn003_04 + common20_btn001_04；DLC 底 + common20 压层；战斗 gui_main09_btn001_08 + bag05_bg001_01 + icon001_02；福利 gui_main09_btn002_01 + btn002_04/05；基地/角色 gui_main09_btn001_10 + icon001_09/10（弱化 0.30）；底排 gui_main05_icon010/004/005/011_01 + gui_role08_btn002_02 + common20 压层；设置 bg003_01 + icon001_01；小标记 gui_main09_btn001_18 / gui_main11_other001_03；气泡 gui_main05_btn008_02；活动小按钮 gui_main09_btn001_015。
+- 补齐：好友、编队、DLC 卡、Banner 卡（占位深色卡，原图未导）、归途道标（顶部小按钮）全部进布局并可点击（未开放 toast）；布局不重叠检查仍通过（底排 194 宽）。
+- 动画：红点呼吸（sin 3.4Hz + 尺寸微缩放）、按钮 hover 压层高亮、面板 0.16s 左侧滑入（GDrawOffX 辅助偏移 + 设置遮罩淡入）。30 个 WidgetAnimation 名称已记录，关键帧未解析（gap）。
+- 字体：复制 ZZGFjinghei.ttf（数字 100%）与 Project_Snow_Titan_Font.ttf 到 Content/CBJQ/Fonts；Titan 仅符号字体（中文缺字会豆腐），中文未用。
+- 验证：测试 **49/49**；截图重拍 6 张（lobby_default、lobby_unit_outfit、role_panel、setting_panel、lobby_bg002、mission_hud_1600）；`board_v6.jpg`（ref/v4/v5/v6）；main gate **ok=True**（74.2s，58==58，MISSING 0）；login gate **ok=True**（72.6s，55==55）。
+- gap：原版 `umg_role` / `umg_setting` 面板在 pak 中存在但本轮未 dump 重建（仍用原版 sprite 重排）；WidgetAnimation 关键帧未解析（用近似动画）；Banner 卡原图（uw_main_banner）未导；2 张精灵缺；Titan 字体中文不可用。

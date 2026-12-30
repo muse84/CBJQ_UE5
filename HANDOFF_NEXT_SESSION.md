@@ -1,5 +1,9 @@
 # 《尘白禁区》UE5 重建项目 — 新对话交接文档（2026-12-24）
 
+> **2026-12-30 主界面 v6：角色中左 + 原版 sprite 对位 + 补齐元素 + 动画**
+> - 构图：`GMainCharLoc(0,126,96)` `GMainCamLoc(500,40,148)` FOV38 → 角色中心 x≈0.36、全身入画、右侧面板不遮挡；TouchZone/名牌同步 0.36。
+> - 精灵：探针 `allframes` dump 全部 Frames PaperSprite，裁 1252 张新图 → `v6/frames/` 导入 Icons（1309 成功/1 失败）；Widget 按 umg_main_tree.tsv brush 贴图（顶栏/公告/邮件/好友/活动/DLC/战斗/福利/基地/角色/底排/设置/小标记/气泡/归途道标）。
+> - 新增按钮 Friend/Formation/DLCCard/Banner/ReturnAct（`CBJQMainMenu.h` enum + 布局）；动画：红点呼吸、hover 高亮、面板 0.16s 滑入；字体 ZZGFjinghei（数字）+ Project_Snow_Titan_Font（仅符号）。测试 49/49；6 张截图 + `board_v6.jpg` + report.json v6；main gate ok=True 74.2s 58==58 MISSING0；login gate ok=True 72.6s 55==55。README §45.5。gap：umg_role/umg_setting 原版面板未 dump 重建、WidgetAnimation 关键帧未解析、Banner 原图未导、2 张精灵缺。
 > **2026-12-30 主界面 v5：按原版 UMG 解包重建大厅布局**
 > - CUE4Parse 探针 `Pipeline/v5_probe/Program.cs`（find/dump/dumpmany/tex）+ `analyze_umg.py` 解出 umg_main（3541 exports、543 行布局树，见 `Evidence/m6/mainmenu/v5/dump_probe.md`）；原版精灵为 `Frames/gui_*_png` PaperSprite（UV/Dimension 指向图集），按元数据裁 136 张 → `v5/frames/` → 导入 `/Game/CBJQ/MainUI/Icons/<gui_name>`。
 > - `CBJQMain::MakeMainLayout` 改 1920×1080 原版坐标（公告/邮件 28/199,361；活动 43,632,472,88；任务 1235,176,631,98；战斗 1402,365,455,140；福利 1345,580,512,128；基地/角色 1411/1651,736；图鉴/背包/商城 1263/1461/1656,983,194,65；设置 1788,5,110,84）；Widget 用原版 sprite+文案；底部按钮宽 194 防重叠。测试 49/49；截图 5 张 + `board_v5.jpg`（ref/v4/v5）+ report.json v5；main gate ok=True 74.4s 58==58 MISSING0；login gate ok=True 72.7s 57==57。README §45.4。gap：好友/编队/DLC/Banner/小标记未接、WidgetAnimation 未做、3D 房间/Spine 背景未做、部分字体未导。
