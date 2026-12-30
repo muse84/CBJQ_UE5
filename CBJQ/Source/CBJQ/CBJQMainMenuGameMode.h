@@ -88,6 +88,9 @@ protected:
 	TArray<FString> AnimSuffixes;
 	int32 TouchAnimIdx = 0;
 	FString BgKey = TEXT("001");
+	FVector BaseMeshRelLocation = FVector::ZeroVector;
+	FRotator BaseMeshRelRotation = FRotator::ZeroRotator;
+	int32 LobbyMatApplied = 0;
 
 	UPROPERTY() TObjectPtr<ACameraActor> MainCamera;
 	UPROPERTY() TArray<TObjectPtr<UTexture2D>> PortraitTextures;
@@ -101,6 +104,8 @@ protected:
 
 	void SpawnBoardCharacter();
 	void ApplySelection(const TCHAR* Source);
+	/** Lobby-only material upgrade on the board character (R1-C SkinC weak MIs when present); never touches global assets. */
+	void ApplyLobbyMaterials();
 	void SetToast(const FString& Text, float Sec = 2.f);
 	void OpenMap(const FString& Map, const TCHAR* Why);
 	static TArray<FString> BackgroundKeys();

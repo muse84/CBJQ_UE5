@@ -64,6 +64,7 @@ EXTRA_NAMES = {
     ('Common', 37): 'T_Main_EmblemBlue',     # 82x83 blue diamond emblem
     ('Common', 27): 'T_Main_DiamondIcon',    # 98x107 diamond outline icon
     ('Common', 41): 'T_Main_CircleRing',     # 122x122 ring
+    ('Common', 36): 'T_Main_SettingGear',    # 78x78 white gear outline (settings button, v4)
     ('Riki', 28): 'T_Main_PlateBlack',       # 167x46 black slanted plate
 }
 

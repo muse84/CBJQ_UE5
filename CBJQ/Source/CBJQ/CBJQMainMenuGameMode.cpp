@@ -14,6 +14,7 @@
 #include "Engine/Texture2D.h"
 #include "Engine/StaticMeshActor.h"
 #include "Components/StaticMeshComponent.h"
+#include "Components/SkeletalMeshComponent.h"
 #include "Materials/MaterialInstanceDynamic.h"
 #include "Misc/CommandLine.h"
 #include "Misc/Parse.h"
@@ -272,9 +273,47 @@ void ACBJQMainMenuGameMode::ApplySelection(const TCHAR* Source)
 		BoardChar->ClearHouseAnimOverride();
 		BoardChar->SetHouseAnimOverride(CBJQMain::FaceIdleSuffixFor(U.GirlId), CBJQMain::BodyIdleSuffixFor(U.GirlId), true);
 		if (PortraitTextures.IsValidIndex(UnitIndex)) AvatarTexture = PortraitTextures[UnitIndex];
+		ApplyLobbyMaterials();
+		if (USkeletalMeshComponent* BodyComp = BoardChar->GetMesh())
+		{
+			BaseMeshRelLocation = BodyComp->GetRelativeLocation();
+			BaseMeshRelRotation = BodyComp->GetRelativeRotation();
+		}
 	}
 	UE_LOG(LogTemp, Display, TEXT("CBJQ_MAIN apply source=%s unit=%s girl=%s outfit=%s variant=%s ok=%d board=%d"),
 		Source, U.UnitId, U.GirlId, O.SkinId, Variant.IsEmpty() ? TEXT("base") : *Variant, bOk ? 1 : 0, BoardChar ? 1 : 0);
+}
+
+void ACBJQMainMenuGameMode::ApplyLobbyMaterials()
+{
+	LobbyMatApplied = 0;
+	if (!BoardChar) return;
+	// Lobby-only skin upgrade: reuse the R1-C "weak" RealismPilot MI set (detail tiling + RoughC breakup +
+	// SSS) on the board character instance. Loaded by MI name so the global MI assets are never modified.
+	TArray<USkeletalMeshComponent*> Comps;
+	if (USkeletalMeshComponent* BodyComp = BoardChar->GetMesh()) Comps.Add(BodyComp);
+	if (BoardChar->FaceMesh) Comps.Add(BoardChar->FaceMesh);
+	for (USkeletalMeshComponent* Comp : Comps)
+	{
+		const TArray<FName> SlotNames = Comp->GetMaterialSlotNames();
+		for (int32 i = 0; i < Comp->GetNumMaterials(); ++i)
+		{
+			if (!SlotNames.IsValidIndex(i)) continue;
+			const FString SN = SlotNames[i].ToString();
+			const bool bSkinSlot = (SN.Contains(TEXT("face01_inst")) || SN.Contains(TEXT("body00_inst"))) && !SN.Contains(TEXT("shadow"));
+			if (!bSkinSlot) continue;
+			UMaterialInterface* Cur = Comp->GetMaterial(i);
+			if (!Cur) continue;
+			const FString Path = FString::Printf(TEXT("/Game/CBJQ/RealismPilot/SkinC/weak/%s"), *Cur->GetName());
+			if (UMaterialInterface* LobbyMI = LoadObject<UMaterialInterface>(nullptr, *Path))
+			{
+				Comp->SetMaterial(i, LobbyMI);
+				++LobbyMatApplied;
+			}
+		}
+	}
+	UE_LOG(LogTemp, Display, TEXT("CBJQ_MAIN lobby_mat applied=%d unit=%s outfit=%s source=SkinC/weak"), LobbyMatApplied,
+		FCBJQCharacterUnit::AllUnits()[UnitIndex].UnitId, FCBJQCharacterUnit::Outfits()[OutfitIndex].SkinId);
 }
 
 void ACBJQMainMenuGameMode::SetToast(const FString& Text, float Sec)
@@ -398,6 +437,17 @@ void ACBJQMainMenuGameMode::Tick(float DeltaSeconds)
 {
 	Super::Tick(DeltaSeconds);
 	const double Now = GetWallNow();
+	// Idle life: subtle breathing bob + slow body sway on the board character mesh (no extra assets).
+	if (BoardChar)
+	{
+		if (USkeletalMeshComponent* BodyComp = BoardChar->GetMesh())
+		{
+			const float T = static_cast<float>(Now);
+			const float Breath = FMath::Sin(T * (2.f * PI / 4.2f));
+			BodyComp->SetRelativeLocation(BaseMeshRelLocation + FVector(0.f, 0.f, Breath * 1.2f));
+			BodyComp->SetRelativeRotation(BaseMeshRelRotation + FRotator(FMath::Sin(T * 0.62f) * 0.6f, FMath::Sin(T * 0.45f + 0.7f) * 1.3f, FMath::Sin(T * 1.2f + 0.3f) * 0.4f));
+		}
+	}
 	if (!SimInput.IsEmpty() && !bSimDone && Now >= SimDelay)
 	{
 		bSimDone = true;

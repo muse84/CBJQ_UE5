@@ -4,6 +4,7 @@
 #include "CBJQCharacterUnit.h"
 #include "Styling/CoreStyle.h"
 #include "Brushes/SlateImageBrush.h"
+#include "Brushes/SlateRoundedBoxBrush.h"
 #include "Engine/Texture2D.h"
 #include "Rendering/DrawElements.h"
 #include "Engine/World.h"
@@ -80,10 +81,18 @@ namespace
 		DrawImage(Out, Layer, Geo, GM->GetIcon(Name), Pos, Size, Tint);
 	}
 
+	/** Rounded (pill/circle) box via FSlateRoundedBoxBrush; radius = half the size gives a circle. */
+	void DrawRoundBox(FSlateWindowElementList& Out, int32 Layer, const FGeometry& Geo, const FVector2D& Pos, const FVector2D& Size, float Radius, const FLinearColor& Fill, const FLinearColor& Outline, float OutlineW = 0.f)
+	{
+		FSlateRoundedBoxBrush Brush(FLinearColor::White, Radius, Outline, OutlineW);
+		FSlateDrawElement::MakeBox(Out, Layer, Geo.ToPaintGeometry(Size, FSlateLayoutTransform(Pos)), &Brush, ESlateDrawEffect::None, Fill);
+	}
+
+	// Red badge: round dot with a thin white rim + tiny top-left highlight (original style, not a square).
 	void DrawRedDot(FSlateWindowElementList& Out, int32 Layer, const FGeometry& Geo, const FVector2D& Center, float R)
 	{
-		DrawBox(Out, Layer, Geo, FVector2D(Center.X - R - 1.f, Center.Y - R - 1.f), FVector2D((R + 1.f) * 2.f, (R + 1.f) * 2.f), FLinearColor(0.02f, 0.02f, 0.03f, 0.9f));
-		DrawBox(Out, Layer + 1, Geo, FVector2D(Center.X - R, Center.Y - R), FVector2D(R * 2.f, R * 2.f), FLinearColor(0.95f, 0.16f, 0.16f, 1.f));
+		DrawRoundBox(Out, Layer, Geo, FVector2D(Center.X - R, Center.Y - R), FVector2D(R * 2.f, R * 2.f), R, FLinearColor(0.96f, 0.17f, 0.16f, 1.f), FLinearColor(1.f, 0.94f, 0.92f, 0.95f), 1.2f);
+		DrawRoundBox(Out, Layer + 1, Geo, FVector2D(Center.X - R * 0.45f, Center.Y - R * 0.55f), FVector2D(R * 0.7f, R * 0.55f), R * 0.3f, FLinearColor(1.f, 0.85f, 0.82f, 0.55f), FLinearColor::Transparent, 0.f);
 	}
 
 	// Dark translucent "metallic" plate used across the v3 UI (reference style: dark slanted plates, thin bright border).
@@ -205,8 +214,9 @@ int32 UCBJQMainWidget::NativePaint(const FPaintArgs& Args, const FGeometry& Allo
 			DrawPlate(OutDrawElements, L + 2, AllottedGeometry, CP, CS, 0.68f);
 			DrawSprite(GM, OutDrawElements, L + 4, AllottedGeometry, C.Icon, FVector2D(CP.X + 8.f * S, CP.Y + 6.f * S), FVector2D(28.f * S, 28.f * S));
 			DrawText(OutDrawElements, L + 4, AllottedGeometry, FVector2D(CP.X + 44.f * S, CP.Y + 9.f * S), C.Value, MakeFont(FMath::RoundToInt(17.f * S)), White);
-			// "+" button
-			DrawBox(OutDrawElements, L + 4, AllottedGeometry, FVector2D(CP.X + CS.X - 30.f * S, CP.Y + 8.f * S), FVector2D(24.f * S, 24.f * S), FLinearColor(0.10f, 0.22f, 0.36f, 0.9f));
+			// "+" button: small round dark disc with cyan rim
+			DrawRoundBox(OutDrawElements, L + 4, AllottedGeometry, FVector2D(CP.X + CS.X - 30.f * S, CP.Y + 8.f * S), FVector2D(24.f * S, 24.f * S), 12.f * S,
+				FLinearColor(0.08f, 0.17f, 0.28f, 0.95f), FLinearColor(0.50f, 0.78f, 1.f, 0.65f), 1.2f);
 			DrawCenteredText(OutDrawElements, L + 5, AllottedGeometry, CP.X + CS.X - 18.f * S, CP.Y + 8.f * S, TEXT("+"), MakeFont(FMath::RoundToInt(18.f * S), true), White);
 		}
 	}
@@ -275,8 +285,17 @@ int32 UCBJQMainWidget::NativePaint(const FPaintArgs& Args, const FGeometry& Allo
 			// Top-right utility buttons: icon + label + red dot on 公告/邮件.
 			const float A = bHover ? 1.f : 0.88f;
 			DrawBox(OutDrawElements, L + 2, AllottedGeometry, P, Sz, FLinearColor(0.03f, 0.05f, 0.08f, bHover ? 0.78f : 0.45f));
-			const TCHAR* IconName = B.Action == EAction::Mail ? TEXT("T_Main_IconEnvelope") : (B.Action == EAction::Setting ? TEXT("T_Main_Gear2") : TEXT("T_Main_BarSpeaker"));
-			DrawSprite(GM, OutDrawElements, L + 4, AllottedGeometry, IconName, FVector2D(P.X + 7.f * S, P.Y + 5.f * S), FVector2D(26.f * S, Sz.Y - 10.f * S), FLinearColor(1.f, 1.f, 1.f, A));
+			const TCHAR* IconName = B.Action == EAction::Mail ? TEXT("T_Main_IconEnvelope") : (B.Action == EAction::Setting ? TEXT("T_Main_SettingGear") : TEXT("T_Main_BarSpeaker"));
+			const FVector2D IP(P.X + 7.f * S, P.Y + 5.f * S);
+			const FVector2D ISize(26.f * S, Sz.Y - 10.f * S);
+			DrawSprite(GM, OutDrawElements, L + 4, AllottedGeometry, IconName, IP, ISize, FLinearColor(1.f, 1.f, 1.f, A));
+			if (B.Action == EAction::Setting)
+			{
+				// gear is square: draw it as a rounded dark button face behind it
+				DrawRoundBox(OutDrawElements, L + 2, AllottedGeometry, IP, FVector2D(26.f * S, 26.f * S), 5.f * S,
+					FLinearColor(0.06f, 0.10f, 0.15f, 0.85f), FLinearColor(0.55f, 0.78f, 1.f, 0.60f), 1.2f);
+				DrawSprite(GM, OutDrawElements, L + 4, AllottedGeometry, IconName, IP + FVector2D(2.f * S, 2.f * S), FVector2D(22.f * S, 22.f * S), FLinearColor(0.92f, 0.97f, 1.f, A));
+			}
 			DrawText(OutDrawElements, L + 4, AllottedGeometry, FVector2D(P.X + 38.f * S, P.Y + 9.f * S), CBJQMain::ActionLabel(B.Action), MakeFont(FMath::RoundToInt(15.f * S)), FLinearColor(0.94f, 0.97f, 1.f, A));
 			if (B.Action == EAction::Notice || B.Action == EAction::Mail)
 			{
@@ -308,9 +327,9 @@ int32 UCBJQMainWidget::NativePaint(const FPaintArgs& Args, const FGeometry& Allo
 			DrawSprite(GM, OutDrawElements, L + 3, AllottedGeometry, TEXT("T_Main_PlateGrey"), FVector2D(PlateCX - PlateW * 0.5f, PlateY), FVector2D(PlateW, PlateH), FLinearColor(1.f, 1.f, 1.f, 0.86f));
 			DrawCenteredText(OutDrawElements, L + 5, AllottedGeometry, PlateCX, PlateY + 9.f * S, Tag, MakeFont(FMath::RoundToInt(19.f * S), true), White);
 		}
-		// Bottom-left small translucent control hint (replaces the big white line across the bottom).
-		DrawText(OutDrawElements, L + 3, AllottedGeometry, FVector2D(22.f * S, Size.Y - 26.f * S),
-			TEXT("点击角色切换动作  ←/→ 换角色  ↑/↓ 换时装  B 换背景  Esc 设置"), MakeFont(FMath::RoundToInt(12.f * S)), FLinearColor(0.90f, 0.94f, 1.f, 0.52f));
+		// Bottom-left small translucent control hint, lifted off the screen edge with a comfortable margin.
+		DrawText(OutDrawElements, L + 3, AllottedGeometry, FVector2D(26.f * S, Size.Y - 52.f * S),
+			TEXT("点击角色切换动作  ←/→ 换角色  ↑/↓ 换时装  B 换背景  Esc 设置"), MakeFont(FMath::RoundToInt(13.f * S)), FLinearColor(0.90f, 0.94f, 1.f, 0.44f));
 	}
 
 	// Unavailable-action toast on the original dark panel sprite.
