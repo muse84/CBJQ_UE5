@@ -1,5 +1,11 @@
 # 《尘白禁区》UE5 重建项目 — 新对话交接文档（2026-12-24）
 
+> **2026-12-30 主界面 v3：原版质感精修（字体修复 + 参考图构图）**
+> - 参考 `Evidence/m6/mainmenu/ref/ref_taptap_cover.jpg`（TapTap 657326895993457669）+ `v3_orig_ref.md`（元素位置比例 + v2→v3 差异）。
+> - 字体：TTF 复制到 `CBJQ/Content/CBJQ/Fonts/`（HarmonyOS Sans SC Medium 正文 / HYZhengYuan-55W 标题），`CBJQMainWidget.cpp` 用 `FCompositeFont`+`FFontData(file)` 直接加载（修复 FontFace 豆腐块），标题/正文/数字截图正常。
+> - 素材：export_mainui_assets.py 增导 Common/Riki/Props130/200/FashionIcon130/PlayerHead130/Badge130；cut_mainui_atlas.py `copy_extra()` 增 10 个命名 sprite；import 54 资产 38 图标。
+> - UI：顶部资源胶囊+头像框+等级经验条+红点+齿轮；左侧图标列高亮/置灰+黄X；作战黄条+40px 标题字；角色面板原版标题牌/关闭按钮/卡框/属性条/蓝横幅选中；设置同款；名牌贴脚边；提示改左下小字半透明；灯光加强（key 2.9/冷蓝rim 2.4/暖补 1.5/前补 1.8/暖rim 1.6）。
+> - 验证：49/49；main gate ok=True 74.5s（57==57==57 MISSING 0）；login gate ok=True 72.9s（56==56 MISSING 0）；raw 6 张 1600×900（+setting_panel、lobby_bg002）；board_v3.jpg；report.json v3；README §45.2。gap：参考为新版布局、占位数值/红点/货币图标近似、面板无滚动、003 bg 缺、TTF 本地不入 Git。
 > **2026-12-30 主界面 v2：还原原版外观（功能/开关/gate 不变）**
 > - 原版资源：`Pipeline/export_mainui_assets.py`（umodel 只读 pak：Mainnew2 图集 `Mainnew2/Textures/Main.png`、`Picture/Main/icon_main_bg001|002_1080`、`Picture/MainGirl/icon_maingirl_bg001..014_1080`；003 不在 pak）→ `Pipeline/cut_mainui_atlas.py` 切 47 sprite 命名 28 → `Pipeline/ue/import_mainui_assets.py` 导入 `/Game/CBJQ/MainUI/{T_Main_BG_*, Icons/T_Main_*, Fonts/F_Main*, M_MainBG}`（ok 44 资产）。产物 `Evidence/m6/mainmenu/orig/`。
 > - 背景：`L_Main` 加 `MainBGPlane`（Plane，`Rotator(roll=0,pitch=90,yaw=0)`——注意 UE Python Rotator 位置参数顺序是 roll,pitch,yaw；scale (6,13.333,1)，loc (-262,104,58)）+ `M_MainBG`（参数 BG→Emissive，Unlit 双面），GM 绑定 `T_Main_BG_001` 默认，`B` 键 / `-CBJQMainBg=` 切 001/002/G001..G014。灯光加强 + 前补光。
