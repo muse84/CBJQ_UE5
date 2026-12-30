@@ -129,22 +129,26 @@ int32 UCBJQLoginWidget::NativePaint(const FPaintArgs& Args, const FGeometry& All
 	const float CanvasOY = (static_cast<float>(Size.Y) - 1080.f * CoverS) * 0.5f;
 	auto DrawLeftShade = [&]()
 	{
-		// Smooth left shade: solid 560px, then alpha fades 560->820px (no hard edge at the screen centre).
-		const float SolidW = 560.f * S;
-		const float FadeW = 260.f * S;
-		const FLinearColor Shade(0.01f, 0.015f, 0.03f, 0.58f);
-		DrawBox(OutDrawElements, L + 1, AllottedGeometry, FVector2D(0.f, 0.f), FVector2D(SolidW, Size.Y), Shade);
-		const int32 Steps = 28;
-		for (int32 i = 0; i < Steps; ++i)
-		{
-			const float A0 = static_cast<float>(i) / Steps;
-			const float A1 = static_cast<float>(i + 1) / Steps;
-			const float X0 = SolidW + FadeW * A0;
-			const float X1 = SolidW + FadeW * A1;
-			const float Alpha = Shade.A * (1.f - (A0 + A1) * 0.5f);
-			DrawBox(OutDrawElements, L + 1, AllottedGeometry, FVector2D(X0, 0.f), FVector2D(X1 - X0 + 1.f, Size.Y), FLinearColor(Shade.R, Shade.G, Shade.B, Alpha));
-		}
-		DrawBox(OutDrawElements, L + 2, AllottedGeometry, FVector2D(0.f, Size.Y - 150.f * S), FVector2D(Size.X, 150.f * S), FLinearColor(0.01f, 0.015f, 0.03f, 0.35f));
+		// Light left shade as ONE hardware-interpolated horizontal gradient (no stepped boxes -> no vertical banding):
+		// alpha 0.34 at the left edge, fading smoothly to 0 at ~640px (keeps the original art bright, text readable).
+		const float FadeW = 640.f * S;
+		const FLinearColor Ink(0.01f, 0.015f, 0.03f);
+		TArray<FSlateGradientStop> Stops;
+		Stops.Add(FSlateGradientStop(FVector2f(0.f, 0.f), FLinearColor(Ink.R, Ink.G, Ink.B, 0.34f)));
+		Stops.Add(FSlateGradientStop(FVector2f(190.f * S, 0.f), FLinearColor(Ink.R, Ink.G, Ink.B, 0.28f)));
+		Stops.Add(FSlateGradientStop(FVector2f(410.f * S, 0.f), FLinearColor(Ink.R, Ink.G, Ink.B, 0.13f)));
+		Stops.Add(FSlateGradientStop(FVector2f(FadeW, 0.f), FLinearColor(Ink.R, Ink.G, Ink.B, 0.f)));
+		FSlateDrawElement::MakeGradient(OutDrawElements, L + 1,
+			AllottedGeometry.ToPaintGeometry(FVector2D(FadeW, Size.Y), FSlateLayoutTransform(FVector2D(0.f, 0.f))),
+			MoveTemp(Stops), Orient_Vertical);
+		// Subtle bottom fade (0 -> 0.20 over 120px) instead of a flat 150px black bar.
+		const float BotH = 120.f * S;
+		TArray<FSlateGradientStop> BStops;
+		BStops.Add(FSlateGradientStop(FVector2f(0.f, 0.f), FLinearColor(Ink.R, Ink.G, Ink.B, 0.f)));
+		BStops.Add(FSlateGradientStop(FVector2f(0.f, BotH), FLinearColor(Ink.R, Ink.G, Ink.B, 0.20f)));
+		FSlateDrawElement::MakeGradient(OutDrawElements, L + 2,
+			AllottedGeometry.ToPaintGeometry(FVector2D(Size.X, BotH), FSlateLayoutTransform(FVector2D(0.f, Size.Y - BotH))),
+			MoveTemp(BStops), Orient_Horizontal);
 	};
 	DrawBox(OutDrawElements, L, AllottedGeometry, FVector2D(0.f, 0.f), Size, FLinearColor(0.01f, 0.012f, 0.02f, 1.f));
 	bool bSpineDrawn = false;
