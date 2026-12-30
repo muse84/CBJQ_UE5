@@ -1,5 +1,9 @@
 # 《尘白禁区》UE5 重建项目 — 新对话交接文档（2026-12-24）
 
+> **2026-12-30 登录 fix5：预载后台解码 + 游戏线程两帧上传**
+> - `CBJQLoginSpine`: `FCBJQSpinePrepared` / `PrepareFromDisk`（线程安全：读文件+`DecompressImage` 成 BGRA）/ `LoadPrepared`（CreateTransient+memcpy+UpdateResource + spine 解析）；`CBJQLoginGameMode`: `StartPreloadTask`（ThreadPool Async）+ `StepFinalize`（帧 A 底图纹理、帧 B Spine + 缓存提交），激活 0.3s 后预载 next/prev，切版本丢弃旧任务。
+> - 数字：后台 bg_ms 72–182ms；主线程 finalize 两帧合计 42–79ms（单帧约 22–39ms）；缓存命中切换 0.0ms，未缓存 025 153.7ms / 001 79.1ms；cap60 窗口 p95 16.72ms / max 36.47ms（稳定 max 16.80ms），快速切换窗口 p95 16.82 / max 60.33ms（含 015）。测试 49/49；login gate ok=True 74.7s 57==57。证据 `Evidence/m6/login/fix5/`；README §43.7.2。
+> - gap：最重版本 015 finalize 单帧约 39ms、切换窗口 max 60ms 仍略超 33ms（骨架 JSON 解析仍在主线程）；未预载版本首切仍同步 79–154ms。
 > **2026-12-30 登录 fix4：版本 LRU 缓存/邻版预加载 + 登录帧率上限 60 + HUD 截图落盘保护**
 > - 缓存：LRU 5 个已加载版本，命中切换 **0.0–0.1ms**（未缓存 110–152ms）；激活 1s 后空闲 Tick 预载 next/prev（单次 92–194ms，游戏线程）。日志 `preload key=.. ms=.. cached=N`、`switch key=.. ms=.. cached=1`；钩子 `-CBJQLoginSwitchSeq=013,025,013,005`。
 > - 帧率：`t.MaxFPS=60`（`-CBJQLoginUncapped` 关闭），`OpenMainMap/EndPlay` 恢复。013 cap 后 60.0fps / paints 60.0/s / p95 16.70ms（未限 499.5fps / p95 2.70ms）。

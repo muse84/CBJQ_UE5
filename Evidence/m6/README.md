@@ -759,3 +759,11 @@ python Pipeline\make_build_manifest.py
   - 实测（013，1600×900）：cap **60.0fps / paints 60.0/s / frame_p95 16.70ms**（首个 5s 窗口含预载 56.9fps，p95 16.74ms）；`-CBJQLoginUncapped` **499.5fps / paints 499.5/s / p95 2.70ms**；切换窗口 p95 16.75ms（含两次未缓存加载）。
 - **HUD 截图落盘保护**：`CBJQMissionGameMode::Tick` 退出分支检测 `HudShotPath` 未落盘时每 0.4s 重发 `RequestScreenshot`，最多等 3s 再退出（`CBJQ_M6_HUD_SHOT retry`）。连续 3 次 login gate 全部 **ok=True**（74.0s / 74.6s / 74.8s；anim 57==57、57、58==58，MISSING 0，hudShotExists 均 True，exit 777004 已知退出崩溃）。
 - 测试 49/49；`run_login_simple_shots.ps1` 加 `-ExtraArgs`。证据 `Evidence/m6/login/fix4/{report.json, cap60/, uncapped/, switch/}`。
+
+#### 43.7.2 fix5：预载重活移出游戏线程（后台解码 + 两帧上传提交）（2026-12-30）
+- **后台线程**：`ACBJQLoginGameMode::StartPreloadTask` 用 `Async(EAsyncExecution::ThreadPool)` 读底图 PNG + 图集 PNG + skel/atlas 文件，`FImageUtils::DecompressImage` 纯 CPU 解码成 BGRA 原始像素（`FCBJQSpinePrepared`，不碰 UObject）；游戏线程轮询 `TAtomic<bool> bDone`。
+- **游戏线程只做**：`StepFinalize` 分两帧——帧 A 创建底图 `UTexture2D::CreateTransient` + `memcpy` + `UpdateResource`；帧 B `FCBJQLoginSpineInstance::LoadPrepared`（图集纹理上传 + `SkeletonJson` 解析 + 动画状态）并写入 LRU 缓存；过期结果（已激活/已缓存）直接丢弃。
+- **调度**：版本激活 0.3s 后启动 1 个后台任务预载 next，再 prev（仅 getSpineSpec 的 key），任务间隔 0.2s；切版本即丢弃旧任务并按新邻居重排。日志 `CBJQ_LOGIN preload key=.. bg_ms=.. gt_ms=.. cached=N`、`switch key=.. ms=.. cached=..`、`perf ... frame_p95_ms=.. frame_max_ms=..`。
+- **实测**：后台解码 **bg_ms 72–182ms**（014 86/80、012 182/175、015 74、011 72、dlc01 74）；主线程 finalize 两帧合计 42–79ms（014≈55、012≈56、015 78.6、011 60、dlc01 42.5），单帧约 22–39ms；缓存命中切换 **0.0ms**（014/013/012），未缓存 025 153.7ms、001 79.1ms。cap60 干净窗口 **fps 60.0 / paints 59.8/s / p95 16.72ms / max 36.47ms**，稳定后 p95 16.72 / max 16.80ms；快速切换窗口 p95 16.82ms / max 60.33ms（含 015 finalize）。
+- **评估**：后台解码把 72–182ms 移出主线程 ✓；主线程 finalize 拆两帧后典型 22–39ms，干净窗口 max 36.5ms，轻度超 33ms 目标；最重版本 015（6184 关键帧）单帧约 39ms、切换窗口 max 60.3ms —— 仍超 33ms（骨架 JSON 解析仍在主线程，未做全后台化），记 gap。
+- 测试 49/49；login gate ok=True 74.7s（57==57，MISSING 0）；截图 `fix5/cap60/start_013_cap60.png`。证据 `Evidence/m6/login/fix5/{report.json, cap60/, seq_hit/, seq_mix/}`。
