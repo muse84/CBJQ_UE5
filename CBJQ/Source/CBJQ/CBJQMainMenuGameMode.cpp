@@ -12,19 +12,23 @@
 #include "Kismet/KismetSystemLibrary.h"
 #include "Engine/World.h"
 #include "Engine/Texture2D.h"
+#include "Engine/StaticMeshActor.h"
+#include "Components/StaticMeshComponent.h"
+#include "Materials/MaterialInstanceDynamic.h"
 #include "Misc/CommandLine.h"
 #include "Misc/Parse.h"
 #include "Misc/DateTime.h"
 #include "HAL/PlatformTime.h"
+#include "EngineUtils.h"
 #include "UnrealClient.h"
 
 namespace
 {
-	// Board character capsule centre at Z=96 (CharacterMovement capsule half-height) so its feet rest at Z=0
-	// in this unbounded lobby map (the 3D scene stays visible behind the transparent widget).
+	// Board character capsule centre at Z=96 (CharacterMovement capsule half-height) so its feet rest at Z=0.
+	// Camera pulled back for a full-body framing in the right 55-70% of the screen (FOV 38).
 	const FVector GMainCharLoc(0.f, 0.f, 96.f);
-	const FVector GMainCamLoc(360.f, 40.f, 150.f);
-	const FVector GMainCamLookAt(0.f, 70.f, 95.f);
+	const FVector GMainCamLoc(430.f, 40.f, 148.f);
+	const FVector GMainCamLookAt(0.f, 80.f, 92.f);
 
 	void SetStringCVar(const TCHAR* Name, const FString& Value)
 	{
@@ -46,6 +50,13 @@ double ACBJQMainMenuGameMode::GetWallNow() const
 	return FPlatformTime::Seconds() - WallStart;
 }
 
+TArray<FString> ACBJQMainMenuGameMode::BackgroundKeys()
+{
+	TArray<FString> K = { TEXT("001"), TEXT("002") };
+	for (int32 i = 1; i <= 14; ++i) K.Add(FString::Printf(TEXT("G%03d"), i));
+	return K;
+}
+
 void ACBJQMainMenuGameMode::EndPlay(const EEndPlayReason::Type EndPlayReason)
 {
 	Super::EndPlay(EndPlayReason);
@@ -55,6 +66,91 @@ UTexture2D* ACBJQMainMenuGameMode::GetPortraitTexture(int32 UnitIdx) const
 {
 	if (!PortraitTextures.IsValidIndex(UnitIdx)) return nullptr;
 	return PortraitTextures[UnitIdx];
+}
+
+UTexture2D* ACBJQMainMenuGameMode::GetIcon(const FString& Name)
+{
+	if (TObjectPtr<UTexture2D>* Found = IconCache.Find(Name))
+	{
+		return Found->Get();
+	}
+	const FString Path = FString::Printf(TEXT("/Game/CBJQ/MainUI/Icons/%s.%s"), *Name, *Name);
+	UTexture2D* Tex = LoadObject<UTexture2D>(nullptr, *Path);
+	IconCache.Add(Name, Tex);
+	return Tex;
+}
+
+UObject* ACBJQMainMenuGameMode::GetFontFace(bool bTitle) const
+{
+	return bTitle ? FontTitle.Get() : FontBody.Get();
+}
+
+void ACBJQMainMenuGameMode::ApplyBackground(const FString& Key)
+{
+	const TArray<FString> Keys = BackgroundKeys();
+	FString K = Key;
+	K.TrimStartAndEndInline();
+	if (!Keys.Contains(K))
+	{
+		K = TEXT("001");
+	}
+	BgKey = K;
+	const FString Path = FString::Printf(TEXT("/Game/CBJQ/MainUI/T_Main_BG_%s.T_Main_BG_%s"), *K, *K);
+	BgTexture = LoadObject<UTexture2D>(nullptr, *Path);
+	if (!BgPlane.IsValid())
+	{
+		for (TActorIterator<AStaticMeshActor> It(GetWorld()); It; ++It)
+		{
+			if (It->ActorHasTag(TEXT("MainBGPlane")))
+			{
+				BgPlane = *It;
+				break;
+			}
+		}
+	}
+	bool bPlaneSet = false;
+	if (BgPlane.IsValid() && BgTexture)
+	{
+		if (AStaticMeshActor* Plane = Cast<AStaticMeshActor>(BgPlane.Get()))
+		{
+			if (UStaticMeshComponent* Comp = Plane->GetStaticMeshComponent())
+			{
+				if (!BgMID)
+				{
+					if (UMaterialInterface* Base = LoadObject<UMaterialInterface>(nullptr, TEXT("/Game/CBJQ/MainUI/M_MainBG.M_MainBG")))
+					{
+						BgMID = UMaterialInstanceDynamic::Create(Base, this);
+					}
+				}
+				if (BgMID)
+				{
+					BgMID->SetTextureParameterValue(TEXT("BG"), BgTexture);
+					Comp->SetMaterial(0, BgMID);
+					bPlaneSet = true;
+				}
+			}
+		}
+	}
+	UE_LOG(LogTemp, Display, TEXT("CBJQ_MAIN bg=%s texture=%s plane=%d asset=%s"), *BgKey, BgTexture ? TEXT("ok") : TEXT("missing"), bPlaneSet ? 1 : 0, *Path);
+	if (AStaticMeshActor* Plane = Cast<AStaticMeshActor>(BgPlane.Get()))
+	{
+		const FVector Loc = Plane->GetActorLocation();
+		const FRotator Rot = Plane->GetActorRotation();
+		const FVector Sc = Plane->GetActorScale3D();
+		FVector Ext(0.f);
+		if (UStaticMeshComponent* Comp = Plane->GetStaticMeshComponent()) Ext = Comp->Bounds.BoxExtent;
+		UE_LOG(LogTemp, Display, TEXT("CBJQ_MAIN bg_plane loc=%s rot=%s scale=%s extent=%s"), *Loc.ToString(), *Rot.ToString(), *Sc.ToString(), *Ext.ToString());
+	}
+}
+
+void ACBJQMainMenuGameMode::CycleBackground(int32 Delta)
+{
+	const TArray<FString> Keys = BackgroundKeys();
+	int32 Idx = Keys.IndexOfByKey(BgKey);
+	if (Idx == INDEX_NONE) Idx = 0;
+	Idx = (Idx + Delta) % Keys.Num();
+	if (Idx < 0) Idx += Keys.Num();
+	ApplyBackground(Keys[Idx]);
 }
 
 void ACBJQMainMenuGameMode::BeginPlay()
@@ -74,6 +170,8 @@ void ACBJQMainMenuGameMode::BeginPlay()
 	FString OutfitTok;
 	FParse::Value(FCommandLine::Get(), TEXT("CBJQMainOutfit="), OutfitTok);
 	OutfitIndex = CBJQMain::FindOutfitIndex(UnitIndex, OutfitTok);
+	FString BgTok = TEXT("001");
+	FParse::Value(FCommandLine::Get(), TEXT("CBJQMainBg="), BgTok);
 	FString Preset;
 	FParse::Value(FCommandLine::Get(), TEXT("CBJQMainPreset="), Preset);
 	FParse::Value(FCommandLine::Get(), TEXT("CBJQMainShot="), ShotPath);
@@ -83,7 +181,14 @@ void ACBJQMainMenuGameMode::BeginPlay()
 	FParse::Value(FCommandLine::Get(), TEXT("CBJQMainSimDelay="), SimDelay);
 	SimDelay = FMath::Clamp(SimDelay, 0.1f, 30.f);
 
-	// Optional board-character portrait textures for the role panel (existing /Game/CBJQ/UI unit portraits).
+	// Original UI fonts (FontFace assets imported from recon export/fonts/UI/Font).
+	FontBody = LoadObject<UObject>(nullptr, TEXT("/Game/CBJQ/MainUI/Fonts/F_MainBody.F_MainBody"));
+	FontTitle = LoadObject<UObject>(nullptr, TEXT("/Game/CBJQ/MainUI/Fonts/F_MainTitle.F_MainTitle"));
+
+	// Original main-lobby background behind the 3D board character.
+	ApplyBackground(BgTok);
+
+	// Board-character portraits for the role panel (existing /Game/CBJQ/UI unit portraits).
 	const TArray<FCBJQUnitDef>& Units = FCBJQCharacterUnit::AllUnits();
 	PortraitTextures.SetNum(Units.Num());
 	for (int32 i = 0; i < Units.Num(); ++i)
@@ -92,17 +197,15 @@ void ACBJQMainMenuGameMode::BeginPlay()
 	}
 	AvatarTexture = PortraitTextures.IsValidIndex(UnitIndex) ? PortraitTextures[UnitIndex].Get() : nullptr;
 
-	// Fixed camera framing the board character right of screen centre.
 	MainCamera = W->SpawnActor<ACameraActor>(ACameraActor::StaticClass(), FTransform((GMainCamLookAt - GMainCamLoc).Rotation(), GMainCamLoc));
 	if (MainCamera)
 	{
-		if (UCameraComponent* Cam = MainCamera->GetCameraComponent()) Cam->SetFieldOfView(40.f);
+		if (UCameraComponent* Cam = MainCamera->GetCameraComponent()) Cam->SetFieldOfView(38.f);
 		if (APlayerController* PC = W->GetFirstPlayerController()) PC->SetViewTarget(MainCamera);
 	}
 
 	SpawnBoardCharacter();
 
-	// Preset staging for screenshots: rolepanel / setting.
 	if (Preset == TEXT("rolepanel")) bRolePanelOpen = true;
 	else if (Preset == TEXT("setting")) bSettingPanelOpen = true;
 
@@ -121,10 +224,11 @@ void ACBJQMainMenuGameMode::BeginPlay()
 		}
 	}
 
-	UE_LOG(LogTemp, Display, TEXT("CBJQ_MAIN state=enter map=%s unit=%s outfit=%s preset=%s shot=%s sim=%s cam=%s look=%s"),
-		*CBJQMain::LobbyMapPath(), Units[UnitIndex].UnitId, FCBJQCharacterUnit::Outfits()[OutfitIndex].SkinId,
+	UE_LOG(LogTemp, Display, TEXT("CBJQ_MAIN state=enter map=%s unit=%s outfit=%s bg=%s preset=%s shot=%s sim=%s fonts=%d/%d icons=%d cam=%s look=%s"),
+		*CBJQMain::LobbyMapPath(), Units[UnitIndex].UnitId, FCBJQCharacterUnit::Outfits()[OutfitIndex].SkinId, *BgKey,
 		Preset.IsEmpty() ? TEXT("none") : *Preset, ShotPath.IsEmpty() ? TEXT("none") : *ShotPath,
-		SimInput.IsEmpty() ? TEXT("none") : *SimInput, *GMainCamLoc.ToString(), *GMainCamLookAt.ToString());
+		SimInput.IsEmpty() ? TEXT("none") : *SimInput, FontBody ? 1 : 0, FontTitle ? 1 : 0, IconCache.Num(),
+		*GMainCamLoc.ToString(), *GMainCamLookAt.ToString());
 }
 
 void ACBJQMainMenuGameMode::SpawnBoardCharacter()
@@ -305,13 +409,14 @@ void ACBJQMainMenuGameMode::Tick(float DeltaSeconds)
 		else if (SimInput == TEXT("touch")) TouchRole();
 		else if (SimInput == TEXT("unit")) CycleUnit(1);
 		else if (SimInput == TEXT("outfit")) CycleOutfit(1);
+		else if (SimInput == TEXT("bg")) CycleBackground(1);
 	}
 	if (!ShotPath.IsEmpty() && !bShotTaken && Now >= ShotDelay)
 	{
 		bShotTaken = true;
 		FScreenshotRequest::RequestScreenshot(ShotPath, true, false);
-		UE_LOG(LogTemp, Display, TEXT("CBJQ_MAIN shot=%s unit=%s outfit=%s rolepanel=%d setting=%d state=%s"), *ShotPath,
-			FCBJQCharacterUnit::AllUnits()[UnitIndex].UnitId, FCBJQCharacterUnit::Outfits()[OutfitIndex].SkinId,
+		UE_LOG(LogTemp, Display, TEXT("CBJQ_MAIN shot=%s unit=%s outfit=%s bg=%s rolepanel=%d setting=%d state=%s"), *ShotPath,
+			FCBJQCharacterUnit::AllUnits()[UnitIndex].UnitId, FCBJQCharacterUnit::Outfits()[OutfitIndex].SkinId, *BgKey,
 			bRolePanelOpen ? 1 : 0, bSettingPanelOpen ? 1 : 0, FCBJQCharacterUnit::AllUnits()[UnitIndex].UnitId);
 		QuitAtWall = Now + 1.5;
 	}

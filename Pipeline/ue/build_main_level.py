@@ -88,9 +88,35 @@ def main():
     REPORT['note'] = 'no static stage geometry; dark void background + same key/rim/fill lights as L_Login'
 
     # Same tuning as L_Login so the board character is lit identically under the fixed lobby camera.
-    add_light((350.0, 90.0, 260.0), (-28.0, 210.0, 0.0), 1.6, (0.86, 0.92, 1.0), 'MainKeyCyan', 2)
-    add_light((-320.0, 60.0, 220.0), (-18.0, 20.0, 0.0), 2.2, (0.28, 0.50, 1.0), 'MainRimBlue', 1)
-    add_light((160.0, -420.0, 190.0), (-22.0, 285.0, 0.0), 0.6, (1.0, 0.35, 0.75), 'MainFillMagenta', 0)
+    add_light((350.0, 90.0, 260.0), (-28.0, 210.0, 0.0), 2.6, (0.92, 0.95, 1.0), 'MainKeyCyan', 2)
+    add_light((-320.0, 60.0, 220.0), (-18.0, 20.0, 0.0), 2.0, (0.45, 0.62, 1.0), 'MainRimBlue', 1)
+    add_light((160.0, -420.0, 190.0), (-22.0, 285.0, 0.0), 1.2, (1.0, 0.55, 0.80), 'MainFillMagenta', 0)
+    # Front fill from the camera side so the character matches the bright original lobby background.
+    add_light((520.0, -140.0, 150.0), (-6.0, 196.0, 0.0), 1.6, (0.95, 0.97, 1.0), 'MainFrontFill', 3)
+    # Original main-lobby background picture on a plane behind the character: 2400x1080 -> plane 1333x600,
+    # centred on the camera axis at distance 700 (camera (430,40,148) look (0,80,92) FOV 38).
+    try:
+        bg_plane = unreal.EditorLevelLibrary.spawn_actor_from_class(unreal.StaticMeshActor, unreal.Vector(-262.0, 104.0, 58.0), unreal.Rotator(roll=0.0, pitch=90.0, yaw=0.0))
+        if bg_plane:
+            comp = bg_plane.get_component_by_class(unreal.StaticMeshComponent)
+            plane_mesh = unreal.load_asset('/Engine/BasicShapes/Plane')
+            bg_mat = unreal.load_asset('/Game/CBJQ/MainUI/M_MainBG')
+            if comp and plane_mesh and bg_mat:
+                comp.set_static_mesh(plane_mesh)
+                comp.set_material(0, bg_mat)
+                comp.set_collision_profile_name('NoCollision')
+                try:
+                    comp.set_editor_property('cast_shadow', False)
+                except Exception:
+                    pass
+                bg_plane.set_actor_scale3d(unreal.Vector(6.0, 13.333, 1.0))
+                try:
+                    bg_plane.set_editor_property('tags', ['MainBGPlane'])
+                except Exception:
+                    pass
+                REPORT['actors'].append({'type': 'StaticMeshActor', 'tag': 'MainBGPlane', 'loc': [-262, 104, 58], 'scale': [6.0, 13.333, 1.0], 'material': '/Game/CBJQ/MainUI/M_MainBG'})
+    except Exception as e:
+        REPORT['warnings'].append('bg plane: %r' % e)
 
     try:
         ppv = spawn(unreal.PostProcessVolume, (0, 0, 100), (0, 0, 0))

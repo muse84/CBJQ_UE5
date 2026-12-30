@@ -9,16 +9,18 @@ class UCBJQMainWidget;
 class ACameraActor;
 class ACBJQOperativeCharacter;
 class UTexture2D;
+class UMaterialInstanceDynamic;
 
 /**
- * Offline main lobby map (/Game/Maps/L_Main) game mode.
- * 3D board character (default girl001 + default outfit, idle loop) with a fixed camera; UCBJQMainWidget
- * draws the original-style lobby UI: player info bar, function buttons (作战 -> /Game/Maps/L_M5_Mission,
- * 角色/时装 panel over 10 units, 宿舍 -> /Game/Maps/L_House_Girl001, settings: back to login / quit,
- * other buttons marked 未开放), board-character click cycles existing idle/interaction clips.
- * Switches: -CBJQMainUnit=<unit|index>, -CBJQMainOutfit=<skin|index>, -CBJQMainPreset=<rolepanel|setting>,
- * -CBJQMainSim=<level|role|setting|touch|dorm|unit|outfit> -CBJQMainSimDelay=<f>,
- * -CBJQMainShot=<png> [-CBJQMainShotDelay=<f>].
+ * Offline main lobby map (/Game/Maps/L_Main) game mode (v2: original lobby look).
+ * 3D board character (full-body, right 55-70% of screen) stands in front of an original main-lobby background
+ * picture (UI/Picture/Main/icon_main_bg001_1080 by default, texture parameter 'BG' on the map's MainBGPlane,
+ * B cycles 001/002/G001..G014). UCBJQMainWidget draws the original-style UI with exported Mainnew2 sprite art:
+ * player info bar, icon function column, 作战 (yellow battle button) / 宿舍 banners, role/outfit panel with
+ * unit portraits, settings dialog, unavailable entries as dimmed icons.
+ * Switches: -CBJQMainUnit=<unit|index>, -CBJQMainOutfit=<skin|index>, -CBJQMainBg=<001|002|G001..G014>,
+ * -CBJQMainPreset=<rolepanel|setting>, -CBJQMainSim=<level|role|setting|touch|dorm|unit|outfit|bg>,
+ * -CBJQMainSimDelay=<f>, -CBJQMainShot=<png> [-CBJQMainShotDelay=<f>].
  */
 UCLASS()
 class CBJQ_API ACBJQMainMenuGameMode : public AGameModeBase
@@ -41,6 +43,13 @@ public:
 	const FString& GetVersionText() const { return Version; }
 	UTexture2D* GetPortraitTexture(int32 UnitIdx) const;
 	UTexture2D* GetAvatarTexture() const { return AvatarTexture; }
+	/** Original main-lobby sprite (exported Mainnew2 atlas crop, /Game/CBJQ/MainUI/Icons/<Name>), cached. */
+	UTexture2D* GetIcon(const FString& Name);
+	/** Original UI font faces: body (HarmonyOS Sans SC Medium) / title (HYZhengYuan-55W); nullptr -> default font. */
+	UObject* GetFontFace(bool bTitle) const;
+	const FString& GetBgKey() const { return BgKey; }
+	void CycleBackground(int32 Delta);
+	void ApplyBackground(const FString& Key);
 
 	void HandleAction(CBJQMain::EAction Action);
 	void CycleUnit(int32 Delta);
@@ -78,13 +87,21 @@ protected:
 	bool bLevelOpenRequested = false;
 	TArray<FString> AnimSuffixes;
 	int32 TouchAnimIdx = 0;
+	FString BgKey = TEXT("001");
 
 	UPROPERTY() TObjectPtr<ACameraActor> MainCamera;
 	UPROPERTY() TArray<TObjectPtr<UTexture2D>> PortraitTextures;
 	UPROPERTY() TObjectPtr<UTexture2D> AvatarTexture;
+	UPROPERTY() TMap<FString, TObjectPtr<UTexture2D>> IconCache;
+	UPROPERTY() TObjectPtr<UTexture2D> BgTexture;
+	UPROPERTY() TObjectPtr<UMaterialInstanceDynamic> BgMID;
+	UPROPERTY() TObjectPtr<UObject> FontBody;
+	UPROPERTY() TObjectPtr<UObject> FontTitle;
+	TWeakObjectPtr<AActor> BgPlane;
 
 	void SpawnBoardCharacter();
 	void ApplySelection(const TCHAR* Source);
 	void SetToast(const FString& Text, float Sec = 2.f);
 	void OpenMap(const FString& Map, const TCHAR* Why);
+	static TArray<FString> BackgroundKeys();
 };
