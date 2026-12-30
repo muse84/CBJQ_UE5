@@ -12,9 +12,11 @@ CELLS = [
     ('login_notice.png', 'Notice dialog'),
     ('login_connecting.png', 'Connecting overlay'),
     ('login_connectfail.png', 'ConnectFail dialog'),
-    ('login_login_bg002.png', 'Version 002 (original key art)'),
-    ('login_login_bg012.png', 'Version 012 (original key art)'),
-    ('login_login_bgdlc24.png', 'DLC24 (original key art)'),
+    ('login_login_spine001.png', 'Version 001 — original Spine animation (route A)'),
+    ('login_login_spine002.png', 'Version 002 — original Spine animation (route A)'),
+    ('login_login_spine012.png', 'Version 012 — original Spine animation (route A)'),
+    ('login_login_spine020.png', 'Version 020 — original Spine animation (route A)'),
+    ('login_login_bgdlc24.png', 'DLC24 (original key art, no Spine data)'),
     ('main_hud_after_login.png', 'L_M5_Mission after login (HUD)'),
 ]
 CELL_W, CELL_H = 800, 450

@@ -9,7 +9,8 @@ public class CBJQ : ModuleRules
 	{
 		PCHUsage = PCHUsageMode.UseExplicitOrSharedPCHs;
 	
-		PublicDependencyModuleNames.AddRange(new string[] { "Core", "CoreUObject", "Engine", "InputCore", "Json", "UMG", "Slate", "SlateCore", "AIModule", "NavigationSystem", "MediaAssets" });
+		PublicDependencyModuleNames.AddRange(new string[] { "Core", "CoreUObject", "Engine", "InputCore", "Json", "UMG", "Slate", "SlateCore", "AIModule", "NavigationSystem", "MediaAssets", "ImageCore", "ImageWrapper" });
+		PrivateIncludePaths.Add(System.IO.Path.Combine(ModuleDirectory, "ThirdParty", "spine", "include"));
 
 		if (Target.bBuildEditor)
 		{

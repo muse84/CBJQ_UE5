@@ -12,6 +12,7 @@ class UTexture2D;
 class UTexture;
 class UMediaPlayer;
 class UMediaTexture;
+class FCBJQLoginSpineInstance;
 
 /**
  * Offline login map (/Game/Maps/L_Login) game mode.
@@ -41,6 +42,8 @@ public:
 	bool IsBGVideo() const { return bBGIsVideo; }
 	const FString& GetBGKey() const { return BGKey; }
 	void CycleLoginBG(int32 Delta);
+	/** Original Spine animation playback for versions that have Spine data (route A). */
+	FCBJQLoginSpineInstance* GetSpine() const { return SpineInstance; }
 
 	void OnStartPressed();
 	void OnSwitchAccountPressed();
@@ -77,6 +80,14 @@ protected:
 	FString BGKey;
 	void ApplyLoginBG(int32 Index);
 	void LoadLoginLogo();
+	UPROPERTY() TObjectPtr<UTexture2D> SpineTexture;
+	TMap<FString, FString> SpineAtlasMap;
+	TMap<FString, FString> SpineSkelMap;
+	TMap<FString, FString> SpinePngMap;
+	FString SpineRoot;
+	FCBJQLoginSpineInstance* SpineInstance = nullptr;
+	void LoadSpineRegistry();
+	void ClearSpine();
 	UPROPERTY() TObjectPtr<ACameraActor> LoginCamera;
 	UPROPERTY() TObjectPtr<ASkeletalMeshActor> BodyActor;
 	UPROPERTY() TObjectPtr<ASkeletalMeshActor> FaceActor;

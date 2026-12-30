@@ -1,6 +1,7 @@
 #include "CBJQLoginWidget.h"
 #include "CBJQLoginGameMode.h"
 #include "CBJQLoginFlow.h"
+#include "CBJQLoginSpine.h"
 #include "Styling/CoreStyle.h"
 #include "Brushes/SlateImageBrush.h"
 #include "Engine/Texture2D.h"
@@ -116,7 +117,35 @@ int32 UCBJQLoginWidget::NativePaint(const FPaintArgs& Args, const FGeometry& All
 
 	// Original login background: looped login.mp4 (MediaTexture) or per-version key art (full-screen, cover 16:9).
 	DrawBox(OutDrawElements, L, AllottedGeometry, FVector2D(0.f, 0.f), Size, FLinearColor(0.01f, 0.012f, 0.02f, 1.f));
-	if (UTexture* BG = GM->GetActiveBGTexture())
+	bool bSpineDrawn = false;
+	if (FCBJQLoginSpineInstance* Sp = GM->GetSpine())
+	{
+		if (Sp->IsLoaded() && Sp->GetTexture())
+		{
+			TArray<FSlateVertex> Verts;
+			TArray<SlateIndex> Idx;
+			const double Now = GM->GetWallNow();
+			const float Zoom = 1.02f + 0.02f * FMath::Sin(static_cast<float>(Now) * 0.25f);
+			const float PanX = 10.f * FMath::Sin(static_cast<float>(Now) * 0.20f);
+			const float PanY = 4.f * FMath::Sin(static_cast<float>(Now) * 0.13f);
+			Sp->AppendScreenVerts(AllottedGeometry, Zoom, PanX, PanY, Verts, Idx);
+			if (Verts.Num() > 0 && Idx.Num() > 0)
+			{
+				FSlateBrush Brush;
+				Brush.SetResourceObject(Sp->GetTexture());
+				Brush.ImageSize = FVector2D(Sp->GetTexture()->GetSizeX(), Sp->GetTexture()->GetSizeY());
+				FSlateResourceHandle Handle = Brush.GetRenderingResource();
+				FSlateDrawElement::MakeCustomVerts(OutDrawElements, L, Handle, Verts, Idx, nullptr, 0, 0);
+				bSpineDrawn = true;
+			}
+		}
+	}
+	if (bSpineDrawn)
+	{
+		DrawBox(OutDrawElements, L + 1, AllottedGeometry, FVector2D(0.f, 0.f), FVector2D(640.f * S, Size.Y), FLinearColor(0.01f, 0.015f, 0.03f, 0.58f));
+		DrawBox(OutDrawElements, L + 2, AllottedGeometry, FVector2D(0.f, Size.Y - 150.f * S), FVector2D(Size.X, 150.f * S), FLinearColor(0.01f, 0.015f, 0.03f, 0.35f));
+	}
+	else if (UTexture* BG = GM->GetActiveBGTexture())
 	{
 		const float TexW = BG->GetSurfaceWidth();
 		const float TexH = BG->GetSurfaceHeight();
@@ -200,7 +229,9 @@ int32 UCBJQLoginWidget::NativePaint(const FPaintArgs& Args, const FGeometry& All
 	DrawText(OutDrawElements, L + 2, AllottedGeometry, FVector2D(22.f * S, (Size.Y / S) - 40.f), GM->GetVersionText(), 16, FLinearColor(0.70f, 0.76f, 0.85f, 0.95f));
 	DrawText(OutDrawElements, L + 2, AllottedGeometry, FVector2D(22.f * S, (Size.Y / S) - 66.f), TEXT("服务器：本地离线"), 13, FLinearColor(0.55f, 0.62f, 0.72f, 0.85f));
 	{
-		const FString BgLabel = GM->IsBGVideo() ? FString(TEXT("原版登录动画 login.mp4")) : FString::Printf(TEXT("原版登录图 %s"), *GM->GetBGKey());
+		const bool bSpine = GM->GetSpine() && GM->GetSpine()->IsLoaded();
+		const FString BgLabel = bSpine ? FString::Printf(TEXT("原版登录 Spine 动图 %s"), *GM->GetBGKey())
+			: (GM->IsBGVideo() ? FString(TEXT("原版登录动画 login.mp4")) : FString::Printf(TEXT("原版登录图 %s"), *GM->GetBGKey()));
 		DrawText(OutDrawElements, L + 2, AllottedGeometry, FVector2D(22.f * S, (Size.Y / S) - 88.f), BgLabel, 12, FLinearColor(0.62f, 0.70f, 0.82f, 0.85f));
 	}
 
