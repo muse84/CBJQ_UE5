@@ -1,5 +1,10 @@
 # 《尘白禁区》UE5 重建项目 — 新对话交接文档（2026-12-24）
 
+> **2026-12-30 登录界面追加二：原版 LOGO + 原版登录动画 login.mp4 + 43 版原版登录图（←/→ 切换）**
+> - 挖出原版 LOGO：`Login.nLogoImage=1008000` → `resource.txt` → `gui_login_icon01_00_Mul`（`/Game/CBJQ/Login/T_Login_Logo`，`T_Login_LogoWide`）。
+> - 原版登录「动图」= `Movies/login/login.mp4`（2400×1080/15.34s，`samples_media/login.mp4`）：`CBJQLoginGameMode` 用 MediaPlayer/MediaTexture 循环播放作默认背景（Build.cs +MediaAssets，uproject +WmfMedia）；26 个 `CGSpineData` 登录场景需原版 CGSpineLibrary 插件，未接（图集 `e_login_bg002/011_*` 已导出留档）。
+> - `Pipeline/export_login_assets.py`（umodel 只读导出 81 PNG）→ `Pipeline/ue/import_login_assets.py` 导入 `/Game/CBJQ/Login/BG/T_BG_<key>` **43 张**（001..025、dlc01..24 可选、plotlogin_1/2）；`-CBJQLoginBG=<key>` 或界面 ←/→ 切换；`UCBJQLoginWidget` 画原版背景+LOGO，缺视频/图才回退 3D 场景。测试 **46/46**（+BackgroundVersionsAndLogo，ExpectedMinTests 46）。
+> - 证据 `Evidence/m6/login/raw/` 9 张（video+logo、5 状态、bg002/bg012/dlc24、HUD）+ `board.jpg` 9 格 + `orig/`（exported/art_sheet.jpg/manifest）；登录 gate ok=True（0.801s/cleared/anim 57==vfx 57==casts 57/MISSING 0/exit 777004 报告后）。README §43.2，plan AE.2。
 > **2026-12-30 登录界面追加：改用原版登录背景图 `pic_login_bg001`（umodel 从只读 pak 导出 → `/Game/CBJQ/Login/T_Login_BG`）**
 > - `Pipeline/ue/import_login_assets.py` 导入 2400×1080 原版图；`ACBJQLoginGameMode` 有该贴图时不生成 3D 角色场景、`UCBJQLoginWidget` 全屏铺图+左侧暗遮罩（缺贴图回退 3D `ui_login01` 场景）。原版 `login.mp4` 动态视频仍在只读 `samples_media/login.mp4`（未接，可选后续 MediaPlayer）。
 > - 6 张 1600×900 重拍 + `board.jpg` 更新；登录 gate ok=True（Logined 0.801s / 任务 cleared / anim 55==vfx 55==casts 55 / MISSING 0 / exit 777004 报告后崩溃）。README §43.1。
