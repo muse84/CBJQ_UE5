@@ -1,5 +1,10 @@
 # 《尘白禁区》UE5 重建项目 — 新对话交接文档（2026-12-24）
 
+> **2026-12-30 Blender 试点：Blender 5.2.6 LTS 便携版 + io_scene_psk_psa 10.0.1 无头导入/渲染/接触表**
+> - 安装：`C:\Users\曹力文\AppData\Local\Temp\opencode\blender\extract\blender-5.2.6-windows-x64\`（portable/，zip 405,737,032 B；扩展 10.0.1 自 extensions.blender.org，`--command extension install-file -r user_default`，模块 `bl_ext.user_default.io_scene_psk_psa`）；下载 68.9 s / 解压 4.1 s / 装扩展 4.3 s。
+> - 资产：UModel 导出 girl001 body（200 骨 / 33,511 顶点 / 37,918 三角 / 8 槽）+ girl001_01 时装（168 骨 / 14,875 / 24,906 / 6 槽）+ wp07a 武器（0 骨 / 3,261 / 3,209 / 2 槽）+ 独立 `face01_skm`（44 骨，必须导否则脸是黑洞；挂 `Bip001-Head`，**别挂 socket_face01**，outfit 挂脸 yaw 180°）。PSA：girl001 用 `legacy_raw/rep_girl001__girl001_ui_login01.psa`（200 骨 / 166 帧 / 2000 fcurve），时装用 `girl001_01/Anim/girl001_01_spine_stand.psa`（168 骨 / 80 帧；该目录 96 个 PSA 有 61 个兼容）；`legacy_raw` 34 个 girl001 PSA 只有 3 个 200 骨完整。骨架：outfit 200→168，公共 86，仅 outfit 82（`Bone_*` 辅助骨+Prop2），50 根公共骨头位置差>1 cm；**outfit 网格静止朝 -X**（girl001 朝 +X）。
+> - 渲染（Cycles GPU HIP，RX 9070 XT）：2K 主图 2560×1440 / 128 采样 **11.96 s** → `Evidence/m6/blender_pilot/hero_girl001_2k.png`；接触表 2000×1500 / 64 采样 **8.19 s** → `contact_sheet.png`；全套 `pilot_render.py` 21.6 s、导入 0.89 s、23 张贴图 0 缺失。材质靠 `.props.txt` 手接（`_d` / `_n` 翻 G / `_r` R 金属 G 粗糙 B 发光），ID Map 未接、表情未驱动、`*_shadow_inst` 改透明。**结论：值得继续用**于离线 QA 接触表（26 套时装约 3–4 分钟机器时间）与精选宣传渲染；不做 UE 材质 1:1 / 全量精修。脚本 `Pipeline/blender/{pilot_common,pilot_import,pilot_render}.py` + README；报告 `Evidence/m6/blender_pilot/report.md`（Evidence gitignore）。README §44。
+
 > **2026-12-30 登录 fix1：原版底图垫底 + 多层 Spine + 左侧渐变遮罩**
 > - `Pipeline/make_login_spine_registry.py` → registry v2（26 版本全有 `bg`，共 27 层；002 两层 `sp_login_bg002_01`+`_02`；002 底图实测选 `bg_Login_bg002_01.png`；001 用 `bg_PlotLogin_001.png`；底图在 `Evidence/m6/login/orig/exported/.../Bg/` 运行期读盘）。
 > - C++：`CBJQLoginFlow::ParseSpineRegistryJson`；GameMode 加载 bg PNG + 多层 Spine（日志 `CBJQ_LOGIN bg=.. source=spine layers=N/M bgimg=ok (file) anims=..`）；`CBJQLoginSpine::AppendScreenVerts` 共享 2400×1080 虚拟画布 cover 对齐；Widget 顺序 底图→Spine 层→左侧渐变遮罩（560px 实底+260px 28 段衰减，无硬边）。测试 **47/47**（+`CBJQ.Login.SpineRegistryBgAndLayers`，ExpectedMinTests 47）。
