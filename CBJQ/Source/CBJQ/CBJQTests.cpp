@@ -1155,3 +1155,21 @@ CBJQ_SIMPLE_TEST(FCBJQLoginSpineRegistryTest, "CBJQ.Login.SpineRegistryBgAndLaye
 	}
 	return true;
 }
+
+CBJQ_SIMPLE_TEST(FCBJQLoginSimpleStartTest, "CBJQ.Login.SimpleStartClickToEnter")
+{
+	using namespace CBJQLogin;
+	TestTrue(TEXT("default is simple start"), IsSimpleStart(false));
+	TestFalse(TEXT("full login flag disables simple start"), IsSimpleStart(true));
+	TestTrue(TEXT("first click in Login enters"), CanEnterOnInput(EState::Login, false));
+	TestFalse(TEXT("second click ignored (no double trigger)"), CanEnterOnInput(EState::Login, true));
+	TestFalse(TEXT("click ignored while Connecting"), CanEnterOnInput(EState::Connecting, false));
+	TestFalse(TEXT("click ignored after Logined"), CanEnterOnInput(EState::Logined, false));
+	TestFalse(TEXT("click ignored in Notice"), CanEnterOnInput(EState::Notice, false));
+	TestFalse(TEXT("click ignored in ConnectFail"), CanEnterOnInput(EState::ConnectFail, false));
+	TestTrue(TEXT("Login + Start = Connecting"), Transition(EState::Login, EAction::Start) == EState::Connecting);
+	TestFalse(TEXT("-CBJQFullLogin not set by default"), IsFullLogin());
+	TestTrue(TEXT("sim input empty by default"), GetSimInput().IsEmpty());
+	TestTrue(TEXT("sim delay default >= 0.1"), GetSimInputDelay() >= 0.1f);
+	return true;
+}

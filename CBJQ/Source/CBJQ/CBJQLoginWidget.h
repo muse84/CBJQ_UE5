@@ -26,6 +26,9 @@ public:
 	virtual FReply NativeOnKeyChar(const FGeometry& InGeometry, const FCharacterEvent& InCharacterEvent) override;
 	virtual FReply NativeOnKeyDown(const FGeometry& InGeometry, const FKeyEvent& InKeyEvent) override;
 
+	/** Automated gate hook: performs the same enter request as a click ("click") or key ("key") on the simple start screen. */
+	void SimulateEnterInput(const FString& Mode);
+
 	UPROPERTY(BlueprintReadOnly, Category = "CBJQ|Login") mutable int32 PaintCount = 0;
 	mutable FVector2D HoverLocal = FVector2D(-1.f, -1.f);
 

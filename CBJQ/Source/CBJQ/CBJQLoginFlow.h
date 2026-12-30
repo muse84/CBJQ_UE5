@@ -83,6 +83,17 @@ namespace CBJQLogin
 	/** -CBJQLoginVideo=<mp4> (default G:/cbjq_recon/samples_media/login.mp4, read-only sample). */
 	FString GetLoginVideoPath();
 
+	/** -CBJQFullLogin: keep the legacy offline login form (account/switch/notice/quit); default is the simplified click-to-enter start screen. */
+	bool IsFullLogin();
+	/** Default start screen is "original art + click to enter": true unless -CBJQFullLogin is given. */
+	bool IsSimpleStart(bool bFullLoginFlag);
+	/** Single-shot click/key-to-enter guard: only in Login state and before the first enter request (no double trigger). */
+	bool CanEnterOnInput(EState Current, bool bEnterRequested);
+	/** -CBJQLoginSimInput=<click|key>: simulated input for the automated gate (empty = none). */
+	FString GetSimInput();
+	/** -CBJQLoginSimDelay=<f> (default 0.8 s). */
+	float GetSimInputDelay();
+
 	/** One Spine layer of a login version (paths relative to the registry directory). */
 	struct FSpineLayerSpec
 	{

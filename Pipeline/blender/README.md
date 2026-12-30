@@ -8,7 +8,7 @@
 | 项 | 值 |
 |---|---|
 | Blender | 5.2.6 LTS（`blender-5.2.6-windows-x64.zip`，405,737,032 B，build `7ff2de0bb2c1`，Python 3.13.13） |
-| 安装位置 | `C:\Users\曹力文\AppData\Local\Temp\opencode\blender\extract\blender-5.2.6-windows-x64\`（解压目录内建 `portable/`，配置/扩展全部落在该目录） |
+| 安装位置 | `D:\tools\blender-5.2.6\`（2026-12-30 从临时目录迁入；内建 `portable/`，配置/扩展全部随目录；备份位置 `C:\Tools\blender-5.2.6\`） |
 | 下载源 | `https://mirrors.ocf.berkeley.edu/blender/release/Blender5.2/blender-5.2.6-windows-x64.zip`（blender.org 下载地址被 Cloudflare 403） |
 | 扩展 | `io_scene_psk_psa` 10.0.1（DarklightGames，`blender_version_min=5.0.0`），98,984 B，SHA256 `463DC118DCFC1FB1A668921243F97BE95E7CE6D2FA367C6DB13E88BC43067C23` |
 | 扩展来源 | extensions.blender.org 扩展仓库（`add-on-io-scene-psk-psa-v10.0.1.zip`） |
@@ -18,7 +18,8 @@
 ## 2. 无头命令
 
 ```powershell
-$B = 'C:\Users\曹力文\AppData\Local\Temp\opencode\blender\extract\blender-5.2.6-windows-x64\blender.exe'
+# 可执行文件解析顺序：$env:CBJQ_BLENDER_EXE -> D:\tools\blender-5.2.6\blender.exe -> C:\Tools\blender-5.2.6\blender.exe
+$B = if ($env:CBJQ_BLENDER_EXE) { $env:CBJQ_BLENDER_EXE } else { 'D:\tools\blender-5.2.6\blender.exe' }
 
 # 导入验证（写 Evidence/m6/blender_pilot/import_report.json）
 & $B -b --factory-startup --disable-autoexec --python-exit-code 1 `
@@ -32,7 +33,13 @@ $B = 'C:\Users\曹力文\AppData\Local\Temp\opencode\blender\extract\blender-5.2
 # 快速预览（1280x720 / 1000x750，24/16 采样，输出 preview_*.png）
 & $B -b --factory-startup --disable-autoexec --python-exit-code 1 `
   -P G:\CBJQ_UE5\Pipeline\blender\pilot_render.py -- --preview --device HIP
+
+# 等价的包装脚本（自动找 blender.exe，固定 -b --factory-startup --disable-autoexec --python-exit-code 1 -P）
+powershell -NoProfile -ExecutionPolicy Bypass -File Pipeline\blender\run_blender.ps1 -FactoryStartup `
+  -Script pilot_render.py -ScriptArgs '--preview','--device','HIP'
 ```
+
+> **约定（2026-12-30）**：以后给用户看效果图/展示图（渲染图、展板、转台）默认用 Blender 出图；新路径冒烟 1920×1080 / 64 采样 HIP 实测 wall 8.9 s（渲染 7.88 s），产物 `Evidence/m6/blender_pilot/stable_smoke.png`（不入 Git）。
 
 `pilot_render.py` 参数：`--device HIP|CUDA|OPTIX|ONEAPI|CPU`、`--hero-samples`、`--sheet-samples`、`--hero-res 2560x1440`、`--sheet-width 2000`、`--hero-frame 60`、`--sheet-frame 20`、`--only hero|sheet`、`--preview`、`--src`、`--anim`、`--outdir`。
 `--python-exit-code 1` 必须放在 `-P` 之前；脚本出错会返回非 0。
@@ -65,6 +72,7 @@ $dst = 'G:\CBJQ_UE5\Evidence\m6\blender_pilot\src\psk'
 |---|---|
 | `pilot_common.py` | 共用：启用扩展、PSK/PSA 导入与统计、贴图/材质重建（`build_material`）、`attach_face`（脸挂到 `Bip001-Head`）、`duplicate_rig`、灯光/世界/地面、Cycles 设备与输出 |
 | `pilot_import.py` | 导入 girl001 身体 + 脸、girl001_01 时装 + 脸、wp07a 武器、两段 PSA，输出骨骼/面数/材质/骨架差异/动画运动统计到 `import_report.json` |
+| `run_blender.ps1` | 启动包装：`CBJQ_BLENDER_EXE` 或默认 `D:\tools\blender-5.2.6\blender.exe`，统一 `-b --factory-startup --disable-autoexec --python-exit-code 1 -P` |
 | `pilot_render.py` | 角色 2K 主图（Cycles，3 点光 + 渐变世界 + 地面）+ 3 列 × 2 行接触表（下排正面、上排侧面，正交相机，带标签）+ `render_report.json` |
 
 ## 5. 材质规则（`pilot_common.build_material`）

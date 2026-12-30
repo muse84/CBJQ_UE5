@@ -335,6 +335,39 @@ namespace CBJQLogin
 		return P;
 	}
 
+	bool IsFullLogin()
+	{
+		return FParse::Param(FCommandLine::Get(), TEXT("CBJQFullLogin"));
+	}
+
+	bool IsSimpleStart(bool bFullLoginFlag)
+	{
+		return !bFullLoginFlag;
+	}
+
+	bool CanEnterOnInput(EState Current, bool bEnterRequested)
+	{
+		return Current == EState::Login && !bEnterRequested;
+	}
+
+	FString GetSimInput()
+	{
+		FString V;
+		if (FParse::Value(FCommandLine::Get(), TEXT("CBJQLoginSimInput="), V))
+		{
+			V.TrimStartAndEndInline();
+			V.ToLowerInline();
+		}
+		return V;
+	}
+
+	float GetSimInputDelay()
+	{
+		float V = 0.8f;
+		FParse::Value(FCommandLine::Get(), TEXT("CBJQLoginSimDelay="), V);
+		return FMath::Clamp(V, 0.1f, 30.f);
+	}
+
 	bool ParseSpineRegistryJson(const FString& JsonText, TMap<FString, FSpineVersionSpec>& OutVersions, FString& OutBgRoot)
 	{
 		OutVersions.Reset();

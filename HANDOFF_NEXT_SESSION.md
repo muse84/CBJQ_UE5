@@ -1,5 +1,10 @@
 # 《尘白禁区》UE5 重建项目 — 新对话交接文档（2026-12-24）
 
+> **2026-12-30 启动页简化（原版美术 + 点击进入）+ Blender 稳定目录**
+> - 默认 `L_Login` = 原版底图/Spine（或 login.mp4）+ LOGO + 左侧渐变 + 居中「点击进入游戏」提示；无账号/切换/服务器/公告/退出表单。点击任意处 / Enter / Space 单次进入（`OnEnterRequested`→`StartConnecting`，token 路径不变）；←/→ 切版本，点击不切；Esc 退出；`-CBJQFullLogin` 恢复旧表单（`run_login_shots.ps1` 自动带）。`-CBJQLoginSimInput=click|key` 供 gate 模拟输入。
+> - 测试 **48/48**（+`CBJQ.Login.SimpleStartClickToEnter`）；`run_login_gate.ps1` 默认模拟点击：ok=True、simple=True、enterReq=True、cleared、anim 57==vfx 57==casts 57、MISSING 0、exit 777004（已知）。截图 `Evidence/m6/login/simple_start/`（start_default / start_005 + report.json）。
+> - **Blender 便携版已迁到 `D:\tools\blender-5.2.6\`**（含 portable + io_scene_psk_psa，旧临时目录已删）。`Pipeline/blender/run_blender.ps1` 支持 `CBJQ_BLENDER_EXE` / 默认 `D:\tools\blender-5.2.6\blender.exe`。冒烟 1920×1080 HIP 8.9s → `Evidence/m6/blender_pilot/stable_smoke.png`。
+> - **约定：以后给用户看效果图/展示图（渲染图、展板、转台）默认用 Blender 出图。** README §43.5。
 > **2026-12-30 Blender 试点：Blender 5.2.6 LTS 便携版 + io_scene_psk_psa 10.0.1 无头导入/渲染/接触表**
 > - 安装：`C:\Users\曹力文\AppData\Local\Temp\opencode\blender\extract\blender-5.2.6-windows-x64\`（portable/，zip 405,737,032 B；扩展 10.0.1 自 extensions.blender.org，`--command extension install-file -r user_default`，模块 `bl_ext.user_default.io_scene_psk_psa`）；下载 68.9 s / 解压 4.1 s / 装扩展 4.3 s。
 > - 资产：UModel 导出 girl001 body（200 骨 / 33,511 顶点 / 37,918 三角 / 8 槽）+ girl001_01 时装（168 骨 / 14,875 / 24,906 / 6 槽）+ wp07a 武器（0 骨 / 3,261 / 3,209 / 2 槽）+ 独立 `face01_skm`（44 骨，必须导否则脸是黑洞；挂 `Bip001-Head`，**别挂 socket_face01**，outfit 挂脸 yaw 180°）。PSA：girl001 用 `legacy_raw/rep_girl001__girl001_ui_login01.psa`（200 骨 / 166 帧 / 2000 fcurve），时装用 `girl001_01/Anim/girl001_01_spine_stand.psa`（168 骨 / 80 帧；该目录 96 个 PSA 有 61 个兼容）；`legacy_raw` 34 个 girl001 PSA 只有 3 个 200 骨完整。骨架：outfit 200→168，公共 86，仅 outfit 82（`Bone_*` 辅助骨+Prop2），50 根公共骨头位置差>1 cm；**outfit 网格静止朝 -X**（girl001 朝 +X）。

@@ -49,6 +49,11 @@ public:
 	UTexture2D* GetBgImageTexture() const { return BgImageTexture; }
 	const FString& GetBgImageName() const { return BgImageName; }
 
+	/** True when -CBJQFullLogin is given (legacy offline login form); default is the simplified click-to-enter start screen. */
+	bool IsFullLogin() const { return bFullLogin; }
+	/** Single-shot enter request from click / Enter / Space on the simplified start screen. */
+	void OnEnterRequested(const TCHAR* Source);
+	bool HasEnterRequested() const { return bEnterRequested; }
 	void OnStartPressed();
 	void OnSwitchAccountPressed();
 	void OnNoticePressed();
@@ -67,6 +72,10 @@ protected:
 	FString PresetStateName;
 	FString ShotPath;
 	bool bAuto = false;
+	bool bFullLogin = false;
+	bool bEnterRequested = false;
+	bool bSimSent = false;
+	FString SimInput;
 	bool bHoldConnecting = false;
 	bool bShotTaken = false;
 	bool bLevelOpenRequested = false;

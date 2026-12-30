@@ -5,7 +5,7 @@ param(
     [string]$Suffix = '',
     [int]$TimeoutSec = 240
 )
-# Login screen preset-state screenshots (1600x900, HQ No-NR settings same as other login-era shots):
+# Legacy offline login form screenshots (1600x900, -CBJQFullLogin; the default start screen is simplified):
 #   Login / Notice / Connecting / ConnectFail via -CBJQLoginPresetState=<state>; Switch via -CBJQLoginPresetSwitch.
 # Each run uses -CBJQLoginShot=<png> [-CBJQLoginShotDelay=<s>] and quits after capture.
 $ErrorActionPreference = 'Stop'
@@ -22,6 +22,7 @@ foreach ($st in $States) {
     foreach ($p in @($png, $lg)) { if (Test-Path -LiteralPath $p) { Remove-Item -LiteralPath $p -Force } }
     $extra = ''
     if ($st -eq 'Switch') { $extra = '-CBJQLoginPresetSwitch' } else { $extra = "-CBJQLoginPresetState=$st" }
+    $extra += ' -CBJQFullLogin'
     if ($BG) { $extra += " -CBJQLoginBG=$BG" }
     $argsList = @(
         "`"$uproj`"", '"/Game/Maps/L_Login"', '-game', '-windowed', '-ResX=1600', '-ResY=900', '-unattended', '-nop4', '-nosplash',

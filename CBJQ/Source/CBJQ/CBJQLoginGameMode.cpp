@@ -297,6 +297,8 @@ void ACBJQLoginGameMode::BeginPlay()
 	bAuto = CBJQLogin::IsAutoLogin();
 	ShotPath = CBJQLogin::GetShotPath();
 	PresetStateName = CBJQLogin::GetPresetStateName();
+	bFullLogin = CBJQLogin::IsFullLogin();
+	SimInput = CBJQLogin::GetSimInput();
 	AccountText = CBJQLogin::LoadSavedToken();
 
 	UWorld* W = GetWorld();
@@ -348,7 +350,8 @@ void ACBJQLoginGameMode::BeginPlay()
 		CBJQLogin::SaveSavedToken(AccountText);
 		UE_LOG(LogTemp, Display, TEXT("CBJQ_LOGIN switch_account token=%s saved=1 preset=1"), *AccountText);
 	}
-	if (!PresetStateName.IsEmpty())
+	// Preset states belong to the legacy form (diagnostic shots); the default start screen always shows Login.
+	if (bFullLogin && !PresetStateName.IsEmpty())
 	{
 		CBJQLogin::EState PS = CBJQLogin::EState::Login;
 		CBJQLogin::ParseState(PresetStateName, PS);
@@ -364,8 +367,9 @@ void ACBJQLoginGameMode::BeginPlay()
 		OnStartPressed();
 	}
 
-	UE_LOG(LogTemp, Display, TEXT("CBJQ_LOGIN state=%s token=%s version=%s elapsed=%.3f auto=%d preset=%s girl=%s connectSec=%.2f login=%d map=%s"),
+	UE_LOG(LogTemp, Display, TEXT("CBJQ_LOGIN state=%s token=%s version=%s elapsed=%.3f auto=%d simple=%d full=%d preset=%s girl=%s connectSec=%.2f login=%d map=%s"),
 		CBJQLogin::StateName(State), *AccountText, *Version, GetWallNow(), bAuto ? 1 : 0,
+		bFullLogin ? 0 : 1, bFullLogin ? 1 : 0,
 		PresetStateName.IsEmpty() ? TEXT("none") : *PresetStateName, *GirlId, CBJQLogin::GetConnectSeconds(), 1, *CBJQLogin::MainMapPath());
 }
 
@@ -405,6 +409,14 @@ void ACBJQLoginGameMode::Tick(float DeltaSeconds)
 		if (Inst && Inst->IsLoaded()) Inst->Advance(DeltaSeconds);
 	}
 
+	// Automated gate input: route a synthetic click/key through the widget's simple-start handler once.
+	if (!SimInput.IsEmpty() && !bSimSent && State == CBJQLogin::EState::Login && Now >= CBJQLogin::GetSimInputDelay())
+	{
+		bSimSent = true;
+		if (LoginWidget) LoginWidget->SimulateEnterInput(SimInput);
+		else OnEnterRequested(*SimInput);
+	}
+
 	if (State == CBJQLogin::EState::Connecting && !bHoldConnecting && Now >= ConnectEndWall)
 	{
 		const double Elapsed = Now - ConnectStartWall;
@@ -432,9 +444,18 @@ void ACBJQLoginGameMode::Tick(float DeltaSeconds)
 	}
 }
 
+void ACBJQLoginGameMode::OnEnterRequested(const TCHAR* Source)
+{
+	if (!CBJQLogin::CanEnterOnInput(State, bEnterRequested)) return;
+	bEnterRequested = true;
+	UE_LOG(LogTemp, Display, TEXT("CBJQ_LOGIN enter_requested source=%s simple=%d state=%s"), Source, bFullLogin ? 0 : 1, CBJQLogin::StateName(State));
+	StartConnecting(GetWallNow(), Source);
+}
+
 void ACBJQLoginGameMode::OnStartPressed()
 {
 	if (State != CBJQLogin::EState::Login) return;
+	bEnterRequested = true;
 	StartConnecting(GetWallNow(), TEXT("start_button"));
 }
 
