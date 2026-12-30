@@ -1,5 +1,8 @@
 # 《尘白禁区》UE5 重建项目 — 新对话交接文档（2026-12-24）
 
+> **2026-12-30 登录遮罩 fix2：单次渐变去竖线 + 提亮**
+> - `CBJQLoginWidget.cpp DrawLeftShade`：删 28 段重叠 DrawBox，改单次 `MakeGradient`（水平：0.34@0→0.28@190→0.13@410→0 @640px）；底部 150px 0.35 黑条改 120px 渐变 0→0.20；Spine/静态/3D 回退与 -CBJQFullLogin 共用。
+> - 证据 `Evidence/m6/login/simple_start/{start_013_013_fix,start_001_fix,start_005_fix,start_025_fix}.png`、`shade_fix_board.jpg`、`fix2_before/start_013_013.png`、report.json shadeFix2。测试 49/49；login gate ok=True 72.5s（57==57，首跑 cleared=False 时序抖动，重跑 ok）；main gate ok=True 74.1s。README §43.6。
 > **2026-12-30 主界面 v7：lobby 瑕疵修复 + 角色/设置面板按原版 UMG 重建**
 > - dump：`Evidence/m6/mainmenu/v7/dump/`（umg_role、umg_setup=真实设置页、uw_role_rightlist、uw_role_rolelist_new；umg_setting 只是保存按钮）；新 sprite 27 张（Role/Fashion/Login 等图集裁剪）导入 `/Game/CBJQ/MainUI/Icons/`（1335 资源 / 1281 帧图标）。
 > - lobby：福利卡去马赛克（只留 btn002_01 + btn002_03 原生 88）、删 Banner 占位、活动横幅单文字、底栏图标原生 52×44 深色剪影无白条、触摸互动改胶囊。

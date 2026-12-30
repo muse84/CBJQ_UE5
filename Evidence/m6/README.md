@@ -737,3 +737,9 @@ python Pipeline\make_build_manifest.py
 - **测试/门禁**：测试 49/49；main gate ok=True 74.9s（58==58，MISSING 0，exit 777004）；login gate ok=True 72.7s（click 单次进入，58==58，MISSING 0）。
 - **证据**：`Evidence/m6/mainmenu/raw/` 6 张重拍（lobby_default、lobby_unit_outfit、role_panel、setting_panel、lobby_bg002、mission_hud_1600）；`board_v7.jpg`（ref/v4/v5/v6/v7）、`board_v7_panels.jpg`（角色/设置/换装）；`v7/dump_probe.md`；`report.json` 加 v7。
 - **gap**：WidgetAnimation 关键帧未解析（面板仍是 0.16s 滑入近似）；`uw_main_banner` 无离线美术；角色面板 3D 角色预览用头像替代、BackgroundBlur 用不透明浅底替代；设置项为静态信息行（无交互切换）。
+
+### 43.6 登录遮罩修复 fix2：单次渐变去竖线 + 提亮（2026-12-30）
+- 用户反馈（013 默认启动）「中间有竖线，而且有点暗」。定位 `CBJQLoginWidget.cpp::DrawLeftShade`：28 段 DrawBox 各自 alpha + 1px 重叠（560–820px 出现 9px 间隔竖线），且 560px 实色 alpha 0.58 + 底部 150px 0.35 黑条压暗原画。
+- 修复：删 28 段循环，改为**单次 `FSlateDrawElement::MakeGradient`（Orient_Vertical）水平渐变**：alpha 0.34@0 → 0.28@190 → 0.13@410 → 0@640px（`S=Size.Y/900`）；底部黑条改为 120px 竖直渐变 0→0.20（Orient_Horizontal）。Spine 路径、静态图路径与 3D 回退共用该遮罩，`-CBJQFullLogin` 旧表单同步生效。
+- 对比：`Evidence/m6/login/fix2_before/start_013_013.png`（前）vs `simple_start/start_013_013_fix.png`（后）→ 竖线带完全消失、左侧明显变亮且角色不被压暗、LOGO/文字仍可读；另拍 `start_001_fix.png` / `start_005_fix.png` / `start_025_fix.png`；对比板 `simple_start/shade_fix_board.jpg`。
+- 验证：测试 49/49；login gate first run cleared=False（时序抖动）→ retry **ok=True** 72.5s（57==57，MISSING 0，exit 777004）；main gate **ok=True** 74.1s（58==58，MISSING 0）。
