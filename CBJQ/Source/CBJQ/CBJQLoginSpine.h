@@ -48,6 +48,8 @@ public:
 	bool IsLoaded() const;
 	const FString& GetAnimationName() const;
 	UTexture2D* GetTexture() const;
+	/** Reset animation state (clear tracks, restart _open->_stand / _stand from t=0) when a cached instance becomes active again. */
+	void Restart();
 	float GetBoundsWidth() const { return BoundsW; }
 	float GetBoundsHeight() const { return BoundsH; }
 
@@ -56,6 +58,8 @@ private:
 	FImpl* Impl = nullptr;
 	TStrongObjectPtr<UTexture2D> Texture;
 	FString AnimationName;
+	FString OpenAnimName;
+	FString StandAnimName;
 	float BoundsX = 0.f;
 	float BoundsY = 0.f;
 	float BoundsW = 1.f;

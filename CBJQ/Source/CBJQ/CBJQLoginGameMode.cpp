@@ -198,6 +198,27 @@ void ACBJQLoginGameMode::RestoreFrameCap()
 	}
 }
 
+void ACBJQLoginGameMode::EvictCacheLRU()
+{
+	// fix6: never evict the active version or a version being finalized.
+	while (BGCache.Num() > 5 && BGCacheOrder.Num() > 0)
+	{
+		int32 EvictIdx = INDEX_NONE;
+		for (int32 i = 0; i < BGCacheOrder.Num(); ++i)
+		{
+			const FString& K = BGCacheOrder[i];
+			if (K == BGKey) continue;
+			if (FinalizeTask.IsValid() && FinalizeStage == 0 && K == FinalizeTask->Key) continue;
+			EvictIdx = i;
+			break;
+		}
+		if (EvictIdx == INDEX_NONE) break;
+		const FString Old = BGCacheOrder[EvictIdx];
+		BGCacheOrder.RemoveAt(EvictIdx);
+		BGCache.Remove(Old);
+	}
+}
+
 void ACBJQLoginGameMode::StoreActiveToCache()
 {
 	if (BGKey.IsEmpty() || SpineInstances.Num() == 0) return;
@@ -213,13 +234,7 @@ void ACBJQLoginGameMode::StoreActiveToCache()
 	BGCacheOrder.Remove(BGKey);
 	BGCacheOrder.Add(BGKey);
 	// LRU: keep at most 5 versions
-	while (BGCache.Num() > 5 && BGCacheOrder.Num() > 0)
-	{
-		const FString Old = BGCacheOrder[0];
-		BGCacheOrder.RemoveAt(0);
-		if (Old == BGKey) continue;
-		BGCache.Remove(Old);
-	}
+	EvictCacheLRU();
 }
 
 bool ACBJQLoginGameMode::BuildBGEntry(const FString& Key, const CBJQLogin::FSpineVersionSpec& Spec, FBGEntry& OutEntry, FString& OutError)
@@ -320,12 +335,21 @@ void ACBJQLoginGameMode::FinalizePreloadTask()
 	FinalizeTask = Task;
 	FinalizeEntry = MakeShared<FBGEntry>();
 	FinalizeStage = 0;
+	FinalizeGen = BGGeneration;
 	FinalizeT0 = FPlatformTime::Seconds();
 }
 
 void ACBJQLoginGameMode::StepFinalize()
 {
 	if (!FinalizeTask.IsValid() || !FinalizeEntry.IsValid()) { FinalizeTask.Reset(); FinalizeEntry.Reset(); FinalizeStage = 0; return; }
+	if (FinalizeGen != BGGeneration || FinalizeTask->Key == BGKey || BGCache.Contains(FinalizeTask->Key))
+	{
+		FinalizeTask.Reset();
+		FinalizeEntry.Reset();
+		FinalizeStage = 0;
+		FinalizeGen = -1;
+		return;
+	}
 	if (FinalizeStage == 0)
 	{
 		// Frame A: upload the background picture texture only.
@@ -370,13 +394,7 @@ void ACBJQLoginGameMode::StepFinalize()
 		BGCache.Add(Task.Key, FinalizeEntry);
 		BGCacheOrder.Remove(Task.Key);
 		BGCacheOrder.Add(Task.Key);
-		while (BGCache.Num() > 5 && BGCacheOrder.Num() > 0)
-		{
-			const FString Old = BGCacheOrder[0];
-			BGCacheOrder.RemoveAt(0);
-			if (Old == BGKey) continue;
-			BGCache.Remove(Old);
-		}
+		EvictCacheLRU();
 		UE_LOG(LogTemp, Display, TEXT("CBJQ_LOGIN preload key=%s bg_ms=%.1f gt_ms=%.1f cached=%d"),
 			*Task.Key, Task.BgMs, (FPlatformTime::Seconds() - FinalizeT0) * 1000.0, BGCache.Num());
 	}
@@ -396,7 +414,14 @@ void ACBJQLoginGameMode::ApplyLoginBG(int32 Index)
 		MediaPlayer->Close();
 	}
 	bLastLoadCached = false;
-	// fix4: move the currently active Spine version into the LRU cache instead of destroying it.
+	// fix6: invalidate any in-flight preload/finalize work; stale results are dropped by generation/key checks.
+	++BGGeneration;
+	PreloadTask.Reset();
+	FinalizeTask.Reset();
+	FinalizeEntry.Reset();
+	FinalizeStage = 0;
+	FinalizeGen = -1;
+	// move the currently active Spine version into the LRU cache instead of destroying it.
 	StoreActiveToCache();
 	for (FCBJQLoginSpineInstance* Inst : SpineInstances) delete Inst;
 	SpineInstances.Reset();
@@ -448,6 +473,7 @@ void ACBJQLoginGameMode::ApplyLoginBG(int32 Index)
 			BGCache.Remove(Key);
 			BGCacheOrder.Remove(Key);
 			SpineInstances = MoveTemp(Hit->Layers);
+			for (FCBJQLoginSpineInstance* ReInst : SpineInstances) { if (ReInst) ReInst->Restart(); }
 			BgImageTexture = Hit->BgImage.Get();
 			BgImageName = Hit->BgImageName;
 			Hit->BgImage.Reset();
@@ -556,6 +582,9 @@ void ACBJQLoginGameMode::BeginPlay()
 		}
 	}
 	FParse::Value(FCommandLine::Get(), TEXT("CBJQLoginSwitchSeq="), SwitchSeq, false);
+	FParse::Value(FCommandLine::Get(), TEXT("CBJQLoginSwitchInterval="), SwitchInterval);
+	FParse::Value(FCommandLine::Get(), TEXT("CBJQLoginSwitchRepeats="), SwitchRepeats);
+	SwitchRepeatLeft = FMath::Max(1, SwitchRepeats);
 	LoadLoginLogo();
 	LoadSpineRegistry();
 	{
@@ -661,12 +690,17 @@ void ACBJQLoginGameMode::Tick(float DeltaSeconds)
 	{
 		TArray<FString> Parts;
 		SwitchSeq.ParseIntoArray(Parts, TEXT(","));
+		if (SwitchStep >= Parts.Num() && SwitchRepeatLeft > 1)
+		{
+			--SwitchRepeatLeft;
+			SwitchStep = 0;
+		}
 		if (SwitchStep < Parts.Num())
 		{
 			const int32 Idx = CBJQLogin::FindLoginBGIndex(Parts[SwitchStep]);
 			if (Idx >= 0) CycleLoginBG(Idx - BGIndex);
 			++SwitchStep;
-			SwitchNextWall = Now + 0.7;
+			SwitchNextWall = Now + SwitchInterval;
 		}
 		else
 		{

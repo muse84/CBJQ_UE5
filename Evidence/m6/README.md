@@ -767,3 +767,11 @@ python Pipeline\make_build_manifest.py
 - **实测**：后台解码 **bg_ms 72–182ms**（014 86/80、012 182/175、015 74、011 72、dlc01 74）；主线程 finalize 两帧合计 42–79ms（014≈55、012≈56、015 78.6、011 60、dlc01 42.5），单帧约 22–39ms；缓存命中切换 **0.0ms**（014/013/012），未缓存 025 153.7ms、001 79.1ms。cap60 干净窗口 **fps 60.0 / paints 59.8/s / p95 16.72ms / max 36.47ms**，稳定后 p95 16.72 / max 16.80ms；快速切换窗口 p95 16.82ms / max 60.33ms（含 015 finalize）。
 - **评估**：后台解码把 72–182ms 移出主线程 ✓；主线程 finalize 拆两帧后典型 22–39ms，干净窗口 max 36.5ms，轻度超 33ms 目标；最重版本 015（6184 关键帧）单帧约 39ms、切换窗口 max 60.3ms —— 仍超 33ms（骨架 JSON 解析仍在主线程，未做全后台化），记 gap。
 - 测试 49/49；login gate ok=True 74.7s（57==57，MISSING 0）；截图 `fix5/cap60/start_013_cap60.png`。证据 `Evidence/m6/login/fix5/{report.json, cap60/, seq_hit/, seq_mix/}`。
+
+#### 43.7.3 fix6：左右切换版本崩溃/不播放修复（2026-12-30）
+- 用户反馈：版本间左右切换时有的版本切过去不播放（静止），多切几次崩溃。
+- **崩溃根因**：`FCBJQLoginSpineInstance::LoadPrepared` 用**栈上临时** `FCBJQSpinePreparedLoader` 构造 `spine::Atlas`；`spine::Atlas` 保存 loader 指针并在 `~Atlas()` 回调 `loader->unload()`，缓存实例被淘汰/销毁时悬空指针 → `spine::Atlas::~Atlas <- ~FCBJQLoginSpineInstance` 访问冲突。修复：`FCBJQSpinePreparedLoader` 改为 `FImpl` 成员（与实例同生命周期）。
+- **不播放根因**：缓存实例再次激活未重置动画状态（旧 track 时间/`_open` 已结束）。修复：实例记录 `OpenAnimName/StandAnimName`，新增 `Restart()`（`clearTracks` 后重新 `_open -> _stand` / `_stand`，时间归零），缓存命中时对每层调用。
+- **生命周期/过期结果**：`ApplyLoginBG` 递增 `BGGeneration` 并取消在途 `PreloadTask/FinalizeTask`；`StepFinalize` 每帧校验 `FinalizeGen == BGGeneration`、`FinalizeTask->Key != BGKey && !BGCache.Contains`，过期结果安全丢弃；新增 `EvictCacheLRU()` 永不淘汰当前激活版本与 stage0 正在 finalize 的版本；后台任务只持 shared_ptr 数据、不碰 UObject/裸 this。
+- **压测**：快速 30 次切换（0.12s 间隔，含 013/025/001/005/012/014/015/dlc01/002/020/006/009/021/022/024/017/018/019/023/007/008/010/011/016 往返）→ 无崩溃、正常退出，命中 4 次（max 2.7ms），未命中 26 次同步加载合计 2709ms；正常节奏 15 次（0.5s 间隔）→ 无崩溃，命中 7 次（max 1.6ms）。缓存回切截图 `fix6/shot013/start_013_cached.png`、`fix6/shot025/start_025_cached.png`（013/025 回切正常渲染并播放）。测试钩子新增 `-CBJQLoginSwitchInterval=`、`-CBJQLoginSwitchRepeats=`。
+- 测试 49/49；证据 `Evidence/m6/login/fix6/{report.json, stress_fast/, stress_500/, shot013/, shot025/}`。

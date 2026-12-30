@@ -41,11 +41,29 @@ namespace
 		}
 		virtual void unload(void* texture) override {}
 	};
+
+	/** Uses a pre-uploaded texture (created from background-decoded pixels); lives in FImpl so the Atlas destructor has a valid loader. */
+	class FCBJQSpinePreparedLoader : public spine::TextureLoader
+	{
+	public:
+		UTexture2D* Tex = nullptr;
+		virtual void load(spine::AtlasPage& page, const spine::String& path) override
+		{
+			if (Tex)
+			{
+				page.width = Tex->GetSizeX();
+				page.height = Tex->GetSizeY();
+			}
+			page.setRendererObject(Tex);
+		}
+		virtual void unload(void* texture) override {}
+	};
 }
 
 struct FCBJQLoginSpineInstance::FImpl
 {
 	FCBJQSpineTextureLoader Loader;
+	FCBJQSpinePreparedLoader PreparedLoader;
 	spine::Atlas* Atlas = nullptr;
 	spine::SkeletonData* Data = nullptr;
 	spine::AnimationStateData* StateData = nullptr;
@@ -158,6 +176,8 @@ bool FCBJQLoginSpineInstance::Load(const FString& AtlasPath, const FString& Skel
 		Impl->State->setAnimation(0, First, true);
 		AnimationName = UTF8_TO_TCHAR(First->getName().buffer());
 	}
+	OpenAnimName = OpenName ? FString(UTF8_TO_TCHAR(OpenName)) : FString();
+	StandAnimName = StandName ? FString(UTF8_TO_TCHAR(StandName)) : FString();
 	Impl->State->update(0.f);
 	Impl->State->apply(*Impl->Skeleton);
 	Impl->Skeleton->updateWorldTransform();
@@ -167,24 +187,6 @@ bool FCBJQLoginSpineInstance::Load(const FString& AtlasPath, const FString& Skel
 	return true;
 }
 
-namespace
-{
-	class FCBJQSpinePreparedLoader : public spine::TextureLoader
-	{
-	public:
-		UTexture2D* Tex = nullptr;
-		virtual void load(spine::AtlasPage& page, const spine::String& path) override
-		{
-			if (Tex)
-			{
-				page.width = Tex->GetSizeX();
-				page.height = Tex->GetSizeY();
-			}
-			page.setRendererObject(Tex);
-		}
-		virtual void unload(void* texture) override {}
-	};
-}
 
 bool FCBJQLoginSpineInstance::PrepareFromDisk(const FString& AtlasPath, const FString& SkeletonPath, const FString& TexturePath, FCBJQSpinePrepared& Out)
 {
@@ -229,12 +231,11 @@ bool FCBJQLoginSpineInstance::LoadPrepared(const FCBJQSpinePrepared& Prepared)
 		}
 	}
 	Impl->Loader.Dir = Prepared.AtlasDir;
-	FCBJQSpinePreparedLoader PreparedLoader;
-	PreparedLoader.Tex = Texture.Get();
+	Impl->PreparedLoader.Tex = Texture.Get();
 	const FString AtlasDirAnsi = Prepared.AtlasDir;
 	TArray<uint8> AtlasCopy = Prepared.AtlasBytes;
 	AtlasCopy.Add(0);
-	Impl->Atlas = new spine::Atlas(reinterpret_cast<const char*>(AtlasCopy.GetData()), Prepared.AtlasBytes.Num(), TCHAR_TO_UTF8(*AtlasDirAnsi), &PreparedLoader, true);
+	Impl->Atlas = new spine::Atlas(reinterpret_cast<const char*>(AtlasCopy.GetData()), Prepared.AtlasBytes.Num(), TCHAR_TO_UTF8(*AtlasDirAnsi), &Impl->PreparedLoader, true);
 	if (!Impl->Atlas) return false;
 	TArray<uint8> SkelCopy = Prepared.SkelBytes;
 	SkelCopy.Add(0);
@@ -283,10 +284,34 @@ bool FCBJQLoginSpineInstance::LoadPrepared(const FCBJQSpinePrepared& Prepared)
 		Impl->State->setAnimation(0, First, true);
 		AnimationName = UTF8_TO_TCHAR(First->getName().buffer());
 	}
+	OpenAnimName = OpenName ? FString(UTF8_TO_TCHAR(OpenName)) : FString();
+	StandAnimName = StandName ? FString(UTF8_TO_TCHAR(StandName)) : FString();
 	Impl->State->update(0.f);
 	Impl->State->apply(*Impl->Skeleton);
 	Impl->Skeleton->updateWorldTransform();
 	return true;
+}
+
+void FCBJQLoginSpineInstance::Restart()
+{
+	if (!Impl || !Impl->State || !Impl->Skeleton || !Impl->Data) return;
+	Impl->State->clearTracks();
+	if (!OpenAnimName.IsEmpty() && !StandAnimName.IsEmpty())
+	{
+		Impl->State->setAnimation(0, TCHAR_TO_UTF8(*OpenAnimName), false);
+		Impl->State->addAnimation(0, TCHAR_TO_UTF8(*StandAnimName), true, 0.f);
+	}
+	else if (!StandAnimName.IsEmpty())
+	{
+		Impl->State->setAnimation(0, TCHAR_TO_UTF8(*StandAnimName), true);
+	}
+	else if (Impl->Data->getAnimations().size() > 0)
+	{
+		Impl->State->setAnimation(0, Impl->Data->getAnimations()[0], true);
+	}
+	Impl->State->update(0.f);
+	Impl->State->apply(*Impl->Skeleton);
+	Impl->Skeleton->updateWorldTransform();
 }
 
 void FCBJQLoginSpineInstance::Advance(float DeltaSeconds)

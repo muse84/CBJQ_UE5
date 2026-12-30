@@ -1,5 +1,8 @@
 # 《尘白禁区》UE5 重建项目 — 新对话交接文档（2026-12-24）
 
+> **2026-12-30 登录 fix6：版本切换崩溃（Atlas loader 悬空）+ 不播放修复**
+> - 崩溃根因：`LoadPrepared` 用栈上 `FCBJQSpinePreparedLoader` 构造 `spine::Atlas`，`~Atlas` 回调 `loader->unload` → UAF；改为 `FImpl` 成员。不播放根因：缓存实例再激活未重置动画；新增 `Restart()`（由 `Load/LoadPrepared` 记录 Open/Stand 名，`clearTracks` 后重播 `_open -> _stand`），缓存命中必调。另有 `BGGeneration/FinalizeGen` 校验、切版本取消在途任务、`EvictCacheLRU()` 保护激活/正在 finalize 的版本。
+> - 压测：0.12s 间隔 30 次切换无崩溃（命中 max 2.7ms，未命中 26 次同步合计 2709ms）；0.5s 间隔 15 次无崩溃（命中 max 1.6ms）；回切截图 `fix6/shot013/start_013_cached.png`、`fix6/shot025/start_025_cached.png`；测试 49/49。钩子 `-CBJQLoginSwitchInterval=`, `-CBJQLoginSwitchRepeats=`。证据 `Evidence/m6/login/fix6/`；README §43.7.3。
 > **2026-12-30 登录 fix5：预载后台解码 + 游戏线程两帧上传**
 > - `CBJQLoginSpine`: `FCBJQSpinePrepared` / `PrepareFromDisk`（线程安全：读文件+`DecompressImage` 成 BGRA）/ `LoadPrepared`（CreateTransient+memcpy+UpdateResource + spine 解析）；`CBJQLoginGameMode`: `StartPreloadTask`（ThreadPool Async）+ `StepFinalize`（帧 A 底图纹理、帧 B Spine + 缓存提交），激活 0.3s 后预载 next/prev，切版本丢弃旧任务。
 > - 数字：后台 bg_ms 72–182ms；主线程 finalize 两帧合计 42–79ms（单帧约 22–39ms）；缓存命中切换 0.0ms，未缓存 025 153.7ms / 001 79.1ms；cap60 窗口 p95 16.72ms / max 36.47ms（稳定 max 16.80ms），快速切换窗口 p95 16.82 / max 60.33ms（含 015）。测试 49/49；login gate ok=True 74.7s 57==57。证据 `Evidence/m6/login/fix5/`；README §43.7.2。

@@ -143,6 +143,7 @@ protected:
 	double PreloadActivateWall = 0.0;
 	double PreloadNextAllowedWall = 0.0;
 	int32 PreloadDirCursor = 1;
+	bool bPreloadEnabled = true;
 	void StartPreloadTask(const FString& Key, int32 Index, const CBJQLogin::FSpineVersionSpec& Spec);
 	void FinalizePreloadTask();
 	TSharedPtr<FBGPreloadTask> FinalizeTask;
@@ -150,9 +151,15 @@ protected:
 	int32 FinalizeStage = 0;
 	double FinalizeT0 = 0.0;
 	void StepFinalize();
+	int32 BGGeneration = 0;
+	int32 FinalizeGen = -1;
+	void EvictCacheLRU();
 	FString SwitchSeq;
 	int32 SwitchStep = 0;
 	double SwitchNextWall = 0.0;
+	double SwitchInterval = 0.7;
+	int32 SwitchRepeats = 1;
+	int32 SwitchRepeatLeft = 1;
 	bool bLastLoadCached = false;
 	float PrevMaxFPS = 0.f;
 	bool bFPSCapped = false;
