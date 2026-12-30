@@ -13,6 +13,18 @@ struct FGeometry;
  * (exported read-only via umodel: *.skel JSON + *.atlas + atlas *.png) and exposes the resulting
  * textured mesh triangles, drawn by UCBJQLoginWidget with Slate custom vertices.
  */
+/** CPU-only preload payload for one Spine layer (built on a background thread: file IO + PNG decode, no UObject). */
+struct FCBJQSpinePrepared
+{
+	TArray<uint8> AtlasBytes;
+	TArray<uint8> SkelBytes;
+	TArray<uint8> AtlasRaw; // BGRA8 decoded pixels
+	int32 AtlasW = 0;
+	int32 AtlasH = 0;
+	FString AtlasDir;
+	FString SkeletonPath;
+};
+
 class FCBJQLoginSpineInstance
 {
 public:
@@ -21,6 +33,10 @@ public:
 
 	/** Load atlas + skeleton JSON (+ atlas PNG texture) and start the looping "_stand" animation (chains "_open" -> "_stand" when present). */
 	bool Load(const FString& AtlasPath, const FString& SkeletonPath, const FString& TexturePath);
+	/** Background-thread safe: reads atlas/skel files and decodes the atlas PNG to raw BGRA pixels (no UObject access). */
+	static bool PrepareFromDisk(const FString& AtlasPath, const FString& SkeletonPath, const FString& TexturePath, FCBJQSpinePrepared& Out);
+	/** Game-thread: uploads the prepared atlas raw pixels to a transient UTexture2D and builds the spine runtime objects from the prepared bytes. */
+	bool LoadPrepared(const FCBJQSpinePrepared& Prepared);
 	void Advance(float DeltaSeconds);
 	/**
 	 * Emit window-space Slate vertices/indices mapped into the shared 2400x1080 virtual canvas

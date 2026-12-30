@@ -1,6 +1,7 @@
 #pragma once
 
 #include "CoreMinimal.h"
+#include "CBJQLoginSpine.h"
 #include "UObject/StrongObjectPtr.h"
 #include "GameFramework/GameModeBase.h"
 #include "CBJQLoginFlow.h"
@@ -125,13 +126,33 @@ protected:
 	TArray<FString> BGCacheOrder;
 	void StoreActiveToCache();
 	bool BuildBGEntry(const FString& Key, const CBJQLogin::FSpineVersionSpec& Spec, FBGEntry& OutEntry, FString& OutError);
-	void PreloadNeighborBG(int32 Dir);
-	int32 PreloadDoneForIndex = -1;
+	struct FBGPreloadTask
+	{
+		FString Key;
+		int32 Index = 0;
+		TAtomic<bool> bDone{false};
+		bool bOk = false;
+		double BgMs = 0.0;
+		int32 BgW = 0;
+		int32 BgH = 0;
+		FString BgName;
+		TArray<uint8> BgRaw;
+		TArray<FCBJQSpinePrepared> Layers;
+	};
+	TSharedPtr<FBGPreloadTask> PreloadTask;
+	double PreloadActivateWall = 0.0;
+	double PreloadNextAllowedWall = 0.0;
+	int32 PreloadDirCursor = 1;
+	void StartPreloadTask(const FString& Key, int32 Index, const CBJQLogin::FSpineVersionSpec& Spec);
+	void FinalizePreloadTask();
+	TSharedPtr<FBGPreloadTask> FinalizeTask;
+	TSharedPtr<FBGEntry> FinalizeEntry;
+	int32 FinalizeStage = 0;
+	double FinalizeT0 = 0.0;
+	void StepFinalize();
 	FString SwitchSeq;
 	int32 SwitchStep = 0;
 	double SwitchNextWall = 0.0;
-	int32 PreloadPendingDir = 0;
-	double PreloadScheduledWall = 0.0;
 	bool bLastLoadCached = false;
 	float PrevMaxFPS = 0.f;
 	bool bFPSCapped = false;

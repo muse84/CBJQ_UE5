@@ -19,6 +19,8 @@
 #include "FileMediaSource.h"
 #include "Misc/Paths.h"
 #include "HAL/IConsoleManager.h"
+#include "Async/Async.h"
+#include "ImageCore.h"
 #include "Misc/App.h"
 #include "Misc/FileHelper.h"
 #include "CBJQLoginSpine.h"
@@ -259,25 +261,115 @@ bool ACBJQLoginGameMode::BuildBGEntry(const FString& Key, const CBJQLogin::FSpin
 	return true;
 }
 
-void ACBJQLoginGameMode::PreloadNeighborBG(int32 Dir)
+void ACBJQLoginGameMode::StartPreloadTask(const FString& Key, int32 Index, const CBJQLogin::FSpineVersionSpec& Spec)
 {
-	const TArray<FString>& Keys = CBJQLogin::LoginBGKeys();
-	const int32 Count = Keys.Num();
-	if (Count <= 0) return;
-	int32 Idx = BGIndex - 1; // 0-based key index
-	Idx = ((Idx + Dir) % Count + Count) % Count;
-	const FString Key = Keys[Idx];
-	if (Key == BGKey || BGCache.Contains(Key)) return;
-	const CBJQLogin::FSpineVersionSpec* Spec = SpineSpecs.Find(Key);
-	if (!Spec) return;
-	const double T0 = FPlatformTime::Seconds();
-	TSharedPtr<FBGEntry> Entry = MakeShared<FBGEntry>();
-	FString Err;
-	if (BuildBGEntry(Key, *Spec, *Entry, Err))
+	TSharedPtr<FBGPreloadTask> Task = MakeShared<FBGPreloadTask>();
+	Task->Key = Key;
+	Task->Index = Index;
+	const FString BgPath = Spec.Bg.IsEmpty() ? FString() : JoinAndCollapse(SpineBgRoot, Spec.Bg);
+	const FString BgName = Spec.Bg;
+	TArray<FString> AtlasPaths, SkelPaths, PngPaths;
+	for (const CBJQLogin::FSpineLayerSpec& L : Spec.Layers)
 	{
-		BGCache.Add(Key, Entry);
-		BGCacheOrder.Remove(Key);
-		BGCacheOrder.Add(Key);
+		AtlasPaths.Add(JoinAndCollapse(SpineRoot, L.Atlas));
+		SkelPaths.Add(JoinAndCollapse(SpineRoot, L.Skel));
+		PngPaths.Add(L.Png.IsEmpty() ? FString() : JoinAndCollapse(SpineRoot, L.Png));
+	}
+	PreloadTask = Task;
+	// Heavy work (file IO + PNG decode + JSON bytes) runs on a thread-pool worker; no UObject access there.
+	Async(EAsyncExecution::ThreadPool, [Task, BgPath, BgName, AtlasPaths, SkelPaths, PngPaths]()
+	{
+		const double T0 = FPlatformTime::Seconds();
+		if (!BgPath.IsEmpty())
+		{
+			TArray<uint8> Bytes;
+			if (FFileHelper::LoadFileToArray(Bytes, *BgPath))
+			{
+				FImage Img;
+				if (FImageUtils::DecompressImage(Bytes.GetData(), Bytes.Num(), Img) && Img.RawData.Num() > 0)
+				{
+					Task->BgRaw = MoveTemp(Img.RawData);
+					Task->BgW = Img.SizeX;
+					Task->BgH = Img.SizeY;
+					Task->BgName = BgName;
+				}
+			}
+		}
+		for (int32 i = 0; i < AtlasPaths.Num(); ++i)
+		{
+			FCBJQSpinePrepared P;
+			if (FCBJQLoginSpineInstance::PrepareFromDisk(AtlasPaths[i], SkelPaths[i], PngPaths[i], P))
+			{
+				Task->Layers.Add(MoveTemp(P));
+			}
+		}
+		Task->bOk = Task->Layers.Num() > 0;
+		Task->BgMs = (FPlatformTime::Seconds() - T0) * 1000.0;
+		Task->bDone.Store(true);
+	});
+}
+
+void ACBJQLoginGameMode::FinalizePreloadTask()
+{
+	TSharedPtr<FBGPreloadTask> Task = PreloadTask;
+	PreloadTask.Reset();
+	PreloadNextAllowedWall = GetWallNow() + 0.2;
+	if (!Task.IsValid() || !Task->bOk) return;
+	// stale result: version is now active or already cached -> drop it
+	if (Task->Key == BGKey || BGCache.Contains(Task->Key)) return;
+	FinalizeTask = Task;
+	FinalizeEntry = MakeShared<FBGEntry>();
+	FinalizeStage = 0;
+	FinalizeT0 = FPlatformTime::Seconds();
+}
+
+void ACBJQLoginGameMode::StepFinalize()
+{
+	if (!FinalizeTask.IsValid() || !FinalizeEntry.IsValid()) { FinalizeTask.Reset(); FinalizeEntry.Reset(); FinalizeStage = 0; return; }
+	if (FinalizeStage == 0)
+	{
+		// Frame A: upload the background picture texture only.
+		FBGPreloadTask& Task = *FinalizeTask;
+		if (Task.BgW > 0 && Task.BgH > 0 && Task.BgRaw.Num() > 0)
+		{
+			UTexture2D* Tex = UTexture2D::CreateTransient(Task.BgW, Task.BgH, PF_B8G8R8A8);
+			if (Tex && Tex->GetPlatformData() && Tex->GetPlatformData()->Mips.Num() > 0)
+			{
+				Tex->SRGB = true;
+				void* Data = Tex->GetPlatformData()->Mips[0].BulkData.Lock(LOCK_READ_WRITE);
+				FMemory::Memcpy(Data, Task.BgRaw.GetData(), Task.BgRaw.Num());
+				Tex->GetPlatformData()->Mips[0].BulkData.Unlock();
+				Tex->UpdateResource();
+				FinalizeEntry->BgImage.Reset(Tex);
+				FinalizeEntry->BgImageName = Task.BgName;
+			}
+			Task.BgRaw.Reset();
+		}
+		FinalizeStage = 1;
+		return; // next tick: Frame B
+	}
+	// Frame B: create Spine runtime objects (atlas upload + JSON parse) and commit the cache entry.
+	FBGPreloadTask& Task = *FinalizeTask;
+	TArray<FString> Anims;
+	for (FCBJQSpinePrepared& P : Task.Layers)
+	{
+		FCBJQLoginSpineInstance* Inst = new FCBJQLoginSpineInstance();
+		if (Inst->LoadPrepared(P))
+		{
+			FinalizeEntry->Layers.Add(Inst);
+			Anims.Add(Inst->GetAnimationName());
+		}
+		else
+		{
+			delete Inst;
+		}
+	}
+	if (FinalizeEntry->Layers.Num() > 0)
+	{
+		FinalizeEntry->Anims = FString::Join(Anims, TEXT(","));
+		BGCache.Add(Task.Key, FinalizeEntry);
+		BGCacheOrder.Remove(Task.Key);
+		BGCacheOrder.Add(Task.Key);
 		while (BGCache.Num() > 5 && BGCacheOrder.Num() > 0)
 		{
 			const FString Old = BGCacheOrder[0];
@@ -285,8 +377,12 @@ void ACBJQLoginGameMode::PreloadNeighborBG(int32 Dir)
 			if (Old == BGKey) continue;
 			BGCache.Remove(Old);
 		}
-		UE_LOG(LogTemp, Display, TEXT("CBJQ_LOGIN preload key=%s ms=%.1f cached=%d"), *Key, (FPlatformTime::Seconds() - T0) * 1000.0, BGCache.Num());
+		UE_LOG(LogTemp, Display, TEXT("CBJQ_LOGIN preload key=%s bg_ms=%.1f gt_ms=%.1f cached=%d"),
+			*Task.Key, Task.BgMs, (FPlatformTime::Seconds() - FinalizeT0) * 1000.0, BGCache.Num());
 	}
+	FinalizeTask.Reset();
+	FinalizeEntry.Reset();
+	FinalizeStage = 0;
 }
 
 void ACBJQLoginGameMode::ApplyLoginBG(int32 Index)
@@ -360,6 +456,10 @@ void ACBJQLoginGameMode::ApplyLoginBG(int32 Index)
 				SpineTexture = SpineInstances[0]->GetTexture();
 				BGKey = Key;
 				bLastLoadCached = true;
+				PreloadTask.Reset();
+				PreloadDirCursor = 1;
+				PreloadActivateWall = GetWallNow() + 0.3;
+				PreloadNextAllowedWall = PreloadActivateWall;
 				UE_LOG(LogTemp, Display, TEXT("CBJQ_LOGIN bg=%s source=spine_cached layers=%d bgimg=%s (%s) anims=%s index=%d/%d"),
 					*Key, SpineInstances.Num(), BgImageTexture ? TEXT("ok") : TEXT("missing"),
 					BgImageName.IsEmpty() ? TEXT("-") : *BgImageName, *Hit->Anims, Index, Total - 1);
@@ -379,10 +479,11 @@ void ACBJQLoginGameMode::ApplyLoginBG(int32 Index)
 			UE_LOG(LogTemp, Display, TEXT("CBJQ_LOGIN bg=%s source=spine layers=%d/%d bgimg=%s (%s) anims=%s index=%d/%d"),
 				*Key, SpineInstances.Num(), Spec->Layers.Num(), BgImageTexture ? TEXT("ok") : TEXT("missing"),
 				BgImageName.IsEmpty() ? TEXT("-") : *BgImageName, *Fresh.Anims, Index, Total - 1);
-			// schedule neighbor preload (one version per idle tick, ~1.0s after this switch)
-			PreloadDoneForIndex = -1;
-			PreloadPendingDir = 0;
-			PreloadScheduledWall = GetWallNow() + 1.0;
+			// fix5: kick off background neighbor preload 0.3s after this version becomes active.
+			PreloadTask.Reset();
+			PreloadDirCursor = 1;
+			PreloadActivateWall = GetWallNow() + 0.3;
+			PreloadNextAllowedWall = PreloadActivateWall;
 			return;
 		}
 		ClearSpine();
@@ -573,20 +674,35 @@ void ACBJQLoginGameMode::Tick(float DeltaSeconds)
 			QuitAtWall = Now + 0.3;
 		}
 	}
-	// fix4: idle-frame neighbor preload (prev/next version) while staying on the login screen.
+	// fix5: finish a completed background preload on the game thread, then schedule the next neighbor after a gap.
 	if (State == CBJQLogin::EState::Login && SpineInstances.Num() > 0)
 	{
-		if (PreloadDoneForIndex != BGIndex && Now >= PreloadScheduledWall)
+		if (FinalizeTask.IsValid())
 		{
-			PreloadDoneForIndex = BGIndex;
-			PreloadPendingDir = 1;
+			StepFinalize();
 		}
-		if (PreloadPendingDir != 0)
+		else if (PreloadTask.IsValid() && PreloadTask->bDone.Load())
 		{
-			const int32 Dir = PreloadPendingDir;
-			PreloadPendingDir = 0;
-			PreloadNeighborBG(Dir);
-			if (Dir == 1) PreloadPendingDir = -1; // next tick: previous version
+			FinalizePreloadTask();
+		}
+		if (!PreloadTask.IsValid() && !FinalizeTask.IsValid() && Now >= PreloadNextAllowedWall)
+		{
+			const TArray<FString>& Keys = CBJQLogin::LoginBGKeys();
+			const int32 Count = Keys.Num();
+			for (int32 Try = 0; Try < 2 && !PreloadTask.IsValid() && Count > 0; ++Try)
+			{
+				const int32 Dir = PreloadDirCursor;
+				PreloadDirCursor = -Dir;
+				int32 Idx = BGIndex - 1;
+				Idx = ((Idx + Dir) % Count + Count) % Count;
+				const FString Key = Keys[Idx];
+				if (Key == BGKey || BGCache.Contains(Key)) continue;
+				if (const CBJQLogin::FSpineVersionSpec* Spec = SpineSpecs.Find(Key))
+				{
+					StartPreloadTask(Key, Idx + 1, *Spec);
+				}
+			}
+			if (!PreloadTask.IsValid()) PreloadNextAllowedWall = Now + 0.5;
 		}
 	}
 	// fix3/fix4: once-per-5s perf log (fps, paints/s, advance_ms, frame p95, layers, key, state)
@@ -617,8 +733,10 @@ void ACBJQLoginGameMode::Tick(float DeltaSeconds)
 				Sorted.Sort();
 				P95 = Sorted[FMath::Clamp(FMath::RoundToInt(Sorted.Num() * 0.95f), 0, Sorted.Num() - 1)];
 			}
-			UE_LOG(LogTemp, Display, TEXT("CBJQ_LOGIN perf fps=%.1f paints=%.1f/s advance_ms=%.3f frame_p95_ms=%.2f layers=%d key=%s state=%s cache=%d"),
-				PerfFrames / PerfDt, Paints / PerfDt, PerfAdvCount > 0 ? PerfAdvMsSum / PerfAdvCount : 0.0, P95,
+			float MaxMs = 0.f;
+			for (float F : PerfFrameMs) MaxMs = FMath::Max(MaxMs, F);
+			UE_LOG(LogTemp, Display, TEXT("CBJQ_LOGIN perf fps=%.1f paints=%.1f/s advance_ms=%.3f frame_p95_ms=%.2f frame_max_ms=%.2f layers=%d key=%s state=%s cache=%d"),
+				PerfFrames / PerfDt, Paints / PerfDt, PerfAdvCount > 0 ? PerfAdvMsSum / PerfAdvCount : 0.0, P95, MaxMs,
 				SpineInstances.Num(), *BGKey, CBJQLogin::StateName(State), BGCache.Num());
 			PerfLastWall = PerfNow;
 			PerfFrameMs.Reset();

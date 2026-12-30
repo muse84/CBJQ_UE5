@@ -167,6 +167,128 @@ bool FCBJQLoginSpineInstance::Load(const FString& AtlasPath, const FString& Skel
 	return true;
 }
 
+namespace
+{
+	class FCBJQSpinePreparedLoader : public spine::TextureLoader
+	{
+	public:
+		UTexture2D* Tex = nullptr;
+		virtual void load(spine::AtlasPage& page, const spine::String& path) override
+		{
+			if (Tex)
+			{
+				page.width = Tex->GetSizeX();
+				page.height = Tex->GetSizeY();
+			}
+			page.setRendererObject(Tex);
+		}
+		virtual void unload(void* texture) override {}
+	};
+}
+
+bool FCBJQLoginSpineInstance::PrepareFromDisk(const FString& AtlasPath, const FString& SkeletonPath, const FString& TexturePath, FCBJQSpinePrepared& Out)
+{
+	if (!FFileHelper::LoadFileToArray(Out.AtlasBytes, *AtlasPath) || !FFileHelper::LoadFileToArray(Out.SkelBytes, *SkeletonPath))
+	{
+		return false;
+	}
+	Out.AtlasDir = FPaths::GetPath(AtlasPath);
+	Out.SkeletonPath = SkeletonPath;
+	if (!TexturePath.IsEmpty())
+	{
+		TArray<uint8> PngBytes;
+		if (FFileHelper::LoadFileToArray(PngBytes, *TexturePath))
+		{
+			FImage Img;
+			if (FImageUtils::DecompressImage(PngBytes.GetData(), PngBytes.Num(), Img) && Img.RawData.Num() > 0)
+			{
+				Out.AtlasRaw = MoveTemp(Img.RawData);
+				Out.AtlasW = Img.SizeX;
+				Out.AtlasH = Img.SizeY;
+			}
+		}
+	}
+	return true;
+}
+
+bool FCBJQLoginSpineInstance::LoadPrepared(const FCBJQSpinePrepared& Prepared)
+{
+	if (!Impl) return false;
+	Texture.Reset();
+	if (Prepared.AtlasW > 0 && Prepared.AtlasH > 0 && Prepared.AtlasRaw.Num() > 0)
+	{
+		UTexture2D* Tex = UTexture2D::CreateTransient(Prepared.AtlasW, Prepared.AtlasH, PF_B8G8R8A8);
+		if (Tex && Tex->GetPlatformData() && Tex->GetPlatformData()->Mips.Num() > 0)
+		{
+			Tex->SRGB = true;
+			void* Data = Tex->GetPlatformData()->Mips[0].BulkData.Lock(LOCK_READ_WRITE);
+			FMemory::Memcpy(Data, Prepared.AtlasRaw.GetData(), Prepared.AtlasRaw.Num());
+			Tex->GetPlatformData()->Mips[0].BulkData.Unlock();
+			Tex->UpdateResource();
+			Texture.Reset(Tex);
+		}
+	}
+	Impl->Loader.Dir = Prepared.AtlasDir;
+	FCBJQSpinePreparedLoader PreparedLoader;
+	PreparedLoader.Tex = Texture.Get();
+	const FString AtlasDirAnsi = Prepared.AtlasDir;
+	TArray<uint8> AtlasCopy = Prepared.AtlasBytes;
+	AtlasCopy.Add(0);
+	Impl->Atlas = new spine::Atlas(reinterpret_cast<const char*>(AtlasCopy.GetData()), Prepared.AtlasBytes.Num(), TCHAR_TO_UTF8(*AtlasDirAnsi), &PreparedLoader, true);
+	if (!Impl->Atlas) return false;
+	TArray<uint8> SkelCopy = Prepared.SkelBytes;
+	SkelCopy.Add(0);
+	spine::SkeletonJson Json(Impl->Atlas);
+	Impl->Data = Json.readSkeletonData(reinterpret_cast<const char*>(SkelCopy.GetData()));
+	if (!Impl->Data)
+	{
+		UE_LOG(LogTemp, Warning, TEXT("CBJQ_LOGIN_SPINE json_failed skel=%s"), *Prepared.SkeletonPath);
+		return false;
+	}
+	BoundsX = Impl->Data->getX();
+	BoundsY = Impl->Data->getY();
+	BoundsW = FMath::Max(1.f, Impl->Data->getWidth());
+	BoundsH = FMath::Max(1.f, Impl->Data->getHeight());
+	Impl->Skeleton = new spine::Skeleton(Impl->Data);
+	Impl->Skeleton->setX(0.f);
+	Impl->Skeleton->setY(0.f);
+	Impl->StateData = new spine::AnimationStateData(Impl->Data);
+	Impl->StateData->setDefaultMix(0.2f);
+	Impl->State = new spine::AnimationState(Impl->StateData);
+	const char* OpenName = nullptr;
+	const char* StandName = nullptr;
+	spine::Vector<spine::Animation*>& Anims = Impl->Data->getAnimations();
+	for (size_t ai = 0; ai < Anims.size(); ++ai)
+	{
+		spine::Animation* Anim = Anims[ai];
+		const FString N = UTF8_TO_TCHAR(Anim->getName().buffer());
+		if (N.EndsWith(TEXT("_stand"))) StandName = Anim->getName().buffer();
+		else if (N.EndsWith(TEXT("_open"))) OpenName = Anim->getName().buffer();
+	}
+	AnimationName.Reset();
+	if (OpenName && StandName)
+	{
+		Impl->State->setAnimation(0, OpenName, false);
+		Impl->State->addAnimation(0, StandName, true, 0.f);
+		AnimationName = FString(UTF8_TO_TCHAR(OpenName)) + TEXT(" -> ") + UTF8_TO_TCHAR(StandName);
+	}
+	else if (StandName)
+	{
+		Impl->State->setAnimation(0, StandName, true);
+		AnimationName = UTF8_TO_TCHAR(StandName);
+	}
+	else if (Anims.size() > 0)
+	{
+		spine::Animation* First = Anims[0];
+		Impl->State->setAnimation(0, First, true);
+		AnimationName = UTF8_TO_TCHAR(First->getName().buffer());
+	}
+	Impl->State->update(0.f);
+	Impl->State->apply(*Impl->Skeleton);
+	Impl->Skeleton->updateWorldTransform();
+	return true;
+}
+
 void FCBJQLoginSpineInstance::Advance(float DeltaSeconds)
 {
 	if (!IsLoaded()) return;
