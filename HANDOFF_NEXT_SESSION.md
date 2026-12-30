@@ -1,5 +1,8 @@
 # 《尘白禁区》UE5 重建项目 — 新对话交接文档（2026-12-24）
 
+> **2026-12-30 登录 fix7：鼠标点不进去（Visible 修复）+ 只保留 Spine 版本**
+> - 根因：UUserWidget 默认 SelfHitTestInvisible；`UCBJQLoginWidget`/`UCBJQMainWidget` NativeConstruct 加 `SetVisibility(Visible)`；新增 `CBJQSlateClick.h` + `-CBJQLoginSimInput=slate_click` / `-CBJQMainSim=slate_level` 走真实 FSlateApplication 命中；日志 `CBJQ_LOGIN click_received` / `CBJQ_MAIN click_received`。login gate（默认 slate_click）ok=True 73.8s 57==57；main gate（slate_click+slate_level）ok=True 76s 59==59。
+> - 版本：`SpineOnlyBGIndexes/NextSpineBGIndex` 过滤静态 key，保留 26 / 剔除 17（`Evidence/m6/login/fix7/versions.md`）；`-CBJQLoginBG=dlc02` → `bg_static_rejected fallback=013`；截图 001/013/025 均 source=spine。测试 50/50。README §43.7.4。
 > **2026-12-30 原版 MI 全量 dump + R1-D 皮肤试点（v8 #3 补全）**
 > - 全量：30 目录（10 默认 + 26 时装，6 套共用）+ 5 CommonFace，553 key → 506 MaterialInstanceConstant 解析到 `Evidence/m6/materials/orig_mi_full.json`（96 标量/20 向量/15 贴图），汇总 `orig_mi_full.md`（30/30 目录覆盖）、对照 `compare_full.md`（差异分 A 可低成本改 / B 需新机制 / C 忽略）。
 > - 落地：`apply_realism_skin_d.py` 克隆 SkinC/weak → SkinD/weak（Specular 0.46→0.62、SubsurfaceStrength 0.70→0.82、OilSpecBoost_body 0.08→0.12）；C++ 新增 `r.CBJQ.PilotSkinD`（默认 0）/`-CBJQPilotSkinD`；before/after `Evidence/m6/materials/after_skin_d.png`。默认不变；测试 49/49、main gate ok=True。README §45.7.2。
