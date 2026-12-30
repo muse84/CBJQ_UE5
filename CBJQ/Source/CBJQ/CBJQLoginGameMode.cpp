@@ -12,6 +12,7 @@
 #include "Kismet/KismetSystemLibrary.h"
 #include "Engine/World.h"
 #include "Engine/Engine.h"
+#include "Engine/Texture2D.h"
 #include "UnrealClient.h"
 #include "Misc/CommandLine.h"
 #include "Misc/Parse.h"
@@ -122,7 +123,20 @@ void ACBJQLoginGameMode::BeginPlay()
 		return;
 	}
 
-	SpawnScene();
+	// Original login background picture (Startup/UI/Picture/pic_login_bg001, imported as /Game/CBJQ/Login/T_Login_BG):
+	// when present the login screen shows the original artwork full-screen (like the original login video bg) and
+	// the 3D character scene is skipped; otherwise fall back to the 3D scene with girl001/002/007 ui_login01.
+	BackgroundTexture = LoadObject<UTexture2D>(nullptr, TEXT("/Game/CBJQ/Login/T_Login_BG.T_Login_BG"));
+	if (BackgroundTexture)
+	{
+		UE_LOG(LogTemp, Display, TEXT("CBJQ_LOGIN background=original texture=/Game/CBJQ/Login/T_Login_BG size=%dx%d"),
+			BackgroundTexture->GetSizeX(), BackgroundTexture->GetSizeY());
+	}
+	else
+	{
+		UE_LOG(LogTemp, Display, TEXT("CBJQ_LOGIN background=3d_scene (original texture missing)"));
+		SpawnScene();
+	}
 
 	if (APlayerController* PC = W->GetFirstPlayerController())
 	{

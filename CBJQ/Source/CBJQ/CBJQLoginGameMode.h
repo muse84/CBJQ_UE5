@@ -8,6 +8,7 @@
 class UCBJQLoginWidget;
 class ACameraActor;
 class ASkeletalMeshActor;
+class UTexture2D;
 
 /**
  * Offline login map (/Game/Maps/L_Login) game mode.
@@ -30,6 +31,7 @@ public:
 	const FString& GetAccountText() const { return AccountText; }
 	FString GetVersionText() const { return Version; }
 	double GetWallNow() const;
+	UTexture2D* GetBackgroundTexture() const { return BackgroundTexture; }
 
 	void OnStartPressed();
 	void OnSwitchAccountPressed();
@@ -56,6 +58,7 @@ protected:
 	double ConnectStartWall = 0.0;
 	double ConnectEndWall = 0.0;
 	double QuitAtWall = -1.0;
+	UPROPERTY() TObjectPtr<UTexture2D> BackgroundTexture;
 	UPROPERTY() TObjectPtr<ACameraActor> LoginCamera;
 	UPROPERTY() TObjectPtr<ASkeletalMeshActor> BodyActor;
 	UPROPERTY() TObjectPtr<ASkeletalMeshActor> FaceActor;

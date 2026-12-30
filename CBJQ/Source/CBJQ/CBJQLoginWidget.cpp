@@ -2,6 +2,8 @@
 #include "CBJQLoginGameMode.h"
 #include "CBJQLoginFlow.h"
 #include "Styling/CoreStyle.h"
+#include "Brushes/SlateImageBrush.h"
+#include "Engine/Texture2D.h"
 #include "Rendering/DrawElements.h"
 #include "Engine/World.h"
 #include "Input/Events.h"
@@ -112,9 +114,25 @@ int32 UCBJQLoginWidget::NativePaint(const FPaintArgs& Args, const FGeometry& All
 	ACBJQLoginGameMode* GM = GetLoginGM();
 	if (!GM) return L;
 
-	// Left dark gradient panel behind the login controls (keeps the 3D scene visible on the right).
-	DrawBox(OutDrawElements, L, AllottedGeometry, FVector2D(0.f, 0.f), FVector2D(620.f * S, Size.Y), FLinearColor(0.015f, 0.02f, 0.035f, 0.78f));
-	DrawBox(OutDrawElements, L + 1, AllottedGeometry, FVector2D(620.f * S, 0.f), FVector2D(3.f * S, Size.Y), FLinearColor(0.25f, 0.65f, 0.95f, 0.55f));
+	// Original login background picture (full-screen, cover 16:9) when available; dark left gradient over it.
+	if (UTexture2D* BG = GM->GetBackgroundTexture())
+	{
+		const float TexAspect = static_cast<float>(BG->GetSizeX()) / FMath::Max(1.f, static_cast<float>(BG->GetSizeY()));
+		const float ScrAspect = static_cast<float>(Size.X) / FMath::Max(1.f, static_cast<float>(Size.Y));
+		FVector2D ImgPos(0.f, 0.f), ImgSize = Size;
+		if (ScrAspect > TexAspect) { ImgSize.Y = Size.X / TexAspect; ImgPos.Y = (Size.Y - ImgSize.Y) * 0.5f; }
+		else { ImgSize.X = Size.Y * TexAspect; ImgPos.X = (Size.X - ImgSize.X) * 0.5f; }
+		FSlateImageBrush BgBrush(BG, FVector2f(static_cast<float>(ImgSize.X), static_cast<float>(ImgSize.Y)), FSlateColor(FLinearColor::White));
+		FSlateDrawElement::MakeBox(OutDrawElements, L, AllottedGeometry.ToPaintGeometry(ImgSize, FSlateLayoutTransform(ImgPos)), &BgBrush, ESlateDrawEffect::None, FLinearColor::White);
+		DrawBox(OutDrawElements, L + 1, AllottedGeometry, FVector2D(0.f, 0.f), FVector2D(660.f * S, Size.Y), FLinearColor(0.01f, 0.015f, 0.03f, 0.62f));
+		DrawBox(OutDrawElements, L + 2, AllottedGeometry, FVector2D(0.f, Size.Y - 150.f * S), FVector2D(Size.X, 150.f * S), FLinearColor(0.01f, 0.015f, 0.03f, 0.35f));
+	}
+	else
+	{
+		// 3D fallback scene: dark gradient panel behind the login controls.
+		DrawBox(OutDrawElements, L, AllottedGeometry, FVector2D(0.f, 0.f), FVector2D(620.f * S, Size.Y), FLinearColor(0.015f, 0.02f, 0.035f, 0.78f));
+		DrawBox(OutDrawElements, L + 1, AllottedGeometry, FVector2D(620.f * S, 0.f), FVector2D(3.f * S, Size.Y), FLinearColor(0.25f, 0.65f, 0.95f, 0.55f));
+	}
 
 	// Title / logo (text only: original logo texture not imported).
 	DrawText(OutDrawElements, L + 2, AllottedGeometry, FVector2D(120.f * S, 150.f * S), TEXT("尘白禁区"), 62, FLinearColor(0.96f, 0.98f, 1.f, 1.f));
