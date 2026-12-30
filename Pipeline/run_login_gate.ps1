@@ -20,7 +20,7 @@ $hudShot = Join-Path $evid 'raw\main_hud_after_login.png'
 foreach ($p in @($logPath, $report, $hudShot)) { if (Test-Path -LiteralPath $p) { Remove-Item -LiteralPath $p -Force } }
 $env:CBJQ_M5_LABEL = 'login_auto'
 $entryArgs = if ($EntryMode -eq 'auto') { '-CBJQLoginAuto' } elseif ($EntryMode -eq 'key') { '-CBJQLoginSimInput=key -CBJQLoginSimDelay=0.8' } else { '-CBJQLoginSimInput=click -CBJQLoginSimDelay=0.8' }
-$argsStr = "`"$uproj`" `"/Game/Maps/L_Login`" -game -CBJQAuto -CBJQTimeScale=$TimeScale -CBJQReport=`"$report`" -CBJQLighting=0 $entryArgs -CBJQLoginConnectSec=$ConnectSec -CBJQHudShot=`"$hudShot`" -windowed -ResX=1280 -ResY=720 -unattended -nop4 -nosplash -DDC=NoZenLocalFallback -abslog=`"$logPath`""
+$argsStr = "`"$uproj`" `"/Game/Maps/L_Login`" -game -CBJQAuto -CBJQTimeScale=$TimeScale -CBJQReport=`"$report`" -CBJQLighting=0 $entryArgs -CBJQLoginConnectSec=$ConnectSec -CBJQLoginToMission -CBJQHudShot=`"$hudShot`" -windowed -ResX=1280 -ResY=720 -unattended -nop4 -nosplash -DDC=NoZenLocalFallback -abslog=`"$logPath`""
 $sw = [System.Diagnostics.Stopwatch]::StartNew()
 $p = Start-Process -FilePath $editor -ArgumentList $argsStr -PassThru
 $timedOut = -not $p.WaitForExit($TimeoutSec * 1000)

@@ -115,6 +115,21 @@ namespace CBJQLogin
 		return TEXT("/Game/Maps/L_M5_Mission");
 	}
 
+	FString LobbyMapPath()
+	{
+		return TEXT("/Game/Maps/L_Main");
+	}
+
+	FString PostLoginMapPath(bool bToMission)
+	{
+		return bToMission ? MainMapPath() : LobbyMapPath();
+	}
+
+	bool IsLoginToMission()
+	{
+		return FParse::Param(FCommandLine::Get(), TEXT("CBJQLoginToMission"));
+	}
+
 	FString LoginMapPath()
 	{
 		return TEXT("/Game/Maps/L_Login");

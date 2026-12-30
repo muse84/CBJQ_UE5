@@ -48,6 +48,12 @@ namespace CBJQLogin
 
 	/** Target map after login: /Game/Maps/L_M5_Mission. */
 	FString MainMapPath();
+	/** Main lobby map opened after a normal login: /Game/Maps/L_Main. */
+	FString LobbyMapPath();
+	/** Post-login map: -CBJQLoginToMission -> MainMapPath(), otherwise LobbyMapPath(). */
+	FString PostLoginMapPath(bool bToMission);
+	/** -CBJQLoginToMission: skip the lobby and open the mission map directly after login (gate). */
+	bool IsLoginToMission();
 	/** Login map: /Game/Maps/L_Login. */
 	FString LoginMapPath();
 

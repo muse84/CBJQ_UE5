@@ -13,6 +13,7 @@
 #include "CBJQHouse.h"
 #include "CBJQSkillAnim.h"
 #include "CBJQLoginFlow.h"
+#include "CBJQMainMenu.h"
 
 #if WITH_DEV_AUTOMATION_TESTS
 
@@ -1171,5 +1172,108 @@ CBJQ_SIMPLE_TEST(FCBJQLoginSimpleStartTest, "CBJQ.Login.SimpleStartClickToEnter"
 	TestFalse(TEXT("-CBJQFullLogin not set by default"), IsFullLogin());
 	TestTrue(TEXT("sim input empty by default"), GetSimInput().IsEmpty());
 	TestTrue(TEXT("sim delay default >= 0.1"), GetSimInputDelay() >= 0.1f);
+	return true;
+}
+
+CBJQ_SIMPLE_TEST(FCBJQMainMenuFlowTest, "CBJQ.Main.LobbyLayoutAndSelection")
+{
+	using namespace CBJQMain;
+	// Post-login map routing: default lobby, -CBJQLoginToMission keeps the direct mission entry.
+	TestEqual(TEXT("lobby map"), LobbyMapPath(), FString(TEXT("/Game/Maps/L_Main")));
+	TestEqual(TEXT("post login -> lobby"), CBJQLogin::PostLoginMapPath(false), FString(TEXT("/Game/Maps/L_Main")));
+	TestEqual(TEXT("post login -> mission"), CBJQLogin::PostLoginMapPath(true), FString(TEXT("/Game/Maps/L_M5_Mission")));
+	TestEqual(TEXT("mission map"), MissionMapPath(), CBJQLogin::MainMapPath());
+	TestEqual(TEXT("login map"), LoginMapPath(), FString(TEXT("/Game/Maps/L_Login")));
+	TestEqual(TEXT("house map"), HouseMapPath(), FString(TEXT("/Game/Maps/L_House_Girl001")));
+
+	// 10 units, outfits grouped per unit (table consistency + wrap boundaries).
+	const TArray<FCBJQUnitDef>& Units = FCBJQCharacterUnit::AllUnits();
+	const TArray<FCBJQOutfitDef>& Outfits = FCBJQCharacterUnit::Outfits();
+	TestEqual(TEXT("10 units"), NumUnits(), 10);
+	int32 Sum = 0;
+	for (const FCBJQUnitDef& U : Units)
+	{
+		TestTrue(TEXT("unit outfit range valid"), U.OutfitBegin >= 0 && U.OutfitCount >= 1 && U.OutfitBegin + U.OutfitCount <= Outfits.Num());
+		TestEqual(TEXT("OutfitsOf count matches"), FCBJQCharacterUnit::OutfitsOf(U).Num(), U.OutfitCount);
+		Sum += U.OutfitCount;
+	}
+	TestEqual(TEXT("outfit rows total"), Sum, Outfits.Num());
+	TestEqual(TEXT("wrap prev from 0"), WrapIndex(0, -1, 10), 9);
+	TestEqual(TEXT("wrap next from 9"), WrapIndex(9, 1, 10), 0);
+	TestEqual(TEXT("wrap step 2"), WrapIndex(3, 2, 10), 5);
+	TestEqual(TEXT("wrap empty"), WrapIndex(3, 1, 0), 0);
+
+	// Unit lookup: id, display name, index, invalid.
+	TestEqual(TEXT("find girl001"), FindUnitIndex(TEXT("girl001")), 0);
+	TestEqual(TEXT("find girl002a"), FindUnitIndex(TEXT("girl002a")), 4);
+	TestEqual(TEXT("find by zh name"), FindUnitIndex(TEXT("安卡希雅-辉夜")), 1);
+	TestEqual(TEXT("find by index"), FindUnitIndex(TEXT("9")), 9);
+	TestEqual(TEXT("find invalid"), FindUnitIndex(TEXT("nope")), -1);
+	TestEqual(TEXT("find out of range index"), FindUnitIndex(TEXT("10")), -1);
+
+	// Outfit lookup/clamp/step stay inside the owning unit range (cross-unit tokens rejected -> base outfit).
+	const int32 U0Begin = Units[0].OutfitBegin;
+	const int32 U7Begin = Units[7].OutfitBegin;
+	TestEqual(TEXT("unit0 base"), FindOutfitIndex(0, TEXT("")), U0Begin);
+	TestEqual(TEXT("unit0 outfit by skin id"), FindOutfitIndex(0, TEXT("skin01103")), U0Begin + 2);
+	TestEqual(TEXT("unit0 outfit by variant"), FindOutfitIndex(0, TEXT("girl001_02")), U0Begin + 1);
+	TestEqual(TEXT("unit0 outfit by local index"), FindOutfitIndex(0, TEXT("1")), U0Begin + 1);
+	TestEqual(TEXT("unit0 cross-unit token -> base"), FindOutfitIndex(0, TEXT("skin02101")), U0Begin);
+	TestEqual(TEXT("unit0 unknown -> base"), FindOutfitIndex(0, TEXT("bogus")), U0Begin);
+	TestEqual(TEXT("clamp inside unit"), ClampOutfitIndex(0, U0Begin + 1), U0Begin + 1);
+	TestEqual(TEXT("clamp from another unit -> base"), ClampOutfitIndex(0, U7Begin + 2), U0Begin);
+	TestEqual(TEXT("step wrap forward"), StepOutfitIndex(0, U0Begin + 2, 1), U0Begin);
+	TestEqual(TEXT("step wrap backward"), StepOutfitIndex(0, U0Begin, -1), U0Begin + 2);
+	TestEqual(TEXT("single-outfit unit keeps base"), StepOutfitIndex(6, Units[6].OutfitBegin, 1), Units[6].OutfitBegin);
+	TestEqual(TEXT("single-outfit unit keeps base backward"), StepOutfitIndex(6, Units[6].OutfitBegin, -1), Units[6].OutfitBegin);
+	TestEqual(TEXT("step from foreign global falls back to base"), StepOutfitIndex(0, U7Begin, 0), U0Begin);
+
+	// Button layout hit test at 1600x900 and scaled 1280x720.
+	const FMainLayout L = MakeMainLayout(FVector2D(1600.f, 900.f), 0);
+	FVector2D LevelCenter(-1.f, -1.f);
+	FVector2D SettingCenter(-1.f, -1.f);
+	for (const FButtonHit& B : L.Buttons)
+	{
+		if (B.Action == EAction::Level) LevelCenter = B.Box.GetCenter();
+		if (B.Action == EAction::Setting) SettingCenter = B.Box.GetCenter();
+	}
+	TestEqual(TEXT("level button"), HitTestMain(L, LevelCenter), EAction::Level);
+	TestEqual(TEXT("setting button center"), HitTestMain(L, SettingCenter), EAction::Setting);
+	TestEqual(TEXT("role button"), HitTestMain(L, FVector2D(90.f, 190.f)), EAction::Role);
+	TestEqual(TEXT("setting button"), HitTestMain(L, FVector2D(1480.f, 26.f)), EAction::Setting);
+	TestEqual(TEXT("dorm button"), HitTestMain(L, FVector2D(1400.f, 710.f)), EAction::Dorm);
+	TestEqual(TEXT("empty corner"), HitTestMain(L, FVector2D(5.f, 5.f)), EAction::None);
+	for (const FButtonHit& A : L.Buttons)
+	{
+		for (const FButtonHit& B : L.Buttons)
+		{
+			if (&A == &B) continue;
+			TestFalse(TEXT("buttons do not overlap"), A.Box.Intersect(B.Box));
+		}
+	}
+	const FMainLayout L2 = MakeMainLayout(FVector2D(1280.f, 720.f), 0);
+	TestEqual(TEXT("scaled role button"), HitTestMain(L2, FVector2D(90.f, 190.f) * (720.f / 900.f)), EAction::Role);
+	// Role panel: unit cards (10) + outfit rows limited to the selected unit.
+	TestEqual(TEXT("10 unit cards"), L.UnitCards.Num(), 10);
+	TestEqual(TEXT("unit0 outfit rows"), L.OutfitRows.Num(), Units[0].OutfitCount);
+	EAction Act = EAction::None;
+	TestEqual(TEXT("unit0 card 2 hit"), HitTestRolePanel(L, L.UnitCards[2].Box.GetCenter(), Act), 2);
+	TestEqual(TEXT("unit card action"), Act, EAction::UnitCard);
+	TestEqual(TEXT("panel outfit row hit"), HitTestRolePanel(L, L.OutfitRows[1].Box.GetCenter(), Act), U0Begin + 1);
+	TestEqual(TEXT("panel outfit row action"), Act, EAction::OutfitRow);
+	const FMainLayout L7 = MakeMainLayout(FVector2D(1600.f, 900.f), 7);
+	TestEqual(TEXT("unit7 outfit rows = 4"), L7.OutfitRows.Num(), 4);
+	TestEqual(TEXT("panel close"), HitTestRolePanel(L, L.RolePanelClose.GetCenter(), Act), INDEX_NONE);
+	TestEqual(TEXT("panel close action"), Act, EAction::PanelClose);
+	// Settings dialog hit test.
+	TestEqual(TEXT("dialog back"), HitTestSettings(L, L.DialogBack.GetCenter()), 0);
+	TestEqual(TEXT("dialog quit"), HitTestSettings(L, L.DialogQuit.GetCenter()), 1);
+	TestEqual(TEXT("dialog close"), HitTestSettings(L, L.SettingClose.GetCenter()), 2);
+	TestEqual(TEXT("dialog outside"), HitTestSettings(L, FVector2D(20.f, 20.f)), -1);
+	// Board character idle clips exist per family.
+	TestTrue(TEXT("girl001 idle clip"), !BodyIdleSuffixFor(TEXT("girl001")).IsEmpty());
+	TestTrue(TEXT("girl020 uses base idle"), BodyIdleSuffixFor(TEXT("girl020")) == TEXT("base_idle01"));
+	TestTrue(TEXT("girl001 touch clips >= 3"), TouchAnimSuffixesFor(TEXT("girl001")).Num() >= 3);
+	TestTrue(TEXT("girl020 touch clips >= 2"), TouchAnimSuffixesFor(TEXT("girl020")).Num() >= 2);
 	return true;
 }

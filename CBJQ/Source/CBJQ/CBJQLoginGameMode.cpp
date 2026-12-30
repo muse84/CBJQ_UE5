@@ -306,7 +306,7 @@ void ACBJQLoginGameMode::BeginPlay()
 
 	if (!IsLoginEnabledRuntime())
 	{
-		UE_LOG(LogTemp, Display, TEXT("CBJQ_LOGIN state=Skip no_login=1 map=%s"), *CBJQLogin::MainMapPath());
+		UE_LOG(LogTemp, Display, TEXT("CBJQ_LOGIN state=Skip no_login=1 map=%s"), *CBJQLogin::PostLoginMapPath(CBJQLogin::IsLoginToMission()));
 		OpenMainMap();
 		return;
 	}
@@ -370,7 +370,7 @@ void ACBJQLoginGameMode::BeginPlay()
 	UE_LOG(LogTemp, Display, TEXT("CBJQ_LOGIN state=%s token=%s version=%s elapsed=%.3f auto=%d simple=%d full=%d preset=%s girl=%s connectSec=%.2f login=%d map=%s"),
 		CBJQLogin::StateName(State), *AccountText, *Version, GetWallNow(), bAuto ? 1 : 0,
 		bFullLogin ? 0 : 1, bFullLogin ? 1 : 0,
-		PresetStateName.IsEmpty() ? TEXT("none") : *PresetStateName, *GirlId, CBJQLogin::GetConnectSeconds(), 1, *CBJQLogin::MainMapPath());
+		PresetStateName.IsEmpty() ? TEXT("none") : *PresetStateName, *GirlId, CBJQLogin::GetConnectSeconds(), 1, *CBJQLogin::PostLoginMapPath(CBJQLogin::IsLoginToMission()));
 }
 
 void ACBJQLoginGameMode::StartConnecting(double Now, const TCHAR* Source)
@@ -393,10 +393,11 @@ void ACBJQLoginGameMode::OpenMainMap()
 {
 	if (bLevelOpenRequested) return;
 	bLevelOpenRequested = true;
-	UE_LOG(LogTemp, Display, TEXT("CBJQ_LOGIN open_level map=%s"), *CBJQLogin::MainMapPath());
+	const FString Map = CBJQLogin::PostLoginMapPath(CBJQLogin::IsLoginToMission());
+	UE_LOG(LogTemp, Display, TEXT("CBJQ_LOGIN open_level map=%s to_mission=%d"), *Map, CBJQLogin::IsLoginToMission() ? 1 : 0);
 	if (UWorld* W = GetWorld())
 	{
-		UGameplayStatics::OpenLevel(W, FName(*CBJQLogin::MainMapPath()));
+		UGameplayStatics::OpenLevel(W, FName(*Map));
 	}
 }
 
