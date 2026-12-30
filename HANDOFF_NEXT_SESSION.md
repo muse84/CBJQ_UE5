@@ -1,5 +1,10 @@
 # 《尘白禁区》UE5 重建项目 — 新对话交接文档（2026-12-24）
 
+> **2026-12-30 登录界面追加三：路线 A 落地——原版 Spine 3.8 动图实时播放（spine-cpp + Slate 自定义顶点）**
+> - `Pipeline/export_login_spine.py`（umodel `-export -spine -png`）导出 33 个登录 Spine 资源（`.atlas`+`.skel`=JSON 3.8.86+图集 `.png`，`orig/spine/`，manifest `login_spine_manifest.json`）；`login_spine_registry.json` 映射 **26 个版本**（001/002/004..025、dlc01、dlc03；`login_bg021` Scene 导不出为 gap；其余 17 版本无 Spine 用静态主图）。
+> - 运行时：`CBJQ/Source/CBJQ/ThirdParty/spine/{include,src}`（spine-cpp 3.8 官方源码，61 cpp/81 h，Spine Runtimes License）+ 新 `CBJQLoginSpine.{h,cpp}`（TextureLoader PNG→UTexture2D；SkeletonJson；AnimationState `_open→_stand`/`_stand` loop；Mesh/Region 附件→FSlateVertex）；`UCBJQLoginWidget` 用 `FSlateDrawElement::MakeCustomVerts` 全屏绘制；`ACBJQLoginGameMode::ApplyLoginBG` 对注册表版本优先 Spine（`CBJQ_LOGIN bg=.. source=spine`，Tick Advance，切版本释放），失败回退静态图/login.mp4/3D 场景；`←/→` 或 `-CBJQLoginBG=<key>` 切换。Build.cs +ImageCore/ImageWrapper + ThirdParty include。
+> - 验证：C++ 46/46；5 版本实拍 `raw/login_login_spine{001,002,005,012,020}.png` + `orig/spine_shots_sheet.jpg`（5 套不同原版 Spine 动图正常）；`board.jpg` 11 格；登录 gate ok=True（0.801s/cleared/56==56==56/MISSING 0/exit 777004 报告后）。
+> - 限制：自定义渲染只做 alpha 混合，缺 screen/multiply 背景氛围层（001 缺雪原远景）；相机推拉近似；Spine 资源运行期从 Evidence 读盘；打包需随包携带。
 > **2026-12-30 登录界面追加二：原版 LOGO + 原版登录动画 login.mp4 + 43 版原版登录图（←/→ 切换）**
 > - 挖出原版 LOGO：`Login.nLogoImage=1008000` → `resource.txt` → `gui_login_icon01_00_Mul`（`/Game/CBJQ/Login/T_Login_Logo`，`T_Login_LogoWide`）。
 > - 原版登录「动图」= `Movies/login/login.mp4`（2400×1080/15.34s，`samples_media/login.mp4`）：`CBJQLoginGameMode` 用 MediaPlayer/MediaTexture 循环播放作默认背景（Build.cs +MediaAssets，uproject +WmfMedia）；26 个 `CGSpineData` 登录场景需原版 CGSpineLibrary 插件，未接（图集 `e_login_bg002/011_*` 已导出留档）。
