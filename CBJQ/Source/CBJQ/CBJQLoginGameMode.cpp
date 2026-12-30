@@ -278,7 +278,9 @@ void ACBJQLoginGameMode::ApplyLoginBG(int32 Index)
 
 void ACBJQLoginGameMode::CycleLoginBG(int32 Delta)
 {
+	const double T0 = FPlatformTime::Seconds();
 	ApplyLoginBG(CBJQLogin::NextLoginBGIndex(BGIndex, Delta, CBJQLogin::LoginBGKeys().Num()));
+	UE_LOG(LogTemp, Display, TEXT("CBJQ_LOGIN switch key=%s ms=%.1f"), *BGKey, (FPlatformTime::Seconds() - T0) * 1000.0);
 }
 
 void ACBJQLoginGameMode::SetState(CBJQLogin::EState NewState, const FString& Why)
@@ -318,7 +320,9 @@ void ACBJQLoginGameMode::BeginPlay()
 	LoadSpineRegistry();
 	{
 		const int32 ArgIdx = CBJQLogin::FindLoginBGIndex(CBJQLogin::GetLoginBGArg());
+		const double LoadT0 = FPlatformTime::Seconds();
 		ApplyLoginBG(ArgIdx >= 0 ? ArgIdx : 0);
+		UE_LOG(LogTemp, Display, TEXT("CBJQ_LOGIN load_ms=%.1f key=%s layers=%d"), (FPlatformTime::Seconds() - LoadT0) * 1000.0, *BGKey, SpineInstances.Num());
 	}
 	const bool bHasSpine = SpineInstances.Num() > 0;
 	if (!bHasSpine && !GetActiveBGTexture())
@@ -405,9 +409,38 @@ void ACBJQLoginGameMode::Tick(float DeltaSeconds)
 {
 	Super::Tick(DeltaSeconds);
 	const double Now = GetWallNow();
+	const double PerfT0 = FPlatformTime::Seconds();
 	for (FCBJQLoginSpineInstance* Inst : SpineInstances)
 	{
 		if (Inst && Inst->IsLoaded()) Inst->Advance(DeltaSeconds);
+	}
+	// fix3: once-per-5s perf log (fps = game ticks/s, paints = widget NativePaint calls/s, advance_ms = Spine advance cost)
+	{
+		const double PerfNow = FPlatformTime::Seconds();
+		if (SpineInstances.Num() > 0)
+		{
+			PerfAdvMsSum += (PerfNow - PerfT0) * 1000.0;
+			++PerfAdvCount;
+		}
+		if (PerfLastWall <= 0.0)
+		{
+			PerfLastWall = PerfNow;
+			PerfPaintLast = LoginWidget ? LoginWidget->PaintCount : 0;
+		}
+		++PerfFrames;
+		const double PerfDt = PerfNow - PerfLastWall;
+		if (PerfDt >= 5.0)
+		{
+			const int32 Paints = (LoginWidget ? LoginWidget->PaintCount : 0) - PerfPaintLast;
+			UE_LOG(LogTemp, Display, TEXT("CBJQ_LOGIN perf fps=%.1f paints=%.1f/s advance_ms=%.3f layers=%d key=%s state=%s"),
+				PerfFrames / PerfDt, Paints / PerfDt, PerfAdvCount > 0 ? PerfAdvMsSum / PerfAdvCount : 0.0,
+				SpineInstances.Num(), *BGKey, CBJQLogin::StateName(State));
+			PerfLastWall = PerfNow;
+			PerfFrames = 0;
+			PerfPaintLast = LoginWidget ? LoginWidget->PaintCount : 0;
+			PerfAdvMsSum = 0.0;
+			PerfAdvCount = 0;
+		}
 	}
 
 	// Automated gate input: route a synthetic click/key through the widget's simple-start handler once.

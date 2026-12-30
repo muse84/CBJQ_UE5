@@ -92,6 +92,10 @@ void UCBJQLoginWidget::NativeConstruct()
 void UCBJQLoginWidget::NativeTick(const FGeometry& MyGeometry, float InDeltaTime)
 {
 	Super::NativeTick(MyGeometry, InDeltaTime);
+	// fix3: the Spine skeleton advances every frame in ACBJQLoginGameMode::Tick, but Slate caches the paint output;
+	// without a per-frame invalidation the screen only redraws on external events (mouse move/hover) -> looks frozen/stuttery.
+	// Paint-only invalidation is cheap (no layout/volatility invalidation).
+	Invalidate(EInvalidateWidgetReason::Paint);
 }
 
 int32 UCBJQLoginWidget::FindButtonAt(const FGeometry& Geo, const FVector2D& Local) const

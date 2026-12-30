@@ -111,4 +111,10 @@ protected:
 	void SpawnScene();
 	void SetState(CBJQLogin::EState NewState, const FString& Why);
 	bool bSceneSpawned = false;
+	// fix3 perf stats (logged every 5s while in login)
+	double PerfLastWall = 0.0;
+	int32 PerfFrames = 0;
+	int32 PerfPaintLast = 0;
+	double PerfAdvMsSum = 0.0;
+	int32 PerfAdvCount = 0;
 };
