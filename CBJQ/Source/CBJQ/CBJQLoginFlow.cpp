@@ -383,6 +383,28 @@ namespace CBJQLogin
 		return FMath::Clamp(V, 0.1f, 30.f);
 	}
 
+	TArray<int32> SpineOnlyBGIndexes(const TArray<FString>& Keys, const TSet<FString>& SpineKeys)
+	{
+		TArray<int32> R;
+		for (int32 i = 0; i < Keys.Num(); ++i)
+		{
+			if (SpineKeys.Contains(Keys[i])) R.Add(i + 1);
+		}
+		return R;
+	}
+
+	int32 NextSpineBGIndex(int32 CurrentIndex, int32 Delta, const TArray<int32>& ValidIndexes)
+	{
+		if (ValidIndexes.Num() == 0) return CurrentIndex;
+		int32 Pos = ValidIndexes.IndexOfByKey(CurrentIndex);
+		if (Pos == INDEX_NONE)
+		{
+			return Delta >= 0 ? ValidIndexes[0] : ValidIndexes.Last();
+		}
+		Pos = ((Pos + Delta) % ValidIndexes.Num() + ValidIndexes.Num()) % ValidIndexes.Num();
+		return ValidIndexes[Pos];
+	}
+
 	bool ParseSpineRegistryJson(const FString& JsonText, TMap<FString, FSpineVersionSpec>& OutVersions, FString& OutBgRoot)
 	{
 		OutVersions.Reset();

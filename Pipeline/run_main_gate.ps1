@@ -17,7 +17,7 @@ $report = Join-Path $evid 'main_gate.report.json'
 $hudShot = Join-Path $evid 'raw\main_hud_after_level.png'
 foreach ($p in @($logPath, $report, $hudShot)) { if (Test-Path -LiteralPath $p) { Remove-Item -LiteralPath $p -Force } }
 $env:CBJQ_M5_LABEL = 'main_gate'
-$argsStr = "`"$uproj`" `"/Game/Maps/L_Login`" -game -CBJQAuto -CBJQTimeScale=$TimeScale -CBJQReport=`"$report`" -CBJQLighting=0 -CBJQLoginSimInput=click -CBJQLoginSimDelay=0.8 -CBJQLoginConnectSec=$ConnectSec -CBJQMainSim=level -CBJQMainSimDelay=1.5 -CBJQHudShot=`"$hudShot`" -windowed -ResX=1280 -ResY=720 -unattended -nop4 -nosplash -DDC=NoZenLocalFallback -abslog=`"$logPath`""
+$argsStr = "`"$uproj`" `"/Game/Maps/L_Login`" -game -CBJQAuto -CBJQTimeScale=$TimeScale -CBJQReport=`"$report`" -CBJQLighting=0 -CBJQLoginSimInput=slate_click -CBJQLoginSimDelay=0.8 -CBJQLoginConnectSec=$ConnectSec -CBJQMainSim=slate_level -CBJQMainSimDelay=1.5 -CBJQHudShot=`"$hudShot`" -windowed -ResX=1280 -ResY=720 -unattended -nop4 -nosplash -DDC=NoZenLocalFallback -abslog=`"$logPath`""
 $sw = [System.Diagnostics.Stopwatch]::StartNew()
 $p = Start-Process -FilePath $editor -ArgumentList $argsStr -PassThru
 $timedOut = -not $p.WaitForExit($TimeoutSec * 1000)
@@ -32,6 +32,8 @@ $hasEnter = [bool]($logText -match 'CBJQ_LOGIN token=Tgame_\d+')
 $hasMainEnter = [bool]($logText -match 'CBJQ_MAIN state=enter')
 $hasMainApply = [bool]($logText -match 'CBJQ_MAIN apply source=begin_play')
 $hasMainOpenLevel = [bool]($logText -match 'CBJQ_MAIN state=open_level map=/Game/Maps/L_M5_Mission')
+$hasLoginClick = [bool]($logText -match 'CBJQ_LOGIN click_received')
+$hasMainClick = [bool]($logText -match 'CBJQ_MAIN click_received')
 $missing = ([regex]::Matches($logText, 'CBJQ_SKILL_ANIM_MISSING')).Count
 $skillAnim = ([regex]::Matches($logText, 'CBJQ_SKILL_ANIM slot=')).Count
 $skillVfx = ([regex]::Matches($logText, 'CBJQ_SKILL_VFX slot=')).Count
@@ -41,7 +43,7 @@ if (Test-Path -LiteralPath $report) {
 }
 $cleared = [bool]($repObj -and $repObj.cleared)
 $exitCrashAfterReport = ($p.ExitCode -eq 777004) -and ($hasLogined -and $hasOpenLobby -and $hasMainOpenLevel -and $cleared)
-$ok = (-not $timedOut) -and (($p.ExitCode -eq 0) -or $exitCrashAfterReport) -and $hasLogined -and $hasOpenLobby -and $hasEnter -and $hasMainEnter -and $hasMainApply -and $hasMainOpenLevel -and $cleared -and (Test-Path -LiteralPath $hudShot)
+$ok = (-not $timedOut) -and (($p.ExitCode -eq 0) -or $exitCrashAfterReport) -and $hasLogined -and $hasOpenLobby -and $hasEnter -and $hasMainEnter -and $hasMainApply -and $hasMainOpenLevel -and $hasLoginClick -and $hasMainClick -and $cleared -and (Test-Path -LiteralPath $hudShot)
 $summary = [ordered]@{
     ok = $ok; timedOut = $timedOut; exitCode = $p.ExitCode; exitCrashAfterReport = $exitCrashAfterReport; wallSeconds = [math]::Round($sw.Elapsed.TotalSeconds, 1)
     connectSecRequested = $ConnectSec

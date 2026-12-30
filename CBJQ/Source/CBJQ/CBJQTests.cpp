@@ -1286,3 +1286,39 @@ CBJQ_SIMPLE_TEST(FCBJQMainMenuFlowTest, "CBJQ.Main.LobbyLayoutAndSelection")
 	TestTrue(TEXT("girl020 touch clips >= 2"), TouchAnimSuffixesFor(TEXT("girl020")).Num() >= 2);
 	return true;
 }
+
+CBJQ_SIMPLE_TEST(FCBJQLoginSpineOnlyTest, "CBJQ.Login.SpineOnlyVersions")
+{
+	using namespace CBJQLogin;
+	const TArray<FString>& All = LoginBGKeys();
+	TSet<FString> Fake;
+	Fake.Add(TEXT("001")); Fake.Add(TEXT("005")); Fake.Add(TEXT("013")); Fake.Add(TEXT("025")); Fake.Add(TEXT("dlc01"));
+	TArray<int32> V = SpineOnlyBGIndexes(All, Fake);
+	TestEqual(TEXT("5 fake spine keys"), V.Num(), 5);
+	TestTrue(TEXT("013 included"), V.Contains(FindLoginBGIndex(TEXT("013"))));
+	TestEqual(TEXT("next from first"), NextSpineBGIndex(V[0], 1, V), V[1]);
+	TestEqual(TEXT("prev from first wraps"), NextSpineBGIndex(V[0], -1, V), V.Last());
+	TestEqual(TEXT("next from last wraps"), NextSpineBGIndex(V.Last(), 1, V), V[0]);
+	TestEqual(TEXT("from video index 0 -> first"), NextSpineBGIndex(0, 1, V), V[0]);
+	TestEqual(TEXT("from static start backward -> last"), NextSpineBGIndex(0, -1, V), V.Last());
+	TestFalse(TEXT("dlc02 static excluded"), Fake.Contains(TEXT("dlc02")) && V.Contains(FindLoginBGIndex(TEXT("dlc02"))));
+	// Real registry: 26 spine versions -> 26 valid indexes out of 43 keys; static keys excluded; 013 valid.
+	const FString Real = FPaths::ConvertRelativePathToFull(FPaths::Combine(FPaths::ProjectDir(), TEXT("../Evidence/m6/login/orig/spine/login_spine_registry.json")));
+	FString RealText;
+	if (FFileHelper::LoadFileToString(RealText, *Real))
+	{
+		TMap<FString, FSpineVersionSpec> Versions;
+		FString BgRoot;
+		TestTrue(TEXT("registry parse"), ParseSpineRegistryJson(RealText, Versions, BgRoot));
+		TSet<FString> SpineKeys;
+		for (const auto& Pair : Versions) SpineKeys.Add(Pair.Key);
+		TArray<int32> RV = SpineOnlyBGIndexes(All, SpineKeys);
+		TestEqual(TEXT("26 spine versions valid"), RV.Num(), 26);
+		TestTrue(TEXT("013 valid"), RV.Contains(FindLoginBGIndex(TEXT("013"))));
+		TestFalse(TEXT("dlc02 excluded"), RV.Contains(FindLoginBGIndex(TEXT("dlc02"))));
+		TestFalse(TEXT("plotlogin_1 excluded"), RV.Contains(FindLoginBGIndex(TEXT("plotlogin_1"))));
+		TestEqual(TEXT("25 -> next is dlc01"), NextSpineBGIndex(FindLoginBGIndex(TEXT("025")), 1, RV), FindLoginBGIndex(TEXT("dlc01")));
+		TestEqual(TEXT("001 prev wraps to last spine"), NextSpineBGIndex(FindLoginBGIndex(TEXT("001")), -1, RV), RV.Last());
+	}
+	return true;
+}

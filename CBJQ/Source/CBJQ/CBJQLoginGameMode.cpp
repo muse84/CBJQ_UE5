@@ -1,4 +1,5 @@
 #include "CBJQLoginGameMode.h"
+#include "CBJQSlateClick.h"
 #include "CBJQLoginWidget.h"
 #include "Engine/SkeletalMesh.h"
 #include "Animation/Skeleton.h"
@@ -462,7 +463,18 @@ void ACBJQLoginGameMode::ApplyLoginBG(int32 Index)
 		}
 		Index = 1; // fallback: first key art
 	}
-	const FString Key = Keys.IsValidIndex(Index - 1) ? Keys[Index - 1] : FString(TEXT("001"));
+	FString Key = Keys.IsValidIndex(Index - 1) ? Keys[Index - 1] : FString(TEXT("001"));
+	if (!SpineSpecs.Contains(Key))
+	{
+		// fix7: static-only versions are removed from the cycle; explicit -CBJQLoginBG=<static key> falls back to a spine version.
+		int32 Fb = SpineBGIndexes.Num() > 0 ? SpineBGIndexes[0] : 1;
+		const int32 P13 = CBJQLogin::FindLoginBGIndex(TEXT("013"));
+		if (SpineBGIndexes.Contains(P13)) Fb = P13;
+		const FString OldKey = Key;
+		Index = Fb;
+		Key = Keys.IsValidIndex(Fb - 1) ? Keys[Fb - 1] : FString(TEXT("013"));
+		UE_LOG(LogTemp, Display, TEXT("CBJQ_LOGIN bg_static_rejected key=%s fallback=%s"), *OldKey, *Key);
+	}
 	// Original Spine animation (route A) + original static background picture under it when this version has Spine data.
 	if (const CBJQLogin::FSpineVersionSpec* Spec = SpineSpecs.Find(Key))
 	{
@@ -528,7 +540,7 @@ void ACBJQLoginGameMode::ApplyLoginBG(int32 Index)
 void ACBJQLoginGameMode::CycleLoginBG(int32 Delta)
 {
 	const double T0 = FPlatformTime::Seconds();
-	ApplyLoginBG(CBJQLogin::NextLoginBGIndex(BGIndex, Delta, CBJQLogin::LoginBGKeys().Num()));
+	ApplyLoginBG(SpineBGIndexes.Num() > 0 ? CBJQLogin::NextSpineBGIndex(BGIndex, Delta, SpineBGIndexes) : CBJQLogin::NextLoginBGIndex(BGIndex, Delta, CBJQLogin::LoginBGKeys().Num()));
 	UE_LOG(LogTemp, Display, TEXT("CBJQ_LOGIN switch key=%s ms=%.1f cached=%d"), *BGKey, (FPlatformTime::Seconds() - T0) * 1000.0, bLastLoadCached ? 1 : 0);
 }
 
@@ -587,6 +599,12 @@ void ACBJQLoginGameMode::BeginPlay()
 	SwitchRepeatLeft = FMath::Max(1, SwitchRepeats);
 	LoadLoginLogo();
 	LoadSpineRegistry();
+	{
+		TSet<FString> SpineKeys;
+		for (const auto& Pair : SpineSpecs) SpineKeys.Add(Pair.Key);
+		SpineBGIndexes = CBJQLogin::SpineOnlyBGIndexes(CBJQLogin::LoginBGKeys(), SpineKeys);
+		UE_LOG(LogTemp, Display, TEXT("CBJQ_LOGIN bg_versions spine=%d total=%d"), SpineBGIndexes.Num(), CBJQLogin::LoginBGKeys().Num());
+	}
 	{
 		const int32 ArgIdx = CBJQLogin::FindLoginBGIndex(CBJQLogin::GetLoginBGArg());
 		const double LoadT0 = FPlatformTime::Seconds();
@@ -722,18 +740,20 @@ void ACBJQLoginGameMode::Tick(float DeltaSeconds)
 		if (!PreloadTask.IsValid() && !FinalizeTask.IsValid() && Now >= PreloadNextAllowedWall)
 		{
 			const TArray<FString>& Keys = CBJQLogin::LoginBGKeys();
-			const int32 Count = Keys.Num();
+			const int32 Count = SpineBGIndexes.Num();
+			int32 Pos = SpineBGIndexes.IndexOfByKey(BGIndex);
+			if (Pos == INDEX_NONE) Pos = 0;
 			for (int32 Try = 0; Try < 2 && !PreloadTask.IsValid() && Count > 0; ++Try)
 			{
 				const int32 Dir = PreloadDirCursor;
 				PreloadDirCursor = -Dir;
-				int32 Idx = BGIndex - 1;
-				Idx = ((Idx + Dir) % Count + Count) % Count;
-				const FString Key = Keys[Idx];
-				if (Key == BGKey || BGCache.Contains(Key)) continue;
+				const int32 NP = ((Pos + Dir) % Count + Count) % Count;
+				const int32 NIdx = SpineBGIndexes[NP];
+				const FString Key = Keys.IsValidIndex(NIdx - 1) ? Keys[NIdx - 1] : FString();
+				if (Key.IsEmpty() || Key == BGKey || BGCache.Contains(Key)) continue;
 				if (const CBJQLogin::FSpineVersionSpec* Spec = SpineSpecs.Find(Key))
 				{
-					StartPreloadTask(Key, Idx + 1, *Spec);
+					StartPreloadTask(Key, NIdx, *Spec);
 				}
 			}
 			if (!PreloadTask.IsValid()) PreloadNextAllowedWall = Now + 0.5;
@@ -785,7 +805,20 @@ void ACBJQLoginGameMode::Tick(float DeltaSeconds)
 	if (!SimInput.IsEmpty() && !bSimSent && State == CBJQLogin::EState::Login && Now >= CBJQLogin::GetSimInputDelay())
 	{
 		bSimSent = true;
-		if (LoginWidget) LoginWidget->SimulateEnterInput(SimInput);
+		if (SimInput == TEXT("slate_click"))
+		{
+			// fix7: real Slate hit-test click at viewport center (goes through NativeOnMouseButtonDown -> OnEnterRequested("click")).
+			bool bOk = false;
+			if (GEngine && GEngine->GameViewport)
+			{
+				if (TSharedPtr<SViewport> VP = GEngine->GameViewport->GetGameViewportWidget())
+				{
+					bOk = CBJQSlateClick::InjectViewportLocal(VP->GetCachedGeometry().GetLocalSize() * 0.5f);
+				}
+			}
+			UE_LOG(LogTemp, Display, TEXT("CBJQ_LOGIN sim=slate_click injected=%d"), bOk ? 1 : 0);
+		}
+		else if (LoginWidget) LoginWidget->SimulateEnterInput(SimInput);
 		else OnEnterRequested(*SimInput);
 	}
 

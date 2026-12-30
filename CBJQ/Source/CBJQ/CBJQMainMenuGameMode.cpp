@@ -1,4 +1,5 @@
 #include "CBJQMainMenuGameMode.h"
+#include "CBJQSlateClick.h"
 #include "CBJQMainWidget.h"
 #include "CBJQCharacterUnit.h"
 #include "CBJQCharacterSkin.h"
@@ -461,6 +462,27 @@ void ACBJQMainMenuGameMode::Tick(float DeltaSeconds)
 		bSimDone = true;
 		UE_LOG(LogTemp, Display, TEXT("CBJQ_MAIN sim=%s delay=%.2f"), *SimInput, SimDelay);
 		if (SimInput == TEXT("level")) OnLevelPressed();
+		else if (SimInput == TEXT("slate_level"))
+		{
+			// fix7: real Slate hit-test click on the "作战" (Level) button center.
+			if (GEngine && GEngine->GameViewport)
+			{
+				if (TSharedPtr<SViewport> VP = GEngine->GameViewport->GetGameViewportWidget())
+				{
+					const FGeometry Geo = VP->GetCachedGeometry();
+					const CBJQMain::FMainLayout Lay = CBJQMain::MakeMainLayout(Geo.GetLocalSize(), UnitIndex);
+					for (const CBJQMain::FButtonHit& B : Lay.Buttons)
+					{
+						if (B.Action == CBJQMain::EAction::Level)
+						{
+							const bool bOk = CBJQSlateClick::InjectViewportLocal(B.Box.GetCenter());
+							UE_LOG(LogTemp, Display, TEXT("CBJQ_MAIN sim=slate_level injected=%d local=(%.0f,%.0f)"), bOk ? 1 : 0, B.Box.GetCenter().X, B.Box.GetCenter().Y);
+							break;
+						}
+					}
+				}
+			}
+		}
 		else if (SimInput == TEXT("dorm")) OnDormPressed();
 		else if (SimInput == TEXT("role")) SetRolePanelOpen(true);
 		else if (SimInput == TEXT("setting")) SetSettingPanelOpen(true);

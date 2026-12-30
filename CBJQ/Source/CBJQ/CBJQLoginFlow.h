@@ -117,5 +117,9 @@ namespace CBJQLogin
 	 * Parse login_spine_registry.json v2 ({"bgRoot": "...", "versions": {"001": {"bg": "...", "layers": [{"atlas","skel","png"}]}}}).
 	 * Legacy entries without "layers" fall back to a single layer from the top-level atlas/skel/png fields.
 	 */
+	/** 1-based indices into LoginBGKeys() that have a Spine version spec (static-only keys are excluded from the cycle). */
+	TArray<int32> SpineOnlyBGIndexes(const TArray<FString>& Keys, const TSet<FString>& SpineKeys);
+	/** Next 1-based BG index among the valid spine-only indexes (wraps; from video/static start returns first/last). */
+	int32 NextSpineBGIndex(int32 CurrentIndex, int32 Delta, const TArray<int32>& ValidIndexes);
 	bool ParseSpineRegistryJson(const FString& JsonText, TMap<FString, FSpineVersionSpec>& OutVersions, FString& OutBgRoot);
 }

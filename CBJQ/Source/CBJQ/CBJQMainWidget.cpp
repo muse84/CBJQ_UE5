@@ -163,6 +163,8 @@ ACBJQMainMenuGameMode* UCBJQMainWidget::GetMainGM() const
 void UCBJQMainWidget::NativeConstruct()
 {
 	Super::NativeConstruct();
+	// fix7: NativePaint-only widget needs Visible (not the UUserWidget default SelfHitTestInvisible) to receive mouse clicks.
+	SetVisibility(ESlateVisibility::Visible);
 	SetIsFocusable(true);
 	SetKeyboardFocus();
 }
@@ -606,6 +608,7 @@ FReply UCBJQMainWidget::NativeOnMouseButtonDown(const FGeometry& InGeometry, con
 	if (!GM) return FReply::Unhandled();
 	if (InMouseEvent.GetEffectingButton() != EKeys::LeftMouseButton) return FReply::Handled();
 	const FVector2D Local = InGeometry.AbsoluteToLocal(InMouseEvent.GetScreenSpacePosition());
+	UE_LOG(LogTemp, Display, TEXT("CBJQ_MAIN click_received local=(%.0f,%.0f)"), Local.X, Local.Y);
 	const CBJQMain::FMainLayout Lay = CBJQMain::MakeMainLayout(InGeometry.GetLocalSize(), GM->GetSelectedUnitIndex());
 	if (GM->IsSettingPanelOpen())
 	{

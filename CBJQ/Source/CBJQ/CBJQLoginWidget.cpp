@@ -85,6 +85,9 @@ ACBJQLoginGameMode* UCBJQLoginWidget::GetLoginGM() const
 void UCBJQLoginWidget::NativeConstruct()
 {
 	Super::NativeConstruct();
+	// fix7: UUserWidget defaults to SelfHitTestInvisible -> a NativePaint-only widget never receives mouse events.
+	// Make it hit-testable so the real Slate click path reaches NativeOnMouseButtonDown.
+	SetVisibility(ESlateVisibility::Visible);
 	SetIsFocusable(true);
 	SetKeyboardFocus();
 }
@@ -379,6 +382,11 @@ FReply UCBJQLoginWidget::NativeOnMouseButtonDown(const FGeometry& InGeometry, co
 {
 	ACBJQLoginGameMode* GM = GetLoginGM();
 	if (!GM) return FReply::Unhandled();
+	{
+		const FVector2D ClickLocal = InGeometry.AbsoluteToLocal(InMouseEvent.GetScreenSpacePosition());
+		UE_LOG(LogTemp, Display, TEXT("CBJQ_LOGIN click_received local=(%.0f,%.0f) state=%s simple=%d"), ClickLocal.X, ClickLocal.Y,
+			CBJQLogin::StateName(GM->GetLoginState()), GM->IsFullLogin() ? 0 : 1);
+	}
 	if (!GM->IsFullLogin())
 	{
 		// Simple start screen: left click anywhere enters the game once (no version switching by mouse).

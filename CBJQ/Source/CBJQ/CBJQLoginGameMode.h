@@ -91,6 +91,7 @@ protected:
 	UPROPERTY() TObjectPtr<UMediaPlayer> MediaPlayer;
 	UPROPERTY() TObjectPtr<UMediaTexture> MediaTexture;
 	int32 BGIndex = 0;
+	TArray<int32> SpineBGIndexes;
 	bool bBGIsVideo = false;
 	FString BGKey;
 	void ApplyLoginBG(int32 Index);
