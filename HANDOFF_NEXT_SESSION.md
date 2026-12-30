@@ -1,5 +1,10 @@
 # 《尘白禁区》UE5 重建项目 — 新对话交接文档（2026-12-24）
 
+> **2026-12-30 主界面 v2：还原原版外观（功能/开关/gate 不变）**
+> - 原版资源：`Pipeline/export_mainui_assets.py`（umodel 只读 pak：Mainnew2 图集 `Mainnew2/Textures/Main.png`、`Picture/Main/icon_main_bg001|002_1080`、`Picture/MainGirl/icon_maingirl_bg001..014_1080`；003 不在 pak）→ `Pipeline/cut_mainui_atlas.py` 切 47 sprite 命名 28 → `Pipeline/ue/import_mainui_assets.py` 导入 `/Game/CBJQ/MainUI/{T_Main_BG_*, Icons/T_Main_*, Fonts/F_Main*, M_MainBG}`（ok 44 资产）。产物 `Evidence/m6/mainmenu/orig/`。
+> - 背景：`L_Main` 加 `MainBGPlane`（Plane，`Rotator(roll=0,pitch=90,yaw=0)`——注意 UE Python Rotator 位置参数顺序是 roll,pitch,yaw；scale (6,13.333,1)，loc (-262,104,58)）+ `M_MainBG`（参数 BG→Emissive，Unlit 双面），GM 绑定 `T_Main_BG_001` 默认，`B` 键 / `-CBJQMainBg=` 切 001/002/G001..G014。灯光加强 + 前补光。
+> - UI：`CBJQMainWidget` 重写为原版 sprite 图标/横幅/头像框/作战黄条/名牌；未开放=置灰+黄X角标；名牌去重；角色面板/设置用原版关闭按钮+蓝紫横幅。字体：原版 FontFace 直接 FSlateFontInfo 中文变豆腐块 → 用引擎默认 CJK 字体（gap）。看板角色相机 (430,40,148)→(0,80,92) FOV38 全身右侧 ~65%。
+> - 验证：测试 49/49；main gate ok=True（74.2s，57==57==57，MISSING 0）；login gate ok=True（72.9s）；截图 raw 4 张 1600×900 重拍（mission_hud_1600 沿用 v1）；对比 `board_v2.jpg`（v1 存 `v1/lobby_default_v1.png`）；`report.json` v2 段；README §45.1。
 > **2026-12-30 主界面（L_Main 大厅 v1 闭环）**
 > - 流程：`L_Login` 点击进入 → `/Game/Maps/L_Main` → 点「作战」→ `/Game/Maps/L_M5_Mission`。`-CBJQLoginToMission` 登录直进任务（`run_login_gate.ps1` 用它，仍 ok=True）；`-CBJQNoLogin` 直接进 L_Main；`-CBJQLoginAuto` 不变。`OpenMainMap` 走 `CBJQLogin::PostLoginMapPath`。
 > - 新地图：`Pipeline/ue/build_main_level.py` → `L_Main`（GameMode `CBJQMainMenuGameMode`，灯光同 L_Login，5 actors，ok=true；umap 本地不入 Git）。C++：`CBJQMainMenu.h/.cpp`（布局/命中/10 角色/时装归属计算）、`CBJQMainMenuGameMode.h/.cpp`、`CBJQMainWidget.h/.cpp`（透明底画 UI，3D 看板 ACBJQOperativeCharacter 站立 Z=96，镜头 Loc(360,40,150)→LookAt(0,70,95) FOV40；默认 girl001 skin01101 播 show_stand01/dlg_rest_idle01；←/→ 换 10 角色、↑/↓ 换归属时装、点角色循环现有待机片段、点「作战」进 L_M5_Mission、角色面板 10 卡+归属时装、设置面板 返回登录/退出游戏、宿舍→现有 L_House_Girl001、其余按钮「未开放」toast；Esc 关面板/开设置）。
