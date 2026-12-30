@@ -1,5 +1,10 @@
 # 《尘白禁区》UE5 重建项目 — 新对话交接文档（2026-12-24）
 
+> **2026-12-30 登录 Spine fix3：每帧重绘 + 性能日志 + skel 审计**
+> - 根因：`UCBJQLoginWidget::NativeTick` 空，Slate 缓存不重绘（paints 0.0/s）→ 卡顿/部分不动。修：NativeTick 每帧 `Invalidate(EInvalidateWidgetReason::Paint)`；`CBJQMainWidget.cpp` 本地辅助改名 `MW_DrawBox/MW_DrawText/MW_DrawCenteredText`（unity 冲突）；`run_login_simple_shots.ps1` 加 `-ShotDelay`。
+> - 日志：`CBJQ_LOGIN perf fps=.. paints=.. advance_ms=..`（5s 一次）、`load_ms=`、`switch key=.. ms=..`。数字：013 paints 0.0/s → 475/s（tick 475fps），advance 0.06ms，加载 78–149ms（001/005/013/025）。26 版本 skel 全都有运动动画（`fix3/skel_audit.tsv`）。
+> - 测试 49/49；main gate ok=True 75.5s；login gate ok=True 74s（第 3 次，前两次仅 hudShotExists=False 退出崩溃偶发，玩法 ok）。截图 `simple_start/start_{013,001,005,025}_fix3.png`；证据 `Evidence/m6/login/fix3/`；README §43.7。
+> - gap：切版本同步解码 78–149ms 无缓存；-game 窗口未限帧；login gate HUD 截图偶发丢失。
 > **2026-12-30 登录遮罩 fix2：单次渐变去竖线 + 提亮**
 > - `CBJQLoginWidget.cpp DrawLeftShade`：删 28 段重叠 DrawBox，改单次 `MakeGradient`（水平：0.34@0→0.28@190→0.13@410→0 @640px）；底部 150px 0.35 黑条改 120px 渐变 0→0.20；Spine/静态/3D 回退与 -CBJQFullLogin 共用。
 > - 证据 `Evidence/m6/login/simple_start/{start_013_013_fix,start_001_fix,start_005_fix,start_025_fix}.png`、`shade_fix_board.jpg`、`fix2_before/start_013_013.png`、report.json shadeFix2。测试 49/49；login gate ok=True 72.5s（57==57，首跑 cleared=False 时序抖动，重跑 ok）；main gate ok=True 74.1s。README §43.6。

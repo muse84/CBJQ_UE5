@@ -743,3 +743,11 @@ python Pipeline\make_build_manifest.py
 - 修复：删 28 段循环，改为**单次 `FSlateDrawElement::MakeGradient`（Orient_Vertical）水平渐变**：alpha 0.34@0 → 0.28@190 → 0.13@410 → 0@640px（`S=Size.Y/900`）；底部黑条改为 120px 竖直渐变 0→0.20（Orient_Horizontal）。Spine 路径、静态图路径与 3D 回退共用该遮罩，`-CBJQFullLogin` 旧表单同步生效。
 - 对比：`Evidence/m6/login/fix2_before/start_013_013.png`（前）vs `simple_start/start_013_013_fix.png`（后）→ 竖线带完全消失、左侧明显变亮且角色不被压暗、LOGO/文字仍可读；另拍 `start_001_fix.png` / `start_005_fix.png` / `start_025_fix.png`；对比板 `simple_start/shade_fix_board.jpg`。
 - 验证：测试 49/49；login gate first run cleared=False（时序抖动）→ retry **ok=True** 72.5s（57==57，MISSING 0，exit 777004）；main gate **ok=True** 74.1s（58==58，MISSING 0）。
+
+### 43.7 登录 Spine 流畅度与「部分不动」修复 fix3（2026-12-30）
+- 用户反馈「有的动有的不动，而且卡的不行」。根因：`UCBJQLoginWidget::NativeTick` 为空，Slate 缓存绘制结果不每帧失效；Spine 虽在 `ACBJQLoginGameMode::Tick` 每帧 `Advance`，画面只在鼠标移动/悬停等外部事件时重绘 → 看起来冻结/卡顿且是否在动取决于输入事件。
+- skel 审计（`Evidence/m6/login/fix3/skel_audit.tsv/json`）：26 版本全部有 `_stand`（或 `_open -> _stand`）动画，关键帧 1000–17000、maxBoneDelta 全部 > 0.5，无天生静止版本（017 skel JSON 正常，旧 gap 备注过时）；Spine 有图时不会生成 3D 场景。
+- 修复：`NativeTick` 每帧 `Invalidate(EInvalidateWidgetReason::Paint)`（仅重绘，不做 Layout 失效）；新增每 5s `CBJQ_LOGIN perf fps=.. paints=.. advance_ms=..`、初次 `load_ms=`、切换 `switch key=.. ms=..` 日志；`CBJQMainWidget.cpp` 本地辅助函数改名 `MW_DrawBox/MW_DrawText/MW_DrawCenteredText` 规避 UBT unity 与 `CBJQLoginWidget.cpp` 匿名命名空间冲突；`run_login_simple_shots.ps1` 加 `-ShotDelay`。
+- 数字：修复前 013 tick ~300fps、**paints 0.0/s**、advance 0.067ms、load 120.4ms；修复后 013 **paints 475.4/s == tick 475.6fps**（advance 0.059ms）、001 467.1/s、005 457.6/s、025 443.1/s；advance 0.03–0.15ms/帧；初次加载/切换解码 78–149ms（001 78 / 005 88 / 013 121 / 025 149）。
+- 验证：测试 49/49；main gate ok=True 75.5s（57==57，MISSING 0）；login gate 第 3 次 ok=True 74s（58==58，MISSING 0，exit 777004；前两次仅因 shutdown 崩溃前 HUD 截图未落盘 hudShotExists=False，玩法全过）。截图 `simple_start/start_{013,001,005,025}_fix3.png`；报告 `fix3/report.json`。
+- gap：切版本仍同步解码（78–149ms，60fps 下约 5–9 帧卡顿，未做已加载版本缓存）；-game 窗口 tick 未限帧（~450–500fps）；login gate HUD 截图在退出崩溃下偶发不落盘。
