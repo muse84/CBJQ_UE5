@@ -25,6 +25,19 @@ PAKS = r'D:\cbjq\_umodel_probe_paks'
 os.makedirs(OUT, exist_ok=True)
 
 
+EXTRA_ATLASES = [
+    'UI/UI/Common2/Textures/Common',
+    'UI/UI/Riki/Textures/Riki',
+    'UI/Icon/Props/Props130/Textures/Props130',
+    'UI/Icon/Props/Props200/Textures/Props200',
+    'UI/Iterative/Icon/Props/130/Textures/Props130',
+    'UI/Iterative/Icon/Props/200/Textures/Props200',
+    'UI/Icon/PlayerHead/130/Textures/PlayerHead130',
+    'UI/Icon/Badge/130/Textures/Badge130',
+    'UI/Iterative/Icon/FashionIcon/130/Textures/FashionIcon130',
+]
+
+
 def object_list():
     """All original main-UI frame packages found in the recon catalog (UI/UI/Mainnew*/Frames, pak mount adds the
     extra UI/ prefix in the package path) + the main lobby backgrounds."""
@@ -37,6 +50,8 @@ def object_list():
             path = c[0]
             if path.endswith('.uasset') and 'Mainnew' in path:
                 objs.append('/Game/Content/' + path[:-7])
+    for extra in EXTRA_ATLASES:
+        objs.append('/Game/Content/' + extra)
     for v in ('001', '002', '003'):
         objs.append('/Game/Content/UI/Picture/Main/icon_main_bg%s_1080' % v)
         objs.append('/Game/Content/Picture/Main/icon_main_bg%s_1080' % v)

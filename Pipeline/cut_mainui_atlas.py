@@ -53,6 +53,32 @@ NAMES = {
 }
 
 
+# extra atlas sprites (Common / Riki sheets) -> named copies in final/ ; (atlas, sprite index) -> name
+EXTRA_NAMES = {
+    ('Common', 45): 'T_Main_CardFrame',      # 53x82 rounded square frame (blue glow)
+    ('Common', 61): 'T_Main_FrameRound',     # 65x65 rounded square outline
+    ('Common', 21): 'T_Main_Check',          # 29x19 check mark
+    ('Common', 47): 'T_Main_Gear2',          # 50x50 gear
+    ('Common', 52): 'T_Main_Cube',           # 46x46 white cube
+    ('Common', 34): 'T_Main_EmblemRed',      # 52x42 orange diamond emblem
+    ('Common', 37): 'T_Main_EmblemBlue',     # 82x83 blue diamond emblem
+    ('Common', 27): 'T_Main_DiamondIcon',    # 98x107 diamond outline icon
+    ('Common', 41): 'T_Main_CircleRing',     # 122x122 ring
+    ('Riki', 28): 'T_Main_PlateBlack',       # 167x46 black slanted plate
+}
+
+
+def copy_extra():
+    import shutil
+    base = os.path.join(SPR, 'extra')
+    for (atlas, idx), name in EXTRA_NAMES.items():
+        src = os.path.join(base, atlas, '%s_s%03d.png' % (atlas, idx))
+        if os.path.exists(src):
+            shutil.copyfile(src, os.path.join(FINAL, name + '.png'))
+        else:
+            print('extra missing', src)
+
+
 def main():
     im = Image.open(ATLAS).convert('RGBA')
     a = np.asarray(im)
@@ -107,7 +133,8 @@ def main():
         rec['file'] = (name + '.png') if name else None
         out['sprites'].append(rec)
     json.dump(out, open(META, 'w', encoding='utf-8'), ensure_ascii=False, indent=1)
-    print('sprites', len(boxes), 'named', len(NAMES))
+    copy_extra()
+    print('sprites', len(boxes), 'named', len(NAMES), '+extra', len(EXTRA_NAMES))
 
 
 if __name__ == '__main__':

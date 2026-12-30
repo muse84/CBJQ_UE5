@@ -13,7 +13,9 @@ $uproj = Join-Path $root 'CBJQ\CBJQ.uproject'
 $shots = @(
     @{ name = 'lobby_default'; extra = '' },
     @{ name = 'lobby_unit_outfit'; extra = '-CBJQMainUnit=girl002a -CBJQMainOutfit=skin02202' },
-    @{ name = 'role_panel'; extra = '-CBJQMainPreset=rolepanel' }
+    @{ name = 'role_panel'; extra = '-CBJQMainPreset=rolepanel' },
+    @{ name = 'setting_panel'; extra = '-CBJQMainPreset=setting' },
+    @{ name = 'lobby_bg002'; extra = '-CBJQMainBg=002' }
 )
 $all = @()
 foreach ($s in $shots) {

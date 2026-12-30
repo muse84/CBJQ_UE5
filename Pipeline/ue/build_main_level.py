@@ -88,11 +88,13 @@ def main():
     REPORT['note'] = 'no static stage geometry; dark void background + same key/rim/fill lights as L_Login'
 
     # Same tuning as L_Login so the board character is lit identically under the fixed lobby camera.
-    add_light((350.0, 90.0, 260.0), (-28.0, 210.0, 0.0), 2.6, (0.92, 0.95, 1.0), 'MainKeyCyan', 2)
-    add_light((-320.0, 60.0, 220.0), (-18.0, 20.0, 0.0), 2.0, (0.45, 0.62, 1.0), 'MainRimBlue', 1)
-    add_light((160.0, -420.0, 190.0), (-22.0, 285.0, 0.0), 1.2, (1.0, 0.55, 0.80), 'MainFillMagenta', 0)
+    add_light((350.0, 90.0, 260.0), (-28.0, 210.0, 0.0), 2.9, (0.95, 0.97, 1.0), 'MainKeyCyan', 2)
+    add_light((-320.0, 60.0, 220.0), (-18.0, 20.0, 0.0), 2.4, (0.50, 0.68, 1.0), 'MainRimBlue', 1)
+    add_light((160.0, -420.0, 190.0), (-22.0, 285.0, 0.0), 1.5, (1.0, 0.72, 0.58), 'MainFillWarm', 0)
     # Front fill from the camera side so the character matches the bright original lobby background.
-    add_light((520.0, -140.0, 150.0), (-6.0, 196.0, 0.0), 1.6, (0.95, 0.97, 1.0), 'MainFrontFill', 3)
+    add_light((520.0, -140.0, 150.0), (-6.0, 196.0, 0.0), 1.8, (1.0, 0.98, 0.95), 'MainFrontFill', 3)
+    # Warm rim from behind-right for a crisp silhouette edge against the bright hangar.
+    add_light((-260.0, 260.0, 230.0), (-24.0, 136.0, 0.0), 1.6, (1.0, 0.80, 0.58), 'MainRimWarm', 4)
     # Original main-lobby background picture on a plane behind the character: 2400x1080 -> plane 1333x600,
     # centred on the camera axis at distance 700 (camera (430,40,148) look (0,80,92) FOV 38).
     try:

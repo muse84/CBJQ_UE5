@@ -11,14 +11,33 @@
 #include "Input/Reply.h"
 #include "InputCoreTypes.h"
 #include "Fonts/SlateFontInfo.h"
+#include "Fonts/CompositeFont.h"
+#include "Misc/Paths.h"
 
 namespace
 {
-	FSlateFontInfo MakeFont(ACBJQMainMenuGameMode* GM, int32 Size, bool bTitle = false)
+	// Original TTFs copied to Content/CBJQ/Fonts (HarmonyOS Sans SC Medium for body, HYZhengYuan-55W for titles).
+	// Loaded as loose files through FCompositeFont (the imported FontFace assets render CJK as tofu via FSlateFontInfo).
+	TSharedPtr<FCompositeFont> GMainBodyFont;
+	TSharedPtr<FCompositeFont> GMainTitleFont;
+
+	TSharedPtr<FCompositeFont> LoadLooseFont(const TCHAR* FileName)
 	{
-		// Engine default Slate font (DroidSansFallback CJK) — the imported FontFace assets (HarmonyOS / HYZhengYuan)
-		// render CJK as missing-glyph boxes when referenced directly via FSlateFontInfo(UObject*), so keep the
-		// engine font for correct Chinese text (font assets kept under /Game/CBJQ/MainUI/Fonts as reference).
+		const FString File = FPaths::ProjectContentDir() / TEXT("CBJQ/Fonts") / FileName;
+		if (!FPaths::FileExists(File)) return nullptr;
+		TSharedRef<FCompositeFont> CF = MakeShared<FCompositeFont>();
+		CF->DefaultTypeface.Fonts.Add(FTypefaceEntry(FName(TEXT("Regular")), File, EFontHinting::Default, EFontLoadingPolicy::LazyLoad));
+		return CF;
+	}
+
+	FSlateFontInfo MakeFont(int32 Size, bool bTitle = false)
+	{
+		TSharedPtr<FCompositeFont>& Slot = bTitle ? GMainTitleFont : GMainBodyFont;
+		if (!Slot.IsValid())
+		{
+			Slot = LoadLooseFont(bTitle ? TEXT("HYZHENGYUAN-55W.ttf") : TEXT("HarmonyOS_Sans_SC_Medium.ttf"));
+		}
+		if (Slot.IsValid()) return FSlateFontInfo(Slot, static_cast<float>(Size), FName(TEXT("Regular")));
 		return FCoreStyle::GetDefaultFontStyle(bTitle ? TEXT("Bold") : TEXT("Regular"), Size);
 	}
 
@@ -27,9 +46,9 @@ namespace
 		FSlateDrawElement::MakeBox(Out, Layer, Geo.ToPaintGeometry(Size, FSlateLayoutTransform(Pos)), FCoreStyle::Get().GetBrush("WhiteBrush"), ESlateDrawEffect::None, Color);
 	}
 
-	void DrawText(FSlateWindowElementList& Out, int32 Layer, const FGeometry& Geo, const FVector2D& Pos, const FString& Text, const FSlateFontInfo& Font, const FLinearColor& Color, float Scale = 1.f)
+	void DrawText(FSlateWindowElementList& Out, int32 Layer, const FGeometry& Geo, const FVector2D& Pos, const FString& Text, const FSlateFontInfo& Font, const FLinearColor& Color)
 	{
-		FSlateDrawElement::MakeText(Out, Layer, Geo.ToPaintGeometry(FVector2D(900.f, (Font.Size + 16.f) * FMath::Max(1.f, Scale)), FSlateLayoutTransform(Pos)), FText::FromString(Text),
+		FSlateDrawElement::MakeText(Out, Layer, Geo.ToPaintGeometry(FVector2D(900.f, Font.Size + 16.f), FSlateLayoutTransform(Pos)), FText::FromString(Text),
 			Font, ESlateDrawEffect::None, Color);
 	}
 
@@ -59,6 +78,22 @@ namespace
 	void DrawSprite(ACBJQMainMenuGameMode* GM, FSlateWindowElementList& Out, int32 Layer, const FGeometry& Geo, const TCHAR* Name, const FVector2D& Pos, const FVector2D& Size, const FLinearColor& Tint = FLinearColor::White)
 	{
 		DrawImage(Out, Layer, Geo, GM->GetIcon(Name), Pos, Size, Tint);
+	}
+
+	void DrawRedDot(FSlateWindowElementList& Out, int32 Layer, const FGeometry& Geo, const FVector2D& Center, float R)
+	{
+		DrawBox(Out, Layer, Geo, FVector2D(Center.X - R - 1.f, Center.Y - R - 1.f), FVector2D((R + 1.f) * 2.f, (R + 1.f) * 2.f), FLinearColor(0.02f, 0.02f, 0.03f, 0.9f));
+		DrawBox(Out, Layer + 1, Geo, FVector2D(Center.X - R, Center.Y - R), FVector2D(R * 2.f, R * 2.f), FLinearColor(0.95f, 0.16f, 0.16f, 1.f));
+	}
+
+	// Dark translucent "metallic" plate used across the v3 UI (reference style: dark slanted plates, thin bright border).
+	void DrawPlate(FSlateWindowElementList& Out, int32 Layer, const FGeometry& Geo, const FVector2D& Pos, const FVector2D& Size, float Alpha = 0.72f, const FLinearColor& Border = FLinearColor(0.45f, 0.62f, 0.80f, 0.55f))
+	{
+		DrawBox(Out, Layer, Geo, Pos, Size, FLinearColor(0.035f, 0.05f, 0.075f, Alpha));
+		DrawBox(Out, Layer + 1, Geo, Pos, FVector2D(Size.X, 1.f), Border);
+		DrawBox(Out, Layer + 1, Geo, FVector2D(Pos.X, Pos.Y + Size.Y - 1.f), FVector2D(Size.X, 1.f), Border);
+		DrawBox(Out, Layer + 1, Geo, Pos, FVector2D(2.f, Size.Y), Border);
+		DrawBox(Out, Layer + 1, Geo, FVector2D(Pos.X + Size.X - 2.f, Pos.Y), FVector2D(2.f, Size.Y), Border);
 	}
 
 	const TCHAR* IconForAction(CBJQMain::EAction Action)
@@ -123,40 +158,60 @@ int32 UCBJQMainWidget::NativePaint(const FPaintArgs& Args, const FGeometry& Allo
 	const float S = Lay.S;
 	const double Now = GM->GetWallNow();
 	const FLinearColor White(1.f, 1.f, 1.f, 1.f);
-	const FLinearColor Dim(0.55f, 0.62f, 0.72f, 0.62f);
 
-	// Smooth left-side shade for the function column (fades 220->430px, no hard seam, no full-screen fill:
-	// the original lobby background picture + 3D board character are rendered behind the widget).
-	DrawBox(OutDrawElements, L, AllottedGeometry, FVector2D(0.f, 0.f), FVector2D(220.f * S, Size.Y), FLinearColor(0.02f, 0.03f, 0.05f, 0.42f));
+	// Smooth left-side shade (fades 230->470px, no hard seam, no full-screen fill: the original lobby
+	// background picture and the 3D board character render behind the widget).
+	DrawBox(OutDrawElements, L, AllottedGeometry, FVector2D(0.f, 0.f), FVector2D(230.f * S, Size.Y), FLinearColor(0.02f, 0.03f, 0.05f, 0.40f));
 	for (int32 i = 0; i < 14; ++i)
 	{
 		const float A0 = static_cast<float>(i) / 14.f;
 		const float A1 = static_cast<float>(i + 1) / 14.f;
-		const float X0 = (220.f + 210.f * A0) * S;
-		const float X1 = (220.f + 210.f * A1) * S;
-		const float Alpha = 0.42f * (1.f - (A0 + A1) * 0.5f);
+		const float X0 = (230.f + 240.f * A0) * S;
+		const float X1 = (230.f + 240.f * A1) * S;
+		const float Alpha = 0.40f * (1.f - (A0 + A1) * 0.5f);
 		DrawBox(OutDrawElements, L, AllottedGeometry, FVector2D(X0, 0.f), FVector2D(X1 - X0 + 1.f, Size.Y), FLinearColor(0.02f, 0.03f, 0.05f, Alpha));
 	}
 
-	// --- Top player info bar (original plate / avatar frame / currency icons) ---
-	const float TopH = 64.f * S;
-	DrawBox(OutDrawElements, L + 1, AllottedGeometry, FVector2D(0.f, 0.f), FVector2D(Size.X, TopH), FLinearColor(0.04f, 0.06f, 0.09f, 0.78f));
-	DrawBox(OutDrawElements, L + 1, AllottedGeometry, FVector2D(0.f, TopH - 2.f), FVector2D(Size.X, 2.f), FLinearColor(0.45f, 0.72f, 0.95f, 0.55f));
-	DrawSprite(GM, OutDrawElements, L + 2, AllottedGeometry, TEXT("T_Main_AvatarFrame"), FVector2D(8.f * S, 3.f * S), FVector2D(60.f * S, 58.f * S));
+	// ================= Top player bar (reference: avatar + nickname/level/EXP + resource chips + gear) =================
+	const float TopH = 66.f * S;
+	DrawBox(OutDrawElements, L + 1, AllottedGeometry, FVector2D(0.f, 0.f), FVector2D(Size.X, TopH), FLinearColor(0.03f, 0.05f, 0.075f, 0.80f));
+	DrawBox(OutDrawElements, L + 1, AllottedGeometry, FVector2D(0.f, TopH - 2.f), FVector2D(Size.X, 2.f), FLinearColor(0.45f, 0.72f, 0.95f, 0.5f));
+	DrawBox(OutDrawElements, L + 1, AllottedGeometry, FVector2D(0.f, TopH - 8.f * S), FVector2D(Size.X, 6.f * S), FLinearColor(0.02f, 0.03f, 0.05f, 0.25f));
+	// Avatar frame + portrait
+	DrawSprite(GM, OutDrawElements, L + 2, AllottedGeometry, TEXT("T_Main_AvatarFrame"), FVector2D(6.f * S, 2.f * S), FVector2D(62.f * S, 60.f * S));
 	if (UTexture2D* Av = GM->GetAvatarTexture())
 	{
-		DrawImage(OutDrawElements, L + 3, AllottedGeometry, Av, FVector2D(15.f * S, 10.f * S), FVector2D(44.f * S, 44.f * S));
+		DrawImage(OutDrawElements, L + 3, AllottedGeometry, Av, FVector2D(14.f * S, 9.f * S), FVector2D(44.f * S, 44.f * S));
 	}
-	DrawText(OutDrawElements, L + 4, AllottedGeometry, FVector2D(78.f * S, 6.f * S), TEXT("指挥官"), MakeFont(GM, FMath::RoundToInt(21.f * S), true), White);
-	DrawText(OutDrawElements, L + 4, AllottedGeometry, FVector2D(78.f * S, 34.f * S), TEXT("Lv.60"), MakeFont(GM, FMath::RoundToInt(13.f * S)), FLinearColor(0.66f, 0.86f, 1.f, 0.95f));
-	// Currency placeholders with original diamond icons.
-	DrawSprite(GM, OutDrawElements, L + 3, AllottedGeometry, TEXT("T_Main_Diamond"), FVector2D(512.f * S, 16.f * S), FVector2D(30.f * S, 30.f * S));
-	DrawText(OutDrawElements, L + 4, AllottedGeometry, FVector2D(548.f * S, 20.f * S), TEXT("0"), MakeFont(GM, FMath::RoundToInt(16.f * S)), White);
-	DrawSprite(GM, OutDrawElements, L + 3, AllottedGeometry, TEXT("T_Main_DiamondSm"), FVector2D(650.f * S, 18.f * S), FVector2D(26.f * S, 26.f * S));
-	DrawText(OutDrawElements, L + 4, AllottedGeometry, FVector2D(684.f * S, 20.f * S), TEXT("0"), MakeFont(GM, FMath::RoundToInt(16.f * S)), White);
-	DrawText(OutDrawElements, L + 4, AllottedGeometry, FVector2D(800.f * S, 20.f * S), GM->GetVersionText(), MakeFont(GM, FMath::RoundToInt(14.f * S)), FLinearColor(0.70f, 0.78f, 0.88f, 0.92f));
+	DrawText(OutDrawElements, L + 4, AllottedGeometry, FVector2D(76.f * S, 4.f * S), TEXT("指挥官"), MakeFont(FMath::RoundToInt(21.f * S), true), White);
+	DrawText(OutDrawElements, L + 4, AllottedGeometry, FVector2D(76.f * S, 32.f * S), TEXT("等级 60"), MakeFont(FMath::RoundToInt(13.f * S)), FLinearColor(0.80f, 0.90f, 1.f, 0.95f));
+	// EXP bar
+	DrawBox(OutDrawElements, L + 3, AllottedGeometry, FVector2D(146.f * S, 38.f * S), FVector2D(150.f * S, 7.f * S), FLinearColor(0.02f, 0.03f, 0.05f, 0.85f));
+	DrawBox(OutDrawElements, L + 4, AllottedGeometry, FVector2D(147.f * S, 39.f * S), FVector2D(90.f * S, 5.f * S), FLinearColor(0.55f, 0.88f, 1.f, 0.95f));
 
-	// --- Main screen buttons ---
+	// Resource chips: [icon][value][+] in dark plates (reference top-center row).
+	{
+		struct FChip { const TCHAR* Icon; const TCHAR* Value; float X; };
+		const FChip Chips[] = {
+			{ TEXT("T_Main_EmblemBlue"), TEXT("120/240"), 392.f },
+			{ TEXT("T_Main_Diamond"), TEXT("483200"), 580.f },
+			{ TEXT("T_Main_EmblemRed"), TEXT("10110"), 768.f },
+			{ TEXT("T_Main_Cube"), TEXT("0"), 956.f },
+		};
+		for (const FChip& C : Chips)
+		{
+			const FVector2D CP(C.X * S, 10.f * S);
+			const FVector2D CS(176.f * S, 40.f * S);
+			DrawPlate(OutDrawElements, L + 2, AllottedGeometry, CP, CS, 0.68f);
+			DrawSprite(GM, OutDrawElements, L + 4, AllottedGeometry, C.Icon, FVector2D(CP.X + 8.f * S, CP.Y + 6.f * S), FVector2D(28.f * S, 28.f * S));
+			DrawText(OutDrawElements, L + 4, AllottedGeometry, FVector2D(CP.X + 44.f * S, CP.Y + 9.f * S), C.Value, MakeFont(FMath::RoundToInt(17.f * S)), White);
+			// "+" button
+			DrawBox(OutDrawElements, L + 4, AllottedGeometry, FVector2D(CP.X + CS.X - 30.f * S, CP.Y + 8.f * S), FVector2D(24.f * S, 24.f * S), FLinearColor(0.10f, 0.22f, 0.36f, 0.9f));
+			DrawCenteredText(OutDrawElements, L + 5, AllottedGeometry, CP.X + CS.X - 18.f * S, CP.Y + 8.f * S, TEXT("+"), MakeFont(FMath::RoundToInt(18.f * S), true), White);
+		}
+	}
+
+	// ================= Main screen buttons =================
 	const bool bPanelOpen = GM->IsRolePanelOpen() || GM->IsSettingPanelOpen();
 	for (const CBJQMain::FButtonHit& B : Lay.Buttons)
 	{
@@ -166,50 +221,75 @@ int32 UCBJQMainWidget::NativePaint(const FPaintArgs& Args, const FGeometry& Allo
 		using CBJQMain::EAction;
 		if (IsLeftColumnAction(B.Action))
 		{
-			// Icon column: dark translucent plate + original icon + label; unavailable entries dimmed with yellow X corner mark.
+			// Reference-style vertical function list: dark plate, icon in round plate, label in title font,
+			// selected/hover highlight bar + brighter fill; unavailable entries dimmed with yellow X corner badge.
 			const bool bOpen = !IsNotOpenAction(B.Action);
-			const float A = bHover ? 0.95f : (bOpen ? 0.82f : 0.55f);
-			DrawBox(OutDrawElements, L + 2, AllottedGeometry, P, Sz, FLinearColor(0.03f, 0.05f, 0.08f, bHover ? 0.72f : 0.50f));
-			if (bOpen || bHover) DrawBox(OutDrawElements, L + 3, AllottedGeometry, P, FVector2D(3.f * S, Sz.Y), FLinearColor(0.40f, 0.78f, 1.f, 0.95f));
+			const float A = bHover ? 1.f : (bOpen ? 0.9f : 0.52f);
+			const FLinearColor Fill = bHover ? FLinearColor(0.07f, 0.16f, 0.27f, 0.82f) : (bOpen ? FLinearColor(0.04f, 0.09f, 0.16f, 0.72f) : FLinearColor(0.03f, 0.04f, 0.06f, 0.55f));
+			DrawBox(OutDrawElements, L + 2, AllottedGeometry, P, Sz, Fill);
+			if (bOpen || bHover)
+			{
+				// left accent gradient (2 steps)
+				DrawBox(OutDrawElements, L + 3, AllottedGeometry, P, FVector2D(4.f * S, Sz.Y), FLinearColor(0.35f, 0.78f, 1.f, 0.98f));
+				DrawBox(OutDrawElements, L + 3, AllottedGeometry, FVector2D(P.X + 4.f * S, P.Y), FVector2D(18.f * S, Sz.Y), FLinearColor(0.20f, 0.48f, 0.75f, 0.35f));
+			}
+			DrawBox(OutDrawElements, L + 3, AllottedGeometry, FVector2D(P.X + 12.f * S, P.Y + (Sz.Y - 34.f * S) * 0.5f), FVector2D(34.f * S, 34.f * S), FLinearColor(0.09f, 0.13f, 0.19f, 0.85f));
 			const TCHAR* IconName = IconForAction(B.Action);
 			if (IconName)
 			{
-				DrawSprite(GM, OutDrawElements, L + 4, AllottedGeometry, IconName, FVector2D(P.X + 12.f * S, P.Y + 6.f * S), FVector2D(34.f * S, 34.f * S), FLinearColor(1.f, 1.f, 1.f, A));
+				DrawSprite(GM, OutDrawElements, L + 4, AllottedGeometry, IconName, FVector2D(P.X + 15.f * S, P.Y + (Sz.Y - 28.f * S) * 0.5f), FVector2D(28.f * S, 28.f * S), FLinearColor(1.f, 1.f, 1.f, A));
 			}
-			DrawText(OutDrawElements, L + 4, AllottedGeometry, FVector2D(P.X + 54.f * S, P.Y + 11.f * S), CBJQMain::ActionLabel(B.Action), MakeFont(GM, FMath::RoundToInt(18.f * S)), FLinearColor(0.95f, 0.98f, 1.f, bOpen ? 0.98f : 0.68f));
+			DrawText(OutDrawElements, L + 4, AllottedGeometry, FVector2D(P.X + 56.f * S, P.Y + (Sz.Y - 23.f * S) * 0.5f), CBJQMain::ActionLabel(B.Action), MakeFont(FMath::RoundToInt(19.f * S), true), FLinearColor(0.96f, 0.98f, 1.f, bOpen ? 0.98f : 0.62f));
 			if (!bOpen)
 			{
-				DrawSprite(GM, OutDrawElements, L + 5, AllottedGeometry, TEXT("T_Main_NotOpen"), FVector2D(P.X + Sz.X - 22.f * S, P.Y + 5.f * S), FVector2D(16.f * S, 16.f * S), FLinearColor(1.f, 1.f, 1.f, 0.85f));
+				DrawSprite(GM, OutDrawElements, L + 5, AllottedGeometry, TEXT("T_Main_NotOpen"), FVector2D(P.X + Sz.X - 22.f * S, P.Y + 4.f * S), FVector2D(15.f * S, 15.f * S), FLinearColor(1.f, 1.f, 1.f, 0.9f));
 			}
 		}
 		else if (B.Action == EAction::Level)
 		{
-			// Original yellow battle button bar + title.
-			const FLinearColor Tint = bHover ? FLinearColor(1.f, 1.f, 1.f, 1.f) : FLinearColor(0.94f, 0.94f, 0.94f, 1.f);
-			DrawSprite(GM, OutDrawElements, L + 4, AllottedGeometry, TEXT("T_Main_BattleBtn"), P, Sz, Tint);
-			DrawCenteredText(OutDrawElements, L + 6, AllottedGeometry, P.X + Sz.X * 0.60f, P.Y + (Sz.Y - 40.f * S) * 0.5f, TEXT("作战"), MakeFont(GM, FMath::RoundToInt(36.f * S), true), White);
+			// 作战: original yellow battle bar + big art title with drop shadow, fills the 270x104 box (17% of 1600 width).
+			const float Pulse = bHover ? 1.f : 0.95f;
+			DrawSprite(GM, OutDrawElements, L + 4, AllottedGeometry, TEXT("T_Main_BattleBtn"), P, Sz, FLinearColor(Pulse, Pulse, Pulse, 1.f));
+			const FSlateFontInfo TitleFont = MakeFont(FMath::RoundToInt(40.f * S), true);
+			const float TX = P.X + Sz.X * 0.60f - 44.f * S;
+			const float TY = P.Y + (Sz.Y - 54.f * S) * 0.5f;
+			DrawText(OutDrawElements, L + 6, AllottedGeometry, FVector2D(TX + 2.f * S, TY + 3.f * S), TEXT("作战"), TitleFont, FLinearColor(0.f, 0.f, 0.f, 0.65f));
+			DrawText(OutDrawElements, L + 7, AllottedGeometry, FVector2D(TX, TY), TEXT("作战"), TitleFont, White);
+			if (bHover)
+			{
+				DrawBox(OutDrawElements, L + 3, AllottedGeometry, P, FVector2D(Sz.X, 2.f), FLinearColor(1.f, 0.95f, 0.75f, 0.85f));
+				DrawBox(OutDrawElements, L + 3, AllottedGeometry, FVector2D(P.X, P.Y + Sz.Y - 2.f), FVector2D(Sz.X, 2.f), FLinearColor(1.f, 0.95f, 0.75f, 0.85f));
+			}
 		}
 		else if (B.Action == EAction::Dorm)
 		{
-			DrawSprite(GM, OutDrawElements, L + 4, AllottedGeometry, TEXT("T_Main_BannerBlue"), P, Sz, FLinearColor(1.f, 1.f, 1.f, bHover ? 1.f : 0.9f));
-			DrawCenteredText(OutDrawElements, L + 6, AllottedGeometry, P.X + Sz.X * 0.56f, P.Y + (Sz.Y - 26.f * S) * 0.5f, TEXT("宿舍"), MakeFont(GM, FMath::RoundToInt(24.f * S), true), White);
+			DrawSprite(GM, OutDrawElements, L + 4, AllottedGeometry, TEXT("T_Main_BannerBlue"), P, Sz, FLinearColor(1.f, 1.f, 1.f, bHover ? 1.f : 0.92f));
+			const FSlateFontInfo LF = MakeFont(FMath::RoundToInt(25.f * S), true);
+			const float TX = P.X + Sz.X * 0.58f - 26.f * S;
+			const float TY = P.Y + (Sz.Y - 34.f * S) * 0.5f;
+			DrawText(OutDrawElements, L + 6, AllottedGeometry, FVector2D(TX + 2.f * S, TY + 2.f * S), TEXT("宿舍"), LF, FLinearColor(0.f, 0.f, 0.f, 0.6f));
+			DrawText(OutDrawElements, L + 7, AllottedGeometry, FVector2D(TX, TY), TEXT("宿舍"), LF, White);
 		}
 		else
 		{
-			// Top-right utility buttons: original icon + small label.
-			const float A = bHover ? 1.f : 0.82f;
-			DrawBox(OutDrawElements, L + 2, AllottedGeometry, P, Sz, FLinearColor(0.03f, 0.05f, 0.08f, bHover ? 0.7f : 0.38f));
-			const TCHAR* IconName = B.Action == EAction::Mail ? TEXT("T_Main_IconEnvelope") : (B.Action == EAction::Setting ? TEXT("T_Main_IconGear") : TEXT("T_Main_BarSpeaker"));
-			DrawSprite(GM, OutDrawElements, L + 4, AllottedGeometry, IconName, FVector2D(P.X + 6.f * S, P.Y + 4.f * S), FVector2D(28.f * S, Sz.Y - 8.f * S), FLinearColor(1.f, 1.f, 1.f, A));
-			DrawText(OutDrawElements, L + 4, AllottedGeometry, FVector2D(P.X + 40.f * S, P.Y + 10.f * S), CBJQMain::ActionLabel(B.Action), MakeFont(GM, FMath::RoundToInt(15.f * S)), FLinearColor(0.94f, 0.97f, 1.f, A));
-			if (IsNotOpenAction(B.Action))
+			// Top-right utility buttons: icon + label + red dot on 公告/邮件.
+			const float A = bHover ? 1.f : 0.88f;
+			DrawBox(OutDrawElements, L + 2, AllottedGeometry, P, Sz, FLinearColor(0.03f, 0.05f, 0.08f, bHover ? 0.78f : 0.45f));
+			const TCHAR* IconName = B.Action == EAction::Mail ? TEXT("T_Main_IconEnvelope") : (B.Action == EAction::Setting ? TEXT("T_Main_Gear2") : TEXT("T_Main_BarSpeaker"));
+			DrawSprite(GM, OutDrawElements, L + 4, AllottedGeometry, IconName, FVector2D(P.X + 7.f * S, P.Y + 5.f * S), FVector2D(26.f * S, Sz.Y - 10.f * S), FLinearColor(1.f, 1.f, 1.f, A));
+			DrawText(OutDrawElements, L + 4, AllottedGeometry, FVector2D(P.X + 38.f * S, P.Y + 9.f * S), CBJQMain::ActionLabel(B.Action), MakeFont(FMath::RoundToInt(15.f * S)), FLinearColor(0.94f, 0.97f, 1.f, A));
+			if (B.Action == EAction::Notice || B.Action == EAction::Mail)
 			{
-				DrawSprite(GM, OutDrawElements, L + 5, AllottedGeometry, TEXT("T_Main_NotOpen"), FVector2D(P.X + Sz.X - 16.f * S, P.Y + 2.f * S), FVector2D(12.f * S, 12.f * S), FLinearColor(1.f, 1.f, 1.f, 0.85f));
+				DrawRedDot(OutDrawElements, L + 6, AllottedGeometry, FVector2D(P.X + Sz.X - 10.f * S, P.Y + 7.f * S), 4.f * S);
+			}
+			if (IsNotOpenAction(B.Action) && B.Action != EAction::Notice && B.Action != EAction::Mail)
+			{
+				DrawSprite(GM, OutDrawElements, L + 5, AllottedGeometry, TEXT("T_Main_NotOpen"), FVector2D(P.X + Sz.X - 15.f * S, P.Y + 2.f * S), FVector2D(11.f * S, 11.f * S), FLinearColor(1.f, 1.f, 1.f, 0.85f));
 			}
 		}
 	}
 
-	// Board character name plate (no duplicate name: outfit name only shown when different from the unit name).
+	// ================= Board character name plate at the feet + small translucent bottom hint =================
 	if (const FCBJQUnitDef* U = FCBJQCharacterUnit::AllUnits().IsValidIndex(UnitIdx) ? &FCBJQCharacterUnit::AllUnits()[UnitIdx] : nullptr)
 	{
 		const TArray<FCBJQOutfitDef>& Outfits = FCBJQCharacterUnit::Outfits();
@@ -219,12 +299,18 @@ int32 UCBJQMainWidget::NativePaint(const FPaintArgs& Args, const FGeometry& Allo
 		{
 			Tag = FString::Printf(TEXT("%s  ·  %s"), U->DisplayNameZh, Outfits[OIdx].NameZh);
 		}
-		const float PlateCX = Size.X * 0.66f;
-		const float PlateY = Size.Y - 132.f * S;
-		DrawSprite(GM, OutDrawElements, L + 3, AllottedGeometry, TEXT("T_Main_PlateGrey"), FVector2D(PlateCX - 175.f * S, PlateY), FVector2D(350.f * S, 54.f * S), FLinearColor(1.f, 1.f, 1.f, 0.82f));
-		DrawCenteredText(OutDrawElements, L + 5, AllottedGeometry, PlateCX, PlateY + 11.f * S, Tag, MakeFont(GM, FMath::RoundToInt(20.f * S), true), White);
-		DrawCenteredText(OutDrawElements, L + 3, AllottedGeometry, Size.X * 0.50f, Size.Y - 34.f * S,
-			TEXT("点击角色切换动作  ·  ←/→ 切换角色  ·  ↑/↓ 切换时装  ·  B 切换背景  ·  Esc 设置"), MakeFont(GM, FMath::RoundToInt(13.f * S)), FLinearColor(0.92f, 0.95f, 1.f, 0.88f));
+		if (!GM->IsRolePanelOpen() && !GM->IsSettingPanelOpen())
+		{
+			const float PlateCX = Size.X * 0.64f;
+			const float PlateW = 300.f * S;
+			const float PlateH = 46.f * S;
+			const float PlateY = Size.Y - 74.f * S; // at the character's feet, not mid-body
+			DrawSprite(GM, OutDrawElements, L + 3, AllottedGeometry, TEXT("T_Main_PlateGrey"), FVector2D(PlateCX - PlateW * 0.5f, PlateY), FVector2D(PlateW, PlateH), FLinearColor(1.f, 1.f, 1.f, 0.86f));
+			DrawCenteredText(OutDrawElements, L + 5, AllottedGeometry, PlateCX, PlateY + 9.f * S, Tag, MakeFont(FMath::RoundToInt(19.f * S), true), White);
+		}
+		// Bottom-left small translucent control hint (replaces the big white line across the bottom).
+		DrawText(OutDrawElements, L + 3, AllottedGeometry, FVector2D(22.f * S, Size.Y - 26.f * S),
+			TEXT("点击角色切换动作  ←/→ 换角色  ↑/↓ 换时装  B 换背景  Esc 设置"), MakeFont(FMath::RoundToInt(12.f * S)), FLinearColor(0.90f, 0.94f, 1.f, 0.52f));
 	}
 
 	// Unavailable-action toast on the original dark panel sprite.
@@ -232,26 +318,25 @@ int32 UCBJQMainWidget::NativePaint(const FPaintArgs& Args, const FGeometry& Allo
 	{
 		const FString& T = GM->GetToastText();
 		const FVector2D TS = EstimateTextSize(T, 18.f * S);
-		const FVector2D Pos(Size.X * 0.5f - (TS.X + 70.f * S) * 0.5f, 92.f * S);
-		DrawSprite(GM, OutDrawElements, L + 7, AllottedGeometry, TEXT("T_Main_PanelDark"), Pos, FVector2D(TS.X + 70.f * S, 58.f * S), FLinearColor(1.f, 1.f, 1.f, 0.96f));
-		DrawText(OutDrawElements, L + 8, AllottedGeometry, FVector2D(Pos.X + 35.f * S, Pos.Y + 16.f * S), T, MakeFont(GM, FMath::RoundToInt(18.f * S)), White);
+		const FVector2D Pos(Size.X * 0.5f - (TS.X + 70.f * S) * 0.5f, 96.f * S);
+		DrawSprite(GM, OutDrawElements, L + 9, AllottedGeometry, TEXT("T_Main_PanelDark"), Pos, FVector2D(TS.X + 70.f * S, 58.f * S), FLinearColor(1.f, 1.f, 1.f, 0.96f));
+		DrawText(OutDrawElements, L + 10, AllottedGeometry, FVector2D(Pos.X + 35.f * S, Pos.Y + 16.f * S), T, MakeFont(FMath::RoundToInt(18.f * S), true), White);
 	}
 
-	// --- Role / outfit panel ---
+	// ================= Role / outfit panel (original card frame, header plate, close sprite, level bar) =================
 	if (GM->IsRolePanelOpen())
 	{
 		const FVector2D P = Lay.RolePanel.Min;
 		const FVector2D Sz = Lay.RolePanel.GetSize();
-		DrawBox(OutDrawElements, L + 6, AllottedGeometry, P, Sz, FLinearColor(0.035f, 0.05f, 0.075f, 0.97f));
-		const FLinearColor BD(0.45f, 0.75f, 0.98f, 0.85f);
-		DrawBox(OutDrawElements, L + 7, AllottedGeometry, P, FVector2D(Sz.X, 2.f), BD);
-		DrawBox(OutDrawElements, L + 7, AllottedGeometry, FVector2D(P.X, P.Y + Sz.Y - 2.f), FVector2D(Sz.X, 2.f), BD);
-		DrawBox(OutDrawElements, L + 7, AllottedGeometry, P, FVector2D(2.f, Sz.Y), BD);
-		DrawBox(OutDrawElements, L + 7, AllottedGeometry, FVector2D(P.X + Sz.X - 2.f, P.Y), FVector2D(2.f, Sz.Y), BD);
-		DrawText(OutDrawElements, L + 8, AllottedGeometry, FVector2D(60.f * S, 108.f * S), TEXT("角色 / 时装"), MakeFont(GM, FMath::RoundToInt(26.f * S), true), White);
-		DrawText(OutDrawElements, L + 8, AllottedGeometry, FVector2D(230.f * S, 116.f * S), TEXT("10 角色 · 时装按归属"), MakeFont(GM, FMath::RoundToInt(14.f * S)), FLinearColor(0.65f, 0.78f, 0.92f, 0.9f));
-		DrawSprite(GM, OutDrawElements, L + 8, AllottedGeometry, TEXT("T_Main_CloseBtn"), Lay.RolePanelClose.Min, Lay.RolePanelClose.GetSize(), Lay.RolePanelClose.IsInside(HoverLocal) ? White : FLinearColor(0.85f, 0.9f, 1.f, 0.9f));
-		DrawCenteredText(OutDrawElements, L + 9, AllottedGeometry, Lay.RolePanelClose.Min.X + 18.f * S, Lay.RolePanelClose.Min.Y + 4.f * S, TEXT("×"), MakeFont(GM, FMath::RoundToInt(20.f * S)), White);
+		DrawBox(OutDrawElements, L + 6, AllottedGeometry, P, Sz, FLinearColor(0.025f, 0.04f, 0.065f, 0.97f));
+		DrawBox(OutDrawElements, L + 6, AllottedGeometry, FVector2D(P.X + Sz.X - 140.f * S, P.Y), FVector2D(140.f * S, Sz.Y), FLinearColor(0.05f, 0.10f, 0.17f, 0.35f));
+		DrawPlate(OutDrawElements, L + 7, AllottedGeometry, P, Sz, 0.0f, FLinearColor(0.42f, 0.68f, 0.95f, 0.8f));
+		// Header plate
+		DrawSprite(GM, OutDrawElements, L + 8, AllottedGeometry, TEXT("T_Main_PlateGrey"), FVector2D(P.X - 6.f * S, P.Y - 6.f * S), FVector2D(360.f * S, 56.f * S), FLinearColor(1.f, 1.f, 1.f, 0.92f));
+		DrawText(OutDrawElements, L + 9, AllottedGeometry, FVector2D(P.X + 20.f * S, P.Y + 6.f * S), TEXT("角色 / 时装"), MakeFont(FMath::RoundToInt(27.f * S), true), White);
+		DrawText(OutDrawElements, L + 9, AllottedGeometry, FVector2D(P.X + 222.f * S, P.Y + 14.f * S), TEXT("10 角色 · 时装按归属"), MakeFont(FMath::RoundToInt(13.f * S)), FLinearColor(0.66f, 0.80f, 0.94f, 0.9f));
+		DrawSprite(GM, OutDrawElements, L + 8, AllottedGeometry, TEXT("T_Main_CloseBtn"), Lay.RolePanelClose.Min, Lay.RolePanelClose.GetSize(), Lay.RolePanelClose.IsInside(HoverLocal) ? White : FLinearColor(0.85f, 0.9f, 1.f, 0.92f));
+		DrawCenteredText(OutDrawElements, L + 9, AllottedGeometry, Lay.RolePanelClose.Min.X + 18.f * S, Lay.RolePanelClose.Min.Y + 4.f * S, TEXT("×"), MakeFont(FMath::RoundToInt(20.f * S), true), White);
 
 		const TArray<FCBJQUnitDef>& Units = FCBJQCharacterUnit::AllUnits();
 		for (const CBJQMain::FButtonHit& B : Lay.UnitCards)
@@ -260,19 +345,26 @@ int32 UCBJQMainWidget::NativePaint(const FPaintArgs& Args, const FGeometry& Allo
 			const bool bHover = B.Box.IsInside(HoverLocal);
 			const FVector2D CP = B.Box.Min;
 			const FVector2D CS = B.Box.GetSize();
-			DrawBox(OutDrawElements, L + 8, AllottedGeometry, CP, CS, bSel ? FLinearColor(0.08f, 0.20f, 0.34f, 0.97f) : (bHover ? FLinearColor(0.08f, 0.11f, 0.16f, 0.97f) : FLinearColor(0.055f, 0.07f, 0.10f, 0.95f)));
-			const FLinearColor CardBD = bSel ? FLinearColor(0.55f, 0.88f, 1.f, 0.95f) : FLinearColor(0.28f, 0.40f, 0.54f, 0.7f);
-			DrawBox(OutDrawElements, L + 9, AllottedGeometry, CP, FVector2D(CS.X, 2.f), CardBD);
-			DrawBox(OutDrawElements, L + 9, AllottedGeometry, FVector2D(CP.X, CP.Y + CS.Y - 2.f), FVector2D(CS.X, 2.f), CardBD);
+			DrawBox(OutDrawElements, L + 8, AllottedGeometry, CP, CS, bSel ? FLinearColor(0.07f, 0.19f, 0.33f, 0.96f) : (bHover ? FLinearColor(0.08f, 0.11f, 0.16f, 0.96f) : FLinearColor(0.05f, 0.065f, 0.095f, 0.94f)));
+			// Top accent bar (rarity color by unit index) + bottom bar
+			const FLinearColor Rarity = (B.Index % 3 == 0) ? FLinearColor(0.95f, 0.72f, 0.35f, 0.95f) : ((B.Index % 3 == 1) ? FLinearColor(0.72f, 0.48f, 0.95f, 0.95f) : FLinearColor(0.42f, 0.70f, 0.98f, 0.95f));
+			DrawBox(OutDrawElements, L + 9, AllottedGeometry, CP, FVector2D(CS.X, 3.f * S), Rarity);
 			if (UTexture2D* Port = GM->GetPortraitTexture(B.Index))
 			{
-				const float PS = 92.f * S;
+				const float PS = 86.f * S;
 				DrawImage(OutDrawElements, L + 10, AllottedGeometry, Port, FVector2D(CP.X + (CS.X - PS) * 0.5f, CP.Y + 8.f * S), FVector2D(PS, PS));
+			}
+			if (bSel)
+			{
+				DrawSprite(GM, OutDrawElements, L + 11, AllottedGeometry, TEXT("T_Main_CardFrame"), CP, CS, FLinearColor(0.75f, 0.93f, 1.f, 0.95f));
 			}
 			if (Units.IsValidIndex(B.Index))
 			{
-				DrawCenteredText(OutDrawElements, L + 11, AllottedGeometry, CP.X + CS.X * 0.5f, CP.Y + 106.f * S, Units[B.Index].DisplayNameZh, MakeFont(GM, FMath::RoundToInt(15.f * S)), White);
-				DrawCenteredText(OutDrawElements, L + 11, AllottedGeometry, CP.X + CS.X * 0.5f, CP.Y + 128.f * S, Units[B.Index].UnitId, MakeFont(GM, FMath::RoundToInt(11.f * S)), FLinearColor(0.58f, 0.70f, 0.84f, 0.9f));
+				DrawCenteredText(OutDrawElements, L + 12, AllottedGeometry, CP.X + CS.X * 0.5f, CP.Y + 100.f * S, Units[B.Index].DisplayNameZh, MakeFont(FMath::RoundToInt(15.f * S), true), White);
+				DrawText(OutDrawElements, L + 12, AllottedGeometry, FVector2D(CP.X + 12.f * S, CP.Y + 123.f * S), TEXT("Lv.80"), MakeFont(FMath::RoundToInt(10.f * S)), FLinearColor(0.78f, 0.88f, 0.98f, 0.9f));
+				// attribute bar (reference card style: thin colored bar bottom-right)
+				DrawBox(OutDrawElements, L + 12, AllottedGeometry, FVector2D(CP.X + 52.f * S, CP.Y + 128.f * S), FVector2D(CS.X - 64.f * S, 5.f * S), FLinearColor(0.06f, 0.09f, 0.13f, 0.9f));
+				DrawBox(OutDrawElements, L + 13, AllottedGeometry, FVector2D(CP.X + 52.f * S, CP.Y + 128.f * S), FVector2D((CS.X - 64.f * S) * 0.72f, 5.f * S), Rarity);
 			}
 		}
 
@@ -280,7 +372,8 @@ int32 UCBJQMainWidget::NativePaint(const FPaintArgs& Args, const FGeometry& Allo
 		if (Units.IsValidIndex(UnitIdx))
 		{
 			const FCBJQUnitDef& U = Units[UnitIdx];
-			DrawText(OutDrawElements, L + 8, AllottedGeometry, FVector2D(60.f * S, 550.f * S), FString::Printf(TEXT("%s 的时装（%d 套）"), U.DisplayNameZh, U.OutfitCount), MakeFont(GM, FMath::RoundToInt(19.f * S), true), FLinearColor(0.85f, 0.93f, 1.f, 0.96f));
+			DrawText(OutDrawElements, L + 8, AllottedGeometry, FVector2D(60.f * S, 548.f * S), FString::Printf(TEXT("%s 的时装（%d 套）"), U.DisplayNameZh, U.OutfitCount), MakeFont(FMath::RoundToInt(20.f * S), true), FLinearColor(0.86f, 0.94f, 1.f, 0.96f));
+			DrawBox(OutDrawElements, L + 8, AllottedGeometry, FVector2D(60.f * S, 580.f * S), FVector2D(760.f * S, 1.f), FLinearColor(0.35f, 0.55f, 0.78f, 0.5f));
 		}
 		for (const CBJQMain::FButtonHit& B : Lay.OutfitRows)
 		{
@@ -289,35 +382,45 @@ int32 UCBJQMainWidget::NativePaint(const FPaintArgs& Args, const FGeometry& Allo
 			const bool bHover = B.Box.IsInside(HoverLocal);
 			const FVector2D Op = B.Box.Min;
 			const FVector2D Os = B.Box.GetSize();
-			DrawBox(OutDrawElements, L + 8, AllottedGeometry, Op, Os, bSel ? FLinearColor(0.10f, 0.34f, 0.56f, 0.95f) : (bHover ? FLinearColor(0.10f, 0.14f, 0.20f, 0.95f) : FLinearColor(0.06f, 0.08f, 0.11f, 0.94f)));
-			DrawBox(OutDrawElements, L + 9, AllottedGeometry, Op, FVector2D(Os.X, 2.f), bSel ? FLinearColor(0.75f, 0.93f, 1.f, 0.95f) : FLinearColor(0.32f, 0.45f, 0.58f, 0.7f));
-			DrawCenteredText(OutDrawElements, L + 11, AllottedGeometry, Op.X + Os.X * 0.5f, Op.Y + 8.f * S, Outfits[B.Index].NameZh, MakeFont(GM, FMath::RoundToInt(16.f * S), bSel), White);
-			DrawCenteredText(OutDrawElements, L + 11, AllottedGeometry, Op.X + Os.X * 0.5f, Op.Y + 36.f * S, Outfits[B.Index].SkinId, MakeFont(GM, FMath::RoundToInt(10.f * S)), FLinearColor(0.62f, 0.74f, 0.88f, 0.88f));
+			if (bSel)
+			{
+				DrawSprite(GM, OutDrawElements, L + 8, AllottedGeometry, TEXT("T_Main_BannerBlue"), Op, Os, FLinearColor(1.f, 1.f, 1.f, 0.95f));
+			}
+			else
+			{
+				DrawBox(OutDrawElements, L + 8, AllottedGeometry, Op, Os, bHover ? FLinearColor(0.10f, 0.15f, 0.22f, 0.95f) : FLinearColor(0.05f, 0.07f, 0.10f, 0.94f));
+				DrawBox(OutDrawElements, L + 9, AllottedGeometry, Op, FVector2D(Os.X, 1.f), FLinearColor(0.32f, 0.46f, 0.60f, 0.75f));
+				DrawBox(OutDrawElements, L + 9, AllottedGeometry, FVector2D(Op.X, Op.Y + Os.Y - 1.f), FVector2D(Os.X, 1.f), FLinearColor(0.32f, 0.46f, 0.60f, 0.75f));
+			}
+			const float TCX = Op.X + Os.X * (bSel ? 0.62f : 0.50f);
+			if (bSel) DrawCenteredText(OutDrawElements, L + 10, AllottedGeometry, TCX + 1.f * S, Op.Y + 9.f * S, Outfits[B.Index].NameZh, MakeFont(FMath::RoundToInt(16.f * S), true), FLinearColor(0.f, 0.f, 0.f, 0.55f));
+			DrawCenteredText(OutDrawElements, L + 11, AllottedGeometry, TCX, Op.Y + 8.f * S, Outfits[B.Index].NameZh, MakeFont(FMath::RoundToInt(16.f * S), bSel || bHover), White);
+			DrawCenteredText(OutDrawElements, L + 11, AllottedGeometry, TCX, Op.Y + 36.f * S, Outfits[B.Index].SkinId, MakeFont(FMath::RoundToInt(10.f * S)), FLinearColor(0.70f, 0.82f, 0.95f, 0.88f));
 		}
-		DrawText(OutDrawElements, L + 8, AllottedGeometry, FVector2D(60.f * S, 812.f * S), TEXT("点击角色卡切换看板角色（默认时装）· 点击时装立即应用到看板角色"), MakeFont(GM, FMath::RoundToInt(12.f * S)), FLinearColor(0.62f, 0.70f, 0.82f, 0.88f));
+		DrawText(OutDrawElements, L + 8, AllottedGeometry, FVector2D(60.f * S, 812.f * S), TEXT("点击角色卡切换看板角色（默认时装）· 点击时装立即应用到看板角色"), MakeFont(FMath::RoundToInt(12.f * S)), FLinearColor(0.62f, 0.72f, 0.84f, 0.85f));
 	}
 
-	// --- Settings dialog ---
+	// ================= Settings dialog (same reference style) =================
 	if (GM->IsSettingPanelOpen())
 	{
-		DrawBox(OutDrawElements, L + 10, AllottedGeometry, FVector2D(0.f, 0.f), Size, FLinearColor(0.01f, 0.015f, 0.025f, 0.58f));
+		DrawBox(OutDrawElements, L + 10, AllottedGeometry, FVector2D(0.f, 0.f), Size, FLinearColor(0.01f, 0.015f, 0.025f, 0.60f));
 		const FVector2D P = Lay.SettingPanel.Min;
 		const FVector2D Sz = Lay.SettingPanel.GetSize();
-		DrawBox(OutDrawElements, L + 11, AllottedGeometry, P, Sz, FLinearColor(0.04f, 0.055f, 0.09f, 0.97f));
-		const FLinearColor BD(0.45f, 0.75f, 0.98f, 0.9f);
-		DrawBox(OutDrawElements, L + 12, AllottedGeometry, P, FVector2D(Sz.X, 2.f), BD);
-		DrawBox(OutDrawElements, L + 12, AllottedGeometry, FVector2D(P.X, P.Y + Sz.Y - 2.f), FVector2D(Sz.X, 2.f), BD);
-		DrawBox(OutDrawElements, L + 12, AllottedGeometry, P, FVector2D(2.f, Sz.Y), BD);
-		DrawBox(OutDrawElements, L + 12, AllottedGeometry, FVector2D(P.X + Sz.X - 2.f, P.Y), FVector2D(2.f, Sz.Y), BD);
-		DrawText(OutDrawElements, L + 13, AllottedGeometry, FVector2D(P.X + 30.f, P.Y + 18.f), TEXT("设置"), MakeFont(GM, FMath::RoundToInt(26.f * S), true), White);
-		DrawSprite(GM, OutDrawElements, L + 13, AllottedGeometry, TEXT("T_Main_CloseBtn"), Lay.SettingClose.Min, Lay.SettingClose.GetSize(), Lay.SettingClose.IsInside(HoverLocal) ? White : FLinearColor(0.85f, 0.9f, 1.f, 0.9f));
-		DrawCenteredText(OutDrawElements, L + 14, AllottedGeometry, Lay.SettingClose.Min.X + 18.f * S, Lay.SettingClose.Min.Y + 4.f * S, TEXT("×"), MakeFont(GM, FMath::RoundToInt(20.f * S)), White);
-		DrawText(OutDrawElements, L + 13, AllottedGeometry, FVector2D(P.X + 30.f, P.Y + 78.f), TEXT("尘白禁区 离线复刻版 · 本地单机"), MakeFont(GM, FMath::RoundToInt(15.f * S)), FLinearColor(0.84f, 0.90f, 0.97f, 1.f));
-		DrawText(OutDrawElements, L + 13, AllottedGeometry, FVector2D(P.X + 30.f, P.Y + 110.f), TEXT("返回登录：回到 L_Login 启动页；退出游戏：关闭程序"), MakeFont(GM, FMath::RoundToInt(13.f * S)), FLinearColor(0.62f, 0.70f, 0.82f, 0.9f));
-		DrawSprite(GM, OutDrawElements, L + 13, AllottedGeometry, TEXT("T_Main_BannerBlue"), Lay.DialogBack.Min, Lay.DialogBack.GetSize(), Lay.DialogBack.IsInside(HoverLocal) ? White : FLinearColor(0.9f, 0.9f, 0.9f, 1.f));
-		DrawCenteredText(OutDrawElements, L + 15, AllottedGeometry, Lay.DialogBack.Min.X + Lay.DialogBack.GetSize().X * 0.56f, Lay.DialogBack.Min.Y + 18.f * S, TEXT("返回登录"), MakeFont(GM, FMath::RoundToInt(21.f * S), true), White);
-		DrawSprite(GM, OutDrawElements, L + 13, AllottedGeometry, TEXT("T_Main_BannerPurple"), Lay.DialogQuit.Min, Lay.DialogQuit.GetSize(), Lay.DialogQuit.IsInside(HoverLocal) ? White : FLinearColor(0.9f, 0.9f, 0.9f, 1.f));
-		DrawCenteredText(OutDrawElements, L + 15, AllottedGeometry, Lay.DialogQuit.Min.X + Lay.DialogQuit.GetSize().X * 0.56f, Lay.DialogQuit.Min.Y + 18.f * S, TEXT("退出游戏"), MakeFont(GM, FMath::RoundToInt(21.f * S), true), White);
+		DrawBox(OutDrawElements, L + 11, AllottedGeometry, P, Sz, FLinearColor(0.025f, 0.04f, 0.065f, 0.96f));
+		DrawPlate(OutDrawElements, L + 12, AllottedGeometry, P, Sz, 0.0f, FLinearColor(0.42f, 0.68f, 0.95f, 0.85f));
+		DrawSprite(GM, OutDrawElements, L + 13, AllottedGeometry, TEXT("T_Main_PlateGrey"), FVector2D(P.X - 6.f * S, P.Y - 6.f * S), FVector2D(240.f * S, 54.f * S), FLinearColor(1.f, 1.f, 1.f, 0.92f));
+		DrawText(OutDrawElements, L + 14, AllottedGeometry, FVector2D(P.X + 26.f * S, P.Y + 4.f * S), TEXT("设置"), MakeFont(FMath::RoundToInt(28.f * S), true), White);
+		DrawSprite(GM, OutDrawElements, L + 13, AllottedGeometry, TEXT("T_Main_CloseBtn"), Lay.SettingClose.Min, Lay.SettingClose.GetSize(), Lay.SettingClose.IsInside(HoverLocal) ? White : FLinearColor(0.85f, 0.9f, 1.f, 0.92f));
+		DrawCenteredText(OutDrawElements, L + 14, AllottedGeometry, Lay.SettingClose.Min.X + 18.f * S, Lay.SettingClose.Min.Y + 4.f * S, TEXT("×"), MakeFont(FMath::RoundToInt(20.f * S), true), White);
+		DrawText(OutDrawElements, L + 13, AllottedGeometry, FVector2D(P.X + 30.f * S, P.Y + 76.f * S), TEXT("尘白禁区 离线复刻版 · 本地单机"), MakeFont(FMath::RoundToInt(15.f * S)), FLinearColor(0.84f, 0.90f, 0.97f, 1.f));
+		DrawText(OutDrawElements, L + 13, AllottedGeometry, FVector2D(P.X + 30.f * S, P.Y + 108.f * S), TEXT("返回登录：回到 L_Login 启动页；退出游戏：关闭程序"), MakeFont(FMath::RoundToInt(13.f * S)), FLinearColor(0.64f, 0.72f, 0.84f, 0.9f));
+		DrawBox(OutDrawElements, L + 13, AllottedGeometry, FVector2D(P.X + 30.f * S, P.Y + 142.f * S), FVector2D(Sz.X - 60.f * S, 1.f), FLinearColor(0.35f, 0.55f, 0.78f, 0.5f));
+		DrawSprite(GM, OutDrawElements, L + 13, AllottedGeometry, TEXT("T_Main_BannerBlue"), Lay.DialogBack.Min, Lay.DialogBack.GetSize(), Lay.DialogBack.IsInside(HoverLocal) ? White : FLinearColor(0.92f, 0.92f, 0.92f, 1.f));
+		DrawCenteredText(OutDrawElements, L + 14, AllottedGeometry, Lay.DialogBack.Min.X + Lay.DialogBack.GetSize().X * 0.63f + 1.f * S, Lay.DialogBack.Min.Y + 17.f * S, TEXT("返回登录"), MakeFont(FMath::RoundToInt(22.f * S), true), FLinearColor(0.f, 0.f, 0.f, 0.55f));
+		DrawCenteredText(OutDrawElements, L + 15, AllottedGeometry, Lay.DialogBack.Min.X + Lay.DialogBack.GetSize().X * 0.63f, Lay.DialogBack.Min.Y + 16.f * S, TEXT("返回登录"), MakeFont(FMath::RoundToInt(22.f * S), true), White);
+		DrawSprite(GM, OutDrawElements, L + 13, AllottedGeometry, TEXT("T_Main_BannerPurple"), Lay.DialogQuit.Min, Lay.DialogQuit.GetSize(), Lay.DialogQuit.IsInside(HoverLocal) ? White : FLinearColor(0.92f, 0.92f, 0.92f, 1.f));
+		DrawCenteredText(OutDrawElements, L + 14, AllottedGeometry, Lay.DialogQuit.Min.X + Lay.DialogQuit.GetSize().X * 0.63f + 1.f * S, Lay.DialogQuit.Min.Y + 17.f * S, TEXT("退出游戏"), MakeFont(FMath::RoundToInt(22.f * S), true), FLinearColor(0.f, 0.f, 0.f, 0.55f));
+		DrawCenteredText(OutDrawElements, L + 15, AllottedGeometry, Lay.DialogQuit.Min.X + Lay.DialogQuit.GetSize().X * 0.63f, Lay.DialogQuit.Min.Y + 16.f * S, TEXT("退出游戏"), MakeFont(FMath::RoundToInt(22.f * S), true), White);
 	}
 	return L + 16;
 }
