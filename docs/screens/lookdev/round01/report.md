@@ -3,7 +3,7 @@
 - 日期：2026-12-31
 - 代码版本：`c9ccb29` + `25e3c00`（大厅运行时开关与拍摄脚本；不改地图/默认资产）
 - 问题：当前补光是否压平人物明暗？
-- **结论：保留 A（基线），B 不保留。** 正面补光组 ×0.5 只让画面轻微整体变暗（角色区域平均亮度 −1.7%～−2.7%，暗色胸甲 −7.8%），未观察到发束分层、脸颊/下颌明暗或眼窝层次的可辨改善；暗衣结构仍清楚；脚底接触感无变化。
+- **结论：保留 A（基线），B 不保留。** 正面补光组 ×0.5 只让画面轻微整体变暗（角色区域平均亮度 −1.7%～−2.7%，暗色胸甲 −7.8%），未观察到发束分层、脸颊/下颌明暗或眼窝层次的可辨改善；暗衣结构仍清楚；脚底接触感无变化。睁眼正脸补充复查（见下文）结论一致：补光线关闭，保留 A。
 
 ## 固定条件（Verified，来自本轮运行日志）
 
@@ -23,7 +23,7 @@
 |---|---|---|
 | full（默认机位） | loc (500, 40, 148)，rot P=−6.370 Y=175.426，FOV 38 | 与主界面大厅默认相机一致 |
 | half（半身） | loc (374.368, 55.678, 120.611)，rot P=0 Y=170.241，FOV 35 | center (5.049,119.201,120.611)，height 95.7064，frac 0.72，dist 374.74 |
-| face（正脸） | loc (173.114, 90.592, 154.305)，rot P=0 Y=170.241，FOV 35 | center (−0.111,120.387,154.305)，height 29.9266，frac 0.48，dist 175.77；隐藏 WeaponMesh |
+| face（正脸） | loc (173.200, 91.093, 153.337)，rot P=0 Y=170.241，FOV 35 | center (−0.025,120.888,153.337)，height 29.9266，frac 0.48，dist 175.77；隐藏 WeaponMesh（数值已按 round01 A/B/A2_face.log 实查更正） |
 
 ## 唯一变量（Verified，B 组日志）
 
@@ -61,8 +61,19 @@ B 与 A 的差异是重复噪声的 2.5～4.9 倍 → 灯光覆盖确实生效�
 
 - **全身**：A/B 肉眼几乎一致，B 整体略暗。白发高光仍接近白场，发束分层无可辨变化；深色服装（黑/紫/黄）结构 A/B 都清楚；**脚底接触感无变化**（背景为 2D 平面、无真实地面投影；本轮未动地面）。
 - **半身**：同上；皮肤、服装层次无可辨改善，B 略暗。
-- **面部**：脸颊腮红、下颌与颈部阴影 A/B 很接近；B 略暗（皮肤+头发区 −2.7%），阴影未显著加深（std 不变），亮部仍偏平。**眼窝评估受限（Unknown）**：大厅默认待机面部动画 `girl001_dlg_rest_idle01` 为闭眼，A/B 均闭眼，无法判断睁眼时眼窝是否发黑。
+- **面部**：脸颊腮红、下颌与颈部阴影 A/B 很接近；B 略暗（皮肤+头发区 −2.7%），阴影未显著加深（std 不变），亮部仍偏平。**眼窝**：默认待机面部动画 `girl001_dlg_rest_idle01` 为闭眼，本组无法判断（Unknown）；已用睁眼 clip 补充复查，见下节。
 - **暗衣**：B 胸甲/绑带等暗部更深（−7.8%），结构仍清楚，未丢细节。
+
+## 补充：睁眼正脸复查（补光收尾，2026-12-31）
+
+- 目的：补上首轮唯一未决项「眼窝层次」。新增默认关闭的运行时开关 `-CBJQMainFaceClip=<suffix>`（只覆盖脸部动画，身体保持原逻辑，默认行为不变）。
+- 脸部 clip：`girl001_dlg_stand01`（探针图确认双眼睁开、眼睑/眼窝可见；仅试此 1 个 clip）。
+- 条件与首轮 face 机位相同：`L_Main`、`girl001`/`skin01101`、`SkinC/weak`、1920×1080 原生 TSR 100%、无 UI、姿势冻结 0.8s、`preset_frozen=1 frozen_t=0.800`；相机日志三组逐位一致：center (−0.025,120.888,153.337)，height 29.9266，frac 0.48，dist 175.77，loc (173.200,91.093,153.337)，rot Y=170.241，FOV 35（与 round01 face 实际日志一致）。
+- 唯一变量：B 组 `-CBJQMainFillScale=0.5`，日志回读 `DirectionalLight_4 1.9000→0.9500`、`DirectionalLight_5 1.5000→0.7500`，`matched=2`；A/A2 为 1.9000/1.5000。
+- 运行：A/B/A2 三张 1920×1080 PNG，均 exit=0（20.3 / 18.8 / 18.9 s，无重试）。
+- 指标（`openeye_metrics.json`）：A vs B MAE 1.8556 / PSNR 34.35 dB / changed>4 12.519% / changed>20 0.683%；A vs A2 MAE 0.3644 / PSNR 50.07 dB / changed>4 0.175% / changed>20 0.004%；B vs A2 MAE 1.8402。B 与 A 差异约为重复噪声的 5.1 倍，灯光覆盖生效。
+- 总控审图（`openeye_face_AB.jpg`：A | B | B−A×4）：双眼睁开、可见眼窝/眼睑；A/B 肉眼接近，B 仅整体略暗；眼窝与眼睑明暗层次无可见改善，脸颊/下颌同样无改善。
+- 结论：眼窝项由 Unknown 补测为「B 无改善」；**补光线关闭，保留 A**。剩余未测：帧时；睁眼 clip 只测 1 个。
 
 ## 判断（按 docs/LOOKDEV.md 判据）
 
@@ -81,16 +92,18 @@ B 与 A 的差异是重复噪声的 2.5～4.9 倍 → 灯光覆盖确实生效�
 | 恢复默认 | PASS | A2 日志 1.9/1.5；A vs A2 MAE 0.28–0.36，亮度差 ≤0.02 |
 | 近景机位 | PASS（重拍后） | 首次拍摄在拍摄帧才切相机，被 TSR/运动模糊拖成糊图；改为开拍前 1.5s 定位并重拍，最终图清晰、机位日志三组一致 |
 | SKIP | — | 其他发色/服装复查、材质实验、AI 皮肤重绘、DLSS 5 NR、大规模资产修改（按本轮范围不做） |
-| BLOCKED / Unknown | — | 眼窝层次（闭眼动画）；帧时（未测） |
+| 睁眼补测 | PASS（补测完成，B 无改善） | 3/3 exit=0；唯一变量与相机一致；眼窝层次 B 无可见改善 → 保留 A |
+| BLOCKED / Unknown | — | 帧时（未测）；睁眼 clip 仅测 1 个（`dlg_stand01`） |
 
 ## QUALITY.md 一行记录
 
 2026-12-31 / c9ccb29+25e3c00 / 1920×1080 原生 TSR 100% / 唯一变量：正面补光组 MainFillCool 1.9→0.95 + MainFillWarm 1.5→0.75（×0.5 运行时） / A、B 原始图 `Evidence/quality/2026-12-31-round01/`（本地），对比图 `docs/screens/lookdev/round01/` / 帧时未测 / 退出 9/9 exit=0（含 1 次重试） / 保留 A（B 只轻微变暗，无可见改善）。
+补充（睁眼脸 `dlg_stand01`）：A/B/A2 3/3 exit=0，A vs B MAE 1.8556、A vs A2 0.3644；眼窝无可见改善；原始图 `Evidence/quality/2026-12-31-round01-openeye/`，对比图 `openeye_face_AB.jpg`；保留 A。
 
 ## 文件
 
-- 本目录：`report.md`、`board_AB.jpg`、`full_AB.jpg`、`half_AB.jpg`、`face_AB.jpg`、`detail_full.jpg`、`detail_half_upper.jpg`、`detail_half_lower.jpg`、`detail_face.jpg`、`metrics.json`、`region_stats.json`
-- 本地原始（不入 Git）：`G:\CBJQ_UE5\Evidence\quality\2026-12-31-round01\`（A/B/A2 × full/half/face 的 PNG + `.log` + `shots_run.json`）
+- 本目录：`report.md`、`board_AB.jpg`、`full_AB.jpg`、`half_AB.jpg`、`face_AB.jpg`、`detail_full.jpg`、`detail_half_upper.jpg`、`detail_half_lower.jpg`、`detail_face.jpg`、`metrics.json`、`region_stats.json`、`openeye_face_AB.jpg`、`openeye_metrics.json`
+- 本地原始（不入 Git）：`G:\CBJQ_UE5\Evidence\quality\2026-12-31-round01\`（A/B/A2 × full/half/face 的 PNG + `.log` + `shots_run.json`）；`G:\CBJQ_UE5\Evidence\quality\2026-12-31-round01-openeye\`（A/B/A2 face 睁眼 PNG + `.log` + `shots_run.json` + `probe\`）
 
 ## 安全 / 隐私
 

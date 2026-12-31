@@ -1,0 +1,58 @@
+{
+  "faceClip": "dlg_stand01",
+  "preset": "face",
+  "pairs": {
+    "review_face_AB.jpg": [
+      2896,
+      584
+    ]
+  },
+  "A_vs_B": {
+    "size": [
+      1920,
+      1080
+    ],
+    "mae": 1.8556,
+    "psnr_db": 34.35,
+    "changed_gt4_pct": 12.519,
+    "changed_gt20_pct": 0.683,
+    "diff_bbox": [
+      0,
+      0,
+      1920,
+      1080
+    ]
+  },
+  "A_vs_A2": {
+    "size": [
+      1920,
+      1080
+    ],
+    "mae": 0.3644,
+    "psnr_db": 50.07,
+    "changed_gt4_pct": 0.175,
+    "changed_gt20_pct": 0.004,
+    "diff_bbox": [
+      0,
+      0,
+      1920,
+      1080
+    ]
+  },
+  "B_vs_A2": {
+    "size": [
+      1920,
+      1080
+    ],
+    "mae": 1.8402,
+    "psnr_db": 34.34,
+    "changed_gt4_pct": 12.514,
+    "changed_gt20_pct": 0.686,
+    "diff_bbox": [
+      0,
+      0,
+      1920,
+      1080
+    ]
+  }
+}

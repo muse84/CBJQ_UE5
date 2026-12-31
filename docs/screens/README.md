@@ -18,4 +18,5 @@
 | `lookdev/round01/board_AB.jpg` | 半写实首轮补光对照总览（full/half/face × A/B，1920×1080 原生） | Evidence/quality/2026-12-31-round01/ |
 | `lookdev/round01/full_AB.jpg`、`half_AB.jpg`、`face_AB.jpg` | 三机位 A/B 并排对照（压缩审图用） | 同上 |
 | `lookdev/round01/detail_*.jpg` | 角色区 1:1 裁切 + B−A ×4 差值面板 | 同上 |
-| `lookdev/round01/report.md` | 首轮实验报告（条件、唯一变量、结果、判断） | 本轮 |
+| `lookdev/round01/report.md` | 首轮实验报告（条件、唯一变量、结果、判断 + 睁眼复查补充） | 本轮 |
+| `lookdev/round01/openeye_face_AB.jpg`、`openeye_metrics.json` | 补光收尾：睁眼正脸（clip `dlg_stand01`）A/B 对照与指标 | Evidence/quality/2026-12-31-round01-openeye/ |

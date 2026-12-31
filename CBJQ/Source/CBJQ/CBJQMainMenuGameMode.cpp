@@ -202,6 +202,7 @@ void ACBJQMainMenuGameMode::BeginPlay()
 	FillScale = FMath::Clamp(FillScale, 0.f, 4.f);
 	FParse::Value(FCommandLine::Get(), TEXT("CBJQMainFreezePose="), FreezePoseTime);
 	if (FreezePoseTime < 0.f) FreezePoseTime = -1.f;
+	FParse::Value(FCommandLine::Get(), TEXT("CBJQMainFaceClip="), FaceClip);
 
 	// Original UI fonts (FontFace assets imported from recon export/fonts/UI/Font).
 	FontBody = LoadObject<UObject>(nullptr, TEXT("/Game/CBJQ/MainUI/Fonts/F_MainBody.F_MainBody"));
@@ -295,6 +296,11 @@ void ACBJQMainMenuGameMode::ApplySelection(const TCHAR* Source)
 		TouchAnimIdx = 0;
 		BoardChar->ClearHouseAnimOverride();
 		BoardChar->SetHouseAnimOverride(CBJQMain::FaceIdleSuffixFor(U.GirlId), CBJQMain::BodyIdleSuffixFor(U.GirlId), true);
+		if (!FaceClip.IsEmpty())
+		{
+			BoardChar->SetHouseAnimOverride(FaceClip, CBJQMain::BodyIdleSuffixFor(U.GirlId), true);
+			UE_LOG(LogTemp, Display, TEXT("CBJQ_MAIN lookdev_faceclip=%s source=%s unit=%s"), *FaceClip, Source, U.UnitId);
+		}
 		if (PortraitTextures.IsValidIndex(UnitIndex)) AvatarTexture = PortraitTextures[UnitIndex];
 		ApplyLobbyMaterials();
 		if (USkeletalMeshComponent* BodyComp = BoardChar->GetMesh())

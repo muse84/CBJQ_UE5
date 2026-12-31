@@ -23,7 +23,8 @@ class UMaterialInstanceDynamic;
  * -CBJQMainSimDelay=<f>, -CBJQMainShot=<png> [-CBJQMainShotDelay=<f>].
  * Lookdev round switches (docs/LOOKDEV.md; runtime-only, defaults keep existing behavior):
  * -CBJQMainShotNoUI, -CBJQMainCamPreset=<full|half|face>, -CBJQMainFillScale=<f>,
- * -CBJQMainFreezePose=<t> (anim + idle life frozen at t seconds).
+ * -CBJQMainFreezePose=<t> (anim + idle life frozen at t seconds),
+ * -CBJQMainFaceClip=<suffix> (runtime face anim suffix override; body idle unchanged).
  */
 UCLASS()
 class CBJQ_API ACBJQMainMenuGameMode : public AGameModeBase
@@ -100,6 +101,7 @@ protected:
 	FString CamPreset = TEXT("full");
 	float FillScale = 1.f;
 	float FreezePoseTime = -1.f;
+	FString FaceClip;
 	int32 LookdevFillMatched = 0;
 	bool bLookdevCamApplied = false;
 	void ApplyLookdevFill();
