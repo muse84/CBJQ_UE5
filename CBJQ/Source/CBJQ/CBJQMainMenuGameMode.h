@@ -37,6 +37,8 @@ class UMaterialInstanceDynamic;
  * slots face01_inst / face01_inst_2 / body00_inst overriding scalar SubsurfaceStrength only; nothing saved).
  * Lookdev round 05b (skin specular): -CBJQMainSkinSpecular=<0..1> (0=off default, runtime-only MIDs on the same three
  * lobby skin slots overriding scalar Specular only; nothing saved).
+ * Lookdev round 06 (performance): -CBJQMainPerfLog (default off; samples wall tick-to-tick frame intervals from
+ * 3.0s until the shot and logs one CBJQ_MAIN perf line at shot time; no assets, no default changes).
  */
 UCLASS()
 class CBJQ_API ACBJQMainMenuGameMode : public AGameModeBase
@@ -135,6 +137,10 @@ protected:
 	// Round 05b: skin slot Specular scalar override (0 = off, runtime-only MIDs; nothing saved).
 	float OutfitSkinSpecular = 0.f;
 	UPROPERTY() TArray<TObjectPtr<UMaterialInstanceDynamic>> OutfitSkinSpecularMIDs;
+	// Round 06: optional frame-time logging (-CBJQMainPerfLog, default off; zero sampling when off).
+	bool bPerfLog = false;
+	double PerfLastSample = 0.0;
+	TArray<double> PerfSamplesMs;
 	void ApplyLookdevFill();
 	void ApplyLookdevCamera();
 	void FreezeLookdevPose();

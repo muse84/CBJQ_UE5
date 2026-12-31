@@ -222,6 +222,8 @@ void ACBJQMainMenuGameMode::BeginPlay()
 	// Lookdev round 05b switch (skin): skin-slot Specular pilot, default off (0 = no override at all).
 	FParse::Value(FCommandLine::Get(), TEXT("CBJQMainSkinSpecular="), OutfitSkinSpecular);
 	OutfitSkinSpecular = FMath::Clamp(OutfitSkinSpecular, 0.f, 1.f);
+	// Lookdev round 06 switch (performance): optional frame-time sampling + log, default off (no overhead when off).
+	bPerfLog = FParse::Param(FCommandLine::Get(), TEXT("CBJQMainPerfLog"));
 
 	// Original UI fonts (FontFace assets imported from recon export/fonts/UI/Font).
 	FontBody = LoadObject<UObject>(nullptr, TEXT("/Game/CBJQ/MainUI/Fonts/F_MainBody.F_MainBody"));
@@ -1055,6 +1057,17 @@ void ACBJQMainMenuGameMode::Tick(float DeltaSeconds)
 {
 	Super::Tick(DeltaSeconds);
 	const double Now = GetWallNow();
+	// Round 06 perf sampling: wall-clock interval between consecutive game ticks (unclamped real elapsed time,
+	// not FApp::GetDeltaTime which the engine may clamp/smooth), from 3.0s (camera/pose/materials settled) to shot.
+	if (bPerfLog && Now >= 3.0)
+	{
+		const double T = FPlatformTime::Seconds();
+		if (PerfLastSample > 0.0)
+		{
+			PerfSamplesMs.Add((T - PerfLastSample) * 1000.0);
+		}
+		PerfLastSample = T;
+	}
 	if (FreezePoseTime >= 0.f) FreezeLookdevPose();
 	// Lookdev close-up cameras are applied well before the shot so TSR/temporal history and motion blur settle
 	// on the final framing (teleporting the camera on the shot frame smears the capture).
@@ -1136,6 +1149,30 @@ void ACBJQMainMenuGameMode::Tick(float DeltaSeconds)
 				*CamPreset, FCBJQCharacterUnit::AllUnits()[UnitIndex].UnitId, FCBJQCharacterUnit::Outfits()[OutfitIndex].SkinId, *BgKey,
 				*CamLoc.ToString(), *CamRot.ToString(), Fov, VpW, VpH, SP ? SP->GetFloat() : -1.f, FillScale, LookdevFillMatched, FreezePoseTime,
 				bShotNoUI ? 1 : 0, ContactShadowStrength, ContactShadowActor ? 1 : 0, *ShotPath);
+			if (bPerfLog)
+			{
+				TArray<double> Sorted = PerfSamplesMs;
+				Sorted.Sort();
+				const int32 N = Sorted.Num();
+				double Sum = 0.0;
+				for (double V : Sorted) Sum += V;
+				const double Avg = N > 0 ? Sum / N : 0.0;
+				auto Pct = [&Sorted, N](double P) -> double
+				{
+					if (N <= 0) return 0.0;
+					const int32 Idx = FMath::Clamp(FMath::CeilToInt(P * static_cast<double>(N)) - 1, 0, N - 1);
+					return Sorted[Idx];
+				};
+				IConsoleVariable* VSyncVar = IConsoleManager::Get().FindConsoleVariable(TEXT("r.VSync"));
+				IConsoleVariable* MaxFpsVar = IConsoleManager::Get().FindConsoleVariable(TEXT("t.MaxFPS"));
+				const float ScreenPct2 = SP ? SP->GetFloat() : -1.f;
+				const int32 RenderW = VpW > 0 ? FMath::RoundToInt(VpW * ScreenPct2 / 100.f) : 0;
+				const int32 RenderH = VpH > 0 ? FMath::RoundToInt(VpH * ScreenPct2 / 100.f) : 0;
+				UE_LOG(LogTemp, Display, TEXT("CBJQ_MAIN perf frames=%d avg_ms=%.2f p50_ms=%.2f p95_ms=%.2f p99_ms=%.2f min_ms=%.2f max_ms=%.2f fps=%.1f vsync=%d maxfps=%.0f screenpct=%.2f viewport=%dx%d render_est=%dx%d sample_from=3.00 sample_to=%.2f clock=wall_tick"),
+					N, Avg, Pct(0.50), Pct(0.95), Pct(0.99), N > 0 ? Sorted[0] : 0.0, N > 0 ? Sorted[N - 1] : 0.0,
+					Avg > 0.0 ? 1000.0 / Avg : 0.0, VSyncVar ? VSyncVar->GetInt() : -1,
+					MaxFpsVar ? MaxFpsVar->GetFloat() : -1.f, ScreenPct2, VpW, VpH, RenderW, RenderH, Now);
+			}
 		}
 		FScreenshotRequest::RequestScreenshot(ShotPath, !bShotNoUI, false);
 		UE_LOG(LogTemp, Display, TEXT("CBJQ_MAIN shot=%s unit=%s outfit=%s bg=%s rolepanel=%d setting=%d state=%s"), *ShotPath,
