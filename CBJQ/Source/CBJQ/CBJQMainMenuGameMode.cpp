@@ -234,6 +234,12 @@ void ACBJQMainMenuGameMode::BeginPlay()
 	// UE skin v2d switch (skin): halve PoreTiling/FinePoreTiling (pore UV frequency) on the three skin slots, default off (0 = nothing applied).
 	FParse::Value(FCommandLine::Get(), TEXT("CBJQMainSkinPoreTiling="), OutfitSkinPoreTiling);
 	OutfitSkinPoreTiling = FMath::Clamp(OutfitSkinPoreTiling, 0.f, 1.f);
+	// UE skin v2e switch (PPV exposure): runtime-only AutoExposureBias override on all APostProcessVolumes; default off (not passed = no change).
+	if (FParse::Value(FCommandLine::Get(), TEXT("CBJQMainPpvExposureBias="), PpvExposureBiasOverride))
+	{
+		PpvExposureBiasOverride = FMath::Clamp(PpvExposureBiasOverride, -4.f, 4.f);
+		bPpvExposureBiasSet = true;
+	}
 	// Lookdev round 06 switch (performance): optional frame-time sampling + log, default off (no overhead when off).
 	bPerfLog = FParse::Param(FCommandLine::Get(), TEXT("CBJQMainPerfLog"));
 	// Lookdev round 07 switch (environment light): runtime-only Movable SkyLight, default off (0 = nothing spawned).
@@ -1068,6 +1074,32 @@ void ACBJQMainMenuGameMode::LogLookdevEnv(const TCHAR* Phase)
 		*C->GetComponentLocation().ToString(), (int32)C->Mobility.GetValue(), C->IsVisible() ? 1 : 0, SkyCount);
 }
 
+void ACBJQMainMenuGameMode::ApplyLookdevPpvExposure()
+{
+	UWorld* W = GetWorld();
+	if (!W) return;
+	int32 Applied = 0;
+	for (TActorIterator<APostProcessVolume> It(W); It; ++It)
+	{
+		APostProcessVolume* P = *It;
+		if (!P) continue;
+		const float BeforeBias = P->Settings.AutoExposureBias;
+		const bool bBeforeOverride = P->Settings.bOverride_AutoExposureBias;
+		// Runtime-only: only the AutoExposureBias scalar + its override flag are touched (no brightness min/max, lights,
+		// materials or other post-process parameters). Unbound PPV settings are read by the renderer every frame.
+		P->Settings.bOverride_AutoExposureBias = true;
+		P->Settings.AutoExposureBias = PpvExposureBiasOverride;
+		const float AfterBias = P->Settings.AutoExposureBias;
+		const bool bAfterOverride = P->Settings.bOverride_AutoExposureBias;
+		++Applied;
+		UE_LOG(LogTemp, Display, TEXT("CBJQ_MAIN lookdev_ppv_override name=%s before_bias=%.3f override_before=%d after_bias=%.3f override_after=%d applied=1"),
+			*P->GetName(), BeforeBias, bBeforeOverride ? 1 : 0, AfterBias, bAfterOverride ? 1 : 0);
+	}
+	LookdevPpvOverrideApplied = Applied;
+	UE_LOG(LogTemp, Display, TEXT("CBJQ_MAIN lookdev_ppv_override arg=%.3f target=ppv_exposure_bias on=1 applied=%d unit=%s outfit=%s"),
+		PpvExposureBiasOverride, Applied, FCBJQCharacterUnit::AllUnits()[UnitIndex].UnitId, FCBJQCharacterUnit::Outfits()[OutfitIndex].SkinId);
+}
+
 void ACBJQMainMenuGameMode::ApplyLookdevEnv()
 {
 	UWorld* W = GetWorld();
@@ -1409,6 +1441,20 @@ void ACBJQMainMenuGameMode::Tick(float DeltaSeconds)
 		bLookdevEnvApplied = true;
 		ApplyLookdevEnv();
 	}
+	// UE skin v2e: PPV AutoExposureBias override, applied once at 1.5s after the PPV is loaded (same timing slot as space/env).
+	if (!bLookdevPpvOverrideApplied && Now >= 1.5)
+	{
+		bLookdevPpvOverrideApplied = true;
+		if (bPpvExposureBiasSet)
+		{
+			ApplyLookdevPpvExposure();
+		}
+		else
+		{
+			UE_LOG(LogTemp, Display, TEXT("CBJQ_MAIN lookdev_ppv_override arg=0.000 target=ppv_exposure_bias on=0 applied=0 unit=%s outfit=%s"),
+				FCBJQCharacterUnit::AllUnits()[UnitIndex].UnitId, FCBJQCharacterUnit::Outfits()[OutfitIndex].SkinId);
+		}
+	}
 	// Idle life: subtle breathing bob + slow body sway on the board character mesh (no extra assets).
 	if (BoardChar)
 	{
@@ -1476,6 +1522,16 @@ void ACBJQMainMenuGameMode::Tick(float DeltaSeconds)
 			const int32 EnvOn = (EnvLightIntensity > 0.f && EnvC) ? 1 : 0;
 			const int32 EnvCubeValid = (EnvC && EnvC->GetProcessedSkyTexture()) ? 1 : 0;
 			if (EnvLightIntensity > 0.f) LogLookdevEnv(TEXT("shot"));
+			if (bPpvExposureBiasSet)
+			{
+				// UE skin v2e: log the live PPV exposure bias right before the screenshot (after override applied at 1.5s).
+				for (TActorIterator<APostProcessVolume> It(GetWorld()); It; ++It)
+				{
+					APostProcessVolume* P = *It;
+					if (P) UE_LOG(LogTemp, Display, TEXT("CBJQ_MAIN lookdev_ppv_after name=%s exp_bias=%.3f override=%d arg=%.3f"),
+						*P->GetName(), P->Settings.AutoExposureBias, P->Settings.bOverride_AutoExposureBias ? 1 : 0, PpvExposureBiasOverride);
+				}
+			}
 			UE_LOG(LogTemp, Display, TEXT("CBJQ_MAIN lookdev_shot preset=%s unit=%s outfit=%s bg=%s cam=%s rot=%s fov=%.1f viewport=%dx%d screenpct=%.1f fill_scale=%.3f fill_matched=%d freeze=%.3f noui=%d contact_arg=%.3f contact_on=%d env_arg=%.3f env_on=%d env_cubemap_valid=%d shot=%s"),
 				*CamPreset, FCBJQCharacterUnit::AllUnits()[UnitIndex].UnitId, FCBJQCharacterUnit::Outfits()[OutfitIndex].SkinId, *BgKey,
 				*CamLoc.ToString(), *CamRot.ToString(), Fov, VpW, VpH, SP ? SP->GetFloat() : -1.f, FillScale, LookdevFillMatched, FreezePoseTime,

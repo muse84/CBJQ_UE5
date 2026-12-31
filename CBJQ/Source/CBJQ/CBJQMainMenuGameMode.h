@@ -153,6 +153,12 @@ protected:
 	// UE skin v2d: halve PoreTiling/FinePoreTiling on the skin slots so pore normals survive 1080p mip filtering (0 = off, runtime-only MIDs; nothing saved).
 	float OutfitSkinPoreTiling = 0.f;
 	UPROPERTY() TArray<TObjectPtr<UMaterialInstanceDynamic>> OutfitSkinPoreTilingMIDs;
+	// UE skin v2e: PPV AutoExposureBias override (runtime-only, default off = no PPV change; parsed from -CBJQMainPpvExposureBias=<float>).
+	float PpvExposureBiasOverride = 0.f;
+	bool bPpvExposureBiasSet = false;
+	bool bLookdevPpvOverrideApplied = false;
+	int32 LookdevPpvOverrideApplied = 0;
+	void ApplyLookdevPpvExposure();
 	// Round 06: optional frame-time logging (-CBJQMainPerfLog, default off; zero sampling when off).
 	bool bPerfLog = false;
 	double PerfLastSample = 0.0;
