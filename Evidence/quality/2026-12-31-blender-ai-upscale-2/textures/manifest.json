@@ -1,0 +1,1151 @@
+{
+  "round": "2026-12-31-blender-ai-upscale-2",
+  "tool": "realesrgan-ncnn-vulkan (20220424 windows, v0.2.5.0 release zip)",
+  "tool_exe": "D:\\tools\\realesrgan-ncnn-vulkan\\realesrgan-ncnn-vulkan.exe",
+  "model": "realesrgan-x4plus-anime",
+  "scale": 4,
+  "flags": "-s 4 -f png",
+  "input_dir": "G:\\CBJQ_UE5\\Evidence\\quality\\2026-12-31-blender-skin-v2\\textures",
+  "output_dir": "G:\\CBJQ_UE5\\Evidence\\quality\\2026-12-31-blender-ai-upscale-2\\textures",
+  "albedo_reused_from_round1": {
+    "face01_d.png": "G:\\CBJQ_UE5\\Evidence\\quality\\2026-12-31-blender-ai-upscale\\textures\\ai4x_face01_d.png",
+    "body00_d.png": "G:\\CBJQ_UE5\\Evidence\\quality\\2026-12-31-blender-ai-upscale\\textures\\ai4x_body00_d.png"
+  },
+  "normal_postprocess": "decode DirectX RGB->xyz (v = u8/255*2-1), normalize to unit length, encode back (v*0.5+0.5)*255 round; alpha=255; no green flip (DirectX G=Y- kept; Blender material flips G at sampling)",
+  "files": [
+    {
+      "name": "face01_d.png",
+      "role": "DiffuseTex face",
+      "kind": "reuse_albedo",
+      "out_file": "ai4x_face01_d.png",
+      "src_size": [
+        1024,
+        1024
+      ],
+      "src_mode": "RGBA",
+      "src_bytes": 863683,
+      "src_sha256": "0cc98ac563b6dba7735f0194c6ff7688e96ca107be7ae0556ce2a1624d786e4f",
+      "action": "reused from round1 AI 4K albedo",
+      "reused_from": "G:\\CBJQ_UE5\\Evidence\\quality\\2026-12-31-blender-ai-upscale\\textures\\ai4x_face01_d.png",
+      "out_size": [
+        4096,
+        4096
+      ],
+      "out_mode": "RGBA",
+      "out_bytes": 4895623,
+      "out_sha256": "66a89d14705c1c452262af9743cb8813921df70e1d8b6c57ba8f824635f404c5",
+      "postprocess": "none (round1 output, RGBA as produced)"
+    },
+    {
+      "name": "body00_d.png",
+      "role": "DiffuseTex body",
+      "kind": "reuse_albedo",
+      "out_file": "ai4x_body00_d.png",
+      "src_size": [
+        1024,
+        1024
+      ],
+      "src_mode": "RGBA",
+      "src_bytes": 933055,
+      "src_sha256": "2d6015025082e22c622663b384f0d9cfbf0686cfadd0e5719ccfe0ec55edb12d",
+      "action": "reused from round1 AI 4K albedo",
+      "reused_from": "G:\\CBJQ_UE5\\Evidence\\quality\\2026-12-31-blender-ai-upscale\\textures\\ai4x_body00_d.png",
+      "out_size": [
+        4096,
+        4096
+      ],
+      "out_mode": "RGBA",
+      "out_bytes": 4729972,
+      "out_sha256": "0ad33e9af20bf5fab6b6d518f94bdbfc384a757a04abca1f896f1b03a8fb1794",
+      "postprocess": "none (round1 output, RGBA as produced)"
+    },
+    {
+      "name": "face_skin_n.png",
+      "role": "NormalTex face",
+      "kind": "normal",
+      "out_file": "ai4x_face_skin_n.png",
+      "src_size": [
+        1024,
+        1024
+      ],
+      "src_mode": "RGBA",
+      "src_bytes": 1950861,
+      "src_sha256": "e9cfdbaa7b0b87d75689af381726fb2d0b47e4cd337412b53592780748f6ba85",
+      "cmd": [
+        "D:\\tools\\realesrgan-ncnn-vulkan\\realesrgan-ncnn-vulkan.exe",
+        "-i",
+        "G:\\CBJQ_UE5\\Evidence\\quality\\2026-12-31-blender-skin-v2\\textures\\face_skin_n.png",
+        "-o",
+        "G:\\CBJQ_UE5\\Evidence\\quality\\2026-12-31-blender-ai-upscale-2\\_work\\ai_raw\\face_skin_n_raw.png",
+        "-n",
+        "realesrgan-x4plus-anime",
+        "-s",
+        "4",
+        "-f",
+        "png"
+      ],
+      "exit_code": 0,
+      "wall_seconds": 2.03,
+      "raw_size": [
+        4096,
+        4096
+      ],
+      "raw_mode": "RGBA",
+      "raw_bytes": 2377044,
+      "raw_sha256": "e5cb260969d59a9f79c2797071e44ab1e5b825cedb9420e3e0fd4e08a2c5c931",
+      "postprocess": "normalize RGB vectors (DirectX) to unit length; alpha=255; mode RGBA",
+      "normal_stats": {
+        "src": {
+          "mean_len": 1.0007,
+          "std_len": 0.0019,
+          "min_len": 0.9955,
+          "max_len": 1.0047,
+          "x_std": 0.0536,
+          "y_std": 0.0537,
+          "xy_std": 0.0537,
+          "mean_xyz": [
+            0.0,
+            0.0,
+            0.9978
+          ],
+          "mean_G_u8": 127.5,
+          "frac_G_gt128": 0.442,
+          "z_lt0_frac": 0.0
+        },
+        "ai_raw_unnormalized": {
+          "mean_len": 1.0002,
+          "std_len": 0.0001,
+          "min_len": 0.9515,
+          "max_len": 1.0297,
+          "x_std": 0.0068,
+          "y_std": 0.0049,
+          "xy_std": 0.0068,
+          "mean_xyz": [
+            0.0096,
+            0.0161,
+            1.0
+          ],
+          "mean_G_u8": 129.553,
+          "frac_G_gt128": 0.9941,
+          "z_lt0_frac": 0.0
+        },
+        "post_normalized": {
+          "mean_len": 1.0002,
+          "std_len": 0.0001,
+          "min_len": 0.9952,
+          "max_len": 1.0045,
+          "x_std": 0.0068,
+          "y_std": 0.0049,
+          "xy_std": 0.0068,
+          "mean_xyz": [
+            0.0096,
+            0.0161,
+            1.0
+          ],
+          "mean_G_u8": 129.553,
+          "frac_G_gt128": 0.9941,
+          "z_lt0_frac": 0.0
+        }
+      },
+      "out_size": [
+        4096,
+        4096
+      ],
+      "out_mode": "RGBA",
+      "out_bytes": 2005004,
+      "out_sha256": "a86829d27b4d297cd067f674ea78c246e13c98d0ef77059d16be7c0e272c7416",
+      "vs_src": {
+        "downscaled_mae_vs_src": 3.872,
+        "downscaled_dmean_rgb": [
+          1.24,
+          2.064,
+          0.275
+        ],
+        "downscaled_maxabs": 37,
+        "src_mean_rgb": [
+          127.503,
+          127.503,
+          255.859
+        ],
+        "post_mean_rgb": [
+          128.016,
+          128.043,
+          255.996
+        ]
+      }
+    },
+    {
+      "name": "body00_n.png",
+      "role": "NormalTex body",
+      "kind": "normal",
+      "out_file": "ai4x_body00_n.png",
+      "src_size": [
+        1024,
+        1024
+      ],
+      "src_mode": "RGBA",
+      "src_bytes": 702270,
+      "src_sha256": "0f60f2bc7e5052ca215b6444b02196a1e55ac8c368bc951559ffe1962b4a6cc3",
+      "cmd": [
+        "D:\\tools\\realesrgan-ncnn-vulkan\\realesrgan-ncnn-vulkan.exe",
+        "-i",
+        "G:\\CBJQ_UE5\\Evidence\\quality\\2026-12-31-blender-skin-v2\\textures\\body00_n.png",
+        "-o",
+        "G:\\CBJQ_UE5\\Evidence\\quality\\2026-12-31-blender-ai-upscale-2\\_work\\ai_raw\\body00_n_raw.png",
+        "-n",
+        "realesrgan-x4plus-anime",
+        "-s",
+        "4",
+        "-f",
+        "png"
+      ],
+      "exit_code": 0,
+      "wall_seconds": 2.16,
+      "raw_size": [
+        4096,
+        4096
+      ],
+      "raw_mode": "RGBA",
+      "raw_bytes": 3785402,
+      "raw_sha256": "360bde108d50744071c231d2f848b400b9f6599831821939d9b200bfe11ad713",
+      "postprocess": "normalize RGB vectors (DirectX) to unit length; alpha=255; mode RGBA",
+      "normal_stats": {
+        "src": {
+          "mean_len": 0.994,
+          "std_len": 0.002,
+          "min_len": 0.9922,
+          "max_len": 1.0,
+          "x_std": 0.0789,
+          "y_std": 0.0788,
+          "xy_std": 0.0789,
+          "mean_xyz": [
+            0.0025,
+            -0.0046,
+            0.9873
+          ],
+          "mean_G_u8": 126.914,
+          "frac_G_gt128": 0.3299,
+          "z_lt0_frac": 0.0
+        },
+        "ai_raw_unnormalized": {
+          "mean_len": 1.0038,
+          "std_len": 0.0104,
+          "min_len": 0.3339,
+          "max_len": 1.7009,
+          "x_std": 0.0762,
+          "y_std": 0.0794,
+          "xy_std": 0.0778,
+          "mean_xyz": [
+            0.0048,
+            0.0023,
+            0.9975
+          ],
+          "mean_G_u8": 127.792,
+          "frac_G_gt128": 0.4129,
+          "z_lt0_frac": 0.0
+        },
+        "post_normalized": {
+          "mean_len": 1.0006,
+          "std_len": 0.0015,
+          "min_len": 0.9936,
+          "max_len": 1.0064,
+          "x_std": 0.0746,
+          "y_std": 0.0769,
+          "xy_std": 0.0758,
+          "mean_xyz": [
+            0.0048,
+            0.0022,
+            0.9945
+          ],
+          "mean_G_u8": 127.779,
+          "frac_G_gt128": 0.4129,
+          "z_lt0_frac": 0.0
+        }
+      },
+      "out_size": [
+        4096,
+        4096
+      ],
+      "out_mode": "RGBA",
+      "out_bytes": 3422195,
+      "out_sha256": "9ac14166be64e02d72407d69aa1c2ca669eed880b83ef9090c615033b091894a",
+      "vs_src": {
+        "downscaled_mae_vs_src": 1.369,
+        "downscaled_dmean_rgb": [
+          0.306,
+          0.882,
+          0.914
+        ],
+        "downscaled_maxabs": 60,
+        "src_mean_rgb": [
+          127.952,
+          127.029,
+          255.093
+        ],
+        "post_mean_rgb": [
+          128.072,
+          127.982,
+          255.861
+        ]
+      }
+    },
+    {
+      "name": "face_blood_r.png",
+      "role": "BloodMaskTex face",
+      "kind": "gray",
+      "out_file": "ai4x_face_blood_r.png",
+      "src_size": [
+        1024,
+        1024
+      ],
+      "src_mode": "L",
+      "src_bytes": 126744,
+      "src_sha256": "a10d8ffed659dab9c36c5dfeadeec8636720b8ac449556a9d9ac5847aba0bbe4",
+      "cmd": [
+        "D:\\tools\\realesrgan-ncnn-vulkan\\realesrgan-ncnn-vulkan.exe",
+        "-i",
+        "G:\\CBJQ_UE5\\Evidence\\quality\\2026-12-31-blender-skin-v2\\textures\\face_blood_r.png",
+        "-o",
+        "G:\\CBJQ_UE5\\Evidence\\quality\\2026-12-31-blender-ai-upscale-2\\_work\\ai_raw\\face_blood_r_raw.png",
+        "-n",
+        "realesrgan-x4plus-anime",
+        "-s",
+        "4",
+        "-f",
+        "png"
+      ],
+      "exit_code": 0,
+      "wall_seconds": 2.55,
+      "raw_size": [
+        4096,
+        4096
+      ],
+      "raw_mode": "RGB",
+      "raw_bytes": 3512348,
+      "raw_sha256": "f2113b70a7517baefabf3c12f446c6a54268bc5f252e5ca3eb16ec113a763b81",
+      "postprocess": "AI raw RGBA -> L (ITU-R 601 luma), clamp via uint8, single-channel L mode kept",
+      "out_size": [
+        4096,
+        4096
+      ],
+      "out_mode": "L",
+      "out_bytes": 1044403,
+      "out_sha256": "766ed2fe73fdb65dd36a229870fd5a5ce9945bc26f8d4cc40ca3dc4c3dfee92c",
+      "vs_src": {
+        "downscaled_mae_vs_src": 1.209,
+        "downscaled_dmean_rgb": [
+          -0.559,
+          -0.559,
+          -0.559
+        ],
+        "downscaled_maxabs": 19,
+        "mean_shift_flag_gt3": false,
+        "src_mean_rgb": [
+          58.324,
+          58.324,
+          58.324
+        ],
+        "post_mean_rgb": [
+          58.43,
+          58.43,
+          58.43
+        ]
+      },
+      "raw_channel_maxdiff_R_G_B": [
+        5,
+        4
+      ]
+    },
+    {
+      "name": "body_blood_r.png",
+      "role": "BloodMaskTex body",
+      "kind": "gray",
+      "out_file": "ai4x_body_blood_r.png",
+      "src_size": [
+        512,
+        512
+      ],
+      "src_mode": "L",
+      "src_bytes": 50999,
+      "src_sha256": "72f40dcb0c4058d7e90f14d6326c030fbc7d14d9e345c9fc2d99be68a732d378",
+      "cmd": [
+        "D:\\tools\\realesrgan-ncnn-vulkan\\realesrgan-ncnn-vulkan.exe",
+        "-i",
+        "G:\\CBJQ_UE5\\Evidence\\quality\\2026-12-31-blender-skin-v2\\textures\\body_blood_r.png",
+        "-o",
+        "G:\\CBJQ_UE5\\Evidence\\quality\\2026-12-31-blender-ai-upscale-2\\_work\\ai_raw\\body_blood_r_raw.png",
+        "-n",
+        "realesrgan-x4plus-anime",
+        "-s",
+        "4",
+        "-f",
+        "png"
+      ],
+      "exit_code": 0,
+      "wall_seconds": 1.38,
+      "raw_size": [
+        2048,
+        2048
+      ],
+      "raw_mode": "RGB",
+      "raw_bytes": 1294916,
+      "raw_sha256": "d36a230feb9346368eb5f353e521bc3c441d28cb70083161c4d4a35ef506c1a6",
+      "postprocess": "AI raw RGBA -> L (ITU-R 601 luma), clamp via uint8, single-channel L mode kept",
+      "out_size": [
+        2048,
+        2048
+      ],
+      "out_mode": "L",
+      "out_bytes": 406202,
+      "out_sha256": "fc8986e498d8223a55b8baea1780e783a79cfc05baa63c8a129a7ddf32533b5b",
+      "vs_src": {
+        "downscaled_mae_vs_src": 1.295,
+        "downscaled_dmean_rgb": [
+          0.072,
+          0.072,
+          0.072
+        ],
+        "downscaled_maxabs": 18,
+        "mean_shift_flag_gt3": false,
+        "src_mean_rgb": [
+          153.75,
+          153.75,
+          153.75
+        ],
+        "post_mean_rgb": [
+          153.699,
+          153.699,
+          153.699
+        ]
+      },
+      "raw_channel_maxdiff_R_G_B": [
+        5,
+        5
+      ]
+    },
+    {
+      "name": "face_detail_d.png",
+      "role": "DetailAlbedoTex (face+body)",
+      "kind": "rgb",
+      "out_file": "ai4x_face_detail_d.png",
+      "src_size": [
+        1024,
+        1024
+      ],
+      "src_mode": "RGB",
+      "src_bytes": 167076,
+      "src_sha256": "88355e590b9d5595eef99a0c2cfba0d4f6e1c8c8e9abd48b7fc26905cf339658",
+      "cmd": [
+        "D:\\tools\\realesrgan-ncnn-vulkan\\realesrgan-ncnn-vulkan.exe",
+        "-i",
+        "G:\\CBJQ_UE5\\Evidence\\quality\\2026-12-31-blender-skin-v2\\textures\\face_detail_d.png",
+        "-o",
+        "G:\\CBJQ_UE5\\Evidence\\quality\\2026-12-31-blender-ai-upscale-2\\_work\\ai_raw\\face_detail_d_raw.png",
+        "-n",
+        "realesrgan-x4plus-anime",
+        "-s",
+        "4",
+        "-f",
+        "png"
+      ],
+      "exit_code": 0,
+      "wall_seconds": 2.11,
+      "raw_size": [
+        4096,
+        4096
+      ],
+      "raw_mode": "RGB",
+      "raw_bytes": 1058326,
+      "raw_sha256": "e8a4bdec53c73fed7fa5f36c680cf46eeda25e8d4756ca9ab8c5b19ef06b07cb",
+      "postprocess": "AI raw RGBA -> RGB (alpha dropped), RGB mode kept, no gamma/tone change",
+      "out_size": [
+        4096,
+        4096
+      ],
+      "out_mode": "RGB",
+      "out_bytes": 950627,
+      "out_sha256": "2d022713e75d9806517e1860f5a18ce9d77098069d4f2f0abb4ff7adc5baae04",
+      "vs_src": {
+        "downscaled_mae_vs_src": 2.328,
+        "downscaled_dmean_rgb": [
+          2.41,
+          2.163,
+          2.376
+        ],
+        "downscaled_maxabs": 5,
+        "mean_shift_flag_gt3": false,
+        "src_mean_rgb": [
+          187.906,
+          187.282,
+          187.219
+        ],
+        "post_mean_rgb": [
+          173.638,
+          168.787,
+          168.876
+        ]
+      }
+    },
+    {
+      "name": "face_roughc_weak_r.png",
+      "role": "RoughnessTex face (RoughC weak)",
+      "kind": "gray",
+      "out_file": "ai4x_face_roughc_weak_r.png",
+      "src_size": [
+        1024,
+        1024
+      ],
+      "src_mode": "L",
+      "src_bytes": 426085,
+      "src_sha256": "8d3323d1a9fd5931a9eb74a61658fe557908839b9ded7b41bb00994a35cac5fa",
+      "cmd": [
+        "D:\\tools\\realesrgan-ncnn-vulkan\\realesrgan-ncnn-vulkan.exe",
+        "-i",
+        "G:\\CBJQ_UE5\\Evidence\\quality\\2026-12-31-blender-skin-v2\\textures\\face_roughc_weak_r.png",
+        "-o",
+        "G:\\CBJQ_UE5\\Evidence\\quality\\2026-12-31-blender-ai-upscale-2\\_work\\ai_raw\\face_roughc_weak_r_raw.png",
+        "-n",
+        "realesrgan-x4plus-anime",
+        "-s",
+        "4",
+        "-f",
+        "png"
+      ],
+      "exit_code": 0,
+      "wall_seconds": 2.18,
+      "raw_size": [
+        4096,
+        4096
+      ],
+      "raw_mode": "RGB",
+      "raw_bytes": 2543923,
+      "raw_sha256": "14b738dc68e385892b974ec678660df6cc3561d2fc3aab91e5745b89c4802ad9",
+      "postprocess": "AI raw RGBA -> L (ITU-R 601 luma), clamp via uint8, single-channel L mode kept",
+      "out_size": [
+        4096,
+        4096
+      ],
+      "out_mode": "L",
+      "out_bytes": 814042,
+      "out_sha256": "678cc6a035f7e0ce5ed4cb163415a3a5a253510b5c980d5e3bc796266e7a746f",
+      "vs_src": {
+        "downscaled_mae_vs_src": 2.877,
+        "downscaled_dmean_rgb": [
+          1.958,
+          1.958,
+          1.958
+        ],
+        "downscaled_maxabs": 17,
+        "mean_shift_flag_gt3": false,
+        "src_mean_rgb": [
+          184.142,
+          184.142,
+          184.142
+        ],
+        "post_mean_rgb": [
+          213.2,
+          213.2,
+          213.2
+        ]
+      },
+      "raw_channel_maxdiff_R_G_B": [
+        3,
+        3
+      ]
+    },
+    {
+      "name": "body_roughc_weak_r.png",
+      "role": "RoughnessTex body (RoughC weak)",
+      "kind": "gray",
+      "out_file": "ai4x_body_roughc_weak_r.png",
+      "src_size": [
+        512,
+        512
+      ],
+      "src_mode": "L",
+      "src_bytes": 86285,
+      "src_sha256": "0d5b10437bf7f0aed82ec68fb21336748fc3a5ca1a48a1d115cd70aefce7a20c",
+      "cmd": [
+        "D:\\tools\\realesrgan-ncnn-vulkan\\realesrgan-ncnn-vulkan.exe",
+        "-i",
+        "G:\\CBJQ_UE5\\Evidence\\quality\\2026-12-31-blender-skin-v2\\textures\\body_roughc_weak_r.png",
+        "-o",
+        "G:\\CBJQ_UE5\\Evidence\\quality\\2026-12-31-blender-ai-upscale-2\\_work\\ai_raw\\body_roughc_weak_r_raw.png",
+        "-n",
+        "realesrgan-x4plus-anime",
+        "-s",
+        "4",
+        "-f",
+        "png"
+      ],
+      "exit_code": 0,
+      "wall_seconds": 1.06,
+      "raw_size": [
+        2048,
+        2048
+      ],
+      "raw_mode": "RGB",
+      "raw_bytes": 869108,
+      "raw_sha256": "db9a65904e9c10e2e4f72b0a8d613e2c62cc14e99e608456ba9486ea3048edc0",
+      "postprocess": "AI raw RGBA -> L (ITU-R 601 luma), clamp via uint8, single-channel L mode kept",
+      "out_size": [
+        2048,
+        2048
+      ],
+      "out_mode": "L",
+      "out_bytes": 275300,
+      "out_sha256": "b2d9ad9379423b22486ba72256adb436e6109d52ba5a043fe6fdffed53130c71",
+      "vs_src": {
+        "downscaled_mae_vs_src": 2.551,
+        "downscaled_dmean_rgb": [
+          1.441,
+          1.441,
+          1.441
+        ],
+        "downscaled_maxabs": 13,
+        "mean_shift_flag_gt3": false,
+        "src_mean_rgb": [
+          177.057,
+          177.057,
+          177.057
+        ],
+        "post_mean_rgb": [
+          183.077,
+          183.077,
+          183.077
+        ]
+      },
+      "raw_channel_maxdiff_R_G_B": [
+        3,
+        2
+      ]
+    },
+    {
+      "name": "oilmask_r.png",
+      "role": "OilMaskTex (face+body)",
+      "kind": "gray",
+      "out_file": "ai4x_oilmask_r.png",
+      "src_size": [
+        1024,
+        1024
+      ],
+      "src_mode": "L",
+      "src_bytes": 64338,
+      "src_sha256": "2faf143087fbc2c5f0db0063b5b6dbb5592f2dbc34aa0cd389e13b0640f90b9d",
+      "cmd": [
+        "D:\\tools\\realesrgan-ncnn-vulkan\\realesrgan-ncnn-vulkan.exe",
+        "-i",
+        "G:\\CBJQ_UE5\\Evidence\\quality\\2026-12-31-blender-skin-v2\\textures\\oilmask_r.png",
+        "-o",
+        "G:\\CBJQ_UE5\\Evidence\\quality\\2026-12-31-blender-ai-upscale-2\\_work\\ai_raw\\oilmask_r_raw.png",
+        "-n",
+        "realesrgan-x4plus-anime",
+        "-s",
+        "4",
+        "-f",
+        "png"
+      ],
+      "exit_code": 0,
+      "wall_seconds": 2.02,
+      "raw_size": [
+        4096,
+        4096
+      ],
+      "raw_mode": "RGB",
+      "raw_bytes": 2422957,
+      "raw_sha256": "e5ded51ae47b36b7ab4221a0679bc70178d606abc4e1a6a809fc151f77b0aa96",
+      "postprocess": "AI raw RGBA -> L (ITU-R 601 luma), clamp via uint8, single-channel L mode kept",
+      "out_size": [
+        4096,
+        4096
+      ],
+      "out_mode": "L",
+      "out_bytes": 688017,
+      "out_sha256": "c61dfef16137e79da7af0fc57078e8c37ba722a120cc53d2714c9c0ebfaff8cf",
+      "vs_src": {
+        "downscaled_mae_vs_src": 1.374,
+        "downscaled_dmean_rgb": [
+          -0.962,
+          -0.962,
+          -0.962
+        ],
+        "downscaled_maxabs": 12,
+        "mean_shift_flag_gt3": false,
+        "src_mean_rgb": [
+          41.415,
+          41.415,
+          41.415
+        ],
+        "post_mean_rgb": [
+          40.291,
+          40.291,
+          40.291
+        ]
+      },
+      "raw_channel_maxdiff_R_G_B": [
+        4,
+        4
+      ]
+    },
+    {
+      "name": "face_pore_n.png",
+      "role": "PoreNormalTex face",
+      "kind": "normal",
+      "out_file": "ai4x_face_pore_n.png",
+      "src_size": [
+        512,
+        512
+      ],
+      "src_mode": "RGB",
+      "src_bytes": 343571,
+      "src_sha256": "57ffedc2a7b543013b1643ecc9ec92ed6cdda049e0a56124bae89901676065e3",
+      "cmd": [
+        "D:\\tools\\realesrgan-ncnn-vulkan\\realesrgan-ncnn-vulkan.exe",
+        "-i",
+        "G:\\CBJQ_UE5\\Evidence\\quality\\2026-12-31-blender-skin-v2\\textures\\face_pore_n.png",
+        "-o",
+        "G:\\CBJQ_UE5\\Evidence\\quality\\2026-12-31-blender-ai-upscale-2\\_work\\ai_raw\\face_pore_n_raw.png",
+        "-n",
+        "realesrgan-x4plus-anime",
+        "-s",
+        "4",
+        "-f",
+        "png"
+      ],
+      "exit_code": 0,
+      "wall_seconds": 1.22,
+      "raw_size": [
+        2048,
+        2048
+      ],
+      "raw_mode": "RGB",
+      "raw_bytes": 3811772,
+      "raw_sha256": "a2ba1c6fc9c3ec8da0324e6cb003bf26d9120f9afe6dfd93880092059c7a5077",
+      "postprocess": "normalize RGB vectors (DirectX) to unit length; alpha=255; mode RGB",
+      "normal_stats": {
+        "src": {
+          "mean_len": 1.0001,
+          "std_len": 0.0023,
+          "min_len": 0.9946,
+          "max_len": 1.0056,
+          "x_std": 0.1505,
+          "y_std": 0.1545,
+          "xy_std": 0.1525,
+          "mean_xyz": [
+            0.0001,
+            0.0,
+            0.9763
+          ],
+          "mean_G_u8": 127.502,
+          "frac_G_gt128": 0.4786,
+          "z_lt0_frac": 0.0
+        },
+        "ai_raw_unnormalized": {
+          "mean_len": 1.0209,
+          "std_len": 0.0227,
+          "min_len": 0.8957,
+          "max_len": 1.5267,
+          "x_std": 0.1402,
+          "y_std": 0.1465,
+          "xy_std": 0.1434,
+          "mean_xyz": [
+            0.0402,
+            0.0319,
+            0.9995
+          ],
+          "mean_G_u8": 131.572,
+          "frac_G_gt128": 0.5704,
+          "z_lt0_frac": 0.0
+        },
+        "post_normalized": {
+          "mean_len": 1.0002,
+          "std_len": 0.0023,
+          "min_len": 0.9939,
+          "max_len": 1.0059,
+          "x_std": 0.1342,
+          "y_std": 0.1409,
+          "xy_std": 0.1377,
+          "mean_xyz": [
+            0.0383,
+            0.0308,
+            0.9796
+          ],
+          "mean_G_u8": 131.43,
+          "frac_G_gt128": 0.5704,
+          "z_lt0_frac": 0.0
+        }
+      },
+      "out_size": [
+        2048,
+        2048
+      ],
+      "out_mode": "RGB",
+      "out_bytes": 4108670,
+      "out_sha256": "b77d6d84890743135a901fa8f8452b085f788dd5df9349a358d671a6f7ab7a0e",
+      "vs_src": {
+        "downscaled_mae_vs_src": 5.001,
+        "downscaled_dmean_rgb": [
+          4.876,
+          3.927,
+          0.427
+        ],
+        "downscaled_maxabs": 64,
+        "src_mean_rgb": [
+          127.505,
+          127.501,
+          252.156
+        ],
+        "post_mean_rgb": [
+          132.208,
+          131.257,
+          255.452
+        ]
+      }
+    },
+    {
+      "name": "body_pore_n.png",
+      "role": "PoreNormalTex body",
+      "kind": "normal",
+      "out_file": "ai4x_body_pore_n.png",
+      "src_size": [
+        512,
+        512
+      ],
+      "src_mode": "RGB",
+      "src_bytes": 268683,
+      "src_sha256": "eed94597cdefc991c3e63498450b8f81fc5c1d83955cffb545c04c12f69462e8",
+      "cmd": [
+        "D:\\tools\\realesrgan-ncnn-vulkan\\realesrgan-ncnn-vulkan.exe",
+        "-i",
+        "G:\\CBJQ_UE5\\Evidence\\quality\\2026-12-31-blender-skin-v2\\textures\\body_pore_n.png",
+        "-o",
+        "G:\\CBJQ_UE5\\Evidence\\quality\\2026-12-31-blender-ai-upscale-2\\_work\\ai_raw\\body_pore_n_raw.png",
+        "-n",
+        "realesrgan-x4plus-anime",
+        "-s",
+        "4",
+        "-f",
+        "png"
+      ],
+      "exit_code": 0,
+      "wall_seconds": 1.64,
+      "raw_size": [
+        2048,
+        2048
+      ],
+      "raw_mode": "RGB",
+      "raw_bytes": 3014689,
+      "raw_sha256": "f0efb25c6cb75db95fd1497a6e595e85b8fb22f0144274b500126ff7656a0d75",
+      "postprocess": "normalize RGB vectors (DirectX) to unit length; alpha=255; mode RGB",
+      "normal_stats": {
+        "src": {
+          "mean_len": 1.0002,
+          "std_len": 0.0022,
+          "min_len": 0.9948,
+          "max_len": 1.0054,
+          "x_std": 0.1078,
+          "y_std": 0.1082,
+          "xy_std": 0.108,
+          "mean_xyz": [
+            0.0,
+            -0.0,
+            0.9884
+          ],
+          "mean_G_u8": 127.498,
+          "frac_G_gt128": 0.4654,
+          "z_lt0_frac": 0.0
+        },
+        "ai_raw_unnormalized": {
+          "mean_len": 1.0094,
+          "std_len": 0.0102,
+          "min_len": 0.9409,
+          "max_len": 1.1569,
+          "x_std": 0.0931,
+          "y_std": 0.0982,
+          "xy_std": 0.0957,
+          "mean_xyz": [
+            0.0214,
+            0.0199,
+            0.9999
+          ],
+          "mean_G_u8": 130.039,
+          "frac_G_gt128": 0.5558,
+          "z_lt0_frac": 0.0
+        },
+        "post_normalized": {
+          "mean_len": 1.0004,
+          "std_len": 0.0022,
+          "min_len": 0.9944,
+          "max_len": 1.0052,
+          "x_std": 0.0918,
+          "y_std": 0.0968,
+          "xy_std": 0.0943,
+          "mean_xyz": [
+            0.0211,
+            0.0196,
+            0.991
+          ],
+          "mean_G_u8": 130.005,
+          "frac_G_gt128": 0.5558,
+          "z_lt0_frac": 0.0
+        }
+      },
+      "out_size": [
+        2048,
+        2048
+      ],
+      "out_mode": "RGB",
+      "out_bytes": 3122373,
+      "out_sha256": "936277d6395c2459f72ebd0a900181003f1b278d46d968fa1ed24da8ad958a42",
+      "vs_src": {
+        "downscaled_mae_vs_src": 3.36,
+        "downscaled_dmean_rgb": [
+          2.688,
+          2.508,
+          0.333
+        ],
+        "downscaled_maxabs": 39,
+        "src_mean_rgb": [
+          127.501,
+          127.499,
+          253.905
+        ],
+        "post_mean_rgb": [
+          129.939,
+          129.771,
+          255.862
+        ]
+      }
+    },
+    {
+      "name": "face_porefine_n.png",
+      "role": "FinePoreNormalTex face",
+      "kind": "normal",
+      "out_file": "ai4x_face_porefine_n.png",
+      "src_size": [
+        512,
+        512
+      ],
+      "src_mode": "RGB",
+      "src_bytes": 445391,
+      "src_sha256": "129aed37a142ba391628c0c44121c14c14d147e240ac21fe9bb948b276924042",
+      "cmd": [
+        "D:\\tools\\realesrgan-ncnn-vulkan\\realesrgan-ncnn-vulkan.exe",
+        "-i",
+        "G:\\CBJQ_UE5\\Evidence\\quality\\2026-12-31-blender-skin-v2\\textures\\face_porefine_n.png",
+        "-o",
+        "G:\\CBJQ_UE5\\Evidence\\quality\\2026-12-31-blender-ai-upscale-2\\_work\\ai_raw\\face_porefine_n_raw.png",
+        "-n",
+        "realesrgan-x4plus-anime",
+        "-s",
+        "4",
+        "-f",
+        "png"
+      ],
+      "exit_code": 0,
+      "wall_seconds": 1.45,
+      "raw_size": [
+        2048,
+        2048
+      ],
+      "raw_mode": "RGB",
+      "raw_bytes": 4455326,
+      "raw_sha256": "3f7cad144b0a44cae9bd07a3688364a022c70c951fa8ee24d058494be5c31a47",
+      "postprocess": "normalize RGB vectors (DirectX) to unit length; alpha=255; mode RGB",
+      "normal_stats": {
+        "src": {
+          "mean_len": 1.0001,
+          "std_len": 0.0022,
+          "min_len": 0.9945,
+          "max_len": 1.0055,
+          "x_std": 0.1582,
+          "y_std": 0.1588,
+          "xy_std": 0.1585,
+          "mean_xyz": [
+            -0.0,
+            -0.0,
+            0.9744
+          ],
+          "mean_G_u8": 127.495,
+          "frac_G_gt128": 0.4778,
+          "z_lt0_frac": 0.0
+        },
+        "ai_raw_unnormalized": {
+          "mean_len": 1.0204,
+          "std_len": 0.0243,
+          "min_len": 0.8721,
+          "max_len": 1.4893,
+          "x_std": 0.1388,
+          "y_std": 0.1465,
+          "xy_std": 0.1428,
+          "mean_xyz": [
+            0.0371,
+            0.0296,
+            0.9993
+          ],
+          "mean_G_u8": 131.275,
+          "frac_G_gt128": 0.5584,
+          "z_lt0_frac": 0.0
+        },
+        "post_normalized": {
+          "mean_len": 1.0002,
+          "std_len": 0.0023,
+          "min_len": 0.9939,
+          "max_len": 1.0058,
+          "x_std": 0.1324,
+          "y_std": 0.1407,
+          "xy_std": 0.1366,
+          "mean_xyz": [
+            0.0351,
+            0.0285,
+            0.9801
+          ],
+          "mean_G_u8": 131.131,
+          "frac_G_gt128": 0.5584,
+          "z_lt0_frac": 0.0
+        }
+      },
+      "out_size": [
+        2048,
+        2048
+      ],
+      "out_mode": "RGB",
+      "out_bytes": 4802390,
+      "out_sha256": "611001c9a0d157eaab1fc29a0861dc1f8957487d4f4a2f85728ccbf1f17c9d19",
+      "vs_src": {
+        "downscaled_mae_vs_src": 5.939,
+        "downscaled_dmean_rgb": [
+          4.475,
+          3.636,
+          0.725
+        ],
+        "downscaled_maxabs": 69,
+        "src_mean_rgb": [
+          127.497,
+          127.495,
+          251.861
+        ],
+        "post_mean_rgb": [
+          131.913,
+          131.03,
+          255.47
+        ]
+      }
+    },
+    {
+      "name": "body_porefine_n.png",
+      "role": "FinePoreNormalTex body",
+      "kind": "normal",
+      "out_file": "ai4x_body_porefine_n.png",
+      "src_size": [
+        512,
+        512
+      ],
+      "src_mode": "RGB",
+      "src_bytes": 369410,
+      "src_sha256": "29e698bd27bb35b64bd8e026da599944730ffa53b8ec6c655457a6c4765745de",
+      "cmd": [
+        "D:\\tools\\realesrgan-ncnn-vulkan\\realesrgan-ncnn-vulkan.exe",
+        "-i",
+        "G:\\CBJQ_UE5\\Evidence\\quality\\2026-12-31-blender-skin-v2\\textures\\body_porefine_n.png",
+        "-o",
+        "G:\\CBJQ_UE5\\Evidence\\quality\\2026-12-31-blender-ai-upscale-2\\_work\\ai_raw\\body_porefine_n_raw.png",
+        "-n",
+        "realesrgan-x4plus-anime",
+        "-s",
+        "4",
+        "-f",
+        "png"
+      ],
+      "exit_code": 0,
+      "wall_seconds": 1.43,
+      "raw_size": [
+        2048,
+        2048
+      ],
+      "raw_mode": "RGB",
+      "raw_bytes": 3687203,
+      "raw_sha256": "a0480cb06b7a11a73adc423635491de78e76b9b04385ae394947f783d56f8e58",
+      "postprocess": "normalize RGB vectors (DirectX) to unit length; alpha=255; mode RGB",
+      "normal_stats": {
+        "src": {
+          "mean_len": 1.0002,
+          "std_len": 0.0022,
+          "min_len": 0.9948,
+          "max_len": 1.0051,
+          "x_std": 0.1203,
+          "y_std": 0.1184,
+          "xy_std": 0.1194,
+          "mean_xyz": [
+            0.0,
+            0.0,
+            0.9857
+          ],
+          "mean_G_u8": 127.503,
+          "frac_G_gt128": 0.4718,
+          "z_lt0_frac": 0.0
+        },
+        "ai_raw_unnormalized": {
+          "mean_len": 1.01,
+          "std_len": 0.0131,
+          "min_len": 0.9194,
+          "max_len": 1.3337,
+          "x_std": 0.0951,
+          "y_std": 0.0993,
+          "xy_std": 0.0972,
+          "mean_xyz": [
+            0.0271,
+            0.0288,
+            0.9999
+          ],
+          "mean_G_u8": 131.172,
+          "frac_G_gt128": 0.5949,
+          "z_lt0_frac": 0.0
+        },
+        "post_normalized": {
+          "mean_len": 1.0004,
+          "std_len": 0.0022,
+          "min_len": 0.9941,
+          "max_len": 1.006,
+          "x_std": 0.0929,
+          "y_std": 0.0973,
+          "xy_std": 0.0952,
+          "mean_xyz": [
+            0.0265,
+            0.0283,
+            0.9905
+          ],
+          "mean_G_u8": 131.112,
+          "frac_G_gt128": 0.5949,
+          "z_lt0_frac": 0.0
+        }
+      },
+      "out_size": [
+        2048,
+        2048
+      ],
+      "out_mode": "RGB",
+      "out_bytes": 3886582,
+      "out_sha256": "5d9f1606433a51395a2d67c7042db8087801ea92c634fa67996e85eb459fc371",
+      "vs_src": {
+        "downscaled_mae_vs_src": 4.906,
+        "downscaled_dmean_rgb": [
+          3.374,
+          3.609,
+          0.605
+        ],
+        "downscaled_maxabs": 60,
+        "src_mean_rgb": [
+          127.502,
+          127.503,
+          253.46
+        ],
+        "post_mean_rgb": [
+          130.652,
+          130.599,
+          255.817
+        ]
+      }
+    }
+  ]
+}

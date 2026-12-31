@@ -76,3 +76,9 @@
 | `lookdev/ue-skin-v2e/report.md` | UE 皮肤 v2e：PPV `AutoExposureBias` 0.25→−0.25（−0.5 EV）A/B/A2 报告（脸部更红润、高光层次改善，但整帧变暗、背景灰化 → 不保留候选，保留 A 默认；下一步改灯光强度） | 本轮 |
 | `lookdev/ue-skin-v2e/review_full_AB.jpg`、`review_half_AB.jpg`、`review_face_AB.jpg` | PPV 曝光偏置 A/B 对照（full/half/face，含 3×/6× 脸部/大腿/服装放大） | Evidence/quality/2026-12-31-ue-skin-v2e/ |
 | `lookdev/ue-skin-v2e/metrics.json`、`log_check.json` | PPV 曝光偏置指标（luma/std/分位/饱和度/梯度/背景 ROI）、日志核对 | 同上 |
+| `lookdev/ue-skin-v2f/report.md` | UE 皮肤 v2f：6 盏方向光强度 ×0.7（`-CBJQMainLightScale=0.7`）A/B/A2 报告（背景 ROI 不变、脸部 225→210.6/血色与梯度提升；服装头发同步变暗 → 保留 B 候选、默认关闭；是否默认待用户决定） | 本轮 |
+| `lookdev/ue-skin-v2f/review_full_AB.jpg`、`review_half_AB.jpg`、`review_face_AB.jpg` | 方向光 ×0.7 A/B 对照（full/half/face，含 3×/6× 脸部/大腿/服装放大） | Evidence/quality/2026-12-31-ue-skin-v2f/ |
+| `lookdev/ue-skin-v2f/metrics.json`、`log_check.json` | 方向光 ×0.7 指标（luma/std/分位/饱和度/Δ(R−G)/梯度/背景 ROI）、日志核对 | 同上 |
+| `lookdev/blender-ai-upscale-2/report.md` | Blender 皮肤 v2 + 全部 14 张皮肤贴图 AI 4× 放大对照报告（第 2 轮：法线/粗糙度/Pore/FinePore/Detail/Blood/OilMask + 第 1 轮 albedo；仍不可见 → AI 贴图放大方向停止、不保留候选） | 本轮 |
+| `lookdev/blender-ai-upscale-2/review_face_AB.jpg`、`review_bust_AB.jpg`、`review_hero_AB.jpg` | 全皮肤贴图 AI 4× A/B 对照（A\|B\|B−A×4，2×/3× 脸部/大腿裁切，2560×1440 128spp HIP） | Evidence/quality/2026-12-31-blender-ai-upscale-2/ |
+| `lookdev/blender-ai-upscale-2/metrics.json`、`investigation.md` | 全皮肤贴图 AI 4× 指标（含法线归一化统计）、调查 | 同上 |

@@ -1,0 +1,206 @@
+{
+  "A_dir": "G:\\CBJQ_UE5\\Evidence\\quality\\2026-12-31-blender-skin-v2\\textures",
+  "B_dir": "G:\\CBJQ_UE5\\Evidence\\quality\\2026-12-31-blender-ai-upscale-2\\B_textures",
+  "files": {
+    "face01_d.png": {
+      "role": "DiffuseTex face",
+      "kind": "reuse_albedo",
+      "A_sha256": "0cc98ac563b6dba7735f0194c6ff7688e96ca107be7ae0556ce2a1624d786e4f",
+      "B_sha256": "66a89d14705c1c452262af9743cb8813921df70e1d8b6c57ba8f824635f404c5",
+      "B_bytes": 4895623,
+      "B_size": [
+        4096,
+        4096
+      ],
+      "B_mode": "RGBA",
+      "source_ai_file": "ai4x_face01_d.png",
+      "changed": true
+    },
+    "body00_d.png": {
+      "role": "DiffuseTex body",
+      "kind": "reuse_albedo",
+      "A_sha256": "2d6015025082e22c622663b384f0d9cfbf0686cfadd0e5719ccfe0ec55edb12d",
+      "B_sha256": "0ad33e9af20bf5fab6b6d518f94bdbfc384a757a04abca1f896f1b03a8fb1794",
+      "B_bytes": 4729972,
+      "B_size": [
+        4096,
+        4096
+      ],
+      "B_mode": "RGBA",
+      "source_ai_file": "ai4x_body00_d.png",
+      "changed": true
+    },
+    "face_skin_n.png": {
+      "role": "NormalTex face",
+      "kind": "normal",
+      "A_sha256": "e9cfdbaa7b0b87d75689af381726fb2d0b47e4cd337412b53592780748f6ba85",
+      "B_sha256": "a86829d27b4d297cd067f674ea78c246e13c98d0ef77059d16be7c0e272c7416",
+      "B_bytes": 2005004,
+      "B_size": [
+        4096,
+        4096
+      ],
+      "B_mode": "RGBA",
+      "source_ai_file": "ai4x_face_skin_n.png",
+      "changed": true
+    },
+    "body00_n.png": {
+      "role": "NormalTex body",
+      "kind": "normal",
+      "A_sha256": "0f60f2bc7e5052ca215b6444b02196a1e55ac8c368bc951559ffe1962b4a6cc3",
+      "B_sha256": "9ac14166be64e02d72407d69aa1c2ca669eed880b83ef9090c615033b091894a",
+      "B_bytes": 3422195,
+      "B_size": [
+        4096,
+        4096
+      ],
+      "B_mode": "RGBA",
+      "source_ai_file": "ai4x_body00_n.png",
+      "changed": true
+    },
+    "face_blood_r.png": {
+      "role": "BloodMaskTex face",
+      "kind": "gray",
+      "A_sha256": "a10d8ffed659dab9c36c5dfeadeec8636720b8ac449556a9d9ac5847aba0bbe4",
+      "B_sha256": "766ed2fe73fdb65dd36a229870fd5a5ce9945bc26f8d4cc40ca3dc4c3dfee92c",
+      "B_bytes": 1044403,
+      "B_size": [
+        4096,
+        4096
+      ],
+      "B_mode": "L",
+      "source_ai_file": "ai4x_face_blood_r.png",
+      "changed": true
+    },
+    "body_blood_r.png": {
+      "role": "BloodMaskTex body",
+      "kind": "gray",
+      "A_sha256": "72f40dcb0c4058d7e90f14d6326c030fbc7d14d9e345c9fc2d99be68a732d378",
+      "B_sha256": "fc8986e498d8223a55b8baea1780e783a79cfc05baa63c8a129a7ddf32533b5b",
+      "B_bytes": 406202,
+      "B_size": [
+        2048,
+        2048
+      ],
+      "B_mode": "L",
+      "source_ai_file": "ai4x_body_blood_r.png",
+      "changed": true
+    },
+    "face_detail_d.png": {
+      "role": "DetailAlbedoTex (face+body)",
+      "kind": "rgb",
+      "A_sha256": "88355e590b9d5595eef99a0c2cfba0d4f6e1c8c8e9abd48b7fc26905cf339658",
+      "B_sha256": "2d022713e75d9806517e1860f5a18ce9d77098069d4f2f0abb4ff7adc5baae04",
+      "B_bytes": 950627,
+      "B_size": [
+        4096,
+        4096
+      ],
+      "B_mode": "RGB",
+      "source_ai_file": "ai4x_face_detail_d.png",
+      "changed": true
+    },
+    "face_roughc_weak_r.png": {
+      "role": "RoughnessTex face (RoughC weak)",
+      "kind": "gray",
+      "A_sha256": "8d3323d1a9fd5931a9eb74a61658fe557908839b9ded7b41bb00994a35cac5fa",
+      "B_sha256": "678cc6a035f7e0ce5ed4cb163415a3a5a253510b5c980d5e3bc796266e7a746f",
+      "B_bytes": 814042,
+      "B_size": [
+        4096,
+        4096
+      ],
+      "B_mode": "L",
+      "source_ai_file": "ai4x_face_roughc_weak_r.png",
+      "changed": true
+    },
+    "body_roughc_weak_r.png": {
+      "role": "RoughnessTex body (RoughC weak)",
+      "kind": "gray",
+      "A_sha256": "0d5b10437bf7f0aed82ec68fb21336748fc3a5ca1a48a1d115cd70aefce7a20c",
+      "B_sha256": "b2d9ad9379423b22486ba72256adb436e6109d52ba5a043fe6fdffed53130c71",
+      "B_bytes": 275300,
+      "B_size": [
+        2048,
+        2048
+      ],
+      "B_mode": "L",
+      "source_ai_file": "ai4x_body_roughc_weak_r.png",
+      "changed": true
+    },
+    "oilmask_r.png": {
+      "role": "OilMaskTex (face+body)",
+      "kind": "gray",
+      "A_sha256": "2faf143087fbc2c5f0db0063b5b6dbb5592f2dbc34aa0cd389e13b0640f90b9d",
+      "B_sha256": "c61dfef16137e79da7af0fc57078e8c37ba722a120cc53d2714c9c0ebfaff8cf",
+      "B_bytes": 688017,
+      "B_size": [
+        4096,
+        4096
+      ],
+      "B_mode": "L",
+      "source_ai_file": "ai4x_oilmask_r.png",
+      "changed": true
+    },
+    "face_pore_n.png": {
+      "role": "PoreNormalTex face",
+      "kind": "normal",
+      "A_sha256": "57ffedc2a7b543013b1643ecc9ec92ed6cdda049e0a56124bae89901676065e3",
+      "B_sha256": "b77d6d84890743135a901fa8f8452b085f788dd5df9349a358d671a6f7ab7a0e",
+      "B_bytes": 4108670,
+      "B_size": [
+        2048,
+        2048
+      ],
+      "B_mode": "RGB",
+      "source_ai_file": "ai4x_face_pore_n.png",
+      "changed": true
+    },
+    "body_pore_n.png": {
+      "role": "PoreNormalTex body",
+      "kind": "normal",
+      "A_sha256": "eed94597cdefc991c3e63498450b8f81fc5c1d83955cffb545c04c12f69462e8",
+      "B_sha256": "936277d6395c2459f72ebd0a900181003f1b278d46d968fa1ed24da8ad958a42",
+      "B_bytes": 3122373,
+      "B_size": [
+        2048,
+        2048
+      ],
+      "B_mode": "RGB",
+      "source_ai_file": "ai4x_body_pore_n.png",
+      "changed": true
+    },
+    "face_porefine_n.png": {
+      "role": "FinePoreNormalTex face",
+      "kind": "normal",
+      "A_sha256": "129aed37a142ba391628c0c44121c14c14d147e240ac21fe9bb948b276924042",
+      "B_sha256": "611001c9a0d157eaab1fc29a0861dc1f8957487d4f4a2f85728ccbf1f17c9d19",
+      "B_bytes": 4802390,
+      "B_size": [
+        2048,
+        2048
+      ],
+      "B_mode": "RGB",
+      "source_ai_file": "ai4x_face_porefine_n.png",
+      "changed": true
+    },
+    "body_porefine_n.png": {
+      "role": "FinePoreNormalTex body",
+      "kind": "normal",
+      "A_sha256": "29e698bd27bb35b64bd8e026da599944730ffa53b8ec6c655457a6c4765745de",
+      "B_sha256": "5d9f1606433a51395a2d67c7042db8087801ea92c634fa67996e85eb459fc371",
+      "B_bytes": 3886582,
+      "B_size": [
+        2048,
+        2048
+      ],
+      "B_mode": "RGB",
+      "source_ai_file": "ai4x_body_porefine_n.png",
+      "changed": true
+    }
+  },
+  "notes": [
+    "B_textures = all 14 skin_v2 textures for the skin_v2 material; albedo = round1 AI 4K, other 12 = round2 AI 4x + postprocess.",
+    "Everything else (pilot_common.py skin_params, scene/lights/cameras/pose/sampling in render_ai_upscale_ab.py) is unchanged; the only variable vs A (Evidence/quality/2026-12-31-blender-skin-v2/textures) is the 14 skin textures."
+  ]
+}
