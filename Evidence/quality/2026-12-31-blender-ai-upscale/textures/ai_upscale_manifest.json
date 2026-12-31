@@ -1,0 +1,77 @@
+{
+  "tool": "realesrgan-ncnn-vulkan (20220424 windows, v0.2.5.0 release zip)",
+  "model": "realesrgan-x4plus-anime",
+  "scale": 4,
+  "files": [
+    {
+      "src": "face01_d.png",
+      "dst": "ai4x_face01_d.png",
+      "src_size": [
+        1024,
+        1024
+      ],
+      "dst_size": [
+        4096,
+        4096
+      ],
+      "dst_mode": "RGBA",
+      "dst_bytes": 4895623,
+      "src_sha256": "0cc98ac563b6dba7735f0194c6ff7688e96ca107be7ae0556ce2a1624d786e4f",
+      "dst_sha256": "66a89d14705c1c452262af9743cb8813921df70e1d8b6c57ba8f824635f404c5",
+      "src_mean_rgb": [
+        173.61,
+        128.571,
+        118.251
+      ],
+      "dst_mean_rgb": [
+        186.032,
+        122.355,
+        115.947
+      ],
+      "dst_downscaled_mean_rgb": [
+        172.534,
+        128.93,
+        119.028
+      ],
+      "dst_downscaled_mae_vs_src": 1.254,
+      "src_laplacian": 1.546,
+      "dst_laplacian_4k": 0.4203,
+      "dst_laplacian_downscaled": 1.3021
+    },
+    {
+      "src": "body00_d.png",
+      "dst": "ai4x_body00_d.png",
+      "src_size": [
+        1024,
+        1024
+      ],
+      "dst_size": [
+        4096,
+        4096
+      ],
+      "dst_mode": "RGBA",
+      "dst_bytes": 4729972,
+      "src_sha256": "2d6015025082e22c622663b384f0d9cfbf0686cfadd0e5719ccfe0ec55edb12d",
+      "dst_sha256": "0ad33e9af20bf5fab6b6d518f94bdbfc384a757a04abca1f896f1b03a8fb1794",
+      "src_mean_rgb": [
+        199.009,
+        162.718,
+        153.342
+      ],
+      "dst_mean_rgb": [
+        227.508,
+        163.035,
+        150.255
+      ],
+      "dst_downscaled_mean_rgb": [
+        198.255,
+        163.27,
+        154.594
+      ],
+      "dst_downscaled_mae_vs_src": 1.449,
+      "src_laplacian": 1.8504,
+      "dst_laplacian_4k": 0.6322,
+      "dst_laplacian_downscaled": 1.91
+    }
+  ]
+}

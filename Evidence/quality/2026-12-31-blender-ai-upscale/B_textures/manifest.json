@@ -1,0 +1,93 @@
+{
+  "A_dir": "G:\\CBJQ_UE5\\Evidence\\quality\\2026-12-31-blender-skin-v2\\textures",
+  "B_dir": "G:\\CBJQ_UE5\\Evidence\\quality\\2026-12-31-blender-ai-upscale\\B_textures",
+  "files": {
+    "face01_d.png": {
+      "A_sha256": "0cc98ac563b6dba7735f0194c6ff7688e96ca107be7ae0556ce2a1624d786e4f",
+      "B_sha256": "66a89d14705c1c452262af9743cb8813921df70e1d8b6c57ba8f824635f404c5",
+      "B_source": "G:\\CBJQ_UE5\\Evidence\\quality\\2026-12-31-blender-ai-upscale\\textures\\ai4x_face01_d.png",
+      "B_size": [
+        4096,
+        4096
+      ],
+      "B_bytes": 4895623,
+      "swapped": true
+    },
+    "body00_d.png": {
+      "A_sha256": "2d6015025082e22c622663b384f0d9cfbf0686cfadd0e5719ccfe0ec55edb12d",
+      "B_sha256": "0ad33e9af20bf5fab6b6d518f94bdbfc384a757a04abca1f896f1b03a8fb1794",
+      "B_source": "G:\\CBJQ_UE5\\Evidence\\quality\\2026-12-31-blender-ai-upscale\\textures\\ai4x_body00_d.png",
+      "B_size": [
+        4096,
+        4096
+      ],
+      "B_bytes": 4729972,
+      "swapped": true
+    },
+    "face_skin_n.png": {
+      "A_sha256": "e9cfdbaa7b0b87d75689af381726fb2d0b47e4cd337412b53592780748f6ba85",
+      "B_sha256": "e9cfdbaa7b0b87d75689af381726fb2d0b47e4cd337412b53592780748f6ba85",
+      "swapped": false
+    },
+    "body00_n.png": {
+      "A_sha256": "0f60f2bc7e5052ca215b6444b02196a1e55ac8c368bc951559ffe1962b4a6cc3",
+      "B_sha256": "0f60f2bc7e5052ca215b6444b02196a1e55ac8c368bc951559ffe1962b4a6cc3",
+      "swapped": false
+    },
+    "face_blood_r.png": {
+      "A_sha256": "a10d8ffed659dab9c36c5dfeadeec8636720b8ac449556a9d9ac5847aba0bbe4",
+      "B_sha256": "a10d8ffed659dab9c36c5dfeadeec8636720b8ac449556a9d9ac5847aba0bbe4",
+      "swapped": false
+    },
+    "body_blood_r.png": {
+      "A_sha256": "72f40dcb0c4058d7e90f14d6326c030fbc7d14d9e345c9fc2d99be68a732d378",
+      "B_sha256": "72f40dcb0c4058d7e90f14d6326c030fbc7d14d9e345c9fc2d99be68a732d378",
+      "swapped": false
+    },
+    "face_detail_d.png": {
+      "A_sha256": "88355e590b9d5595eef99a0c2cfba0d4f6e1c8c8e9abd48b7fc26905cf339658",
+      "B_sha256": "88355e590b9d5595eef99a0c2cfba0d4f6e1c8c8e9abd48b7fc26905cf339658",
+      "swapped": false
+    },
+    "face_roughc_weak_r.png": {
+      "A_sha256": "8d3323d1a9fd5931a9eb74a61658fe557908839b9ded7b41bb00994a35cac5fa",
+      "B_sha256": "8d3323d1a9fd5931a9eb74a61658fe557908839b9ded7b41bb00994a35cac5fa",
+      "swapped": false
+    },
+    "body_roughc_weak_r.png": {
+      "A_sha256": "0d5b10437bf7f0aed82ec68fb21336748fc3a5ca1a48a1d115cd70aefce7a20c",
+      "B_sha256": "0d5b10437bf7f0aed82ec68fb21336748fc3a5ca1a48a1d115cd70aefce7a20c",
+      "swapped": false
+    },
+    "oilmask_r.png": {
+      "A_sha256": "2faf143087fbc2c5f0db0063b5b6dbb5592f2dbc34aa0cd389e13b0640f90b9d",
+      "B_sha256": "2faf143087fbc2c5f0db0063b5b6dbb5592f2dbc34aa0cd389e13b0640f90b9d",
+      "swapped": false
+    },
+    "face_pore_n.png": {
+      "A_sha256": "57ffedc2a7b543013b1643ecc9ec92ed6cdda049e0a56124bae89901676065e3",
+      "B_sha256": "57ffedc2a7b543013b1643ecc9ec92ed6cdda049e0a56124bae89901676065e3",
+      "swapped": false
+    },
+    "body_pore_n.png": {
+      "A_sha256": "eed94597cdefc991c3e63498450b8f81fc5c1d83955cffb545c04c12f69462e8",
+      "B_sha256": "eed94597cdefc991c3e63498450b8f81fc5c1d83955cffb545c04c12f69462e8",
+      "swapped": false
+    },
+    "face_porefine_n.png": {
+      "A_sha256": "129aed37a142ba391628c0c44121c14c14d147e240ac21fe9bb948b276924042",
+      "B_sha256": "129aed37a142ba391628c0c44121c14c14d147e240ac21fe9bb948b276924042",
+      "swapped": false
+    },
+    "body_porefine_n.png": {
+      "A_sha256": "29e698bd27bb35b64bd8e026da599944730ffa53b8ec6c655457a6c4765745de",
+      "B_sha256": "29e698bd27bb35b64bd8e026da599944730ffa53b8ec6c655457a6c4765745de",
+      "swapped": false
+    }
+  },
+  "swapped": {
+    "face01_d.png": "ai4x_face01_d.png",
+    "body00_d.png": "ai4x_body00_d.png"
+  },
+  "single_variable": "albedo only: face01_d.png + body00_d.png -> AI 4x"
+}

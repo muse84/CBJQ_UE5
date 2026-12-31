@@ -70,3 +70,6 @@
 | `lookdev/ue-skin-v2d/report.md` | UE 皮肤 v2d：毛孔贴图频率减半（`PoreTiling`/`FinePoreTiling` ×0.5）A/B/A2 报告（变量生效但 1080p 无可见毛孔改善，不保留、方向停止） | 本轮 |
 | `lookdev/ue-skin-v2d/review_full_AB.jpg`、`review_half_AB.jpg`、`review_face_AB.jpg` | PoreTiling 减半 A/B 对照（full/half/face，含 3×/6× 脸部/大腿放大） | Evidence/quality/2026-12-31-ue-skin-v2d/ |
 | `lookdev/ue-skin-v2d/metrics.json`、`log_check.json` | PoreTiling 指标（含高频/梯度）、日志核对 | 同上 |
+| `lookdev/blender-ai-upscale/report.md` | Blender 皮肤 v2 + AI 4K albedo 放大对照报告（Real-ESRGAN x4plus-anime 1024²→4096²，轻微可测但不可见，暂不保留候选，允许放大法线/粗糙度层再对照 1 轮） | 本轮 |
+| `lookdev/blender-ai-upscale/review_face_AB.jpg`、`review_bust_AB.jpg`、`review_hero_AB.jpg` | AI 4K albedo A/B 对照（A\|B\|B−A×4，2×/3× 脸部/大腿裁切，2560×1440 128spp HIP） | Evidence/quality/2026-12-31-blender-ai-upscale/ |
+| `lookdev/blender-ai-upscale/metrics.json`、`investigation.md` | AI 放大指标、贴图/通道调查 | 同上 |
