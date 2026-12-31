@@ -231,6 +231,9 @@ void ACBJQMainMenuGameMode::BeginPlay()
 	// UE skin v2c switch (skin): skin WarmTint vector override (blood warmth), default off (0 = nothing applied).
 	FParse::Value(FCommandLine::Get(), TEXT("CBJQMainSkinWarmTint="), OutfitSkinWarmTint);
 	OutfitSkinWarmTint = FMath::Clamp(OutfitSkinWarmTint, 0.f, 1.f);
+	// UE skin v2d switch (skin): halve PoreTiling/FinePoreTiling (pore UV frequency) on the three skin slots, default off (0 = nothing applied).
+	FParse::Value(FCommandLine::Get(), TEXT("CBJQMainSkinPoreTiling="), OutfitSkinPoreTiling);
+	OutfitSkinPoreTiling = FMath::Clamp(OutfitSkinPoreTiling, 0.f, 1.f);
 	// Lookdev round 06 switch (performance): optional frame-time sampling + log, default off (no overhead when off).
 	bPerfLog = FParse::Param(FCommandLine::Get(), TEXT("CBJQMainPerfLog"));
 	// Lookdev round 07 switch (environment light): runtime-only Movable SkyLight, default off (0 = nothing spawned).
@@ -809,6 +812,68 @@ void ACBJQMainMenuGameMode::ApplyLobbyMaterials()
 	}
 	UE_LOG(LogTemp, Display, TEXT("CBJQ_MAIN lookdev_skin arg=%.3f target=skin_warmtint on=%d applied=%d unit=%s outfit=%s"),
 		OutfitSkinWarmTint, OutfitSkinWarmTint > 0.f ? 1 : 0, OutfitSkinWarmTintApplied,
+		FCBJQCharacterUnit::AllUnits()[UnitIndex].UnitId, FCBJQCharacterUnit::Outfits()[OutfitIndex].SkinId);
+
+	// UE skin v2d (Evidence/quality/2026-12-31-ue-skin-v2d/report.md), single variable, runtime-only, default off:
+	// on the sRGB-fixed baseline the pore normal maps are sampled with PoreTiling 12/FinePoreTiling 14 (face) and 14/16
+	// (body); at 1080p lobby camera distances (face ~120-190 px wide) 512px pore maps at 12-16x UV tiling are far below
+	// 1 texel/px and get averaged flat by mip filtering. Halve both pore UV scales (PoreTiling and FinePoreTiling x0.5
+	// of the runtime before value: face 12->6 / 14->7, body 14->7 / 16->8) so pore detail is resolvable. Override ONLY
+	// those two scalars via MID on the three lobby skin slots; 0 leaves the lobby exactly as before (A/A2, no MID, no SetMaterial).
+	int32 OutfitSkinPoreTilingApplied = 0;
+	OutfitSkinPoreTilingMIDs.Reset();
+	if (OutfitSkinPoreTiling > 0.f)
+	{
+		TArray<USkeletalMeshComponent*> SkinPoreComps;
+		if (USkeletalMeshComponent* BodyComp = BoardChar ? BoardChar->GetMesh() : nullptr) SkinPoreComps.Add(BodyComp);
+		if (BoardChar && BoardChar->FaceMesh) SkinPoreComps.Add(BoardChar->FaceMesh);
+		for (USkeletalMeshComponent* Comp : SkinPoreComps)
+		{
+			const TArray<FName> SlotNames = Comp->GetMaterialSlotNames();
+			const TArray<UMaterialInterface*> Mats = Comp->GetMaterials();
+			for (int32 i = 0; i < Mats.Num(); ++i)
+			{
+				UMaterialInterface* Cur = Mats[i];
+				if (!Cur) continue;
+				if (!SlotNames.IsValidIndex(i)) continue;
+				const FString SlotName = SlotNames[i].ToString();
+				const bool bSkinSlot = (SlotName.Contains(TEXT("face01_inst")) || SlotName.Contains(TEXT("body00_inst"))) && !SlotName.Contains(TEXT("shadow"));
+				if (!bSkinSlot) continue;
+				const FString CurName = Cur->GetName();
+				float BeforePore = -1.f;
+				float BeforeFine = -1.f;
+				Cur->GetScalarParameterValue(FHashedMaterialParameterInfo(TEXT("PoreTiling")), BeforePore);
+				Cur->GetScalarParameterValue(FHashedMaterialParameterInfo(TEXT("FinePoreTiling")), BeforeFine);
+				if (UMaterialInstanceDynamic* MID = UMaterialInstanceDynamic::Create(Cur, this))
+				{
+					MID->SetScalarParameterValue(TEXT("PoreTiling"), BeforePore * 0.5f);
+					MID->SetScalarParameterValue(TEXT("FinePoreTiling"), BeforeFine * 0.5f);
+					Comp->SetMaterial(i, MID);
+					OutfitSkinPoreTilingMIDs.Add(MID);
+					++OutfitSkinPoreTilingApplied;
+					float AfterPore = -1.f;
+					float AfterFine = -1.f;
+					MID->GetScalarParameterValue(FHashedMaterialParameterInfo(TEXT("PoreTiling")), AfterPore);
+					MID->GetScalarParameterValue(FHashedMaterialParameterInfo(TEXT("FinePoreTiling")), AfterFine);
+					UE_LOG(LogTemp, Display, TEXT("CBJQ_MAIN lookdev_skin slot=%s mi=%s param=PoreTiling before=%.3f after=%.3f runtime=mid applied=1 unit=%s outfit=%s"),
+						*SlotName, *CurName, BeforePore, AfterPore,
+						FCBJQCharacterUnit::AllUnits()[UnitIndex].UnitId, FCBJQCharacterUnit::Outfits()[OutfitIndex].SkinId);
+					UE_LOG(LogTemp, Display, TEXT("CBJQ_MAIN lookdev_skin slot=%s mi=%s param=FinePoreTiling before=%.3f after=%.3f runtime=mid applied=1 unit=%s outfit=%s"),
+						*SlotName, *CurName, BeforeFine, AfterFine,
+						FCBJQCharacterUnit::AllUnits()[UnitIndex].UnitId, FCBJQCharacterUnit::Outfits()[OutfitIndex].SkinId);
+				}
+				else
+				{
+					UE_LOG(LogTemp, Warning, TEXT("CBJQ_MAIN lookdev_skin slot=%s mi=%s param=PoreTiling before=%.3f after=%.3f runtime=mid applied=0 reason=mid_failed"),
+						*SlotName, *CurName, BeforePore, BeforePore);
+					UE_LOG(LogTemp, Warning, TEXT("CBJQ_MAIN lookdev_skin slot=%s mi=%s param=FinePoreTiling before=%.3f after=%.3f runtime=mid applied=0 reason=mid_failed"),
+						*SlotName, *CurName, BeforeFine, BeforeFine);
+				}
+			}
+		}
+	}
+	UE_LOG(LogTemp, Display, TEXT("CBJQ_MAIN lookdev_skin arg=%.3f target=skin_poretiling on=%d applied=%d unit=%s outfit=%s"),
+		OutfitSkinPoreTiling, OutfitSkinPoreTiling > 0.f ? 1 : 0, OutfitSkinPoreTilingApplied,
 		FCBJQCharacterUnit::AllUnits()[UnitIndex].UnitId, FCBJQCharacterUnit::Outfits()[OutfitIndex].SkinId);
 }
 

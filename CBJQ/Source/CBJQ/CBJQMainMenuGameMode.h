@@ -150,6 +150,9 @@ protected:
 	// UE skin v2c: skin WarmTint vector override (blood warmth after permanent sRGB mask fix; 0 = off, runtime-only MIDs; nothing saved).
 	float OutfitSkinWarmTint = 0.f;
 	UPROPERTY() TArray<TObjectPtr<UMaterialInstanceDynamic>> OutfitSkinWarmTintMIDs;
+	// UE skin v2d: halve PoreTiling/FinePoreTiling on the skin slots so pore normals survive 1080p mip filtering (0 = off, runtime-only MIDs; nothing saved).
+	float OutfitSkinPoreTiling = 0.f;
+	UPROPERTY() TArray<TObjectPtr<UMaterialInstanceDynamic>> OutfitSkinPoreTilingMIDs;
 	// Round 06: optional frame-time logging (-CBJQMainPerfLog, default off; zero sampling when off).
 	bool bPerfLog = false;
 	double PerfLastSample = 0.0;

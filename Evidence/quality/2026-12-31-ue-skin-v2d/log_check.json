@@ -1,0 +1,1552 @@
+{
+  "ok": true,
+  "presets": {
+    "full": {
+      "logs": {
+        "A": {
+          "bytes": 272616,
+          "lines": 2083,
+          "counts": {
+            "lookdev_light": 6,
+            "lookdev_ppv": 1,
+            "lookdev_scene": 1,
+            "lookdev_space": 1,
+            "lookdev_cam": 0,
+            "lookdev_faceclip": 1,
+            "lobby_mat": 1,
+            "apply": 1,
+            "state_enter": 1,
+            "lookdev_shot": 1,
+            "bg": 1,
+            "bg_plane": 1,
+            "lookdev_outfit": 2,
+            "lookdev_hair": 1,
+            "lookdev_skin": 6,
+            "character_life": 1,
+            "house_anim": 2,
+            "skin": 0,
+            "realism_pilot": 1,
+            "cmdline": 1,
+            "console_vars": 4,
+            "upscaler": 1
+          },
+          "errors": {
+            "failed_to_compile": 0,
+            "log_error": 0,
+            "material_error": 0
+          },
+          "error_samples": [],
+          "skin_lines": [
+            "LogTemp: Display: CBJQ_MAIN lookdev_skin arg=0.000 target=skin_param_subsurfacestrength on=0 applied=0 unit=girl001 outfit=skin01101",
+            "LogTemp: Display: CBJQ_MAIN lookdev_skin arg=0.000 target=skin_param_specular on=0 applied=0 unit=girl001 outfit=skin01101",
+            "LogTemp: Display: CBJQ_MAIN lookdev_skin arg=0.000 target=skin_param_roughnessscale on=0 applied=0 unit=girl001 outfit=skin01101",
+            "LogTemp: Display: CBJQ_MAIN lookdev_skin arg=0.000 target=skin_v2_comp on=0 applied=0 unit=girl001 outfit=skin01101",
+            "LogTemp: Display: CBJQ_MAIN lookdev_skin arg=0.000 target=skin_warmtint on=0 applied=0 unit=girl001 outfit=skin01101",
+            "LogTemp: Display: CBJQ_MAIN lookdev_skin arg=0.000 target=skin_poretiling on=0 applied=0 unit=girl001 outfit=skin01101"
+          ]
+        },
+        "B": {
+          "bytes": 273763,
+          "lines": 2088,
+          "counts": {
+            "lookdev_light": 6,
+            "lookdev_ppv": 1,
+            "lookdev_scene": 1,
+            "lookdev_space": 1,
+            "lookdev_cam": 0,
+            "lookdev_faceclip": 1,
+            "lobby_mat": 1,
+            "apply": 1,
+            "state_enter": 1,
+            "lookdev_shot": 1,
+            "bg": 1,
+            "bg_plane": 1,
+            "lookdev_outfit": 2,
+            "lookdev_hair": 1,
+            "lookdev_skin": 12,
+            "character_life": 1,
+            "house_anim": 2,
+            "skin": 0,
+            "realism_pilot": 1,
+            "cmdline": 1,
+            "console_vars": 4,
+            "upscaler": 1
+          },
+          "errors": {
+            "failed_to_compile": 0,
+            "log_error": 0,
+            "material_error": 0
+          },
+          "error_samples": [],
+          "skin_lines": [
+            "LogTemp: Display: CBJQ_MAIN lookdev_skin arg=0.000 target=skin_param_subsurfacestrength on=0 applied=0 unit=girl001 outfit=skin01101",
+            "LogTemp: Display: CBJQ_MAIN lookdev_skin arg=0.000 target=skin_param_specular on=0 applied=0 unit=girl001 outfit=skin01101",
+            "LogTemp: Display: CBJQ_MAIN lookdev_skin arg=0.000 target=skin_param_roughnessscale on=0 applied=0 unit=girl001 outfit=skin01101",
+            "LogTemp: Display: CBJQ_MAIN lookdev_skin arg=0.000 target=skin_v2_comp on=0 applied=0 unit=girl001 outfit=skin01101",
+            "LogTemp: Display: CBJQ_MAIN lookdev_skin arg=0.000 target=skin_warmtint on=0 applied=0 unit=girl001 outfit=skin01101",
+            "LogTemp: Display: CBJQ_MAIN lookdev_skin slot=girl001_body00_inst mi=MI_UpgradePBR_girl001_body00_inst param=PoreTiling before=14.000 after=7.000 runtime=mid applied=1 unit=girl001 outfit=skin01101",
+            "LogTemp: Display: CBJQ_MAIN lookdev_skin slot=girl001_body00_inst mi=MI_UpgradePBR_girl001_body00_inst param=FinePoreTiling before=16.000 after=8.000 runtime=mid applied=1 unit=girl001 outfit=skin01101",
+            "LogTemp: Display: CBJQ_MAIN lookdev_skin slot=girl001_face01_inst_2 mi=MI_UpgradeFace_girl001_face01_inst_2 param=PoreTiling before=12.000 after=6.000 runtime=mid applied=1 unit=girl001 outfit=skin01101",
+            "LogTemp: Display: CBJQ_MAIN lookdev_skin slot=girl001_face01_inst_2 mi=MI_UpgradeFace_girl001_face01_inst_2 param=FinePoreTiling before=14.000 after=7.000 runtime=mid applied=1 unit=girl001 outfit=skin01101",
+            "LogTemp: Display: CBJQ_MAIN lookdev_skin slot=girl001_face01_inst mi=MI_UpgradeFace_girl001_face01_inst param=PoreTiling before=12.000 after=6.000 runtime=mid applied=1 unit=girl001 outfit=skin01101",
+            "LogTemp: Display: CBJQ_MAIN lookdev_skin slot=girl001_face01_inst mi=MI_UpgradeFace_girl001_face01_inst param=FinePoreTiling before=14.000 after=7.000 runtime=mid applied=1 unit=girl001 outfit=skin01101",
+            "LogTemp: Display: CBJQ_MAIN lookdev_skin arg=1.000 target=skin_poretiling on=1 applied=3 unit=girl001 outfit=skin01101"
+          ]
+        },
+        "A2": {
+          "bytes": 272345,
+          "lines": 2083,
+          "counts": {
+            "lookdev_light": 6,
+            "lookdev_ppv": 1,
+            "lookdev_scene": 1,
+            "lookdev_space": 1,
+            "lookdev_cam": 0,
+            "lookdev_faceclip": 1,
+            "lobby_mat": 1,
+            "apply": 1,
+            "state_enter": 1,
+            "lookdev_shot": 1,
+            "bg": 1,
+            "bg_plane": 1,
+            "lookdev_outfit": 2,
+            "lookdev_hair": 1,
+            "lookdev_skin": 6,
+            "character_life": 1,
+            "house_anim": 2,
+            "skin": 0,
+            "realism_pilot": 1,
+            "cmdline": 1,
+            "console_vars": 4,
+            "upscaler": 1
+          },
+          "errors": {
+            "failed_to_compile": 0,
+            "log_error": 0,
+            "material_error": 0
+          },
+          "error_samples": [],
+          "skin_lines": [
+            "LogTemp: Display: CBJQ_MAIN lookdev_skin arg=0.000 target=skin_param_subsurfacestrength on=0 applied=0 unit=girl001 outfit=skin01101",
+            "LogTemp: Display: CBJQ_MAIN lookdev_skin arg=0.000 target=skin_param_specular on=0 applied=0 unit=girl001 outfit=skin01101",
+            "LogTemp: Display: CBJQ_MAIN lookdev_skin arg=0.000 target=skin_param_roughnessscale on=0 applied=0 unit=girl001 outfit=skin01101",
+            "LogTemp: Display: CBJQ_MAIN lookdev_skin arg=0.000 target=skin_v2_comp on=0 applied=0 unit=girl001 outfit=skin01101",
+            "LogTemp: Display: CBJQ_MAIN lookdev_skin arg=0.000 target=skin_warmtint on=0 applied=0 unit=girl001 outfit=skin01101",
+            "LogTemp: Display: CBJQ_MAIN lookdev_skin arg=0.000 target=skin_poretiling on=0 applied=0 unit=girl001 outfit=skin01101"
+          ]
+        }
+      },
+      "mismatches": {
+        "lookdev_light": {
+          "A_eq_B_eq_A2": true,
+          "A_eq_A2": true,
+          "counts": [
+            6,
+            6,
+            6
+          ]
+        },
+        "lookdev_ppv": {
+          "A_eq_B_eq_A2": true,
+          "A_eq_A2": true,
+          "counts": [
+            1,
+            1,
+            1
+          ]
+        },
+        "lookdev_scene": {
+          "A_eq_B_eq_A2": true,
+          "A_eq_A2": true,
+          "counts": [
+            1,
+            1,
+            1
+          ]
+        },
+        "lookdev_space": {
+          "A_eq_B_eq_A2": true,
+          "A_eq_A2": true,
+          "counts": [
+            1,
+            1,
+            1
+          ]
+        },
+        "lookdev_cam": {
+          "A_eq_B_eq_A2": true,
+          "A_eq_A2": true,
+          "counts": [
+            0,
+            0,
+            0
+          ]
+        },
+        "lookdev_faceclip": {
+          "A_eq_B_eq_A2": true,
+          "A_eq_A2": true,
+          "counts": [
+            1,
+            1,
+            1
+          ]
+        },
+        "lobby_mat": {
+          "A_eq_B_eq_A2": true,
+          "A_eq_A2": true,
+          "counts": [
+            1,
+            1,
+            1
+          ]
+        },
+        "apply": {
+          "A_eq_B_eq_A2": true,
+          "A_eq_A2": true,
+          "counts": [
+            1,
+            1,
+            1
+          ]
+        },
+        "state_enter": {
+          "A_eq_B_eq_A2": true,
+          "A_eq_A2": true,
+          "counts": [
+            1,
+            1,
+            1
+          ]
+        },
+        "lookdev_shot": {
+          "A_eq_B_eq_A2": true,
+          "A_eq_A2": true,
+          "counts": [
+            1,
+            1,
+            1
+          ]
+        },
+        "bg": {
+          "A_eq_B_eq_A2": true,
+          "A_eq_A2": true,
+          "counts": [
+            1,
+            1,
+            1
+          ]
+        },
+        "bg_plane": {
+          "A_eq_B_eq_A2": true,
+          "A_eq_A2": true,
+          "counts": [
+            1,
+            1,
+            1
+          ]
+        },
+        "lookdev_outfit": {
+          "A_eq_B_eq_A2": true,
+          "A_eq_A2": true,
+          "counts": [
+            2,
+            2,
+            2
+          ]
+        },
+        "lookdev_hair": {
+          "A_eq_B_eq_A2": true,
+          "A_eq_A2": true,
+          "counts": [
+            1,
+            1,
+            1
+          ]
+        },
+        "lookdev_skin": {
+          "A_eq_B_eq_A2": false,
+          "A_eq_A2": true,
+          "counts": [
+            6,
+            12,
+            6
+          ]
+        },
+        "character_life": {
+          "A_eq_B_eq_A2": true,
+          "A_eq_A2": true,
+          "counts": [
+            1,
+            1,
+            1
+          ]
+        },
+        "house_anim": {
+          "A_eq_B_eq_A2": true,
+          "A_eq_A2": true,
+          "counts": [
+            2,
+            2,
+            2
+          ]
+        },
+        "skin": {
+          "A_eq_B_eq_A2": true,
+          "A_eq_A2": true,
+          "counts": [
+            0,
+            0,
+            0
+          ]
+        },
+        "realism_pilot": {
+          "A_eq_B_eq_A2": true,
+          "A_eq_A2": true,
+          "counts": [
+            1,
+            1,
+            1
+          ]
+        },
+        "cmdline": {
+          "A_eq_B_eq_A2": true,
+          "A_eq_A2": true,
+          "counts": [
+            1,
+            1,
+            1
+          ]
+        },
+        "console_vars": {
+          "A_eq_B_eq_A2": true,
+          "A_eq_A2": true,
+          "counts": [
+            4,
+            4,
+            4
+          ]
+        },
+        "upscaler": {
+          "A_eq_B_eq_A2": true,
+          "A_eq_A2": true,
+          "counts": [
+            1,
+            1,
+            1
+          ]
+        }
+      },
+      "skin_check": {
+        "A_off": true,
+        "A2_off": true,
+        "B_summary": true,
+        "B_no_failure": true,
+        "A_old_skin_switches_off": true,
+        "B_old_skin_switches_off": true,
+        "A2_old_skin_switches_off": true,
+        "A_hair_off": true,
+        "B_hair_off": true,
+        "A2_hair_off": true,
+        "A_leather_weapon_off": true,
+        "B_leather_weapon_off": true,
+        "A2_leather_weapon_off": true,
+        "A_lobby_mat_skinc": true,
+        "B_lobby_mat_skinc": true,
+        "A2_lobby_mat_skinc": true,
+        "cmdline_A_eq_B_eq_A2_after_norm": true,
+        "B_line_count": 12,
+        "A_line_count": 6,
+        "A2_line_count": 6,
+        "B_mid_parsed": [
+          {
+            "slot": "girl001_body00_inst",
+            "mi": "MI_UpgradePBR_girl001_body00_inst",
+            "param": "PoreTiling",
+            "before": 14.0,
+            "after": 7.0
+          },
+          {
+            "slot": "girl001_body00_inst",
+            "mi": "MI_UpgradePBR_girl001_body00_inst",
+            "param": "FinePoreTiling",
+            "before": 16.0,
+            "after": 8.0
+          },
+          {
+            "slot": "girl001_face01_inst_2",
+            "mi": "MI_UpgradeFace_girl001_face01_inst_2",
+            "param": "PoreTiling",
+            "before": 12.0,
+            "after": 6.0
+          },
+          {
+            "slot": "girl001_face01_inst_2",
+            "mi": "MI_UpgradeFace_girl001_face01_inst_2",
+            "param": "FinePoreTiling",
+            "before": 14.0,
+            "after": 7.0
+          },
+          {
+            "slot": "girl001_face01_inst",
+            "mi": "MI_UpgradeFace_girl001_face01_inst",
+            "param": "PoreTiling",
+            "before": 12.0,
+            "after": 6.0
+          },
+          {
+            "slot": "girl001_face01_inst",
+            "mi": "MI_UpgradeFace_girl001_face01_inst",
+            "param": "FinePoreTiling",
+            "before": 14.0,
+            "after": 7.0
+          }
+        ],
+        "B_girl001_face01_inst_PoreTiling": true,
+        "B_girl001_face01_inst_FinePoreTiling": true,
+        "B_girl001_face01_inst_2_PoreTiling": true,
+        "B_girl001_face01_inst_2_FinePoreTiling": true,
+        "B_girl001_body00_inst_PoreTiling": true,
+        "B_girl001_body00_inst_FinePoreTiling": true,
+        "ok": true
+      },
+      "invariants_sha1": {
+        "lookdev_light": {
+          "A": "0d5f026f1c87",
+          "B": "0d5f026f1c87",
+          "A2": "0d5f026f1c87"
+        },
+        "lookdev_ppv": {
+          "A": "a8a9c7310303",
+          "B": "a8a9c7310303",
+          "A2": "a8a9c7310303"
+        },
+        "lookdev_scene": {
+          "A": "d747d2661089",
+          "B": "d747d2661089",
+          "A2": "d747d2661089"
+        },
+        "lookdev_space": {
+          "A": "1bbc2da729b9",
+          "B": "1bbc2da729b9",
+          "A2": "1bbc2da729b9"
+        },
+        "lookdev_cam": {
+          "A": "da39a3ee5e6b",
+          "B": "da39a3ee5e6b",
+          "A2": "da39a3ee5e6b"
+        },
+        "lookdev_faceclip": {
+          "A": "8ffccf184f22",
+          "B": "8ffccf184f22",
+          "A2": "8ffccf184f22"
+        },
+        "lobby_mat": {
+          "A": "b43be82776dc",
+          "B": "b43be82776dc",
+          "A2": "b43be82776dc"
+        },
+        "apply": {
+          "A": "31687d5b54bf",
+          "B": "31687d5b54bf",
+          "A2": "31687d5b54bf"
+        },
+        "state_enter": {
+          "A": "b81358345427",
+          "B": "b81358345427",
+          "A2": "b81358345427"
+        },
+        "lookdev_shot": {
+          "A": "8a85932d23bf",
+          "B": "8a85932d23bf",
+          "A2": "8a85932d23bf"
+        },
+        "bg": {
+          "A": "72e0daf66a7b",
+          "B": "72e0daf66a7b",
+          "A2": "72e0daf66a7b"
+        },
+        "bg_plane": {
+          "A": "3db0abb7b5b7",
+          "B": "3db0abb7b5b7",
+          "A2": "3db0abb7b5b7"
+        },
+        "lookdev_outfit": {
+          "A": "a4b974478617",
+          "B": "a4b974478617",
+          "A2": "a4b974478617"
+        },
+        "lookdev_hair": {
+          "A": "2a012e9dbd1b",
+          "B": "2a012e9dbd1b",
+          "A2": "2a012e9dbd1b"
+        },
+        "character_life": {
+          "A": "88ce6285145e",
+          "B": "88ce6285145e",
+          "A2": "88ce6285145e"
+        },
+        "house_anim": {
+          "A": "35517c1eb46c",
+          "B": "35517c1eb46c",
+          "A2": "35517c1eb46c"
+        },
+        "skin": {
+          "A": "da39a3ee5e6b",
+          "B": "da39a3ee5e6b",
+          "A2": "da39a3ee5e6b"
+        },
+        "realism_pilot": {
+          "A": "ef63428fa8b7",
+          "B": "ef63428fa8b7",
+          "A2": "ef63428fa8b7"
+        },
+        "console_vars": {
+          "A": "d56c33960bba",
+          "B": "d56c33960bba",
+          "A2": "d56c33960bba"
+        }
+      }
+    },
+    "half": {
+      "logs": {
+        "A": {
+          "bytes": 272640,
+          "lines": 2084,
+          "counts": {
+            "lookdev_light": 6,
+            "lookdev_ppv": 1,
+            "lookdev_scene": 1,
+            "lookdev_space": 1,
+            "lookdev_cam": 2,
+            "lookdev_faceclip": 1,
+            "lobby_mat": 1,
+            "apply": 1,
+            "state_enter": 1,
+            "lookdev_shot": 1,
+            "bg": 1,
+            "bg_plane": 1,
+            "lookdev_outfit": 2,
+            "lookdev_hair": 1,
+            "lookdev_skin": 6,
+            "character_life": 1,
+            "house_anim": 2,
+            "skin": 0,
+            "realism_pilot": 1,
+            "cmdline": 1,
+            "console_vars": 4,
+            "upscaler": 1
+          },
+          "errors": {
+            "failed_to_compile": 0,
+            "log_error": 0,
+            "material_error": 0
+          },
+          "error_samples": [],
+          "skin_lines": [
+            "LogTemp: Display: CBJQ_MAIN lookdev_skin arg=0.000 target=skin_param_subsurfacestrength on=0 applied=0 unit=girl001 outfit=skin01101",
+            "LogTemp: Display: CBJQ_MAIN lookdev_skin arg=0.000 target=skin_param_specular on=0 applied=0 unit=girl001 outfit=skin01101",
+            "LogTemp: Display: CBJQ_MAIN lookdev_skin arg=0.000 target=skin_param_roughnessscale on=0 applied=0 unit=girl001 outfit=skin01101",
+            "LogTemp: Display: CBJQ_MAIN lookdev_skin arg=0.000 target=skin_v2_comp on=0 applied=0 unit=girl001 outfit=skin01101",
+            "LogTemp: Display: CBJQ_MAIN lookdev_skin arg=0.000 target=skin_warmtint on=0 applied=0 unit=girl001 outfit=skin01101",
+            "LogTemp: Display: CBJQ_MAIN lookdev_skin arg=0.000 target=skin_poretiling on=0 applied=0 unit=girl001 outfit=skin01101"
+          ]
+        },
+        "B": {
+          "bytes": 274264,
+          "lines": 2091,
+          "counts": {
+            "lookdev_light": 6,
+            "lookdev_ppv": 1,
+            "lookdev_scene": 1,
+            "lookdev_space": 1,
+            "lookdev_cam": 2,
+            "lookdev_faceclip": 1,
+            "lobby_mat": 1,
+            "apply": 1,
+            "state_enter": 1,
+            "lookdev_shot": 1,
+            "bg": 1,
+            "bg_plane": 1,
+            "lookdev_outfit": 2,
+            "lookdev_hair": 1,
+            "lookdev_skin": 12,
+            "character_life": 1,
+            "house_anim": 2,
+            "skin": 0,
+            "realism_pilot": 1,
+            "cmdline": 1,
+            "console_vars": 4,
+            "upscaler": 1
+          },
+          "errors": {
+            "failed_to_compile": 0,
+            "log_error": 0,
+            "material_error": 0
+          },
+          "error_samples": [],
+          "skin_lines": [
+            "LogTemp: Display: CBJQ_MAIN lookdev_skin arg=0.000 target=skin_param_subsurfacestrength on=0 applied=0 unit=girl001 outfit=skin01101",
+            "LogTemp: Display: CBJQ_MAIN lookdev_skin arg=0.000 target=skin_param_specular on=0 applied=0 unit=girl001 outfit=skin01101",
+            "LogTemp: Display: CBJQ_MAIN lookdev_skin arg=0.000 target=skin_param_roughnessscale on=0 applied=0 unit=girl001 outfit=skin01101",
+            "LogTemp: Display: CBJQ_MAIN lookdev_skin arg=0.000 target=skin_v2_comp on=0 applied=0 unit=girl001 outfit=skin01101",
+            "LogTemp: Display: CBJQ_MAIN lookdev_skin arg=0.000 target=skin_warmtint on=0 applied=0 unit=girl001 outfit=skin01101",
+            "LogTemp: Display: CBJQ_MAIN lookdev_skin slot=girl001_body00_inst mi=MI_UpgradePBR_girl001_body00_inst param=PoreTiling before=14.000 after=7.000 runtime=mid applied=1 unit=girl001 outfit=skin01101",
+            "LogTemp: Display: CBJQ_MAIN lookdev_skin slot=girl001_body00_inst mi=MI_UpgradePBR_girl001_body00_inst param=FinePoreTiling before=16.000 after=8.000 runtime=mid applied=1 unit=girl001 outfit=skin01101",
+            "LogTemp: Display: CBJQ_MAIN lookdev_skin slot=girl001_face01_inst_2 mi=MI_UpgradeFace_girl001_face01_inst_2 param=PoreTiling before=12.000 after=6.000 runtime=mid applied=1 unit=girl001 outfit=skin01101",
+            "LogTemp: Display: CBJQ_MAIN lookdev_skin slot=girl001_face01_inst_2 mi=MI_UpgradeFace_girl001_face01_inst_2 param=FinePoreTiling before=14.000 after=7.000 runtime=mid applied=1 unit=girl001 outfit=skin01101",
+            "LogTemp: Display: CBJQ_MAIN lookdev_skin slot=girl001_face01_inst mi=MI_UpgradeFace_girl001_face01_inst param=PoreTiling before=12.000 after=6.000 runtime=mid applied=1 unit=girl001 outfit=skin01101",
+            "LogTemp: Display: CBJQ_MAIN lookdev_skin slot=girl001_face01_inst mi=MI_UpgradeFace_girl001_face01_inst param=FinePoreTiling before=14.000 after=7.000 runtime=mid applied=1 unit=girl001 outfit=skin01101",
+            "LogTemp: Display: CBJQ_MAIN lookdev_skin arg=1.000 target=skin_poretiling on=1 applied=3 unit=girl001 outfit=skin01101"
+          ]
+        },
+        "A2": {
+          "bytes": 272625,
+          "lines": 2084,
+          "counts": {
+            "lookdev_light": 6,
+            "lookdev_ppv": 1,
+            "lookdev_scene": 1,
+            "lookdev_space": 1,
+            "lookdev_cam": 2,
+            "lookdev_faceclip": 1,
+            "lobby_mat": 1,
+            "apply": 1,
+            "state_enter": 1,
+            "lookdev_shot": 1,
+            "bg": 1,
+            "bg_plane": 1,
+            "lookdev_outfit": 2,
+            "lookdev_hair": 1,
+            "lookdev_skin": 6,
+            "character_life": 1,
+            "house_anim": 2,
+            "skin": 0,
+            "realism_pilot": 1,
+            "cmdline": 1,
+            "console_vars": 4,
+            "upscaler": 1
+          },
+          "errors": {
+            "failed_to_compile": 0,
+            "log_error": 0,
+            "material_error": 0
+          },
+          "error_samples": [],
+          "skin_lines": [
+            "LogTemp: Display: CBJQ_MAIN lookdev_skin arg=0.000 target=skin_param_subsurfacestrength on=0 applied=0 unit=girl001 outfit=skin01101",
+            "LogTemp: Display: CBJQ_MAIN lookdev_skin arg=0.000 target=skin_param_specular on=0 applied=0 unit=girl001 outfit=skin01101",
+            "LogTemp: Display: CBJQ_MAIN lookdev_skin arg=0.000 target=skin_param_roughnessscale on=0 applied=0 unit=girl001 outfit=skin01101",
+            "LogTemp: Display: CBJQ_MAIN lookdev_skin arg=0.000 target=skin_v2_comp on=0 applied=0 unit=girl001 outfit=skin01101",
+            "LogTemp: Display: CBJQ_MAIN lookdev_skin arg=0.000 target=skin_warmtint on=0 applied=0 unit=girl001 outfit=skin01101",
+            "LogTemp: Display: CBJQ_MAIN lookdev_skin arg=0.000 target=skin_poretiling on=0 applied=0 unit=girl001 outfit=skin01101"
+          ]
+        }
+      },
+      "mismatches": {
+        "lookdev_light": {
+          "A_eq_B_eq_A2": true,
+          "A_eq_A2": true,
+          "counts": [
+            6,
+            6,
+            6
+          ]
+        },
+        "lookdev_ppv": {
+          "A_eq_B_eq_A2": true,
+          "A_eq_A2": true,
+          "counts": [
+            1,
+            1,
+            1
+          ]
+        },
+        "lookdev_scene": {
+          "A_eq_B_eq_A2": true,
+          "A_eq_A2": true,
+          "counts": [
+            1,
+            1,
+            1
+          ]
+        },
+        "lookdev_space": {
+          "A_eq_B_eq_A2": true,
+          "A_eq_A2": true,
+          "counts": [
+            1,
+            1,
+            1
+          ]
+        },
+        "lookdev_cam": {
+          "A_eq_B_eq_A2": true,
+          "A_eq_A2": true,
+          "counts": [
+            2,
+            2,
+            2
+          ]
+        },
+        "lookdev_faceclip": {
+          "A_eq_B_eq_A2": true,
+          "A_eq_A2": true,
+          "counts": [
+            1,
+            1,
+            1
+          ]
+        },
+        "lobby_mat": {
+          "A_eq_B_eq_A2": true,
+          "A_eq_A2": true,
+          "counts": [
+            1,
+            1,
+            1
+          ]
+        },
+        "apply": {
+          "A_eq_B_eq_A2": true,
+          "A_eq_A2": true,
+          "counts": [
+            1,
+            1,
+            1
+          ]
+        },
+        "state_enter": {
+          "A_eq_B_eq_A2": true,
+          "A_eq_A2": true,
+          "counts": [
+            1,
+            1,
+            1
+          ]
+        },
+        "lookdev_shot": {
+          "A_eq_B_eq_A2": true,
+          "A_eq_A2": true,
+          "counts": [
+            1,
+            1,
+            1
+          ]
+        },
+        "bg": {
+          "A_eq_B_eq_A2": true,
+          "A_eq_A2": true,
+          "counts": [
+            1,
+            1,
+            1
+          ]
+        },
+        "bg_plane": {
+          "A_eq_B_eq_A2": true,
+          "A_eq_A2": true,
+          "counts": [
+            1,
+            1,
+            1
+          ]
+        },
+        "lookdev_outfit": {
+          "A_eq_B_eq_A2": true,
+          "A_eq_A2": true,
+          "counts": [
+            2,
+            2,
+            2
+          ]
+        },
+        "lookdev_hair": {
+          "A_eq_B_eq_A2": true,
+          "A_eq_A2": true,
+          "counts": [
+            1,
+            1,
+            1
+          ]
+        },
+        "lookdev_skin": {
+          "A_eq_B_eq_A2": false,
+          "A_eq_A2": true,
+          "counts": [
+            6,
+            12,
+            6
+          ]
+        },
+        "character_life": {
+          "A_eq_B_eq_A2": true,
+          "A_eq_A2": true,
+          "counts": [
+            1,
+            1,
+            1
+          ]
+        },
+        "house_anim": {
+          "A_eq_B_eq_A2": true,
+          "A_eq_A2": true,
+          "counts": [
+            2,
+            2,
+            2
+          ]
+        },
+        "skin": {
+          "A_eq_B_eq_A2": true,
+          "A_eq_A2": true,
+          "counts": [
+            0,
+            0,
+            0
+          ]
+        },
+        "realism_pilot": {
+          "A_eq_B_eq_A2": true,
+          "A_eq_A2": true,
+          "counts": [
+            1,
+            1,
+            1
+          ]
+        },
+        "cmdline": {
+          "A_eq_B_eq_A2": true,
+          "A_eq_A2": true,
+          "counts": [
+            1,
+            1,
+            1
+          ]
+        },
+        "console_vars": {
+          "A_eq_B_eq_A2": true,
+          "A_eq_A2": true,
+          "counts": [
+            4,
+            4,
+            4
+          ]
+        },
+        "upscaler": {
+          "A_eq_B_eq_A2": true,
+          "A_eq_A2": true,
+          "counts": [
+            1,
+            1,
+            1
+          ]
+        }
+      },
+      "skin_check": {
+        "A_off": true,
+        "A2_off": true,
+        "B_summary": true,
+        "B_no_failure": true,
+        "A_old_skin_switches_off": true,
+        "B_old_skin_switches_off": true,
+        "A2_old_skin_switches_off": true,
+        "A_hair_off": true,
+        "B_hair_off": true,
+        "A2_hair_off": true,
+        "A_leather_weapon_off": true,
+        "B_leather_weapon_off": true,
+        "A2_leather_weapon_off": true,
+        "A_lobby_mat_skinc": true,
+        "B_lobby_mat_skinc": true,
+        "A2_lobby_mat_skinc": true,
+        "cmdline_A_eq_B_eq_A2_after_norm": true,
+        "B_line_count": 12,
+        "A_line_count": 6,
+        "A2_line_count": 6,
+        "B_mid_parsed": [
+          {
+            "slot": "girl001_body00_inst",
+            "mi": "MI_UpgradePBR_girl001_body00_inst",
+            "param": "PoreTiling",
+            "before": 14.0,
+            "after": 7.0
+          },
+          {
+            "slot": "girl001_body00_inst",
+            "mi": "MI_UpgradePBR_girl001_body00_inst",
+            "param": "FinePoreTiling",
+            "before": 16.0,
+            "after": 8.0
+          },
+          {
+            "slot": "girl001_face01_inst_2",
+            "mi": "MI_UpgradeFace_girl001_face01_inst_2",
+            "param": "PoreTiling",
+            "before": 12.0,
+            "after": 6.0
+          },
+          {
+            "slot": "girl001_face01_inst_2",
+            "mi": "MI_UpgradeFace_girl001_face01_inst_2",
+            "param": "FinePoreTiling",
+            "before": 14.0,
+            "after": 7.0
+          },
+          {
+            "slot": "girl001_face01_inst",
+            "mi": "MI_UpgradeFace_girl001_face01_inst",
+            "param": "PoreTiling",
+            "before": 12.0,
+            "after": 6.0
+          },
+          {
+            "slot": "girl001_face01_inst",
+            "mi": "MI_UpgradeFace_girl001_face01_inst",
+            "param": "FinePoreTiling",
+            "before": 14.0,
+            "after": 7.0
+          }
+        ],
+        "B_girl001_face01_inst_PoreTiling": true,
+        "B_girl001_face01_inst_FinePoreTiling": true,
+        "B_girl001_face01_inst_2_PoreTiling": true,
+        "B_girl001_face01_inst_2_FinePoreTiling": true,
+        "B_girl001_body00_inst_PoreTiling": true,
+        "B_girl001_body00_inst_FinePoreTiling": true,
+        "ok": true
+      },
+      "invariants_sha1": {
+        "lookdev_light": {
+          "A": "0d5f026f1c87",
+          "B": "0d5f026f1c87",
+          "A2": "0d5f026f1c87"
+        },
+        "lookdev_ppv": {
+          "A": "a8a9c7310303",
+          "B": "a8a9c7310303",
+          "A2": "a8a9c7310303"
+        },
+        "lookdev_scene": {
+          "A": "5f948456dbc3",
+          "B": "5f948456dbc3",
+          "A2": "5f948456dbc3"
+        },
+        "lookdev_space": {
+          "A": "1bbc2da729b9",
+          "B": "1bbc2da729b9",
+          "A2": "1bbc2da729b9"
+        },
+        "lookdev_cam": {
+          "A": "7e5dc9afefa8",
+          "B": "7e5dc9afefa8",
+          "A2": "7e5dc9afefa8"
+        },
+        "lookdev_faceclip": {
+          "A": "8ffccf184f22",
+          "B": "8ffccf184f22",
+          "A2": "8ffccf184f22"
+        },
+        "lobby_mat": {
+          "A": "b43be82776dc",
+          "B": "b43be82776dc",
+          "A2": "b43be82776dc"
+        },
+        "apply": {
+          "A": "31687d5b54bf",
+          "B": "31687d5b54bf",
+          "A2": "31687d5b54bf"
+        },
+        "state_enter": {
+          "A": "b81358345427",
+          "B": "b81358345427",
+          "A2": "b81358345427"
+        },
+        "lookdev_shot": {
+          "A": "bd248cf7648b",
+          "B": "bd248cf7648b",
+          "A2": "bd248cf7648b"
+        },
+        "bg": {
+          "A": "72e0daf66a7b",
+          "B": "72e0daf66a7b",
+          "A2": "72e0daf66a7b"
+        },
+        "bg_plane": {
+          "A": "3db0abb7b5b7",
+          "B": "3db0abb7b5b7",
+          "A2": "3db0abb7b5b7"
+        },
+        "lookdev_outfit": {
+          "A": "a4b974478617",
+          "B": "a4b974478617",
+          "A2": "a4b974478617"
+        },
+        "lookdev_hair": {
+          "A": "2a012e9dbd1b",
+          "B": "2a012e9dbd1b",
+          "A2": "2a012e9dbd1b"
+        },
+        "character_life": {
+          "A": "88ce6285145e",
+          "B": "88ce6285145e",
+          "A2": "88ce6285145e"
+        },
+        "house_anim": {
+          "A": "35517c1eb46c",
+          "B": "35517c1eb46c",
+          "A2": "35517c1eb46c"
+        },
+        "skin": {
+          "A": "da39a3ee5e6b",
+          "B": "da39a3ee5e6b",
+          "A2": "da39a3ee5e6b"
+        },
+        "realism_pilot": {
+          "A": "ef63428fa8b7",
+          "B": "ef63428fa8b7",
+          "A2": "ef63428fa8b7"
+        },
+        "console_vars": {
+          "A": "d56c33960bba",
+          "B": "d56c33960bba",
+          "A2": "d56c33960bba"
+        }
+      }
+    },
+    "face": {
+      "logs": {
+        "A": {
+          "bytes": 273063,
+          "lines": 2085,
+          "counts": {
+            "lookdev_light": 6,
+            "lookdev_ppv": 1,
+            "lookdev_scene": 1,
+            "lookdev_space": 1,
+            "lookdev_cam": 2,
+            "lookdev_faceclip": 1,
+            "lobby_mat": 1,
+            "apply": 1,
+            "state_enter": 1,
+            "lookdev_shot": 1,
+            "bg": 1,
+            "bg_plane": 1,
+            "lookdev_outfit": 2,
+            "lookdev_hair": 1,
+            "lookdev_skin": 6,
+            "character_life": 1,
+            "house_anim": 2,
+            "skin": 0,
+            "realism_pilot": 1,
+            "cmdline": 1,
+            "console_vars": 4,
+            "upscaler": 1
+          },
+          "errors": {
+            "failed_to_compile": 0,
+            "log_error": 0,
+            "material_error": 0
+          },
+          "error_samples": [],
+          "skin_lines": [
+            "LogTemp: Display: CBJQ_MAIN lookdev_skin arg=0.000 target=skin_param_subsurfacestrength on=0 applied=0 unit=girl001 outfit=skin01101",
+            "LogTemp: Display: CBJQ_MAIN lookdev_skin arg=0.000 target=skin_param_specular on=0 applied=0 unit=girl001 outfit=skin01101",
+            "LogTemp: Display: CBJQ_MAIN lookdev_skin arg=0.000 target=skin_param_roughnessscale on=0 applied=0 unit=girl001 outfit=skin01101",
+            "LogTemp: Display: CBJQ_MAIN lookdev_skin arg=0.000 target=skin_v2_comp on=0 applied=0 unit=girl001 outfit=skin01101",
+            "LogTemp: Display: CBJQ_MAIN lookdev_skin arg=0.000 target=skin_warmtint on=0 applied=0 unit=girl001 outfit=skin01101",
+            "LogTemp: Display: CBJQ_MAIN lookdev_skin arg=0.000 target=skin_poretiling on=0 applied=0 unit=girl001 outfit=skin01101"
+          ]
+        },
+        "B": {
+          "bytes": 274142,
+          "lines": 2090,
+          "counts": {
+            "lookdev_light": 6,
+            "lookdev_ppv": 1,
+            "lookdev_scene": 1,
+            "lookdev_space": 1,
+            "lookdev_cam": 2,
+            "lookdev_faceclip": 1,
+            "lobby_mat": 1,
+            "apply": 1,
+            "state_enter": 1,
+            "lookdev_shot": 1,
+            "bg": 1,
+            "bg_plane": 1,
+            "lookdev_outfit": 2,
+            "lookdev_hair": 1,
+            "lookdev_skin": 12,
+            "character_life": 1,
+            "house_anim": 2,
+            "skin": 0,
+            "realism_pilot": 1,
+            "cmdline": 1,
+            "console_vars": 4,
+            "upscaler": 1
+          },
+          "errors": {
+            "failed_to_compile": 0,
+            "log_error": 0,
+            "material_error": 0
+          },
+          "error_samples": [],
+          "skin_lines": [
+            "LogTemp: Display: CBJQ_MAIN lookdev_skin arg=0.000 target=skin_param_subsurfacestrength on=0 applied=0 unit=girl001 outfit=skin01101",
+            "LogTemp: Display: CBJQ_MAIN lookdev_skin arg=0.000 target=skin_param_specular on=0 applied=0 unit=girl001 outfit=skin01101",
+            "LogTemp: Display: CBJQ_MAIN lookdev_skin arg=0.000 target=skin_param_roughnessscale on=0 applied=0 unit=girl001 outfit=skin01101",
+            "LogTemp: Display: CBJQ_MAIN lookdev_skin arg=0.000 target=skin_v2_comp on=0 applied=0 unit=girl001 outfit=skin01101",
+            "LogTemp: Display: CBJQ_MAIN lookdev_skin arg=0.000 target=skin_warmtint on=0 applied=0 unit=girl001 outfit=skin01101",
+            "LogTemp: Display: CBJQ_MAIN lookdev_skin slot=girl001_body00_inst mi=MI_UpgradePBR_girl001_body00_inst param=PoreTiling before=14.000 after=7.000 runtime=mid applied=1 unit=girl001 outfit=skin01101",
+            "LogTemp: Display: CBJQ_MAIN lookdev_skin slot=girl001_body00_inst mi=MI_UpgradePBR_girl001_body00_inst param=FinePoreTiling before=16.000 after=8.000 runtime=mid applied=1 unit=girl001 outfit=skin01101",
+            "LogTemp: Display: CBJQ_MAIN lookdev_skin slot=girl001_face01_inst_2 mi=MI_UpgradeFace_girl001_face01_inst_2 param=PoreTiling before=12.000 after=6.000 runtime=mid applied=1 unit=girl001 outfit=skin01101",
+            "LogTemp: Display: CBJQ_MAIN lookdev_skin slot=girl001_face01_inst_2 mi=MI_UpgradeFace_girl001_face01_inst_2 param=FinePoreTiling before=14.000 after=7.000 runtime=mid applied=1 unit=girl001 outfit=skin01101",
+            "LogTemp: Display: CBJQ_MAIN lookdev_skin slot=girl001_face01_inst mi=MI_UpgradeFace_girl001_face01_inst param=PoreTiling before=12.000 after=6.000 runtime=mid applied=1 unit=girl001 outfit=skin01101",
+            "LogTemp: Display: CBJQ_MAIN lookdev_skin slot=girl001_face01_inst mi=MI_UpgradeFace_girl001_face01_inst param=FinePoreTiling before=14.000 after=7.000 runtime=mid applied=1 unit=girl001 outfit=skin01101",
+            "LogTemp: Display: CBJQ_MAIN lookdev_skin arg=1.000 target=skin_poretiling on=1 applied=3 unit=girl001 outfit=skin01101"
+          ]
+        },
+        "A2": {
+          "bytes": 272840,
+          "lines": 2085,
+          "counts": {
+            "lookdev_light": 6,
+            "lookdev_ppv": 1,
+            "lookdev_scene": 1,
+            "lookdev_space": 1,
+            "lookdev_cam": 2,
+            "lookdev_faceclip": 1,
+            "lobby_mat": 1,
+            "apply": 1,
+            "state_enter": 1,
+            "lookdev_shot": 1,
+            "bg": 1,
+            "bg_plane": 1,
+            "lookdev_outfit": 2,
+            "lookdev_hair": 1,
+            "lookdev_skin": 6,
+            "character_life": 1,
+            "house_anim": 2,
+            "skin": 0,
+            "realism_pilot": 1,
+            "cmdline": 1,
+            "console_vars": 4,
+            "upscaler": 1
+          },
+          "errors": {
+            "failed_to_compile": 0,
+            "log_error": 0,
+            "material_error": 0
+          },
+          "error_samples": [],
+          "skin_lines": [
+            "LogTemp: Display: CBJQ_MAIN lookdev_skin arg=0.000 target=skin_param_subsurfacestrength on=0 applied=0 unit=girl001 outfit=skin01101",
+            "LogTemp: Display: CBJQ_MAIN lookdev_skin arg=0.000 target=skin_param_specular on=0 applied=0 unit=girl001 outfit=skin01101",
+            "LogTemp: Display: CBJQ_MAIN lookdev_skin arg=0.000 target=skin_param_roughnessscale on=0 applied=0 unit=girl001 outfit=skin01101",
+            "LogTemp: Display: CBJQ_MAIN lookdev_skin arg=0.000 target=skin_v2_comp on=0 applied=0 unit=girl001 outfit=skin01101",
+            "LogTemp: Display: CBJQ_MAIN lookdev_skin arg=0.000 target=skin_warmtint on=0 applied=0 unit=girl001 outfit=skin01101",
+            "LogTemp: Display: CBJQ_MAIN lookdev_skin arg=0.000 target=skin_poretiling on=0 applied=0 unit=girl001 outfit=skin01101"
+          ]
+        }
+      },
+      "mismatches": {
+        "lookdev_light": {
+          "A_eq_B_eq_A2": true,
+          "A_eq_A2": true,
+          "counts": [
+            6,
+            6,
+            6
+          ]
+        },
+        "lookdev_ppv": {
+          "A_eq_B_eq_A2": true,
+          "A_eq_A2": true,
+          "counts": [
+            1,
+            1,
+            1
+          ]
+        },
+        "lookdev_scene": {
+          "A_eq_B_eq_A2": true,
+          "A_eq_A2": true,
+          "counts": [
+            1,
+            1,
+            1
+          ]
+        },
+        "lookdev_space": {
+          "A_eq_B_eq_A2": true,
+          "A_eq_A2": true,
+          "counts": [
+            1,
+            1,
+            1
+          ]
+        },
+        "lookdev_cam": {
+          "A_eq_B_eq_A2": true,
+          "A_eq_A2": true,
+          "counts": [
+            2,
+            2,
+            2
+          ]
+        },
+        "lookdev_faceclip": {
+          "A_eq_B_eq_A2": true,
+          "A_eq_A2": true,
+          "counts": [
+            1,
+            1,
+            1
+          ]
+        },
+        "lobby_mat": {
+          "A_eq_B_eq_A2": true,
+          "A_eq_A2": true,
+          "counts": [
+            1,
+            1,
+            1
+          ]
+        },
+        "apply": {
+          "A_eq_B_eq_A2": true,
+          "A_eq_A2": true,
+          "counts": [
+            1,
+            1,
+            1
+          ]
+        },
+        "state_enter": {
+          "A_eq_B_eq_A2": true,
+          "A_eq_A2": true,
+          "counts": [
+            1,
+            1,
+            1
+          ]
+        },
+        "lookdev_shot": {
+          "A_eq_B_eq_A2": true,
+          "A_eq_A2": true,
+          "counts": [
+            1,
+            1,
+            1
+          ]
+        },
+        "bg": {
+          "A_eq_B_eq_A2": true,
+          "A_eq_A2": true,
+          "counts": [
+            1,
+            1,
+            1
+          ]
+        },
+        "bg_plane": {
+          "A_eq_B_eq_A2": true,
+          "A_eq_A2": true,
+          "counts": [
+            1,
+            1,
+            1
+          ]
+        },
+        "lookdev_outfit": {
+          "A_eq_B_eq_A2": true,
+          "A_eq_A2": true,
+          "counts": [
+            2,
+            2,
+            2
+          ]
+        },
+        "lookdev_hair": {
+          "A_eq_B_eq_A2": true,
+          "A_eq_A2": true,
+          "counts": [
+            1,
+            1,
+            1
+          ]
+        },
+        "lookdev_skin": {
+          "A_eq_B_eq_A2": false,
+          "A_eq_A2": true,
+          "counts": [
+            6,
+            12,
+            6
+          ]
+        },
+        "character_life": {
+          "A_eq_B_eq_A2": true,
+          "A_eq_A2": true,
+          "counts": [
+            1,
+            1,
+            1
+          ]
+        },
+        "house_anim": {
+          "A_eq_B_eq_A2": true,
+          "A_eq_A2": true,
+          "counts": [
+            2,
+            2,
+            2
+          ]
+        },
+        "skin": {
+          "A_eq_B_eq_A2": true,
+          "A_eq_A2": true,
+          "counts": [
+            0,
+            0,
+            0
+          ]
+        },
+        "realism_pilot": {
+          "A_eq_B_eq_A2": true,
+          "A_eq_A2": true,
+          "counts": [
+            1,
+            1,
+            1
+          ]
+        },
+        "cmdline": {
+          "A_eq_B_eq_A2": true,
+          "A_eq_A2": true,
+          "counts": [
+            1,
+            1,
+            1
+          ]
+        },
+        "console_vars": {
+          "A_eq_B_eq_A2": true,
+          "A_eq_A2": true,
+          "counts": [
+            4,
+            4,
+            4
+          ]
+        },
+        "upscaler": {
+          "A_eq_B_eq_A2": true,
+          "A_eq_A2": true,
+          "counts": [
+            1,
+            1,
+            1
+          ]
+        }
+      },
+      "skin_check": {
+        "A_off": true,
+        "A2_off": true,
+        "B_summary": true,
+        "B_no_failure": true,
+        "A_old_skin_switches_off": true,
+        "B_old_skin_switches_off": true,
+        "A2_old_skin_switches_off": true,
+        "A_hair_off": true,
+        "B_hair_off": true,
+        "A2_hair_off": true,
+        "A_leather_weapon_off": true,
+        "B_leather_weapon_off": true,
+        "A2_leather_weapon_off": true,
+        "A_lobby_mat_skinc": true,
+        "B_lobby_mat_skinc": true,
+        "A2_lobby_mat_skinc": true,
+        "cmdline_A_eq_B_eq_A2_after_norm": true,
+        "B_line_count": 12,
+        "A_line_count": 6,
+        "A2_line_count": 6,
+        "B_mid_parsed": [
+          {
+            "slot": "girl001_body00_inst",
+            "mi": "MI_UpgradePBR_girl001_body00_inst",
+            "param": "PoreTiling",
+            "before": 14.0,
+            "after": 7.0
+          },
+          {
+            "slot": "girl001_body00_inst",
+            "mi": "MI_UpgradePBR_girl001_body00_inst",
+            "param": "FinePoreTiling",
+            "before": 16.0,
+            "after": 8.0
+          },
+          {
+            "slot": "girl001_face01_inst_2",
+            "mi": "MI_UpgradeFace_girl001_face01_inst_2",
+            "param": "PoreTiling",
+            "before": 12.0,
+            "after": 6.0
+          },
+          {
+            "slot": "girl001_face01_inst_2",
+            "mi": "MI_UpgradeFace_girl001_face01_inst_2",
+            "param": "FinePoreTiling",
+            "before": 14.0,
+            "after": 7.0
+          },
+          {
+            "slot": "girl001_face01_inst",
+            "mi": "MI_UpgradeFace_girl001_face01_inst",
+            "param": "PoreTiling",
+            "before": 12.0,
+            "after": 6.0
+          },
+          {
+            "slot": "girl001_face01_inst",
+            "mi": "MI_UpgradeFace_girl001_face01_inst",
+            "param": "FinePoreTiling",
+            "before": 14.0,
+            "after": 7.0
+          }
+        ],
+        "B_girl001_face01_inst_PoreTiling": true,
+        "B_girl001_face01_inst_FinePoreTiling": true,
+        "B_girl001_face01_inst_2_PoreTiling": true,
+        "B_girl001_face01_inst_2_FinePoreTiling": true,
+        "B_girl001_body00_inst_PoreTiling": true,
+        "B_girl001_body00_inst_FinePoreTiling": true,
+        "ok": true
+      },
+      "invariants_sha1": {
+        "lookdev_light": {
+          "A": "0d5f026f1c87",
+          "B": "0d5f026f1c87",
+          "A2": "0d5f026f1c87"
+        },
+        "lookdev_ppv": {
+          "A": "a8a9c7310303",
+          "B": "a8a9c7310303",
+          "A2": "a8a9c7310303"
+        },
+        "lookdev_scene": {
+          "A": "59b82d9897db",
+          "B": "59b82d9897db",
+          "A2": "59b82d9897db"
+        },
+        "lookdev_space": {
+          "A": "1bbc2da729b9",
+          "B": "1bbc2da729b9",
+          "A2": "1bbc2da729b9"
+        },
+        "lookdev_cam": {
+          "A": "79edb391a66a",
+          "B": "79edb391a66a",
+          "A2": "79edb391a66a"
+        },
+        "lookdev_faceclip": {
+          "A": "8ffccf184f22",
+          "B": "8ffccf184f22",
+          "A2": "8ffccf184f22"
+        },
+        "lobby_mat": {
+          "A": "b43be82776dc",
+          "B": "b43be82776dc",
+          "A2": "b43be82776dc"
+        },
+        "apply": {
+          "A": "31687d5b54bf",
+          "B": "31687d5b54bf",
+          "A2": "31687d5b54bf"
+        },
+        "state_enter": {
+          "A": "b81358345427",
+          "B": "b81358345427",
+          "A2": "b81358345427"
+        },
+        "lookdev_shot": {
+          "A": "9b259a359f02",
+          "B": "9b259a359f02",
+          "A2": "9b259a359f02"
+        },
+        "bg": {
+          "A": "72e0daf66a7b",
+          "B": "72e0daf66a7b",
+          "A2": "72e0daf66a7b"
+        },
+        "bg_plane": {
+          "A": "3db0abb7b5b7",
+          "B": "3db0abb7b5b7",
+          "A2": "3db0abb7b5b7"
+        },
+        "lookdev_outfit": {
+          "A": "a4b974478617",
+          "B": "a4b974478617",
+          "A2": "a4b974478617"
+        },
+        "lookdev_hair": {
+          "A": "2a012e9dbd1b",
+          "B": "2a012e9dbd1b",
+          "A2": "2a012e9dbd1b"
+        },
+        "character_life": {
+          "A": "88ce6285145e",
+          "B": "88ce6285145e",
+          "A2": "88ce6285145e"
+        },
+        "house_anim": {
+          "A": "35517c1eb46c",
+          "B": "35517c1eb46c",
+          "A2": "35517c1eb46c"
+        },
+        "skin": {
+          "A": "da39a3ee5e6b",
+          "B": "da39a3ee5e6b",
+          "A2": "da39a3ee5e6b"
+        },
+        "realism_pilot": {
+          "A": "ef63428fa8b7",
+          "B": "ef63428fa8b7",
+          "A2": "ef63428fa8b7"
+        },
+        "console_vars": {
+          "A": "d56c33960bba",
+          "B": "d56c33960bba",
+          "A2": "d56c33960bba"
+        }
+      }
+    }
+  },
+  "global_errors": {
+    "A_full:failed_to_compile": 0,
+    "A_full:LogMaterial_error": 0,
+    "A_full:log_error": 0,
+    "B_full:failed_to_compile": 0,
+    "B_full:LogMaterial_error": 0,
+    "B_full:log_error": 0,
+    "A2_full:failed_to_compile": 0,
+    "A2_full:LogMaterial_error": 0,
+    "A2_full:log_error": 0,
+    "A_half:failed_to_compile": 0,
+    "A_half:LogMaterial_error": 0,
+    "A_half:log_error": 0,
+    "B_half:failed_to_compile": 0,
+    "B_half:LogMaterial_error": 0,
+    "B_half:log_error": 0,
+    "A2_half:failed_to_compile": 0,
+    "A2_half:LogMaterial_error": 0,
+    "A2_half:log_error": 0,
+    "A_face:failed_to_compile": 0,
+    "A_face:LogMaterial_error": 0,
+    "A_face:log_error": 0,
+    "B_face:failed_to_compile": 0,
+    "B_face:LogMaterial_error": 0,
+    "B_face:log_error": 0,
+    "A2_face:failed_to_compile": 0,
+    "A2_face:LogMaterial_error": 0,
+    "A2_face:log_error": 0
+  }
+}
