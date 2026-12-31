@@ -1,0 +1,749 @@
+{
+  "ok": true,
+  "jobs": {
+    "default_full": {
+      "log": "G:\\CBJQ_UE5\\Evidence\\quality\\2026-12-31-ue-skin-v2f-default\\default_full.log",
+      "ref_log": "G:\\CBJQ_UE5\\Evidence\\quality\\2026-12-31-ue-skin-v2f\\B_full.log",
+      "light_check": {
+        "summary_default_on": true,
+        "per_light_count": 6,
+        "before_matches_baseline": true,
+        "scale_after_ok": true,
+        "light_after_count": 6,
+        "light_after_ok": true,
+        "matches_v2f_B_lightscale_lines": true,
+        "old_skin_switches_off": true,
+        "ppv_override_off": true,
+        "hair_off": true,
+        "leather_weapon_off": true,
+        "lobby_mat_skinc": true,
+        "ok": true,
+        "errors_zero": true
+      },
+      "parsed": [
+        {
+          "name": "DirectionalLight_3",
+          "before": 4.4,
+          "scale": 0.7,
+          "after": 3.08,
+          "runtime": 3.08
+        },
+        {
+          "name": "DirectionalLight_4",
+          "before": 1.9,
+          "scale": 0.7,
+          "after": 1.33,
+          "runtime": 1.33
+        },
+        {
+          "name": "DirectionalLight_5",
+          "before": 1.5,
+          "scale": 0.7,
+          "after": 1.05,
+          "runtime": 1.05
+        },
+        {
+          "name": "DirectionalLight_6",
+          "before": 4.2,
+          "scale": 0.7,
+          "after": 2.94,
+          "runtime": 2.94
+        },
+        {
+          "name": "DirectionalLight_9",
+          "before": 2.8,
+          "scale": 0.7,
+          "after": 1.96,
+          "runtime": 1.96
+        },
+        {
+          "name": "DirectionalLight_10",
+          "before": 1.5,
+          "scale": 0.7,
+          "after": 1.05,
+          "runtime": 1.05
+        }
+      ],
+      "after": [
+        {
+          "name": "DirectionalLight_3",
+          "intensity": 3.08,
+          "scale": 0.7,
+          "target": 3.08
+        },
+        {
+          "name": "DirectionalLight_4",
+          "intensity": 1.33,
+          "scale": 0.7,
+          "target": 1.33
+        },
+        {
+          "name": "DirectionalLight_5",
+          "intensity": 1.05,
+          "scale": 0.7,
+          "target": 1.05
+        },
+        {
+          "name": "DirectionalLight_6",
+          "intensity": 2.94,
+          "scale": 0.7,
+          "target": 2.94
+        },
+        {
+          "name": "DirectionalLight_9",
+          "intensity": 1.96,
+          "scale": 0.7,
+          "target": 1.96
+        },
+        {
+          "name": "DirectionalLight_10",
+          "intensity": 1.05,
+          "scale": 0.7,
+          "target": 1.05
+        }
+      ],
+      "baseline_light": {
+        "DirectionalLight_3": 4.4,
+        "DirectionalLight_4": 1.9,
+        "DirectionalLight_5": 1.5,
+        "DirectionalLight_6": 4.2,
+        "DirectionalLight_9": 2.8,
+        "DirectionalLight_10": 1.5
+      },
+      "errors": {
+        "failed_to_compile": 0,
+        "log_error": 0,
+        "material_error": 0
+      },
+      "counts": {
+        "lookdev_light": 6,
+        "lookdev_lightscale": 6,
+        "lookdev_lightscale_summary": 1,
+        "lookdev_light_after": 6,
+        "lookdev_ppv": 1,
+        "lookdev_ppv_override": 1,
+        "lookdev_scene": 1,
+        "lookdev_space": 1,
+        "lookdev_cam": 0,
+        "lookdev_faceclip": 1,
+        "lobby_mat": 1,
+        "apply": 1,
+        "state_enter": 1,
+        "lookdev_shot": 1,
+        "bg": 1,
+        "bg_plane": 1,
+        "lookdev_outfit": 2,
+        "lookdev_hair": 1,
+        "lookdev_skin": 6,
+        "character_life": 1,
+        "house_anim": 2,
+        "skin": 0,
+        "realism_pilot": 1,
+        "cmdline": 1,
+        "console_vars": 4,
+        "upscaler": 1
+      },
+      "invariants_sha1": {
+        "lookdev_light": "0d5f026f1c87",
+        "lookdev_ppv": "a8a9c7310303",
+        "lookdev_ppv_override": "f12355b18851",
+        "lookdev_scene": "d747d2661089",
+        "lookdev_space": "ac6e5f335b6f",
+        "lookdev_cam": "da39a3ee5e6b",
+        "lookdev_faceclip": "8ffccf184f22",
+        "lobby_mat": "b43be82776dc",
+        "apply": "31687d5b54bf",
+        "state_enter": "b81358345427",
+        "lookdev_shot": "8a85932d23bf",
+        "bg": "72e0daf66a7b",
+        "bg_plane": "3db0abb7b5b7",
+        "lookdev_outfit": "a4b974478617",
+        "lookdev_hair": "2a012e9dbd1b",
+        "lookdev_skin": "04b2c32daff0",
+        "character_life": "88ce6285145e",
+        "house_anim": "35517c1eb46c",
+        "skin": "da39a3ee5e6b",
+        "realism_pilot": "ef63428fa8b7",
+        "console_vars": "d56c33960bba"
+      }
+    },
+    "default_half": {
+      "log": "G:\\CBJQ_UE5\\Evidence\\quality\\2026-12-31-ue-skin-v2f-default\\default_half.log",
+      "ref_log": "G:\\CBJQ_UE5\\Evidence\\quality\\2026-12-31-ue-skin-v2f\\B_half.log",
+      "light_check": {
+        "summary_default_on": true,
+        "per_light_count": 6,
+        "before_matches_baseline": true,
+        "scale_after_ok": true,
+        "light_after_count": 6,
+        "light_after_ok": true,
+        "matches_v2f_B_lightscale_lines": true,
+        "old_skin_switches_off": true,
+        "ppv_override_off": true,
+        "hair_off": true,
+        "leather_weapon_off": true,
+        "lobby_mat_skinc": true,
+        "ok": true,
+        "errors_zero": true
+      },
+      "parsed": [
+        {
+          "name": "DirectionalLight_3",
+          "before": 4.4,
+          "scale": 0.7,
+          "after": 3.08,
+          "runtime": 3.08
+        },
+        {
+          "name": "DirectionalLight_4",
+          "before": 1.9,
+          "scale": 0.7,
+          "after": 1.33,
+          "runtime": 1.33
+        },
+        {
+          "name": "DirectionalLight_5",
+          "before": 1.5,
+          "scale": 0.7,
+          "after": 1.05,
+          "runtime": 1.05
+        },
+        {
+          "name": "DirectionalLight_6",
+          "before": 4.2,
+          "scale": 0.7,
+          "after": 2.94,
+          "runtime": 2.94
+        },
+        {
+          "name": "DirectionalLight_9",
+          "before": 2.8,
+          "scale": 0.7,
+          "after": 1.96,
+          "runtime": 1.96
+        },
+        {
+          "name": "DirectionalLight_10",
+          "before": 1.5,
+          "scale": 0.7,
+          "after": 1.05,
+          "runtime": 1.05
+        }
+      ],
+      "after": [
+        {
+          "name": "DirectionalLight_3",
+          "intensity": 3.08,
+          "scale": 0.7,
+          "target": 3.08
+        },
+        {
+          "name": "DirectionalLight_4",
+          "intensity": 1.33,
+          "scale": 0.7,
+          "target": 1.33
+        },
+        {
+          "name": "DirectionalLight_5",
+          "intensity": 1.05,
+          "scale": 0.7,
+          "target": 1.05
+        },
+        {
+          "name": "DirectionalLight_6",
+          "intensity": 2.94,
+          "scale": 0.7,
+          "target": 2.94
+        },
+        {
+          "name": "DirectionalLight_9",
+          "intensity": 1.96,
+          "scale": 0.7,
+          "target": 1.96
+        },
+        {
+          "name": "DirectionalLight_10",
+          "intensity": 1.05,
+          "scale": 0.7,
+          "target": 1.05
+        }
+      ],
+      "baseline_light": {
+        "DirectionalLight_3": 4.4,
+        "DirectionalLight_4": 1.9,
+        "DirectionalLight_5": 1.5,
+        "DirectionalLight_6": 4.2,
+        "DirectionalLight_9": 2.8,
+        "DirectionalLight_10": 1.5
+      },
+      "errors": {
+        "failed_to_compile": 0,
+        "log_error": 0,
+        "material_error": 0
+      },
+      "counts": {
+        "lookdev_light": 6,
+        "lookdev_lightscale": 6,
+        "lookdev_lightscale_summary": 1,
+        "lookdev_light_after": 6,
+        "lookdev_ppv": 1,
+        "lookdev_ppv_override": 1,
+        "lookdev_scene": 1,
+        "lookdev_space": 1,
+        "lookdev_cam": 2,
+        "lookdev_faceclip": 1,
+        "lobby_mat": 1,
+        "apply": 1,
+        "state_enter": 1,
+        "lookdev_shot": 1,
+        "bg": 1,
+        "bg_plane": 1,
+        "lookdev_outfit": 2,
+        "lookdev_hair": 1,
+        "lookdev_skin": 6,
+        "character_life": 1,
+        "house_anim": 2,
+        "skin": 0,
+        "realism_pilot": 1,
+        "cmdline": 1,
+        "console_vars": 4,
+        "upscaler": 1
+      },
+      "invariants_sha1": {
+        "lookdev_light": "0d5f026f1c87",
+        "lookdev_ppv": "a8a9c7310303",
+        "lookdev_ppv_override": "f12355b18851",
+        "lookdev_scene": "5f948456dbc3",
+        "lookdev_space": "ac6e5f335b6f",
+        "lookdev_cam": "7e5dc9afefa8",
+        "lookdev_faceclip": "8ffccf184f22",
+        "lobby_mat": "b43be82776dc",
+        "apply": "31687d5b54bf",
+        "state_enter": "b81358345427",
+        "lookdev_shot": "bd248cf7648b",
+        "bg": "72e0daf66a7b",
+        "bg_plane": "3db0abb7b5b7",
+        "lookdev_outfit": "a4b974478617",
+        "lookdev_hair": "2a012e9dbd1b",
+        "lookdev_skin": "04b2c32daff0",
+        "character_life": "88ce6285145e",
+        "house_anim": "35517c1eb46c",
+        "skin": "da39a3ee5e6b",
+        "realism_pilot": "ef63428fa8b7",
+        "console_vars": "d56c33960bba"
+      }
+    },
+    "default_face": {
+      "log": "G:\\CBJQ_UE5\\Evidence\\quality\\2026-12-31-ue-skin-v2f-default\\default_face.log",
+      "ref_log": "G:\\CBJQ_UE5\\Evidence\\quality\\2026-12-31-ue-skin-v2f\\B_face.log",
+      "light_check": {
+        "summary_default_on": true,
+        "per_light_count": 6,
+        "before_matches_baseline": true,
+        "scale_after_ok": true,
+        "light_after_count": 6,
+        "light_after_ok": true,
+        "matches_v2f_B_lightscale_lines": true,
+        "old_skin_switches_off": true,
+        "ppv_override_off": true,
+        "hair_off": true,
+        "leather_weapon_off": true,
+        "lobby_mat_skinc": true,
+        "ok": true,
+        "errors_zero": true
+      },
+      "parsed": [
+        {
+          "name": "DirectionalLight_3",
+          "before": 4.4,
+          "scale": 0.7,
+          "after": 3.08,
+          "runtime": 3.08
+        },
+        {
+          "name": "DirectionalLight_4",
+          "before": 1.9,
+          "scale": 0.7,
+          "after": 1.33,
+          "runtime": 1.33
+        },
+        {
+          "name": "DirectionalLight_5",
+          "before": 1.5,
+          "scale": 0.7,
+          "after": 1.05,
+          "runtime": 1.05
+        },
+        {
+          "name": "DirectionalLight_6",
+          "before": 4.2,
+          "scale": 0.7,
+          "after": 2.94,
+          "runtime": 2.94
+        },
+        {
+          "name": "DirectionalLight_9",
+          "before": 2.8,
+          "scale": 0.7,
+          "after": 1.96,
+          "runtime": 1.96
+        },
+        {
+          "name": "DirectionalLight_10",
+          "before": 1.5,
+          "scale": 0.7,
+          "after": 1.05,
+          "runtime": 1.05
+        }
+      ],
+      "after": [
+        {
+          "name": "DirectionalLight_3",
+          "intensity": 3.08,
+          "scale": 0.7,
+          "target": 3.08
+        },
+        {
+          "name": "DirectionalLight_4",
+          "intensity": 1.33,
+          "scale": 0.7,
+          "target": 1.33
+        },
+        {
+          "name": "DirectionalLight_5",
+          "intensity": 1.05,
+          "scale": 0.7,
+          "target": 1.05
+        },
+        {
+          "name": "DirectionalLight_6",
+          "intensity": 2.94,
+          "scale": 0.7,
+          "target": 2.94
+        },
+        {
+          "name": "DirectionalLight_9",
+          "intensity": 1.96,
+          "scale": 0.7,
+          "target": 1.96
+        },
+        {
+          "name": "DirectionalLight_10",
+          "intensity": 1.05,
+          "scale": 0.7,
+          "target": 1.05
+        }
+      ],
+      "baseline_light": {
+        "DirectionalLight_3": 4.4,
+        "DirectionalLight_4": 1.9,
+        "DirectionalLight_5": 1.5,
+        "DirectionalLight_6": 4.2,
+        "DirectionalLight_9": 2.8,
+        "DirectionalLight_10": 1.5
+      },
+      "errors": {
+        "failed_to_compile": 0,
+        "log_error": 0,
+        "material_error": 0
+      },
+      "counts": {
+        "lookdev_light": 6,
+        "lookdev_lightscale": 6,
+        "lookdev_lightscale_summary": 1,
+        "lookdev_light_after": 6,
+        "lookdev_ppv": 1,
+        "lookdev_ppv_override": 1,
+        "lookdev_scene": 1,
+        "lookdev_space": 1,
+        "lookdev_cam": 2,
+        "lookdev_faceclip": 1,
+        "lobby_mat": 1,
+        "apply": 1,
+        "state_enter": 1,
+        "lookdev_shot": 1,
+        "bg": 1,
+        "bg_plane": 1,
+        "lookdev_outfit": 2,
+        "lookdev_hair": 1,
+        "lookdev_skin": 6,
+        "character_life": 1,
+        "house_anim": 2,
+        "skin": 0,
+        "realism_pilot": 1,
+        "cmdline": 1,
+        "console_vars": 4,
+        "upscaler": 1
+      },
+      "invariants_sha1": {
+        "lookdev_light": "0d5f026f1c87",
+        "lookdev_ppv": "a8a9c7310303",
+        "lookdev_ppv_override": "f12355b18851",
+        "lookdev_scene": "59b82d9897db",
+        "lookdev_space": "ac6e5f335b6f",
+        "lookdev_cam": "79edb391a66a",
+        "lookdev_faceclip": "8ffccf184f22",
+        "lobby_mat": "b43be82776dc",
+        "apply": "31687d5b54bf",
+        "state_enter": "b81358345427",
+        "lookdev_shot": "9b259a359f02",
+        "bg": "72e0daf66a7b",
+        "bg_plane": "3db0abb7b5b7",
+        "lookdev_outfit": "a4b974478617",
+        "lookdev_hair": "2a012e9dbd1b",
+        "lookdev_skin": "04b2c32daff0",
+        "character_life": "88ce6285145e",
+        "house_anim": "35517c1eb46c",
+        "skin": "da39a3ee5e6b",
+        "realism_pilot": "ef63428fa8b7",
+        "console_vars": "d56c33960bba"
+      }
+    },
+    "override1_full": {
+      "log": "G:\\CBJQ_UE5\\Evidence\\quality\\2026-12-31-ue-skin-v2f-default\\override1_full.log",
+      "ref_log": "G:\\CBJQ_UE5\\Evidence\\quality\\2026-12-31-ue-skin-v2f\\A_full.log",
+      "light_check": {
+        "summary_override1_off": true,
+        "no_per_light": true,
+        "no_light_after": true,
+        "baseline_lights_unchanged": true,
+        "old_skin_switches_off": true,
+        "ppv_override_off": true,
+        "hair_off": true,
+        "leather_weapon_off": true,
+        "lobby_mat_skinc": true,
+        "ok": true,
+        "errors_zero": true
+      },
+      "parsed": [],
+      "after": [],
+      "baseline_light": {
+        "DirectionalLight_3": 4.4,
+        "DirectionalLight_4": 1.9,
+        "DirectionalLight_5": 1.5,
+        "DirectionalLight_6": 4.2,
+        "DirectionalLight_9": 2.8,
+        "DirectionalLight_10": 1.5
+      },
+      "errors": {
+        "failed_to_compile": 0,
+        "log_error": 0,
+        "material_error": 0
+      },
+      "counts": {
+        "lookdev_light": 6,
+        "lookdev_lightscale": 0,
+        "lookdev_lightscale_summary": 1,
+        "lookdev_light_after": 0,
+        "lookdev_ppv": 1,
+        "lookdev_ppv_override": 1,
+        "lookdev_scene": 1,
+        "lookdev_space": 1,
+        "lookdev_cam": 0,
+        "lookdev_faceclip": 1,
+        "lobby_mat": 1,
+        "apply": 1,
+        "state_enter": 1,
+        "lookdev_shot": 1,
+        "bg": 1,
+        "bg_plane": 1,
+        "lookdev_outfit": 2,
+        "lookdev_hair": 1,
+        "lookdev_skin": 6,
+        "character_life": 1,
+        "house_anim": 2,
+        "skin": 0,
+        "realism_pilot": 1,
+        "cmdline": 1,
+        "console_vars": 4,
+        "upscaler": 1
+      },
+      "invariants_sha1": {
+        "lookdev_light": "0d5f026f1c87",
+        "lookdev_ppv": "a8a9c7310303",
+        "lookdev_ppv_override": "f12355b18851",
+        "lookdev_scene": "d747d2661089",
+        "lookdev_space": "ac6e5f335b6f",
+        "lookdev_cam": "da39a3ee5e6b",
+        "lookdev_faceclip": "8ffccf184f22",
+        "lobby_mat": "b43be82776dc",
+        "apply": "31687d5b54bf",
+        "state_enter": "b81358345427",
+        "lookdev_shot": "8a85932d23bf",
+        "bg": "72e0daf66a7b",
+        "bg_plane": "3db0abb7b5b7",
+        "lookdev_outfit": "a4b974478617",
+        "lookdev_hair": "2a012e9dbd1b",
+        "lookdev_skin": "04b2c32daff0",
+        "character_life": "88ce6285145e",
+        "house_anim": "35517c1eb46c",
+        "skin": "da39a3ee5e6b",
+        "realism_pilot": "ef63428fa8b7",
+        "console_vars": "d56c33960bba"
+      }
+    },
+    "override1_face": {
+      "log": "G:\\CBJQ_UE5\\Evidence\\quality\\2026-12-31-ue-skin-v2f-default\\override1_face.log",
+      "ref_log": "G:\\CBJQ_UE5\\Evidence\\quality\\2026-12-31-ue-skin-v2f\\A_face.log",
+      "light_check": {
+        "summary_override1_off": true,
+        "no_per_light": true,
+        "no_light_after": true,
+        "baseline_lights_unchanged": true,
+        "old_skin_switches_off": true,
+        "ppv_override_off": true,
+        "hair_off": true,
+        "leather_weapon_off": true,
+        "lobby_mat_skinc": true,
+        "ok": true,
+        "errors_zero": true
+      },
+      "parsed": [],
+      "after": [],
+      "baseline_light": {
+        "DirectionalLight_3": 4.4,
+        "DirectionalLight_4": 1.9,
+        "DirectionalLight_5": 1.5,
+        "DirectionalLight_6": 4.2,
+        "DirectionalLight_9": 2.8,
+        "DirectionalLight_10": 1.5
+      },
+      "errors": {
+        "failed_to_compile": 0,
+        "log_error": 0,
+        "material_error": 0
+      },
+      "counts": {
+        "lookdev_light": 6,
+        "lookdev_lightscale": 0,
+        "lookdev_lightscale_summary": 1,
+        "lookdev_light_after": 0,
+        "lookdev_ppv": 1,
+        "lookdev_ppv_override": 1,
+        "lookdev_scene": 1,
+        "lookdev_space": 1,
+        "lookdev_cam": 2,
+        "lookdev_faceclip": 1,
+        "lobby_mat": 1,
+        "apply": 1,
+        "state_enter": 1,
+        "lookdev_shot": 1,
+        "bg": 1,
+        "bg_plane": 1,
+        "lookdev_outfit": 2,
+        "lookdev_hair": 1,
+        "lookdev_skin": 6,
+        "character_life": 1,
+        "house_anim": 2,
+        "skin": 0,
+        "realism_pilot": 1,
+        "cmdline": 1,
+        "console_vars": 4,
+        "upscaler": 1
+      },
+      "invariants_sha1": {
+        "lookdev_light": "0d5f026f1c87",
+        "lookdev_ppv": "a8a9c7310303",
+        "lookdev_ppv_override": "f12355b18851",
+        "lookdev_scene": "59b82d9897db",
+        "lookdev_space": "ac6e5f335b6f",
+        "lookdev_cam": "79edb391a66a",
+        "lookdev_faceclip": "8ffccf184f22",
+        "lobby_mat": "b43be82776dc",
+        "apply": "31687d5b54bf",
+        "state_enter": "b81358345427",
+        "lookdev_shot": "9b259a359f02",
+        "bg": "72e0daf66a7b",
+        "bg_plane": "3db0abb7b5b7",
+        "lookdev_outfit": "a4b974478617",
+        "lookdev_hair": "2a012e9dbd1b",
+        "lookdev_skin": "04b2c32daff0",
+        "character_life": "88ce6285145e",
+        "house_anim": "35517c1eb46c",
+        "skin": "da39a3ee5e6b",
+        "realism_pilot": "ef63428fa8b7",
+        "console_vars": "d56c33960bba"
+      }
+    }
+  },
+  "cross_checks": {
+    "default_full": {
+      "ref": "B_full",
+      "invariant_mismatches_vs_ref": [],
+      "variable_checks": {
+        "lightscale_lines_eq_refB": true,
+        "light_after_eq_refB": true,
+        "summary_eq_refB_after_strip_default": true,
+        "cmdline_eq_refB_after_norm": true
+      },
+      "ok": true
+    },
+    "default_half": {
+      "ref": "B_half",
+      "invariant_mismatches_vs_ref": [],
+      "variable_checks": {
+        "lightscale_lines_eq_refB": true,
+        "light_after_eq_refB": true,
+        "summary_eq_refB_after_strip_default": true,
+        "cmdline_eq_refB_after_norm": true
+      },
+      "ok": true
+    },
+    "default_face": {
+      "ref": "B_face",
+      "invariant_mismatches_vs_ref": [],
+      "variable_checks": {
+        "lightscale_lines_eq_refB": true,
+        "light_after_eq_refB": true,
+        "summary_eq_refB_after_strip_default": true,
+        "cmdline_eq_refB_after_norm": true
+      },
+      "ok": true
+    },
+    "override1_full": {
+      "ref": "A_full",
+      "invariant_mismatches_vs_ref": [],
+      "variable_checks": {
+        "no_lightscale_lines": true,
+        "no_light_after": true,
+        "cmdline_eq_refA_after_norm": true
+      },
+      "ok": true
+    },
+    "override1_face": {
+      "ref": "A_face",
+      "invariant_mismatches_vs_ref": [],
+      "variable_checks": {
+        "no_lightscale_lines": true,
+        "no_light_after": true,
+        "cmdline_eq_refA_after_norm": true
+      },
+      "ok": true
+    },
+    "override1_full_vs_default_full": {
+      "invariant_mismatches": [],
+      "ok": true
+    },
+    "override1_face_vs_default_face": {
+      "invariant_mismatches": [],
+      "ok": true
+    }
+  },
+  "global_errors": {
+    "default_full:failed_to_compile": 0,
+    "default_full:log_error": 0,
+    "default_full:material_error": 0,
+    "default_half:failed_to_compile": 0,
+    "default_half:log_error": 0,
+    "default_half:material_error": 0,
+    "default_face:failed_to_compile": 0,
+    "default_face:log_error": 0,
+    "default_face:material_error": 0,
+    "override1_full:failed_to_compile": 0,
+    "override1_full:log_error": 0,
+    "override1_full:material_error": 0,
+    "override1_face:failed_to_compile": 0,
+    "override1_face:log_error": 0,
+    "override1_face:material_error": 0
+  }
+}

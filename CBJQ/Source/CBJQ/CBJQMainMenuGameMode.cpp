@@ -240,12 +240,16 @@ void ACBJQMainMenuGameMode::BeginPlay()
 		PpvExposureBiasOverride = FMath::Clamp(PpvExposureBiasOverride, -4.f, 4.f);
 		bPpvExposureBiasSet = true;
 	}
-	// UE skin v2f switch (light intensity): runtime-only directional light scale (all ADirectionalLights), default off (not passed = no change).
+	// UE skin v2f default (light intensity): directional light scale defaults to 0.7 in the lobby; -CBJQMainLightScale=<float>
+	// overrides it (clamp [0.05,4]); -CBJQMainLightScale=1 restores the legacy unscaled lights (on=0 applied=0). Runtime-only.
+	LightScale = 0.7f;
+	bLightScaleExplicit = false;
 	if (FParse::Value(FCommandLine::Get(), TEXT("CBJQMainLightScale="), LightScale))
 	{
 		LightScale = FMath::Clamp(LightScale, 0.05f, 4.f);
-		bLightScaleSet = true;
+		bLightScaleExplicit = true;
 	}
+	bLightScaleSet = !FMath::IsNearlyEqual(LightScale, 1.0f, 1e-4f);
 	// Lookdev round 06 switch (performance): optional frame-time sampling + log, default off (no overhead when off).
 	bPerfLog = FParse::Param(FCommandLine::Get(), TEXT("CBJQMainPerfLog"));
 	// Lookdev round 07 switch (environment light): runtime-only Movable SkyLight, default off (0 = nothing spawned).
@@ -1126,8 +1130,8 @@ void ACBJQMainMenuGameMode::ApplyLookdevLightScale()
 			*L->GetName(), Before, LightScale, After, After);
 	}
 	LookdevLightScaleApplied = Applied;
-	UE_LOG(LogTemp, Display, TEXT("CBJQ_MAIN lookdev_lightscale_summary arg=%.3f target=light_scale on=1 applied=%d unit=%s outfit=%s"),
-		LightScale, Applied, FCBJQCharacterUnit::AllUnits()[UnitIndex].UnitId, FCBJQCharacterUnit::Outfits()[OutfitIndex].SkinId);
+	UE_LOG(LogTemp, Display, TEXT("CBJQ_MAIN lookdev_lightscale_summary arg=%.3f target=light_scale on=1 applied=%d default=%d unit=%s outfit=%s"),
+		LightScale, Applied, bLightScaleExplicit ? 0 : 1, FCBJQCharacterUnit::AllUnits()[UnitIndex].UnitId, FCBJQCharacterUnit::Outfits()[OutfitIndex].SkinId);
 }
 
 void ACBJQMainMenuGameMode::ApplyLookdevEnv()
@@ -1495,8 +1499,8 @@ void ACBJQMainMenuGameMode::Tick(float DeltaSeconds)
 		}
 		else
 		{
-			UE_LOG(LogTemp, Display, TEXT("CBJQ_MAIN lookdev_lightscale_summary arg=0.000 target=light_scale on=0 applied=0 unit=%s outfit=%s"),
-				FCBJQCharacterUnit::AllUnits()[UnitIndex].UnitId, FCBJQCharacterUnit::Outfits()[OutfitIndex].SkinId);
+			UE_LOG(LogTemp, Display, TEXT("CBJQ_MAIN lookdev_lightscale_summary arg=%.3f target=light_scale on=0 applied=0 default=0 unit=%s outfit=%s"),
+				LightScale, FCBJQCharacterUnit::AllUnits()[UnitIndex].UnitId, FCBJQCharacterUnit::Outfits()[OutfitIndex].SkinId);
 		}
 	}
 	// Idle life: subtle breathing bob + slow body sway on the board character mesh (no extra assets).

@@ -85,3 +85,6 @@
 | `lookdev/blender-v2f/report.md` | Blender skin_v2 + 灯光 ×0.7（UE v2f 等效）A/B 对照报告（B 角色压暗 15–16 luma、肤色更暖红饱和、高光更柔、背景不变、质感保留 → 总控审图 PASS，展示对照） | 本轮 |
 | `lookdev/blender-v2f/review_face_AB.jpg`、`review_bust_AB.jpg`、`review_hero_AB.jpg` | Blender 灯光 ×0.7 A/B 对照（A\|B\|B−A×4，2×/3× 脸部/大腿裁切，2560×1440 128spp HIP） | Evidence/quality/2026-12-31-blender-v2f/ |
 | `lookdev/blender-v2f/metrics.json` | Blender 灯光 ×0.7 指标（luma/std/分位/饱和度/高频/背景 ROI） | 同上 |
+| `lookdev/ue-skin-v2f-default/report.md` | UE v2f 设为大厅默认（`LightScale` 默认 0.7；`-CBJQMainLightScale=1` 恢复旧亮度）验证报告（default=v2f B、override1=旧 A，均噪声级；背景 ROI Δluma≈0 → 总控审图 PASS） | 本轮 |
+| `lookdev/ue-skin-v2f-default/review_full_AB.jpg`、`review_half_AB.jpg`、`review_face_AB.jpg` | 默认 vs v2f B、override1 vs v2f A 对照（full/half/face，含 3×/6× 脸部/大腿/服装放大） | Evidence/quality/2026-12-31-ue-skin-v2f-default/ |
+| `lookdev/ue-skin-v2f-default/metrics.json`、`log_check.json` | 默认/覆盖对比指标、日志核对 | 同上 |

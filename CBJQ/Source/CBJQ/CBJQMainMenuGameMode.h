@@ -159,9 +159,10 @@ protected:
 	bool bLookdevPpvOverrideApplied = false;
 	int32 LookdevPpvOverrideApplied = 0;
 	void ApplyLookdevPpvExposure();
-	// UE skin v2f: directional light intensity scale (runtime-only, default off = no light change; parsed from -CBJQMainLightScale=<float>).
-	float LightScale = 1.f;
+	// UE skin v2f default: directional light intensity scale ON by default (0.7) for the lobby; -CBJQMainLightScale=<float> overrides (1 = legacy unscaled, 4.4/1.9/1.5/4.2/2.8/1.5).
+	float LightScale = 0.7f;
 	bool bLightScaleSet = false;
+	bool bLightScaleExplicit = false;
 	bool bLookdevLightScaleApplied = false;
 	int32 LookdevLightScaleApplied = 0;
 	void ApplyLookdevLightScale();
