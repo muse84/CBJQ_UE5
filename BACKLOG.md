@@ -2,7 +2,8 @@
 
 > 后续想法先记这里，不占当前轮范围。
 
-- 半写实后续顺序（docs/LOOKDEV.md）：空间与接触（Round 02 完成，保留 B 候选）→ 服装和装备（Round 03 武器金属保留 B 候选；Round 03b 皮革 0.38/0.20 均弱正向，方向已停止）→ 头发与眼睛（Round 04 头发 Roughness 0.52/0.20 均弱正向不可见，方向已停止）→ 皮肤（Round 05 SubsurfaceStrength 惰性已排除；Round 05b/05c Specular 0.62/0.80 均不可见，0.80 脸部高光触白，方向已停止）→ 性能与增强（Round 06，下一步）。
+- 半写实后续顺序（docs/LOOKDEV.md）：五步已完成（Round 02 接触阴影保留 B 候选；Round 03 武器金属保留 B 候选；Round 03b 皮革 0.38/0.20 弱正向、方向停止；Round 04 头发 Roughness 0.52/0.20 不可见、方向停止；Round 05/05b/05c 皮肤 SubsurfaceStrength 惰性、Specular 0.62/0.80 不可见/触白、方向停止；Round 06 性能与增强：保留 A 默认，TSR 67% 为性能候选）。
+- 性能与增强后续（Round 06）：未测——TSR 屏幕百分比 75/85 折中、动态画面拖影/发丝闪烁（录屏/运动）、VRAM 峰值、UI 文字清晰度（NoUI）、插帧、FSR/OpenSR/DLSS 对照（FSR 有 1/3 退出崩溃风险）、GPU 硬件时间戳/PresentMon；若采用 TSR 67% 需用户按画质偏好决定是否改默认。
 - 皮肤后续（Round 05/05b/05c 已停）：SubsurfaceStrength 惰性、Specular 0.62/0.80 不可见/触白，均不保留；未测候选仅记档：OilSpecBoost body 0.08→0.12、`-CBJQPilotSkinD` 预设级 A/B；若要真正调 SSS 需改 SP 资产或母材质 SubsurfaceColor 路径（资产/材质改动，需总控立项）。
 - 头发/眼睛后续（Round 04）：Roughness 方向已停；未测候选：Specular 0.6→0.4、BacklightStrength 0.06→0.15、Anisotropy 调整（需逐个单变量）；眼睛已是默认 V4 试点，若再测可试 ClearCoatRoughness/WetStrength，但需新增开关；`hair01_shadow` 槽对应部位待确认。
 - 皮革 vs 织物后续（Round 03b）：0.38/0.20 两轮均未达可见区分，已停止；开关保留默认关闭。如未来再试可考虑 DetailRoughStrength/Specular 联动（需单独变量）并换角色复查。武器金属偏暗后续候选：降 roughness（0.55→?）或加反射捕获/金属贴图，需美术决定。

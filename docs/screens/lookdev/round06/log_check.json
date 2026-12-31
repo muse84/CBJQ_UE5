@@ -1,0 +1,1145 @@
+{
+  "ok": true,
+  "presets": {
+    "full": {
+      "logs": {
+        "A_full_1": {
+          "bytes": 271739,
+          "lines": 2079,
+          "counts": {
+            "lookdev_light": 6,
+            "lookdev_ppv": 1,
+            "lookdev_scene": 1,
+            "lookdev_space": 1,
+            "lookdev_cam": 0,
+            "lookdev_faceclip": 1,
+            "lobby_mat": 1,
+            "apply": 1,
+            "state_enter": 1,
+            "lookdev_shot": 1,
+            "bg": 1,
+            "bg_plane": 1,
+            "lookdev_outfit": 2,
+            "lookdev_hair": 1,
+            "lookdev_skin": 2,
+            "character_life": 1,
+            "house_anim": 2,
+            "skin": 0,
+            "realism_pilot": 1,
+            "upscaler": 1
+          },
+          "errors": {
+            "failed_to_compile": 0,
+            "log_error": 0,
+            "material_error": 0
+          },
+          "error_samples": [],
+          "perf": {
+            "frames": 1200,
+            "avg_ms": 4.17,
+            "p50_ms": 4.08,
+            "p95_ms": 5.52,
+            "p99_ms": 6.02,
+            "min_ms": 2.0,
+            "max_ms": 6.71,
+            "fps": 240.0,
+            "vsync": 0,
+            "maxfps": 0,
+            "screenpct": 100.0,
+            "viewport": "1920x1080",
+            "render_est": "1920x1080",
+            "sample_from": 3.0,
+            "sample_to": 8.0,
+            "clock": "wall_tick",
+            "raw": "LogTemp: Display: CBJQ_MAIN perf frames=1200 avg_ms=4.17 p50_ms=4.08 p95_ms=5.52 p99_ms=6.02 min_ms=2.00 max_ms=6.71 fps=240.0 vsync=0 maxfps=0 screenpct=100.00 viewport=1920x1080 render_est=1920x1080 sample_from=3.00 sample_to=8.00 clock=wall_tick"
+          },
+          "upscaler": [
+            "LogCBJQUpscaleArbiter: Display: CBJQ_UPSCALER backend=tsr requested=tsr available_dlss=0 available_fsr=0 available_opensr=1"
+          ],
+          "scene_screenpct": [
+            100.0
+          ],
+          "shot_screenpct": [
+            100.0
+          ],
+          "shot_viewport": [
+            "1920x1080"
+          ],
+          "switch_checks": {
+            "lobby_mat_skinc_weak": true,
+            "lookdev_weapon_off": true,
+            "lookdev_leather_off": true,
+            "lookdev_hair_off": true,
+            "lookdev_sub_off": true,
+            "lookdev_spec_off": true,
+            "fill_scale_1": true,
+            "contact_off": true,
+            "faceclip_dlg_stand01": true,
+            "ok": true
+          }
+        },
+        "A_full_2": {
+          "bytes": 271673,
+          "lines": 2079,
+          "counts": {
+            "lookdev_light": 6,
+            "lookdev_ppv": 1,
+            "lookdev_scene": 1,
+            "lookdev_space": 1,
+            "lookdev_cam": 0,
+            "lookdev_faceclip": 1,
+            "lobby_mat": 1,
+            "apply": 1,
+            "state_enter": 1,
+            "lookdev_shot": 1,
+            "bg": 1,
+            "bg_plane": 1,
+            "lookdev_outfit": 2,
+            "lookdev_hair": 1,
+            "lookdev_skin": 2,
+            "character_life": 1,
+            "house_anim": 2,
+            "skin": 0,
+            "realism_pilot": 1,
+            "upscaler": 1
+          },
+          "errors": {
+            "failed_to_compile": 0,
+            "log_error": 0,
+            "material_error": 0
+          },
+          "error_samples": [],
+          "perf": {
+            "frames": 1200,
+            "avg_ms": 4.17,
+            "p50_ms": 4.15,
+            "p95_ms": 4.55,
+            "p99_ms": 4.73,
+            "min_ms": 3.55,
+            "max_ms": 5.04,
+            "fps": 240.0,
+            "vsync": 0,
+            "maxfps": 0,
+            "screenpct": 100.0,
+            "viewport": "1920x1080",
+            "render_est": "1920x1080",
+            "sample_from": 3.0,
+            "sample_to": 8.0,
+            "clock": "wall_tick",
+            "raw": "LogTemp: Display: CBJQ_MAIN perf frames=1200 avg_ms=4.17 p50_ms=4.15 p95_ms=4.55 p99_ms=4.73 min_ms=3.55 max_ms=5.04 fps=240.0 vsync=0 maxfps=0 screenpct=100.00 viewport=1920x1080 render_est=1920x1080 sample_from=3.00 sample_to=8.00 clock=wall_tick"
+          },
+          "upscaler": [
+            "LogCBJQUpscaleArbiter: Display: CBJQ_UPSCALER backend=tsr requested=tsr available_dlss=0 available_fsr=0 available_opensr=1"
+          ],
+          "scene_screenpct": [
+            100.0
+          ],
+          "shot_screenpct": [
+            100.0
+          ],
+          "shot_viewport": [
+            "1920x1080"
+          ],
+          "switch_checks": {
+            "lobby_mat_skinc_weak": true,
+            "lookdev_weapon_off": true,
+            "lookdev_leather_off": true,
+            "lookdev_hair_off": true,
+            "lookdev_sub_off": true,
+            "lookdev_spec_off": true,
+            "fill_scale_1": true,
+            "contact_off": true,
+            "faceclip_dlg_stand01": true,
+            "ok": true
+          }
+        },
+        "A_full_3": {
+          "bytes": 271923,
+          "lines": 2080,
+          "counts": {
+            "lookdev_light": 6,
+            "lookdev_ppv": 1,
+            "lookdev_scene": 1,
+            "lookdev_space": 1,
+            "lookdev_cam": 0,
+            "lookdev_faceclip": 1,
+            "lobby_mat": 1,
+            "apply": 1,
+            "state_enter": 1,
+            "lookdev_shot": 1,
+            "bg": 1,
+            "bg_plane": 1,
+            "lookdev_outfit": 2,
+            "lookdev_hair": 1,
+            "lookdev_skin": 2,
+            "character_life": 1,
+            "house_anim": 2,
+            "skin": 0,
+            "realism_pilot": 1,
+            "upscaler": 1
+          },
+          "errors": {
+            "failed_to_compile": 0,
+            "log_error": 0,
+            "material_error": 0
+          },
+          "error_samples": [],
+          "perf": {
+            "frames": 1200,
+            "avg_ms": 4.17,
+            "p50_ms": 4.16,
+            "p95_ms": 4.49,
+            "p99_ms": 4.67,
+            "min_ms": 3.06,
+            "max_ms": 5.66,
+            "fps": 240.0,
+            "vsync": 0,
+            "maxfps": 0,
+            "screenpct": 100.0,
+            "viewport": "1920x1080",
+            "render_est": "1920x1080",
+            "sample_from": 3.0,
+            "sample_to": 8.0,
+            "clock": "wall_tick",
+            "raw": "LogTemp: Display: CBJQ_MAIN perf frames=1200 avg_ms=4.17 p50_ms=4.16 p95_ms=4.49 p99_ms=4.67 min_ms=3.06 max_ms=5.66 fps=240.0 vsync=0 maxfps=0 screenpct=100.00 viewport=1920x1080 render_est=1920x1080 sample_from=3.00 sample_to=8.00 clock=wall_tick"
+          },
+          "upscaler": [
+            "LogCBJQUpscaleArbiter: Display: CBJQ_UPSCALER backend=tsr requested=tsr available_dlss=0 available_fsr=0 available_opensr=1"
+          ],
+          "scene_screenpct": [
+            100.0
+          ],
+          "shot_screenpct": [
+            100.0
+          ],
+          "shot_viewport": [
+            "1920x1080"
+          ],
+          "switch_checks": {
+            "lobby_mat_skinc_weak": true,
+            "lookdev_weapon_off": true,
+            "lookdev_leather_off": true,
+            "lookdev_hair_off": true,
+            "lookdev_sub_off": true,
+            "lookdev_spec_off": true,
+            "fill_scale_1": true,
+            "contact_off": true,
+            "faceclip_dlg_stand01": true,
+            "ok": true
+          }
+        },
+        "B_full_1": {
+          "bytes": 272006,
+          "lines": 2080,
+          "counts": {
+            "lookdev_light": 6,
+            "lookdev_ppv": 1,
+            "lookdev_scene": 1,
+            "lookdev_space": 1,
+            "lookdev_cam": 0,
+            "lookdev_faceclip": 1,
+            "lobby_mat": 1,
+            "apply": 1,
+            "state_enter": 1,
+            "lookdev_shot": 1,
+            "bg": 1,
+            "bg_plane": 1,
+            "lookdev_outfit": 2,
+            "lookdev_hair": 1,
+            "lookdev_skin": 2,
+            "character_life": 1,
+            "house_anim": 2,
+            "skin": 0,
+            "realism_pilot": 1,
+            "upscaler": 1
+          },
+          "errors": {
+            "failed_to_compile": 0,
+            "log_error": 0,
+            "material_error": 0
+          },
+          "error_samples": [],
+          "perf": {
+            "frames": 1466,
+            "avg_ms": 3.41,
+            "p50_ms": 3.4,
+            "p95_ms": 4.33,
+            "p99_ms": 5.0,
+            "min_ms": 1.04,
+            "max_ms": 5.23,
+            "fps": 293.2,
+            "vsync": 0,
+            "maxfps": 0,
+            "screenpct": 67.0,
+            "viewport": "1920x1080",
+            "render_est": "1286x724",
+            "sample_from": 3.0,
+            "sample_to": 8.0,
+            "clock": "wall_tick",
+            "raw": "LogTemp: Display: CBJQ_MAIN perf frames=1466 avg_ms=3.41 p50_ms=3.40 p95_ms=4.33 p99_ms=5.00 min_ms=1.04 max_ms=5.23 fps=293.2 vsync=0 maxfps=0 screenpct=67.00 viewport=1920x1080 render_est=1286x724 sample_from=3.00 sample_to=8.00 clock=wall_tick"
+          },
+          "upscaler": [
+            "LogCBJQUpscaleArbiter: Display: CBJQ_UPSCALER backend=tsr requested=tsr available_dlss=0 available_fsr=0 available_opensr=1"
+          ],
+          "scene_screenpct": [
+            67.0
+          ],
+          "shot_screenpct": [
+            67.0
+          ],
+          "shot_viewport": [
+            "1920x1080"
+          ],
+          "switch_checks": {
+            "lobby_mat_skinc_weak": true,
+            "lookdev_weapon_off": true,
+            "lookdev_leather_off": true,
+            "lookdev_hair_off": true,
+            "lookdev_sub_off": true,
+            "lookdev_spec_off": true,
+            "fill_scale_1": true,
+            "contact_off": true,
+            "faceclip_dlg_stand01": true,
+            "ok": true
+          }
+        },
+        "B_full_2": {
+          "bytes": 271830,
+          "lines": 2080,
+          "counts": {
+            "lookdev_light": 6,
+            "lookdev_ppv": 1,
+            "lookdev_scene": 1,
+            "lookdev_space": 1,
+            "lookdev_cam": 0,
+            "lookdev_faceclip": 1,
+            "lobby_mat": 1,
+            "apply": 1,
+            "state_enter": 1,
+            "lookdev_shot": 1,
+            "bg": 1,
+            "bg_plane": 1,
+            "lookdev_outfit": 2,
+            "lookdev_hair": 1,
+            "lookdev_skin": 2,
+            "character_life": 1,
+            "house_anim": 2,
+            "skin": 0,
+            "realism_pilot": 1,
+            "upscaler": 1
+          },
+          "errors": {
+            "failed_to_compile": 0,
+            "log_error": 0,
+            "material_error": 0
+          },
+          "error_samples": [],
+          "perf": {
+            "frames": 1466,
+            "avg_ms": 3.41,
+            "p50_ms": 3.39,
+            "p95_ms": 4.09,
+            "p99_ms": 4.48,
+            "min_ms": 2.32,
+            "max_ms": 4.85,
+            "fps": 293.3,
+            "vsync": 0,
+            "maxfps": 0,
+            "screenpct": 67.0,
+            "viewport": "1920x1080",
+            "render_est": "1286x724",
+            "sample_from": 3.0,
+            "sample_to": 8.0,
+            "clock": "wall_tick",
+            "raw": "LogTemp: Display: CBJQ_MAIN perf frames=1466 avg_ms=3.41 p50_ms=3.39 p95_ms=4.09 p99_ms=4.48 min_ms=2.32 max_ms=4.85 fps=293.3 vsync=0 maxfps=0 screenpct=67.00 viewport=1920x1080 render_est=1286x724 sample_from=3.00 sample_to=8.00 clock=wall_tick"
+          },
+          "upscaler": [
+            "LogCBJQUpscaleArbiter: Display: CBJQ_UPSCALER backend=tsr requested=tsr available_dlss=0 available_fsr=0 available_opensr=1"
+          ],
+          "scene_screenpct": [
+            67.0
+          ],
+          "shot_screenpct": [
+            67.0
+          ],
+          "shot_viewport": [
+            "1920x1080"
+          ],
+          "switch_checks": {
+            "lobby_mat_skinc_weak": true,
+            "lookdev_weapon_off": true,
+            "lookdev_leather_off": true,
+            "lookdev_hair_off": true,
+            "lookdev_sub_off": true,
+            "lookdev_spec_off": true,
+            "fill_scale_1": true,
+            "contact_off": true,
+            "faceclip_dlg_stand01": true,
+            "ok": true
+          }
+        },
+        "B_full_3": {
+          "bytes": 271958,
+          "lines": 2080,
+          "counts": {
+            "lookdev_light": 6,
+            "lookdev_ppv": 1,
+            "lookdev_scene": 1,
+            "lookdev_space": 1,
+            "lookdev_cam": 0,
+            "lookdev_faceclip": 1,
+            "lobby_mat": 1,
+            "apply": 1,
+            "state_enter": 1,
+            "lookdev_shot": 1,
+            "bg": 1,
+            "bg_plane": 1,
+            "lookdev_outfit": 2,
+            "lookdev_hair": 1,
+            "lookdev_skin": 2,
+            "character_life": 1,
+            "house_anim": 2,
+            "skin": 0,
+            "realism_pilot": 1,
+            "upscaler": 1
+          },
+          "errors": {
+            "failed_to_compile": 0,
+            "log_error": 0,
+            "material_error": 0
+          },
+          "error_samples": [],
+          "perf": {
+            "frames": 1461,
+            "avg_ms": 3.42,
+            "p50_ms": 3.4,
+            "p95_ms": 4.17,
+            "p99_ms": 4.48,
+            "min_ms": 1.98,
+            "max_ms": 4.76,
+            "fps": 292.1,
+            "vsync": 0,
+            "maxfps": 0,
+            "screenpct": 67.0,
+            "viewport": "1920x1080",
+            "render_est": "1286x724",
+            "sample_from": 3.0,
+            "sample_to": 8.0,
+            "clock": "wall_tick",
+            "raw": "LogTemp: Display: CBJQ_MAIN perf frames=1461 avg_ms=3.42 p50_ms=3.40 p95_ms=4.17 p99_ms=4.48 min_ms=1.98 max_ms=4.76 fps=292.1 vsync=0 maxfps=0 screenpct=67.00 viewport=1920x1080 render_est=1286x724 sample_from=3.00 sample_to=8.00 clock=wall_tick"
+          },
+          "upscaler": [
+            "LogCBJQUpscaleArbiter: Display: CBJQ_UPSCALER backend=tsr requested=tsr available_dlss=0 available_fsr=0 available_opensr=1"
+          ],
+          "scene_screenpct": [
+            67.0
+          ],
+          "shot_screenpct": [
+            67.0
+          ],
+          "shot_viewport": [
+            "1920x1080"
+          ],
+          "switch_checks": {
+            "lobby_mat_skinc_weak": true,
+            "lookdev_weapon_off": true,
+            "lookdev_leather_off": true,
+            "lookdev_hair_off": true,
+            "lookdev_sub_off": true,
+            "lookdev_spec_off": true,
+            "fill_scale_1": true,
+            "contact_off": true,
+            "faceclip_dlg_stand01": true,
+            "ok": true
+          }
+        }
+      },
+      "mismatches": {
+        "lookdev_light": {
+          "all_equal": true,
+          "counts": [
+            6,
+            6,
+            6,
+            6,
+            6,
+            6
+          ]
+        },
+        "lookdev_ppv": {
+          "all_equal": true,
+          "counts": [
+            1,
+            1,
+            1,
+            1,
+            1,
+            1
+          ]
+        },
+        "lookdev_scene": {
+          "all_equal": true,
+          "counts": [
+            1,
+            1,
+            1,
+            1,
+            1,
+            1
+          ]
+        },
+        "lookdev_space": {
+          "all_equal": true,
+          "counts": [
+            1,
+            1,
+            1,
+            1,
+            1,
+            1
+          ]
+        },
+        "lookdev_cam": {
+          "all_equal": true,
+          "counts": [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ]
+        },
+        "lookdev_faceclip": {
+          "all_equal": true,
+          "counts": [
+            1,
+            1,
+            1,
+            1,
+            1,
+            1
+          ]
+        },
+        "lobby_mat": {
+          "all_equal": true,
+          "counts": [
+            1,
+            1,
+            1,
+            1,
+            1,
+            1
+          ]
+        },
+        "apply": {
+          "all_equal": true,
+          "counts": [
+            1,
+            1,
+            1,
+            1,
+            1,
+            1
+          ]
+        },
+        "state_enter": {
+          "all_equal": true,
+          "counts": [
+            1,
+            1,
+            1,
+            1,
+            1,
+            1
+          ]
+        },
+        "lookdev_shot": {
+          "all_equal": true,
+          "counts": [
+            1,
+            1,
+            1,
+            1,
+            1,
+            1
+          ]
+        },
+        "bg": {
+          "all_equal": true,
+          "counts": [
+            1,
+            1,
+            1,
+            1,
+            1,
+            1
+          ]
+        },
+        "bg_plane": {
+          "all_equal": true,
+          "counts": [
+            1,
+            1,
+            1,
+            1,
+            1,
+            1
+          ]
+        },
+        "lookdev_outfit": {
+          "all_equal": true,
+          "counts": [
+            2,
+            2,
+            2,
+            2,
+            2,
+            2
+          ]
+        },
+        "lookdev_hair": {
+          "all_equal": true,
+          "counts": [
+            1,
+            1,
+            1,
+            1,
+            1,
+            1
+          ]
+        },
+        "lookdev_skin": {
+          "all_equal": true,
+          "counts": [
+            2,
+            2,
+            2,
+            2,
+            2,
+            2
+          ]
+        },
+        "character_life": {
+          "all_equal": true,
+          "counts": [
+            1,
+            1,
+            1,
+            1,
+            1,
+            1
+          ]
+        },
+        "house_anim": {
+          "all_equal": true,
+          "counts": [
+            2,
+            2,
+            2,
+            2,
+            2,
+            2
+          ]
+        },
+        "skin": {
+          "all_equal": true,
+          "counts": [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ]
+        },
+        "realism_pilot": {
+          "all_equal": true,
+          "counts": [
+            1,
+            1,
+            1,
+            1,
+            1,
+            1
+          ]
+        },
+        "upscaler": {
+          "all_equal": true,
+          "counts": [
+            1,
+            1,
+            1,
+            1,
+            1,
+            1
+          ]
+        }
+      },
+      "invariants_sha1": {
+        "lookdev_light": "0d5f026f1c87",
+        "lookdev_ppv": "a8a9c7310303",
+        "lookdev_scene": "fb644aac6598",
+        "lookdev_space": "1bbc2da729b9",
+        "lookdev_cam": "da39a3ee5e6b",
+        "lookdev_faceclip": "8ffccf184f22",
+        "lobby_mat": "b43be82776dc",
+        "apply": "31687d5b54bf",
+        "state_enter": "b81358345427",
+        "lookdev_shot": "7905c454dd74",
+        "bg": "72e0daf66a7b",
+        "bg_plane": "3db0abb7b5b7",
+        "lookdev_outfit": "a4b974478617",
+        "lookdev_hair": "2a012e9dbd1b",
+        "lookdev_skin": "4f14dc39c035",
+        "character_life": "88ce6285145e",
+        "house_anim": "35517c1eb46c",
+        "skin": "da39a3ee5e6b",
+        "realism_pilot": "ef63428fa8b7",
+        "upscaler": "a653bd4139fd"
+      }
+    },
+    "face": {
+      "logs": {
+        "A_face_1": {
+          "bytes": 272127,
+          "lines": 2081,
+          "counts": {
+            "lookdev_light": 6,
+            "lookdev_ppv": 1,
+            "lookdev_scene": 1,
+            "lookdev_space": 1,
+            "lookdev_cam": 2,
+            "lookdev_faceclip": 1,
+            "lobby_mat": 1,
+            "apply": 1,
+            "state_enter": 1,
+            "lookdev_shot": 1,
+            "bg": 1,
+            "bg_plane": 1,
+            "lookdev_outfit": 2,
+            "lookdev_hair": 1,
+            "lookdev_skin": 2,
+            "character_life": 1,
+            "house_anim": 2,
+            "skin": 0,
+            "realism_pilot": 1,
+            "upscaler": 1
+          },
+          "errors": {
+            "failed_to_compile": 0,
+            "log_error": 0,
+            "material_error": 0
+          },
+          "error_samples": [],
+          "perf": {
+            "frames": 1199,
+            "avg_ms": 4.17,
+            "p50_ms": 4.15,
+            "p95_ms": 4.5,
+            "p99_ms": 4.63,
+            "min_ms": 3.18,
+            "max_ms": 5.0,
+            "fps": 240.0,
+            "vsync": 0,
+            "maxfps": 0,
+            "screenpct": 100.0,
+            "viewport": "1920x1080",
+            "render_est": "1920x1080",
+            "sample_from": 3.0,
+            "sample_to": 8.0,
+            "clock": "wall_tick",
+            "raw": "LogTemp: Display: CBJQ_MAIN perf frames=1199 avg_ms=4.17 p50_ms=4.15 p95_ms=4.50 p99_ms=4.63 min_ms=3.18 max_ms=5.00 fps=240.0 vsync=0 maxfps=0 screenpct=100.00 viewport=1920x1080 render_est=1920x1080 sample_from=3.00 sample_to=8.00 clock=wall_tick"
+          },
+          "upscaler": [
+            "LogCBJQUpscaleArbiter: Display: CBJQ_UPSCALER backend=tsr requested=tsr available_dlss=0 available_fsr=0 available_opensr=1"
+          ],
+          "scene_screenpct": [
+            100.0
+          ],
+          "shot_screenpct": [
+            100.0
+          ],
+          "shot_viewport": [
+            "1920x1080"
+          ],
+          "switch_checks": {
+            "lobby_mat_skinc_weak": true,
+            "lookdev_weapon_off": true,
+            "lookdev_leather_off": true,
+            "lookdev_hair_off": true,
+            "lookdev_sub_off": true,
+            "lookdev_spec_off": true,
+            "fill_scale_1": true,
+            "contact_off": true,
+            "faceclip_dlg_stand01": true,
+            "ok": true
+          }
+        },
+        "B_face_1": {
+          "bytes": 272308,
+          "lines": 2082,
+          "counts": {
+            "lookdev_light": 6,
+            "lookdev_ppv": 1,
+            "lookdev_scene": 1,
+            "lookdev_space": 1,
+            "lookdev_cam": 2,
+            "lookdev_faceclip": 1,
+            "lobby_mat": 1,
+            "apply": 1,
+            "state_enter": 1,
+            "lookdev_shot": 1,
+            "bg": 1,
+            "bg_plane": 1,
+            "lookdev_outfit": 2,
+            "lookdev_hair": 1,
+            "lookdev_skin": 2,
+            "character_life": 1,
+            "house_anim": 2,
+            "skin": 0,
+            "realism_pilot": 1,
+            "upscaler": 1
+          },
+          "errors": {
+            "failed_to_compile": 0,
+            "log_error": 0,
+            "material_error": 0
+          },
+          "error_samples": [],
+          "perf": {
+            "frames": 1502,
+            "avg_ms": 3.33,
+            "p50_ms": 3.3,
+            "p95_ms": 4.05,
+            "p99_ms": 4.34,
+            "min_ms": 2.21,
+            "max_ms": 4.83,
+            "fps": 300.2,
+            "vsync": 0,
+            "maxfps": 0,
+            "screenpct": 67.0,
+            "viewport": "1920x1080",
+            "render_est": "1286x724",
+            "sample_from": 3.0,
+            "sample_to": 8.0,
+            "clock": "wall_tick",
+            "raw": "LogTemp: Display: CBJQ_MAIN perf frames=1502 avg_ms=3.33 p50_ms=3.30 p95_ms=4.05 p99_ms=4.34 min_ms=2.21 max_ms=4.83 fps=300.2 vsync=0 maxfps=0 screenpct=67.00 viewport=1920x1080 render_est=1286x724 sample_from=3.00 sample_to=8.00 clock=wall_tick"
+          },
+          "upscaler": [
+            "LogCBJQUpscaleArbiter: Display: CBJQ_UPSCALER backend=tsr requested=tsr available_dlss=0 available_fsr=0 available_opensr=1"
+          ],
+          "scene_screenpct": [
+            67.0
+          ],
+          "shot_screenpct": [
+            67.0
+          ],
+          "shot_viewport": [
+            "1920x1080"
+          ],
+          "switch_checks": {
+            "lobby_mat_skinc_weak": true,
+            "lookdev_weapon_off": true,
+            "lookdev_leather_off": true,
+            "lookdev_hair_off": true,
+            "lookdev_sub_off": true,
+            "lookdev_spec_off": true,
+            "fill_scale_1": true,
+            "contact_off": true,
+            "faceclip_dlg_stand01": true,
+            "ok": true
+          }
+        }
+      },
+      "mismatches": {
+        "lookdev_light": {
+          "all_equal": true,
+          "counts": [
+            6,
+            6
+          ]
+        },
+        "lookdev_ppv": {
+          "all_equal": true,
+          "counts": [
+            1,
+            1
+          ]
+        },
+        "lookdev_scene": {
+          "all_equal": true,
+          "counts": [
+            1,
+            1
+          ]
+        },
+        "lookdev_space": {
+          "all_equal": true,
+          "counts": [
+            1,
+            1
+          ]
+        },
+        "lookdev_cam": {
+          "all_equal": true,
+          "counts": [
+            2,
+            2
+          ]
+        },
+        "lookdev_faceclip": {
+          "all_equal": true,
+          "counts": [
+            1,
+            1
+          ]
+        },
+        "lobby_mat": {
+          "all_equal": true,
+          "counts": [
+            1,
+            1
+          ]
+        },
+        "apply": {
+          "all_equal": true,
+          "counts": [
+            1,
+            1
+          ]
+        },
+        "state_enter": {
+          "all_equal": true,
+          "counts": [
+            1,
+            1
+          ]
+        },
+        "lookdev_shot": {
+          "all_equal": true,
+          "counts": [
+            1,
+            1
+          ]
+        },
+        "bg": {
+          "all_equal": true,
+          "counts": [
+            1,
+            1
+          ]
+        },
+        "bg_plane": {
+          "all_equal": true,
+          "counts": [
+            1,
+            1
+          ]
+        },
+        "lookdev_outfit": {
+          "all_equal": true,
+          "counts": [
+            2,
+            2
+          ]
+        },
+        "lookdev_hair": {
+          "all_equal": true,
+          "counts": [
+            1,
+            1
+          ]
+        },
+        "lookdev_skin": {
+          "all_equal": true,
+          "counts": [
+            2,
+            2
+          ]
+        },
+        "character_life": {
+          "all_equal": true,
+          "counts": [
+            1,
+            1
+          ]
+        },
+        "house_anim": {
+          "all_equal": true,
+          "counts": [
+            2,
+            2
+          ]
+        },
+        "skin": {
+          "all_equal": true,
+          "counts": [
+            0,
+            0
+          ]
+        },
+        "realism_pilot": {
+          "all_equal": true,
+          "counts": [
+            1,
+            1
+          ]
+        },
+        "upscaler": {
+          "all_equal": true,
+          "counts": [
+            1,
+            1
+          ]
+        }
+      },
+      "invariants_sha1": {
+        "lookdev_light": "0d5f026f1c87",
+        "lookdev_ppv": "a8a9c7310303",
+        "lookdev_scene": "4574546f01f9",
+        "lookdev_space": "1bbc2da729b9",
+        "lookdev_cam": "79edb391a66a",
+        "lookdev_faceclip": "8ffccf184f22",
+        "lobby_mat": "b43be82776dc",
+        "apply": "31687d5b54bf",
+        "state_enter": "b81358345427",
+        "lookdev_shot": "f05650fab3bd",
+        "bg": "72e0daf66a7b",
+        "bg_plane": "3db0abb7b5b7",
+        "lookdev_outfit": "a4b974478617",
+        "lookdev_hair": "2a012e9dbd1b",
+        "lookdev_skin": "4f14dc39c035",
+        "character_life": "88ce6285145e",
+        "house_anim": "35517c1eb46c",
+        "skin": "da39a3ee5e6b",
+        "realism_pilot": "ef63428fa8b7",
+        "upscaler": "a653bd4139fd"
+      }
+    }
+  },
+  "global_errors": {
+    "A_full_1:failed_to_compile": 0,
+    "A_full_1:material_error": 0,
+    "A_full_1:log_error": 0,
+    "A_full_2:failed_to_compile": 0,
+    "A_full_2:material_error": 0,
+    "A_full_2:log_error": 0,
+    "A_full_3:failed_to_compile": 0,
+    "A_full_3:material_error": 0,
+    "A_full_3:log_error": 0,
+    "B_full_1:failed_to_compile": 0,
+    "B_full_1:material_error": 0,
+    "B_full_1:log_error": 0,
+    "B_full_2:failed_to_compile": 0,
+    "B_full_2:material_error": 0,
+    "B_full_2:log_error": 0,
+    "B_full_3:failed_to_compile": 0,
+    "B_full_3:material_error": 0,
+    "B_full_3:log_error": 0,
+    "A_face_1:failed_to_compile": 0,
+    "A_face_1:material_error": 0,
+    "A_face_1:log_error": 0,
+    "B_face_1:failed_to_compile": 0,
+    "B_face_1:material_error": 0,
+    "B_face_1:log_error": 0
+  },
+  "perf_checks": {
+    "A_full_1": {
+      "perf_present": true,
+      "frames_gt0": true,
+      "vsync_zero": true,
+      "screenpct_expected": true,
+      "viewport_1920x1080": true,
+      "fps_consistent": true,
+      "render_est_expected": true,
+      "scene_screenpct_expected": true,
+      "shot_screenpct_expected": true,
+      "ok": true
+    },
+    "A_full_2": {
+      "perf_present": true,
+      "frames_gt0": true,
+      "vsync_zero": true,
+      "screenpct_expected": true,
+      "viewport_1920x1080": true,
+      "fps_consistent": true,
+      "render_est_expected": true,
+      "scene_screenpct_expected": true,
+      "shot_screenpct_expected": true,
+      "ok": true
+    },
+    "A_full_3": {
+      "perf_present": true,
+      "frames_gt0": true,
+      "vsync_zero": true,
+      "screenpct_expected": true,
+      "viewport_1920x1080": true,
+      "fps_consistent": true,
+      "render_est_expected": true,
+      "scene_screenpct_expected": true,
+      "shot_screenpct_expected": true,
+      "ok": true
+    },
+    "B_full_1": {
+      "perf_present": true,
+      "frames_gt0": true,
+      "vsync_zero": true,
+      "screenpct_expected": true,
+      "viewport_1920x1080": true,
+      "fps_consistent": true,
+      "render_est_expected": true,
+      "scene_screenpct_expected": true,
+      "shot_screenpct_expected": true,
+      "ok": true
+    },
+    "B_full_2": {
+      "perf_present": true,
+      "frames_gt0": true,
+      "vsync_zero": true,
+      "screenpct_expected": true,
+      "viewport_1920x1080": true,
+      "fps_consistent": true,
+      "render_est_expected": true,
+      "scene_screenpct_expected": true,
+      "shot_screenpct_expected": true,
+      "ok": true
+    },
+    "B_full_3": {
+      "perf_present": true,
+      "frames_gt0": true,
+      "vsync_zero": true,
+      "screenpct_expected": true,
+      "viewport_1920x1080": true,
+      "fps_consistent": true,
+      "render_est_expected": true,
+      "scene_screenpct_expected": true,
+      "shot_screenpct_expected": true,
+      "ok": true
+    },
+    "A_face_1": {
+      "perf_present": true,
+      "frames_gt0": true,
+      "vsync_zero": true,
+      "screenpct_expected": true,
+      "viewport_1920x1080": true,
+      "fps_consistent": true,
+      "render_est_expected": true,
+      "scene_screenpct_expected": true,
+      "shot_screenpct_expected": true,
+      "ok": true
+    },
+    "B_face_1": {
+      "perf_present": true,
+      "frames_gt0": true,
+      "vsync_zero": true,
+      "screenpct_expected": true,
+      "viewport_1920x1080": true,
+      "fps_consistent": true,
+      "render_est_expected": true,
+      "scene_screenpct_expected": true,
+      "shot_screenpct_expected": true,
+      "ok": true
+    }
+  }
+}

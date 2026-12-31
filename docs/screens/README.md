@@ -45,3 +45,6 @@
 | `lookdev/round05c/report.md` | Round 05c「皮肤」Specular 0.46→0.80 实验报告（普通距离不可见且脸部高光触白，停止皮肤方向） | 本轮 |
 | `lookdev/round05c/review_full_AB.jpg`、`review_half_AB.jpg`、`review_face_AB.jpg` | 皮肤 Specular 0.80 A/B 对照（full/half/face，含脸部/大腿/服装放大） | Evidence/quality/2026-12-31-round05c-skin-specular-080/ |
 | `lookdev/round05c/metrics.json`、`log_check.json` | Round 05c 指标、日志核对 | 同上 |
+| `lookdev/round06/report.md` | Round 06「性能与增强」TSR 100→67 帧时与画质实验报告（保留 A 默认，TSR 67% 为性能候选） | 本轮 |
+| `lookdev/round06/review_full_AB.jpg`、`review_face_AB.jpg` | TSR 100 vs 67 A/B 对照（full/face，含 5× 头部、4× 眼部、2× 发丝等放大） | Evidence/quality/2026-12-31-round06-perf/ |
+| `lookdev/round06/metrics.json`、`log_check.json`、`investigation.md` | Round 06 指标（含帧时表）、日志核对、基线调查 | 同上 |
