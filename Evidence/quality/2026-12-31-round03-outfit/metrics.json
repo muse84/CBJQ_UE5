@@ -1,0 +1,429 @@
+{
+  "source": "G:\\CBJQ_UE5\\Evidence\\quality\\2026-12-31-round03-outfit",
+  "presets": {
+    "full": {
+      "A_vs_B": {
+        "size": [
+          1920,
+          1080
+        ],
+        "mae": 0.5467,
+        "psnr_db": 35.81,
+        "changed_gt4_pct": 0.432,
+        "changed_gt20_pct": 0.242,
+        "diff_bbox": [
+          0,
+          0,
+          1920,
+          1080
+        ],
+        "mean_luma_a": 199.198,
+        "mean_luma_b": 199.014,
+        "mean_luma_delta": -0.183,
+        "diff_bbox_area_px": 2073600,
+        "structured_bbox_thr12": [
+          538,
+          131,
+          799,
+          566
+        ],
+        "structured_bbox_thr12_area_px": 113535,
+        "structured_bbox_thr25_weapon": [
+          538,
+          131,
+          623,
+          312
+        ],
+        "structured_bbox_thr25_area_px": 15385
+      },
+      "A_vs_A2": {
+        "size": [
+          1920,
+          1080
+        ],
+        "mae": 0.3372,
+        "psnr_db": 51.37,
+        "changed_gt4_pct": 0.052,
+        "changed_gt20_pct": 0.001,
+        "diff_bbox": [
+          0,
+          0,
+          1920,
+          1080
+        ],
+        "mean_luma_a": 199.198,
+        "mean_luma_b": 199.197,
+        "mean_luma_delta": -0.001,
+        "diff_bbox_area_px": 2073600
+      },
+      "B_vs_A2": {
+        "size": [
+          1920,
+          1080
+        ],
+        "mae": 0.5527,
+        "psnr_db": 35.81,
+        "changed_gt4_pct": 0.427,
+        "changed_gt20_pct": 0.242,
+        "diff_bbox": [
+          0,
+          0,
+          1920,
+          1080
+        ],
+        "mean_luma_a": 199.014,
+        "mean_luma_b": 199.197,
+        "mean_luma_delta": 0.183,
+        "diff_bbox_area_px": 2073600
+      },
+      "weapon_region": {
+        "note": "crop box = weapon diff bbox (|gray diff|>=25, rows/cols with >=8 px; strong change isolates the weapon from TSR noise) padded by 16 px",
+        "A": {
+          "box": [
+            522,
+            115,
+            639,
+            328
+          ],
+          "mean_luma": 184.103,
+          "mean_rgb": [
+            179.72,
+            185.013,
+            191.288
+          ]
+        },
+        "B": {
+          "box": [
+            522,
+            115,
+            639,
+            328
+          ],
+          "mean_luma": 168.358,
+          "mean_rgb": [
+            162.315,
+            169.848,
+            177.011
+          ]
+        },
+        "A2": {
+          "box": [
+            522,
+            115,
+            639,
+            328
+          ],
+          "mean_luma": 184.1,
+          "mean_rgb": [
+            179.717,
+            185.013,
+            191.285
+          ]
+        },
+        "delta_luma_B_minus_A": -15.745,
+        "delta_luma_A2_minus_A": -0.003,
+        "delta_luma_B_minus_A2": -15.742,
+        "zoom_box": [
+          510,
+          103,
+          651,
+          340
+        ]
+      },
+      "outfit_control_region": {
+        "note": "control crop box (torso cloth + leather) chosen by visual inspection of the 1920x1080 frame; the weapon switch must not change it",
+        "A": {
+          "box": [
+            625,
+            235,
+            905,
+            745
+          ],
+          "mean_luma": 160.444,
+          "mean_rgb": [
+            165.617,
+            156.672,
+            166.335
+          ]
+        },
+        "B": {
+          "box": [
+            625,
+            235,
+            905,
+            745
+          ],
+          "mean_luma": 160.482,
+          "mean_rgb": [
+            165.651,
+            156.71,
+            166.373
+          ]
+        },
+        "A2": {
+          "box": [
+            625,
+            235,
+            905,
+            745
+          ],
+          "mean_luma": 160.44,
+          "mean_rgb": [
+            165.614,
+            156.666,
+            166.334
+          ]
+        },
+        "delta_luma_B_minus_A": 0.038,
+        "delta_luma_A2_minus_A": -0.004,
+        "delta_luma_B_minus_A2": 0.042
+      }
+    },
+    "half": {
+      "A_vs_B": {
+        "size": [
+          1920,
+          1080
+        ],
+        "mae": 0.7402,
+        "psnr_db": 32.64,
+        "changed_gt4_pct": 0.579,
+        "changed_gt20_pct": 0.492,
+        "diff_bbox": [
+          0,
+          0,
+          1920,
+          1080
+        ],
+        "mean_luma_a": 198.575,
+        "mean_luma_b": 198.18,
+        "mean_luma_delta": -0.396,
+        "diff_bbox_area_px": 2073600,
+        "structured_bbox_thr12": [
+          675,
+          162,
+          797,
+          430
+        ],
+        "structured_bbox_thr12_area_px": 32696,
+        "structured_bbox_thr25_weapon": [
+          675,
+          162,
+          796,
+          429
+        ],
+        "structured_bbox_thr25_area_px": 32307
+      },
+      "A_vs_A2": {
+        "size": [
+          1920,
+          1080
+        ],
+        "mae": 0.3612,
+        "psnr_db": 50.33,
+        "changed_gt4_pct": 0.151,
+        "changed_gt20_pct": 0.002,
+        "diff_bbox": [
+          0,
+          0,
+          1920,
+          1080
+        ],
+        "mean_luma_a": 198.575,
+        "mean_luma_b": 198.582,
+        "mean_luma_delta": 0.006,
+        "diff_bbox_area_px": 2073600
+      },
+      "B_vs_A2": {
+        "size": [
+          1920,
+          1080
+        ],
+        "mae": 0.7613,
+        "psnr_db": 32.62,
+        "changed_gt4_pct": 0.657,
+        "changed_gt20_pct": 0.493,
+        "diff_bbox": [
+          0,
+          0,
+          1920,
+          1080
+        ],
+        "mean_luma_a": 198.18,
+        "mean_luma_b": 198.582,
+        "mean_luma_delta": 0.402,
+        "diff_bbox_area_px": 2073600
+      },
+      "weapon_region": {
+        "note": "crop box = weapon diff bbox (|gray diff|>=25, rows/cols with >=8 px; strong change isolates the weapon from TSR noise) padded by 16 px",
+        "A": {
+          "box": [
+            659,
+            146,
+            812,
+            445
+          ],
+          "mean_luma": 179.041,
+          "mean_rgb": [
+            174.859,
+            179.743,
+            186.568
+          ]
+        },
+        "B": {
+          "box": [
+            659,
+            146,
+            812,
+            445
+          ],
+          "mean_luma": 161.081,
+          "mean_rgb": [
+            155.013,
+            162.428,
+            170.288
+          ]
+        },
+        "A2": {
+          "box": [
+            659,
+            146,
+            812,
+            445
+          ],
+          "mean_luma": 179.04,
+          "mean_rgb": [
+            174.863,
+            179.741,
+            186.567
+          ]
+        },
+        "delta_luma_B_minus_A": -17.96,
+        "delta_luma_A2_minus_A": -0.001,
+        "delta_luma_B_minus_A2": -17.959,
+        "zoom_box": [
+          647,
+          134,
+          824,
+          457
+        ]
+      },
+      "outfit_control_region": {
+        "note": "control crop box (torso cloth + leather) chosen by visual inspection of the 1920x1080 frame; the weapon switch must not change it",
+        "A": {
+          "box": [
+            770,
+            315,
+            1225,
+            905
+          ],
+          "mean_luma": 149.677,
+          "mean_rgb": [
+            151.888,
+            146.621,
+            159.594
+          ]
+        },
+        "B": {
+          "box": [
+            770,
+            315,
+            1225,
+            905
+          ],
+          "mean_luma": 149.261,
+          "mean_rgb": [
+            151.443,
+            146.211,
+            159.216
+          ]
+        },
+        "A2": {
+          "box": [
+            770,
+            315,
+            1225,
+            905
+          ],
+          "mean_luma": 149.687,
+          "mean_rgb": [
+            151.897,
+            146.628,
+            159.604
+          ]
+        },
+        "delta_luma_B_minus_A": -0.416,
+        "delta_luma_A2_minus_A": 0.01,
+        "delta_luma_B_minus_A2": -0.426
+      }
+    }
+  },
+  "boards": {
+    "full": {
+      "path": "G:\\CBJQ_UE5\\Evidence\\quality\\2026-12-31-round03-outfit\\review_full_AB.jpg",
+      "size": [
+        2896,
+        2182
+      ],
+      "bytes": 467336,
+      "weapon_zoom_box": [
+        510,
+        103,
+        651,
+        340
+      ],
+      "weapon_zoom_basis": "weapon diff bbox (|gray|>=25) [538, 131, 623, 312] + 28px pad",
+      "outfit_zoom_box": [
+        625,
+        235,
+        905,
+        745
+      ],
+      "structured_bbox_thr12": [
+        538,
+        131,
+        799,
+        566
+      ],
+      "weapon_bbox_thr25": [
+        538,
+        131,
+        623,
+        312
+      ]
+    },
+    "half": {
+      "path": "G:\\CBJQ_UE5\\Evidence\\quality\\2026-12-31-round03-outfit\\review_half_AB.jpg",
+      "size": [
+        2896,
+        2514
+      ],
+      "bytes": 633259,
+      "weapon_zoom_box": [
+        647,
+        134,
+        824,
+        457
+      ],
+      "weapon_zoom_basis": "weapon diff bbox (|gray|>=25) [675, 162, 796, 429] + 28px pad",
+      "outfit_zoom_box": [
+        770,
+        315,
+        1225,
+        905
+      ],
+      "structured_bbox_thr12": [
+        675,
+        162,
+        797,
+        430
+      ],
+      "weapon_bbox_thr25": [
+        675,
+        162,
+        796,
+        429
+      ]
+    }
+  }
+}

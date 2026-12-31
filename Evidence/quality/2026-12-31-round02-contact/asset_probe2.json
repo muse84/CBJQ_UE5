@@ -1,0 +1,5986 @@
+{
+ "ok": true,
+ "started": "2026-12-31 10:58:09",
+ "errors": [],
+ "materials": [
+  {
+   "path": "/Game/CBJQ/VFX/M_CBJQ_VFX",
+   "class": "Material",
+   "base_blend_mode": "<BlendMode.BLEND_ADDITIVE: 3>",
+   "base_shading_model": "<MaterialShadingModel.MSM_UNLIT: 0>",
+   "base_material_domain": "<MaterialDomain.MD_SURFACE: 0>",
+   "base_two_sided": "True",
+   "base_opacity_mask_clip_value": "0.33329999446868896",
+   "base_material_decals": "ERR",
+   "tex_params": [
+    "Tex"
+   ],
+   "scalar_params": [
+    "Intensity"
+   ],
+   "vector_params": [
+    "Color"
+   ],
+   "used_textures": [
+    "/Game/CBJQ/VFX/Textures/T_VFX_Glow.T_VFX_Glow"
+   ],
+   "is_default_loaded": true
+  },
+  {
+   "path": "/Game/CBJQ/VFX/M_CBJQ_VFX_Ring",
+   "class": "Material",
+   "base_blend_mode": "<BlendMode.BLEND_ADDITIVE: 3>",
+   "base_shading_model": "<MaterialShadingModel.MSM_UNLIT: 0>",
+   "base_material_domain": "<MaterialDomain.MD_SURFACE: 0>",
+   "base_two_sided": "True",
+   "base_opacity_mask_clip_value": "0.33329999446868896",
+   "base_material_decals": "ERR",
+   "tex_params": [
+    "Tex"
+   ],
+   "scalar_params": [
+    "Intensity"
+   ],
+   "vector_params": [
+    "Color"
+   ],
+   "used_textures": [
+    "/Game/CBJQ/VFX/Textures/T_VFX_Ring.T_VFX_Ring"
+   ],
+   "is_default_loaded": true
+  },
+  {
+   "path": "/Game/CBJQ/VFX/M_CBJQ_VFX_Smoke",
+   "class": "Material",
+   "base_blend_mode": "<BlendMode.BLEND_TRANSLUCENT: 2>",
+   "base_shading_model": "<MaterialShadingModel.MSM_UNLIT: 0>",
+   "base_material_domain": "<MaterialDomain.MD_SURFACE: 0>",
+   "base_two_sided": "True",
+   "base_opacity_mask_clip_value": "0.33329999446868896",
+   "base_material_decals": "ERR",
+   "tex_params": [
+    "Tex"
+   ],
+   "scalar_params": [
+    "Intensity",
+    "Opacity"
+   ],
+   "vector_params": [
+    "Color"
+   ],
+   "used_textures": [
+    "/Game/CBJQ/VFX/Textures/T_VFX_Smoke.T_VFX_Smoke"
+   ],
+   "is_default_loaded": true
+  },
+  {
+   "path": "/Game/CBJQ/Generated/Materials/M_CBJQ_FaceDecal",
+   "class": "Material",
+   "base_blend_mode": "<BlendMode.BLEND_TRANSLUCENT: 2>",
+   "base_shading_model": "<MaterialShadingModel.MSM_DEFAULT_LIT: 1>",
+   "base_material_domain": "<MaterialDomain.MD_SURFACE: 0>",
+   "base_two_sided": "True",
+   "base_opacity_mask_clip_value": "0.33329999446868896",
+   "base_material_decals": "ERR",
+   "tex_params": [
+    "DiffuseColor"
+   ],
+   "scalar_params": [
+    "Roughness",
+    "Specular",
+    "Opacity"
+   ],
+   "vector_params": [
+    "BaseColorTint"
+   ],
+   "used_textures": [
+    "/Game/CBJQ/Generated/Materials/Defaults/T_CBJQ_White_sRGB.T_CBJQ_White_sRGB"
+   ],
+   "is_default_loaded": true
+  },
+  {
+   "path": "/Game/CBJQ/Generated/Materials/M_CBJQ_WorldOpaque",
+   "class": "Material",
+   "base_blend_mode": "<BlendMode.BLEND_OPAQUE: 0>",
+   "base_shading_model": "<MaterialShadingModel.MSM_DEFAULT_LIT: 1>",
+   "base_material_domain": "<MaterialDomain.MD_SURFACE: 0>",
+   "base_two_sided": "False",
+   "base_opacity_mask_clip_value": "0.33329999446868896",
+   "base_material_decals": "ERR",
+   "tex_params": [
+    "DiffuseColor",
+    "RoughnessMap",
+    "NormalMap"
+   ],
+   "scalar_params": [
+    "Roughness",
+    "Specular",
+    "Metallic",
+    "NormalStrength"
+   ],
+   "vector_params": [
+    "BaseColorTint"
+   ],
+   "used_textures": [
+    "/Game/CBJQ/Generated/Materials/Defaults/T_CBJQ_FlatNormal.T_CBJQ_FlatNormal",
+    "/Game/CBJQ/Generated/Materials/Defaults/T_CBJQ_White_sRGB.T_CBJQ_White_sRGB",
+    "/Game/CBJQ/Generated/Materials/Defaults/T_CBJQ_White_Linear.T_CBJQ_White_Linear"
+   ],
+   "is_default_loaded": true
+  },
+  {
+   "path": "/Game/CBJQ/Generated/Materials/M_CBJQ_WorldMasked",
+   "class": "Material",
+   "base_blend_mode": "<BlendMode.BLEND_MASKED: 1>",
+   "base_shading_model": "<MaterialShadingModel.MSM_DEFAULT_LIT: 1>",
+   "base_material_domain": "<MaterialDomain.MD_SURFACE: 0>",
+   "base_two_sided": "True",
+   "base_opacity_mask_clip_value": "0.3330000042915344",
+   "base_material_decals": "ERR",
+   "tex_params": [
+    "DiffuseColor",
+    "RoughnessMap",
+    "NormalMap"
+   ],
+   "scalar_params": [
+    "Roughness",
+    "Specular",
+    "Metallic",
+    "NormalStrength",
+    "OpacityMask"
+   ],
+   "vector_params": [
+    "BaseColorTint"
+   ],
+   "used_textures": [
+    "/Game/CBJQ/Generated/Materials/Defaults/T_CBJQ_FlatNormal.T_CBJQ_FlatNormal",
+    "/Game/CBJQ/Generated/Materials/Defaults/T_CBJQ_White_sRGB.T_CBJQ_White_sRGB",
+    "/Game/CBJQ/Generated/Materials/Defaults/T_CBJQ_White_Linear.T_CBJQ_White_Linear"
+   ],
+   "is_default_loaded": true
+  },
+  {
+   "path": "/Game/CBJQ/MainUI/M_MainBG",
+   "class": "Material",
+   "base_blend_mode": "<BlendMode.BLEND_OPAQUE: 0>",
+   "base_shading_model": "<MaterialShadingModel.MSM_UNLIT: 0>",
+   "base_material_domain": "<MaterialDomain.MD_SURFACE: 0>",
+   "base_two_sided": "True",
+   "base_opacity_mask_clip_value": "0.33329999446868896",
+   "base_material_decals": "ERR",
+   "tex_params": [
+    "BG"
+   ],
+   "scalar_params": [],
+   "vector_params": [],
+   "used_textures": [
+    "/Game/CBJQ/MainUI/T_Main_BG_001.T_Main_BG_001"
+   ],
+   "is_default_loaded": true
+  },
+  {
+   "path": "/Game/CBJQ/Generated/Materials/M_CBJQ_Character",
+   "class": "Material",
+   "base_blend_mode": "<BlendMode.BLEND_OPAQUE: 0>",
+   "base_shading_model": "<MaterialShadingModel.MSM_DEFAULT_LIT: 1>",
+   "base_material_domain": "<MaterialDomain.MD_SURFACE: 0>",
+   "base_two_sided": "False",
+   "base_opacity_mask_clip_value": "0.33329999446868896",
+   "base_material_decals": "ERR",
+   "tex_params": [
+    "DiffuseColor",
+    "RoughnessMap",
+    "MetallicMap",
+    "AOMap",
+    "NormalMap"
+   ],
+   "scalar_params": [
+    "Roughness",
+    "Specular",
+    "Metallic",
+    "NormalStrength"
+   ],
+   "vector_params": [
+    "BaseColorTint"
+   ],
+   "used_textures": [
+    "/Game/CBJQ/Generated/Materials/Defaults/T_CBJQ_FlatNormal.T_CBJQ_FlatNormal",
+    "/Game/CBJQ/Generated/Materials/Defaults/T_CBJQ_White_sRGB.T_CBJQ_White_sRGB",
+    "/Game/CBJQ/Generated/Materials/Defaults/T_CBJQ_Black_Linear.T_CBJQ_Black_Linear",
+    "/Game/CBJQ/Generated/Materials/Defaults/T_CBJQ_White_Linear.T_CBJQ_White_Linear"
+   ],
+   "is_default_loaded": true
+  },
+  {
+   "path": "/Game/CBJQ/Generated/Materials/M_CBJQ_Skin",
+   "class": "Material",
+   "base_blend_mode": "<BlendMode.BLEND_OPAQUE: 0>",
+   "base_shading_model": "<MaterialShadingModel.MSM_PREINTEGRATED_SKIN: 3>",
+   "base_material_domain": "<MaterialDomain.MD_SURFACE: 0>",
+   "base_two_sided": "False",
+   "base_opacity_mask_clip_value": "0.33329999446868896",
+   "base_material_decals": "ERR",
+   "tex_params": [
+    "DiffuseColor",
+    "Ramp_skin",
+    "NormalMap"
+   ],
+   "scalar_params": [
+    "Roughness",
+    "Specular",
+    "RampStrength",
+    "SubsurfaceStrength",
+    "NormalStrength",
+    "RimLightRange",
+    "RimLightIntensity"
+   ],
+   "vector_params": [
+    "BaseColorTint",
+    "ShadowTint",
+    "SubsurfaceColor",
+    "RimTint"
+   ],
+   "used_textures": [],
+   "is_default_loaded": true
+  },
+  {
+   "path": "/Game/CBJQ/Generated/Materials/M_CBJQ_Hair",
+   "class": "Material",
+   "base_blend_mode": "<BlendMode.BLEND_OPAQUE: 0>",
+   "base_shading_model": "<MaterialShadingModel.MSM_HAIR: 7>",
+   "base_material_domain": "<MaterialDomain.MD_SURFACE: 0>",
+   "base_two_sided": "False",
+   "base_opacity_mask_clip_value": "0.33329999446868896",
+   "base_material_decals": "ERR",
+   "tex_params": [
+    "BaseColor",
+    "NormalMap"
+   ],
+   "scalar_params": [
+    "Roughness",
+    "Specular",
+    "Anisotropy",
+    "NormalStrength"
+   ],
+   "vector_params": [
+    "BaseColorTint"
+   ],
+   "used_textures": [
+    "/Game/CBJQ/Generated/Materials/Defaults/T_CBJQ_FlatNormal.T_CBJQ_FlatNormal",
+    "/Game/CBJQ/Generated/Materials/Defaults/T_CBJQ_White_sRGB.T_CBJQ_White_sRGB"
+   ],
+   "is_default_loaded": true
+  },
+  {
+   "path": "/Game/CBJQ/Generated/Materials/M_CBJQ_Eye",
+   "class": "Material",
+   "base_blend_mode": "<BlendMode.BLEND_OPAQUE: 0>",
+   "base_shading_model": "<MaterialShadingModel.MSM_DEFAULT_LIT: 1>",
+   "base_material_domain": "<MaterialDomain.MD_SURFACE: 0>",
+   "base_two_sided": "False",
+   "base_opacity_mask_clip_value": "0.33329999446868896",
+   "base_material_decals": "ERR",
+   "tex_params": [
+    "DiffuseColor",
+    "NormalMap"
+   ],
+   "scalar_params": [
+    "Roughness",
+    "Specular",
+    "NormalStrength"
+   ],
+   "vector_params": [
+    "BaseColorTint"
+   ],
+   "used_textures": [
+    "/Game/CBJQ/Generated/Materials/Defaults/T_CBJQ_FlatNormal.T_CBJQ_FlatNormal",
+    "/Game/CBJQ/Generated/Materials/Defaults/T_CBJQ_White_sRGB.T_CBJQ_White_sRGB"
+   ],
+   "is_default_loaded": true
+  },
+  {
+   "path": "/Engine/EngineMaterials/DefaultDeferredDecalMaterial",
+   "class": "Material",
+   "base_blend_mode": "<BlendMode.BLEND_TRANSLUCENT: 2>",
+   "base_shading_model": "<MaterialShadingModel.MSM_UNLIT: 0>",
+   "base_material_domain": "<MaterialDomain.MD_DEFERRED_DECAL: 1>",
+   "base_two_sided": "False",
+   "base_opacity_mask_clip_value": "0.33000001311302185",
+   "base_material_decals": "ERR",
+   "tex_params": [],
+   "scalar_params": [],
+   "vector_params": [],
+   "used_textures": [
+    "/Engine/EngineMaterials/DefaultDiffuse.DefaultDiffuse"
+   ],
+   "is_default_loaded": true
+  },
+  {
+   "path": "/Engine/EngineMaterials/DefaultDecalMaterial",
+   "class": "Material",
+   "base_blend_mode": "<BlendMode.BLEND_OPAQUE: 0>",
+   "base_shading_model": "<MaterialShadingModel.MSM_UNLIT: 0>",
+   "base_material_domain": "<MaterialDomain.MD_SURFACE: 0>",
+   "base_two_sided": "False",
+   "base_opacity_mask_clip_value": "0.33000001311302185",
+   "base_material_decals": "ERR",
+   "tex_params": [],
+   "scalar_params": [],
+   "vector_params": [],
+   "used_textures": [
+    "/Engine/EngineMaterials/DefaultDiffuse.DefaultDiffuse"
+   ],
+   "is_default_loaded": true
+  },
+  {
+   "path": "/Engine/EngineMaterials/DefaultMaterial",
+   "class": "Material",
+   "base_blend_mode": "<BlendMode.BLEND_OPAQUE: 0>",
+   "base_shading_model": "<MaterialShadingModel.MSM_DEFAULT_LIT: 1>",
+   "base_material_domain": "<MaterialDomain.MD_SURFACE: 0>",
+   "base_two_sided": "False",
+   "base_opacity_mask_clip_value": "0.33329999446868896",
+   "base_material_decals": "ERR",
+   "tex_params": [],
+   "scalar_params": [],
+   "vector_params": [],
+   "used_textures": [
+    "/Engine/EngineMaterials/T_Default_Material_Grid_N.T_Default_Material_Grid_N",
+    "/Engine/EngineMaterials/T_Default_Material_Grid_M.T_Default_Material_Grid_M"
+   ],
+   "is_default_loaded": true
+  },
+  {
+   "path": "/Engine/EngineMaterials/WorldGridMaterial",
+   "class": "Material",
+   "base_blend_mode": "<BlendMode.BLEND_OPAQUE: 0>",
+   "base_shading_model": "<MaterialShadingModel.MSM_DEFAULT_LIT: 1>",
+   "base_material_domain": "<MaterialDomain.MD_SURFACE: 0>",
+   "base_two_sided": "False",
+   "base_opacity_mask_clip_value": "0.33329999446868896",
+   "base_material_decals": "ERR",
+   "tex_params": [],
+   "scalar_params": [],
+   "vector_params": [],
+   "used_textures": [
+    "/Engine/EngineMaterials/T_Default_Material_Grid_N.T_Default_Material_Grid_N",
+    "/Engine/EngineMaterials/T_Default_Material_Grid_M.T_Default_Material_Grid_M"
+   ],
+   "is_default_loaded": true
+  },
+  {
+   "path": "/Engine/EngineMaterials/DefaultParticle",
+   "class": "Material",
+   "base_blend_mode": "<BlendMode.BLEND_MASKED: 1>",
+   "base_shading_model": "<MaterialShadingModel.MSM_UNLIT: 0>",
+   "base_material_domain": "<MaterialDomain.MD_SURFACE: 0>",
+   "base_two_sided": "False",
+   "base_opacity_mask_clip_value": "0.33329999446868896",
+   "base_material_decals": "ERR",
+   "tex_params": [],
+   "scalar_params": [],
+   "vector_params": [],
+   "used_textures": [
+    "/Engine/EngineMaterials/OrientParticle.OrientParticle"
+   ],
+   "is_default_loaded": true
+  },
+  {
+   "path": "/Engine/EngineMaterials/EmissiveMeshMaterial",
+   "class": "Material",
+   "base_blend_mode": "<BlendMode.BLEND_ADDITIVE: 3>",
+   "base_shading_model": "<MaterialShadingModel.MSM_UNLIT: 0>",
+   "base_material_domain": "<MaterialDomain.MD_SURFACE: 0>",
+   "base_two_sided": "True",
+   "base_opacity_mask_clip_value": "0.33329999446868896",
+   "base_material_decals": "ERR",
+   "tex_params": [
+    "LinearColor"
+   ],
+   "scalar_params": [],
+   "vector_params": [
+    "Color"
+   ],
+   "used_textures": [
+    "/Engine/EngineMaterials/DefaultWhiteGrid_Low.DefaultWhiteGrid_Low"
+   ],
+   "is_default_loaded": true
+  },
+  {
+   "path": "/Engine/EngineMaterials/Widget3DPassThrough_Translucent",
+   "class": "MaterialInstanceConstant",
+   "parent": "/Engine/EngineMaterials/Widget3DPassThrough.Widget3DPassThrough",
+   "scalar_values": {
+    "OpacityFromTexture": 1.0
+   },
+   "tex_values": {
+    "SlateUI": "/Engine/EngineResources/WhiteSquareTexture.WhiteSquareTexture"
+   },
+   "vector_values": {
+    "BackColor": [
+     0.0,
+     0.0,
+     0.0,
+     0.0
+    ],
+    "TintColorAndOpacity": [
+     1.0,
+     1.0,
+     1.0,
+     1.0
+    ]
+   },
+   "base_blend_mode": "<BlendMode.BLEND_TRANSLUCENT: 2>",
+   "base_shading_model": "<MaterialShadingModel.MSM_UNLIT: 0>",
+   "base_material_domain": "<MaterialDomain.MD_SURFACE: 0>",
+   "base_two_sided": "False",
+   "base_opacity_mask_clip_value": "0.33329999446868896",
+   "base_material_decals": "ERR",
+   "tex_params": [
+    "SlateUI"
+   ],
+   "scalar_params": [
+    "OpacityFromTexture"
+   ],
+   "vector_params": [
+    "BackColor",
+    "TintColorAndOpacity"
+   ],
+   "used_textures": [
+    "/Engine/EngineResources/WhiteSquareTexture.WhiteSquareTexture"
+   ],
+   "is_default_loaded": true
+  },
+  {
+   "path": "/Engine/EngineMaterials/DefaultTextMaterialTranslucent",
+   "class": "Material",
+   "base_blend_mode": "<BlendMode.BLEND_TRANSLUCENT: 2>",
+   "base_shading_model": "<MaterialShadingModel.MSM_DEFAULT_LIT: 1>",
+   "base_material_domain": "<MaterialDomain.MD_SURFACE: 0>",
+   "base_two_sided": "True",
+   "base_opacity_mask_clip_value": "0.33329999446868896",
+   "base_material_decals": "ERR",
+   "tex_params": [],
+   "scalar_params": [],
+   "vector_params": [],
+   "used_textures": [
+    "/Engine/EngineFonts/RobotoDistanceField.RobotoDistanceField:RobotoDistanceField_PageA"
+   ],
+   "is_default_loaded": true
+  },
+  {
+   "path": "/Engine/EngineMaterials/M_Grid",
+   "class": "Material",
+   "base_blend_mode": "<BlendMode.BLEND_OPAQUE: 0>",
+   "base_shading_model": "<MaterialShadingModel.MSM_DEFAULT_LIT: 1>",
+   "base_material_domain": "<MaterialDomain.MD_SURFACE: 0>",
+   "base_two_sided": "False",
+   "base_opacity_mask_clip_value": "0.33329999446868896",
+   "base_material_decals": "ERR",
+   "tex_params": [
+    "Grid 1 Texture",
+    "Grid 3 Texture",
+    "Grid 2 Texture"
+   ],
+   "scalar_params": [
+    "Base Specular",
+    "Grid 1 Size",
+    "Roughness Scale",
+    "Min Roughness",
+    "Max Roughness",
+    "Roughness Contrast",
+    "Roughness Strength",
+    "Normal Scale",
+    "Normal Strength",
+    "Albedo_Scale",
+    "Grid 3 Size",
+    "Grid 2 Size"
+   ],
+   "vector_params": [
+    "Surface Color",
+    "Top Grid Color",
+    "Grid Color",
+    "Top Surface Color"
+   ],
+   "used_textures": [
+    "/Engine/EngineMaterials/T_Default_Material_Grid_N_Low.T_Default_Material_Grid_N_Low",
+    "/Engine/EngineMaterials/T_Default_BaseColor.T_Default_BaseColor",
+    "/Engine/EngineMaterials/T_Hologrid.T_Hologrid",
+    "/Engine/EngineMaterials/T_Grid_Crosses.T_Grid_Crosses",
+    "/Engine/EngineMaterials/T_Default_MacroVariation.T_Default_MacroVariation"
+   ],
+   "is_default_loaded": true
+  },
+  {
+   "path": "/Engine/BasicShapes/Plane",
+   "class": "StaticMesh"
+  }
+ ],
+ "vfx_assets": [
+  {
+   "path": "/Game/CBJQ/VFX/Textures/T_VFX_Glow",
+   "class": "Texture2D"
+  },
+  {
+   "path": "/Game/CBJQ/VFX/M_CBJQ_VFX",
+   "class": "Material"
+  },
+  {
+   "path": "/Game/CBJQ/VFX/Textures/T_VFX_Ring",
+   "class": "Texture2D"
+  },
+  {
+   "path": "/Game/CBJQ/VFX/M_CBJQ_VFX_Ring",
+   "class": "Material"
+  },
+  {
+   "path": "/Game/CBJQ/VFX/Textures/T_VFX_Smoke",
+   "class": "Texture2D"
+  },
+  {
+   "path": "/Game/CBJQ/VFX/M_CBJQ_VFX_Smoke",
+   "class": "Material"
+  },
+  {
+   "path": "/Game/CBJQ/VFX/Textures/T_VFX_Spark",
+   "class": "Texture2D"
+  }
+ ],
+ "mainui_assets": [
+  {
+   "path": "/Game/CBJQ/Generated/Materials/M_CBJQ_WorldOpaque",
+   "class": "Material"
+  },
+  {
+   "path": "/Game/CBJQ/Generated/Materials/Defaults/T_CBJQ_White_sRGB",
+   "class": "Texture2D"
+  },
+  {
+   "path": "/Game/CBJQ/Generated/Materials/Defaults/T_CBJQ_White_Linear",
+   "class": "Texture2D"
+  },
+  {
+   "path": "/Game/CBJQ/Generated/Materials/Defaults/T_CBJQ_FlatNormal",
+   "class": "Texture2D"
+  },
+  {
+   "path": "/Game/CBJQ/Generated/Materials/M_CBJQ_FaceDecal",
+   "class": "Material"
+  },
+  {
+   "path": "/Game/CBJQ/Generated/Materials/M_CBJQ_WorldMasked",
+   "class": "Material"
+  },
+  {
+   "path": "/Game/CBJQ/Generated/Materials/Defaults/T_CBJQ_Black_Linear",
+   "class": "Texture2D"
+  },
+  {
+   "path": "/Game/CBJQ/Generated/Materials/M_CBJQ_Character",
+   "class": "Material"
+  },
+  {
+   "path": "/Game/CBJQ/Generated/Materials/M_CBJQ_Skin",
+   "class": "Material"
+  },
+  {
+   "path": "/Game/CBJQ/Generated/Materials/M_CBJQ_Hair",
+   "class": "Material"
+  },
+  {
+   "path": "/Game/CBJQ/Generated/Materials/M_CBJQ_Eye",
+   "class": "Material"
+  },
+  {
+   "path": "/Game/CBJQ/MainUI/T_Main_BG_001",
+   "class": "Texture2D"
+  },
+  {
+   "path": "/Game/CBJQ/MainUI/M_MainBG",
+   "class": "Material"
+  },
+  {
+   "path": "/Game/CBJQ/MainUI/T_Main_BG_002",
+   "class": "Texture2D"
+  },
+  {
+   "path": "/Game/CBJQ/MainUI/T_Main_BG_G001",
+   "class": "Texture2D"
+  },
+  {
+   "path": "/Game/CBJQ/MainUI/T_Main_BG_G002",
+   "class": "Texture2D"
+  },
+  {
+   "path": "/Game/CBJQ/MainUI/T_Main_BG_G003",
+   "class": "Texture2D"
+  },
+  {
+   "path": "/Game/CBJQ/MainUI/T_Main_BG_G004",
+   "class": "Texture2D"
+  },
+  {
+   "path": "/Game/CBJQ/MainUI/T_Main_BG_G005",
+   "class": "Texture2D"
+  },
+  {
+   "path": "/Game/CBJQ/MainUI/T_Main_BG_G006",
+   "class": "Texture2D"
+  },
+  {
+   "path": "/Game/CBJQ/MainUI/T_Main_BG_G007",
+   "class": "Texture2D"
+  },
+  {
+   "path": "/Game/CBJQ/MainUI/T_Main_BG_G008",
+   "class": "Texture2D"
+  },
+  {
+   "path": "/Game/CBJQ/MainUI/T_Main_BG_G009",
+   "class": "Texture2D"
+  },
+  {
+   "path": "/Game/CBJQ/MainUI/T_Main_BG_G010",
+   "class": "Texture2D"
+  },
+  {
+   "path": "/Game/CBJQ/MainUI/T_Main_BG_G011",
+   "class": "Texture2D"
+  },
+  {
+   "path": "/Game/CBJQ/MainUI/T_Main_BG_G012",
+   "class": "Texture2D"
+  },
+  {
+   "path": "/Game/CBJQ/MainUI/T_Main_BG_G013",
+   "class": "Texture2D"
+  },
+  {
+   "path": "/Game/CBJQ/MainUI/T_Main_BG_G014",
+   "class": "Texture2D"
+  },
+  {
+   "path": "/Game/CBJQ/MainUI/Icons/gui_achieve01_bg002_08",
+   "class": "Texture2D"
+  },
+  {
+   "path": "/Game/CBJQ/MainUI/Icons/gui_achieve01_bg002_09",
+   "class": "Texture2D"
+  },
+  {
+   "path": "/Game/CBJQ/MainUI/Icons/gui_activity01_icon001_07",
+   "class": "Texture2D"
+  },
+  {
+   "path": "/Game/CBJQ/MainUI/Icons/gui_activity01_icon001_08",
+   "class": "Texture2D"
+  },
+  {
+   "path": "/Game/CBJQ/MainUI/Icons/gui_activity02_bg001_02",
+   "class": "Texture2D"
+  },
+  {
+   "path": "/Game/CBJQ/MainUI/Icons/gui_activity03_icon001_01",
+   "class": "Texture2D"
+  },
+  {
+   "path": "/Game/CBJQ/MainUI/Icons/gui_activity03_icon001_02",
+   "class": "Texture2D"
+  },
+  {
+   "path": "/Game/CBJQ/MainUI/Icons/gui_activity03_icon001_03",
+   "class": "Texture2D"
+  },
+  {
+   "path": "/Game/CBJQ/MainUI/Icons/gui_activity04_icon001_01",
+   "class": "Texture2D"
+  },
+  {
+   "path": "/Game/CBJQ/MainUI/Icons/gui_activity04_icon001_02",
+   "class": "Texture2D"
+  },
+  {
+   "path": "/Game/CBJQ/MainUI/Icons/gui_activitytry02_icon001_01",
+   "class": "Texture2D"
+  },
+  {
+   "path": "/Game/CBJQ/MainUI/Icons/gui_activitytry02_icon001_02",
+   "class": "Texture2D"
+  },
+  {
+   "path": "/Game/CBJQ/MainUI/Icons/gui_activitytry02_icon001_03",
+   "class": "Texture2D"
+  },
+  {
+   "path": "/Game/CBJQ/MainUI/Icons/gui_activitytry02_icon001_04",
+   "class": "Texture2D"
+  },
+  {
+   "path": "/Game/CBJQ/MainUI/Icons/gui_activitytry02_icon001_06",
+   "class": "Texture2D"
+  },
+  {
+   "path": "/Game/CBJQ/MainUI/Icons/gui_atlas01_btn002_00",
+   "class": "Texture2D"
+  },
+  {
+   "path": "/Game/CBJQ/MainUI/Icons/gui_atlas01_btn002_01",
+   "class": "Texture2D"
+  },
+  {
+   "path": "/Game/CBJQ/MainUI/Icons/gui_atlas01_btn002_02",
+   "class": "Texture2D"
+  },
+  {
+   "path": "/Game/CBJQ/MainUI/Icons/gui_atlas01_btn002_03",
+   "class": "Texture2D"
+  },
+  {
+   "path": "/Game/CBJQ/MainUI/Icons/gui_atlas01_btn002_04",
+   "class": "Texture2D"
+  },
+  {
+   "path": "/Game/CBJQ/MainUI/Icons/gui_atlas01_btn002_05",
+   "class": "Texture2D"
+  },
+  {
+   "path": "/Game/CBJQ/MainUI/Icons/gui_atlas01_btn002_06",
+   "class": "Texture2D"
+  },
+  {
+   "path": "/Game/CBJQ/MainUI/Icons/gui_atlas01_icon003_00",
+   "class": "Texture2D"
+  },
+  {
+   "path": "/Game/CBJQ/MainUI/Icons/gui_atlas01_icon003_01",
+   "class": "Texture2D"
+  },
+  {
+   "path": "/Game/CBJQ/MainUI/Icons/gui_atlas01_icon003_02",
+   "class": "Texture2D"
+  },
+  {
+   "path": "/Game/CBJQ/MainUI/Icons/gui_atlas01_icon003_03",
+   "class": "Texture2D"
+  },
+  {
+   "path": "/Game/CBJQ/MainUI/Icons/gui_atlas01_icon003_04",
+   "class": "Texture2D"
+  },
+  {
+   "path": "/Game/CBJQ/MainUI/Icons/gui_atlas01_icon003_05",
+   "class": "Texture2D"
+  },
+  {
+   "path": "/Game/CBJQ/MainUI/Icons/gui_atlas01_icon003_06",
+   "class": "Texture2D"
+  },
+  {
+   "path": "/Game/CBJQ/MainUI/Icons/gui_atlas01_icon003_07",
+   "class": "Texture2D"
+  },
+  {
+   "path": "/Game/CBJQ/MainUI/Icons/gui_atlas01_other008_00",
+   "class": "Texture2D"
+  },
+  {
+   "path": "/Game/CBJQ/MainUI/Icons/gui_atlas01_other009_00",
+   "class": "Texture2D"
+  },
+  {
+   "path": "/Game/CBJQ/MainUI/Icons/gui_atlas01_other011_00",
+   "class": "Texture2D"
+  },
+  {
+   "path": "/Game/CBJQ/MainUI/Icons/gui_atlas01_other014_00",
+   "class": "Texture2D"
+  },
+  {
+   "path": "/Game/CBJQ/MainUI/Icons/gui_atlas01_other015_00",
+   "class": "Texture2D"
+  },
+  {
+   "path": "/Game/CBJQ/MainUI/Icons/gui_atlas01_other016_00",
+   "class": "Texture2D"
+  },
+  {
+   "path": "/Game/CBJQ/MainUI/Icons/gui_atlas01_other016_01",
+   "class": "Texture2D"
+  },
+  {
+   "path": "/Game/CBJQ/MainUI/Icons/gui_atlas01_other016_02",
+   "class": "Texture2D"
+  },
+  {
+   "path": "/Game/CBJQ/MainUI/Icons/gui_backpack01_other009_01",
+   "class": "Texture2D"
+  },
+  {
+   "path": "/Game/CBJQ/MainUI/Icons/gui_bag02_bg005_00",
+   "class": "Texture2D"
+  },
+  {
+   "path": "/Game/CBJQ/MainUI/Icons/gui_bag02_bg005_07",
+   "class": "Texture2D"
+  },
+  {
+   "path": "/Game/CBJQ/MainUI/Icons/gui_bag02_btn001_01",
+   "class": "Texture2D"
+  },
+  {
+   "path": "/Game/CBJQ/MainUI/Icons/gui_bag02_btn001_03",
+   "class": "Texture2D"
+  },
+  {
+   "path": "/Game/CBJQ/MainUI/Icons/gui_bag02_btn001_04",
+   "class": "Texture2D"
+  },
+  {
+   "path": "/Game/CBJQ/MainUI/Icons/gui_bag02_btn001_05",
+   "class": "Texture2D"
+  },
+  {
+   "path": "/Game/CBJQ/MainUI/Icons/gui_bag02_btn001_06",
+   "class": "Texture2D"
+  },
+  {
+   "path": "/Game/CBJQ/MainUI/Icons/gui_bag02_btn001_07",
+   "class": "Texture2D"
+  },
+  {
+   "path": "/Game/CBJQ/MainUI/Icons/gui_bag02_btn005_01",
+   "class": "Texture2D"
+  },
+  {
+   "path": "/Game/CBJQ/MainUI/Icons/gui_bag02_btn005_02",
+   "class": "Texture2D"
+  },
+  {
+   "path": "/Game/CBJQ/MainUI/Icons/gui_bag02_icon001_01",
+   "class": "Texture2D"
+  },
+  {
+   "path": "/Game/CBJQ/MainUI/Icons/gui_bag02_icon001_02",
+   "class": "Texture2D"
+  },
+  {
+   "path": "/Game/CBJQ/MainUI/Icons/gui_bag02_icon001_03",
+   "class": "Texture2D"
+  },
+  {
+   "path": "/Game/CBJQ/MainUI/Icons/gui_bag02_icon001_04",
+   "class": "Texture2D"
+  },
+  {
+   "path": "/Game/CBJQ/MainUI/Icons/gui_bag02_icon001_05",
+   "class": "Texture2D"
+  },
+  {
+   "path": "/Game/CBJQ/MainUI/Icons/gui_bag02_icon001_06",
+   "class": "Texture2D"
+  },
+  {
+   "path": "/Game/CBJQ/MainUI/Icons/gui_bag02_icon001_07",
+   "class": "Texture2D"
+  },
+  {
+   "path": "/Game/CBJQ/MainUI/Icons/gui_bag02_icon001_08",
+   "class": "Texture2D"
+  },
+  {
+   "path": "/Game/CBJQ/MainUI/Icons/gui_bag02_icon001_09",
+   "class": "Texture2D"
+  },
+  {
+   "path": "/Game/CBJQ/MainUI/Icons/gui_bag02_icon001_10",
+   "class": "Texture2D"
+  },
+  {
+   "path": "/Game/CBJQ/MainUI/Icons/gui_bag02_icon001_11",
+   "class": "Texture2D"
+  },
+  {
+   "path": "/Game/CBJQ/MainUI/Icons/gui_bag02_icon002_01",
+   "class": "Texture2D"
+  },
+  {
+   "path": "/Game/CBJQ/MainUI/Icons/gui_bag02_icon002_02",
+   "class": "Texture2D"
+  },
+  {
+   "path": "/Game/CBJQ/MainUI/Icons/gui_bag02_icon002_03",
+   "class": "Texture2D"
+  },
+  {
+   "path": "/Game/CBJQ/MainUI/Icons/gui_bag02_icon005_00",
+   "class": "Texture2D"
+  },
+  {
+   "path": "/Game/CBJQ/MainUI/Icons/gui_bag02_icon005_01",
+   "class": "Texture2D"
+  },
+  {
+   "path": "/Game/CBJQ/MainUI/Icons/gui_bag02_icon005_02",
+   "class": "Texture2D"
+  },
+  {
+   "path": "/Game/CBJQ/MainUI/Icons/gui_bag03_btn001_01",
+   "class": "Texture2D"
+  },
+  {
+   "path": "/Game/CBJQ/MainUI/Icons/gui_bag03_btn001_02",
+   "class": "Texture2D"
+  },
+  {
+   "path": "/Game/CBJQ/MainUI/Icons/gui_bag03_btn001_03",
+   "class": "Texture2D"
+  },
+  {
+   "path": "/Game/CBJQ/MainUI/Icons/gui_bag03_btn001_04",
+   "class": "Texture2D"
+  },
+  {
+   "path": "/Game/CBJQ/MainUI/Icons/gui_bag03_btn001_06",
+   "class": "Texture2D"
+  },
+  {
+   "path": "/Game/CBJQ/MainUI/Icons/gui_bag03_btn002_02",
+   "class": "Texture2D"
+  },
+  {
+   "path": "/Game/CBJQ/MainUI/Icons/gui_bag03_icon001_01",
+   "class": "Texture2D"
+  },
+  {
+   "path": "/Game/CBJQ/MainUI/Icons/gui_bag03_icon001_02",
+   "class": "Texture2D"
+  },
+  {
+   "path": "/Game/CBJQ/MainUI/Icons/gui_bag03_icon002_01",
+   "class": "Texture2D"
+  },
+  {
+   "path": "/Game/CBJQ/MainUI/Icons/gui_bag03_icon002_02",
+   "class": "Texture2D"
+  },
+  {
+   "path": "/Game/CBJQ/MainUI/Icons/gui_bag03_icon003_01",
+   "class": "Texture2D"
+  },
+  {
+   "path": "/Game/CBJQ/MainUI/Icons/gui_bag03_icon003_02",
+   "class": "Texture2D"
+  },
+  {
+   "path": "/Game/CBJQ/MainUI/Icons/gui_bag04_bg001_02",
+   "class": "Texture2D"
+  },
+  {
+   "path": "/Game/CBJQ/MainUI/Icons/gui_bag04_btn001_02",
+   "class": "Texture2D"
+  },
+  {
+   "path": "/Game/CBJQ/MainUI/Icons/gui_bag04_btn001_03",
+   "class": "Texture2D"
+  },
+  {
+   "path": "/Game/CBJQ/MainUI/Icons/gui_bag05_bg001_01",
+   "class": "Texture2D"
+  },
+  {
+   "path": "/Game/CBJQ/MainUI/Icons/gui_bag05_bg001_03",
+   "class": "Texture2D"
+  },
+  {
+   "path": "/Game/CBJQ/MainUI/Icons/gui_bag05_bg001_04",
+   "class": "Texture2D"
+  },
+  {
+   "path": "/Game/CBJQ/MainUI/Icons/gui_bag05_bg001_05",
+   "class": "Texture2D"
+  },
+  {
+   "path": "/Game/CBJQ/MainUI/Icons/gui_bag05_bg001_07",
+   "class": "Texture2D"
+  },
+  {
+   "path": "/Game/CBJQ/MainUI/Icons/gui_bag05_bg001_08",
+   "class": "Texture2D"
+  },
+  {
+   "path": "/Game/CBJQ/MainUI/Icons/gui_bag06_bg003_01",
+   "class": "Texture2D"
+  },
+  {
+   "path": "/Game/CBJQ/MainUI/Icons/gui_bag06_icon001_02",
+   "class": "Texture2D"
+  },
+  {
+   "path": "/Game/CBJQ/MainUI/Icons/gui_bag06_icon001_03",
+   "class": "Texture2D"
+  },
+  {
+   "path": "/Game/CBJQ/MainUI/Icons/gui_bag06_icon001_04",
+   "class": "Texture2D"
+  },
+  {
+   "path": "/Game/CBJQ/MainUI/Icons/gui_bag06_icon001_05",
+   "class": "Texture2D"
+  },
+  {
+   "path": "/Game/CBJQ/MainUI/Icons/gui_bag06_icon001_06",
+   "class": "Texture2D"
+  },
+  {
+   "path": "/Game/CBJQ/MainUI/Icons/gui_bag08_btn001_00",
+   "class": "Texture2D"
+  },
+  {
+   "path": "/Game/CBJQ/MainUI/Icons/gui_bag08_btn001_01",
+   "class": "Texture2D"
+  },
+  {
+   "path": "/Game/CBJQ/MainUI/Icons/gui_bag08_btn004_00",
+   "class": "Texture2D"
+  },
+  {
+   "path": "/Game/CBJQ/MainUI/Icons/gui_bag08_btn004_01",
+   "class": "Texture2D"
+  },
+  {
+   "path": "/Game/CBJQ/MainUI/Icons/gui_bag08_btn004_02",
+   "class": "Texture2D"
+  },
+  {
+   "path": "/Game/CBJQ/MainUI/Icons/gui_bag08_btn004_03",
+   "class": "Texture2D"
+  },
+  {
+   "path": "/Game/CBJQ/MainUI/Icons/gui_bag08_btn004_04",
+   "class": "Texture2D"
+  },
+  {
+   "path": "/Game/CBJQ/MainUI/Icons/gui_bag08_btn004_05",
+   "class": "Texture2D"
+  },
+  {
+   "path": "/Game/CBJQ/MainUI/Icons/gui_bag08_btn009_00",
+   "class": "Texture2D"
+  },
+  {
+   "path": "/Game/CBJQ/MainUI/Icons/gui_bag08_btn009_01",
+   "class": "Texture2D"
+  },
+  {
+   "path": "/Game/CBJQ/MainUI/Icons/gui_bag08_btn009_02",
+   "class": "Texture2D"
+  },
+  {
+   "path": "/Game/CBJQ/MainUI/Icons/gui_bag08_btn009_03",
+   "class": "Texture2D"
+  },
+  {
+   "path": "/Game/CBJQ/MainUI/Icons/gui_bag08_btn009_04",
+   "class": "Texture2D"
+  },
+  {
+   "path": "/Game/CBJQ/MainUI/Icons/gui_catch01_other001_008",
+   "class": "Texture2D"
+  },
+  {
+   "path": "/Game/CBJQ/MainUI/Icons/gui_catch02_other001_01",
+   "class": "Texture2D"
+  },
+  {
+   "path": "/Game/CBJQ/MainUI/Icons/gui_catch02_other001_02",
+   "class": "Texture2D"
+  },
+  {
+   "path": "/Game/CBJQ/MainUI/Icons/gui_catch02_other001_03",
+   "class": "Texture2D"
+  },
+  {
+   "path": "/Game/CBJQ/MainUI/Icons/gui_common01_mask01",
+   "class": "Texture2D"
+  },
+  {
+   "path": "/Game/CBJQ/MainUI/Icons/gui_common01_mask02",
+   "class": "Texture2D"
+  },
+  {
+   "path": "/Game/CBJQ/MainUI/Icons/gui_common02_other013_01",
+   "class": "Texture2D"
+  },
+  {
+   "path": "/Game/CBJQ/MainUI/Icons/gui_common03_other001_01",
+   "class": "Texture2D"
+  },
+  {
+   "path": "/Game/CBJQ/MainUI/Icons/gui_common04_bg003_01",
+   "class": "Texture2D"
+  },
+  {
+   "path": "/Game/CBJQ/MainUI/Icons/gui_common04_other001_01",
+   "class": "Texture2D"
+  },
+  {
+   "path": "/Game/CBJQ/MainUI/Icons/gui_common05_other006_01",
+   "class": "Texture2D"
+  },
+  {
+   "path": "/Game/CBJQ/MainUI/Icons/gui_common05_other006_02",
+   "class": "Texture2D"
+  },
+  {
+   "path": "/Game/CBJQ/MainUI/Icons/gui_common05_other006_03",
+   "class": "Texture2D"
+  },
+  {
+   "path": "/Game/CBJQ/MainUI/Icons/gui_common08_bg001_01",
+   "class": "Texture2D"
+  },
+  {
+   "path": "/Game/CBJQ/MainUI/Icons/gui_common08_bg001_02",
+   "class": "Texture2D"
+  },
+  {
+   "path": "/Game/CBJQ/MainUI/Icons/gui_common08_bg002_01",
+   "class": "Texture2D"
+  },
+  {
+   "path": "/Game/CBJQ/MainUI/Icons/gui_common08_bg002_02",
+   "class": "Texture2D"
+  },
+  {
+   "path": "/Game/CBJQ/MainUI/Icons/gui_common08_bg002_03",
+   "class": "Texture2D"
+  },
+  {
+   "path": "/Game/CBJQ/MainUI/Icons/gui_common08_bg002_04",
+   "class": "Texture2D"
+  },
+  {
+   "path": "/Game/CBJQ/MainUI/Icons/gui_common08_bg002_05",
+   "class": "Texture2D"
+  },
+  {
+   "path": "/Game/CBJQ/MainUI/Icons/gui_common08_bg002_06",
+   "class": "Texture2D"
+  },
+  {
+   "path": "/Game/CBJQ/MainUI/Icons/gui_common08_bg002_07",
+   "class": "Texture2D"
+  },
+  {
+   "path": "/Game/CBJQ/MainUI/Icons/gui_common08_bg002_08",
+   "class": "Texture2D"
+  },
+  {
+   "path": "/Game/CBJQ/MainUI/Icons/gui_common08_bg002_12",
+   "class": "Texture2D"
+  },
+  {
+   "path": "/Game/CBJQ/MainUI/Icons/gui_common08_bg002_13",
+   "class": "Texture2D"
+  },
+  {
+   "path": "/Game/CBJQ/MainUI/Icons/gui_common08_bg003_02",
+   "class": "Texture2D"
+  },
+  {
+   "path": "/Game/CBJQ/MainUI/Icons/gui_common08_bg003_06",
+   "class": "Texture2D"
+  },
+  {
+   "path": "/Game/CBJQ/MainUI/Icons/gui_common08_btn001_01",
+   "class": "Texture2D"
+  },
+  {
+   "path": "/Game/CBJQ/MainUI/Icons/gui_common08_btn001_02",
+   "class": "Texture2D"
+  },
+  {
+   "path": "/Game/CBJQ/MainUI/Icons/gui_common08_btn001_03",
+   "class": "Texture2D"
+  },
+  {
+   "path": "/Game/CBJQ/MainUI/Icons/gui_common08_btn001_04",
+   "class": "Texture2D"
+  },
+  {
+   "path": "/Game/CBJQ/MainUI/Icons/gui_common08_btn001_05",
+   "class": "Texture2D"
+  },
+  {
+   "path": "/Game/CBJQ/MainUI/Icons/gui_common08_btn001_06",
+   "class": "Texture2D"
+  },
+  {
+   "path": "/Game/CBJQ/MainUI/Icons/gui_common08_btn001_07_png",
+   "class": "Texture2D"
+  },
+  {
+   "path": "/Game/CBJQ/MainUI/Icons/gui_common08_btn001_08",
+   "class": "Texture2D"
+  },
+  {
+   "path": "/Game/CBJQ/MainUI/Icons/gui_common08_btn002_01",
+   "class": "Texture2D"
+  },
+  {
+   "path": "/Game/CBJQ/MainUI/Icons/gui_common08_btn003_01",
+   "class": "Texture2D"
+  },
+  {
+   "path": "/Game/CBJQ/MainUI/Icons/gui_common08_btn003_02",
+   "class": "Texture2D"
+  },
+  {
+   "path": "/Game/CBJQ/MainUI/Icons/gui_common08_btn003_03",
+   "class": "Texture2D"
+  },
+  {
+   "path": "/Game/CBJQ/MainUI/Icons/gui_common08_btn004_01",
+   "class": "Texture2D"
+  },
+  {
+   "path": "/Game/CBJQ/MainUI/Icons/gui_common08_btn004_02",
+   "class": "Texture2D"
+  },
+  {
+   "path": "/Game/CBJQ/MainUI/Icons/gui_common08_btn004_03",
+   "class": "Texture2D"
+  },
+  {
+   "path": "/Game/CBJQ/MainUI/Icons/gui_common08_btn004_04",
+   "class": "Texture2D"
+  },
+  {
+   "path": "/Game/CBJQ/MainUI/Icons/gui_common08_btn004_05",
+   "class": "Texture2D"
+  },
+  {
+   "path": "/Game/CBJQ/MainUI/Icons/gui_common08_btn005_01",
+   "class": "Texture2D"
+  },
+  {
+   "path": "/Game/CBJQ/MainUI/Icons/gui_common08_btn006_01",
+   "class": "Texture2D"
+  },
+  {
+   "path": "/Game/CBJQ/MainUI/Icons/gui_common08_btn007_01",
+   "class": "Texture2D"
+  },
+  {
+   "path": "/Game/CBJQ/MainUI/Icons/gui_common08_btn008_01",
+   "class": "Texture2D"
+  },
+  {
+   "path": "/Game/CBJQ/MainUI/Icons/gui_common08_btn009_01",
+   "class": "Texture2D"
+  },
+  {
+   "path": "/Game/CBJQ/MainUI/Icons/gui_common08_btn009_02",
+   "class": "Texture2D"
+  },
+  {
+   "path": "/Game/CBJQ/MainUI/Icons/gui_common08_btn009_03",
+   "class": "Texture2D"
+  },
+  {
+   "path": "/Game/CBJQ/MainUI/Icons/gui_common08_btn009_04",
+   "class": "Texture2D"
+  },
+  {
+   "path": "/Game/CBJQ/MainUI/Icons/gui_common08_btn009_05",
+   "class": "Texture2D"
+  },
+  {
+   "path": "/Game/CBJQ/MainUI/Icons/gui_common08_btn009_06",
+   "class": "Texture2D"
+  },
+  {
+   "path": "/Game/CBJQ/MainUI/Icons/gui_common08_btn010_01",
+   "class": "Texture2D"
+  },
+  {
+   "path": "/Game/CBJQ/MainUI/Icons/gui_common08_btn011_01",
+   "class": "Texture2D"
+  },
+  {
+   "path": "/Game/CBJQ/MainUI/Icons/gui_common08_icon001_01",
+   "class": "Texture2D"
+  },
+  {
+   "path": "/Game/CBJQ/MainUI/Icons/gui_common08_icon002_01",
+   "class": "Texture2D"
+  },
+  {
+   "path": "/Game/CBJQ/MainUI/Icons/gui_common08_icon002_02",
+   "class": "Texture2D"
+  },
+  {
+   "path": "/Game/CBJQ/MainUI/Icons/gui_common08_icon003_01",
+   "class": "Texture2D"
+  },
+  {
+   "path": "/Game/CBJQ/MainUI/Icons/gui_common08_other007_01",
+   "class": "Texture2D"
+  },
+  {
+   "path": "/Game/CBJQ/MainUI/Icons/gui_common08_other007_02",
+   "class": "Texture2D"
+  },
+  {
+   "path": "/Game/CBJQ/MainUI/Icons/gui_common09_bg001_01",
+   "class": "Texture2D"
+  },
+  {
+   "path": "/Game/CBJQ/MainUI/Icons/gui_common09_btn001_01",
+   "class": "Texture2D"
+  },
+  {
+   "path": "/Game/CBJQ/MainUI/Icons/gui_common09_other001_01",
+   "class": "Texture2D"
+  },
+  {
+   "path": "/Game/CBJQ/MainUI/Icons/gui_common10_bg001_01",
+   "class": "Texture2D"
+  },
+  {
+   "path": "/Game/CBJQ/MainUI/Icons/gui_common10_other001_01",
+   "class": "Texture2D"
+  },
+  {
+   "path": "/Game/CBJQ/MainUI/Icons/gui_common10_other001_02",
+   "class": "Texture2D"
+  },
+  {
+   "path": "/Game/CBJQ/MainUI/Icons/gui_common10_other001_03",
+   "class": "Texture2D"
+  },
+  {
+   "path": "/Game/CBJQ/MainUI/Icons/gui_common10_other001_04",
+   "class": "Texture2D"
+  },
+  {
+   "path": "/Game/CBJQ/MainUI/Icons/gui_common10_other002_01",
+   "class": "Texture2D"
+  },
+  {
+   "path": "/Game/CBJQ/MainUI/Icons/gui_common11_bg001_01",
+   "class": "Texture2D"
+  },
+  {
+   "path": "/Game/CBJQ/MainUI/Icons/gui_common11_bg001_02",
+   "class": "Texture2D"
+  },
+  {
+   "path": "/Game/CBJQ/MainUI/Icons/gui_common11_bg001_03",
+   "class": "Texture2D"
+  },
+  {
+   "path": "/Game/CBJQ/MainUI/Icons/gui_common11_bg001_04",
+   "class": "Texture2D"
+  },
+  {
+   "path": "/Game/CBJQ/MainUI/Icons/gui_common11_icon001_01",
+   "class": "Texture2D"
+  },
+  {
+   "path": "/Game/CBJQ/MainUI/Icons/gui_common11_icon001_02",
+   "class": "Texture2D"
+  },
+  {
+   "path": "/Game/CBJQ/MainUI/Icons/gui_common11_icon001_03",
+   "class": "Texture2D"
+  },
+  {
+   "path": "/Game/CBJQ/MainUI/Icons/gui_common11_icon001_04",
+   "class": "Texture2D"
+  },
+  {
+   "path": "/Game/CBJQ/MainUI/Icons/gui_common11_icon001_05",
+   "class": "Texture2D"
+  },
+  {
+   "path": "/Game/CBJQ/MainUI/Icons/gui_common11_icon001_06",
+   "class": "Texture2D"
+  },
+  {
+   "path": "/Game/CBJQ/MainUI/Icons/gui_common11_icon001_07",
+   "class": "Texture2D"
+  },
+  {
+   "path": "/Game/CBJQ/MainUI/Icons/gui_common11_icon002_01",
+   "class": "Texture2D"
+  },
+  {
+   "path": "/Game/CBJQ/MainUI/Icons/gui_common11_icon002_02",
+   "class": "Texture2D"
+  },
+  {
+   "path": "/Game/CBJQ/MainUI/Icons/gui_common11_icon002_03",
+   "class": "Texture2D"
+  },
+  {
+   "path": "/Game/CBJQ/MainUI/Icons/gui_common12_bg001_01",
+   "class": "Texture2D"
+  },
+  {
+   "path": "/Game/CBJQ/MainUI/Icons/gui_common12_other001_01",
+   "class": "Texture2D"
+  },
+  {
+   "path": "/Game/CBJQ/MainUI/Icons/gui_common12_other001_02",
+   "class": "Texture2D"
+  },
+  {
+   "path": "/Game/CBJQ/MainUI/Icons/gui_common14_btn001_01",
+   "class": "Texture2D"
+  },
+  {
+   "path": "/Game/CBJQ/MainUI/Icons/gui_common15_btn001_01",
+   "class": "Texture2D"
+  },
+  {
+   "path": "/Game/CBJQ/MainUI/Icons/gui_common15_btn001_02",
+   "class": "Texture2D"
+  },
+  {
+   "path": "/Game/CBJQ/MainUI/Icons/gui_common16_bg001_01",
+   "class": "Texture2D"
+  },
+  {
+   "path": "/Game/CBJQ/MainUI/Icons/gui_common17_bg001_01",
+   "class": "Texture2D"
+  },
+  {
+   "path": "/Game/CBJQ/MainUI/Icons/gui_common17_icon001_01",
+   "class": "Texture2D"
+  },
+  {
+   "path": "/Game/CBJQ/MainUI/Icons/gui_common17_icon001_03",
+   "class": "Texture2D"
+  },
+  {
+   "path": "/Game/CBJQ/MainUI/Icons/gui_common18_bg001_05",
+   "class": "Texture2D"
+  },
+  {
+   "path": "/Game/CBJQ/MainUI/Icons/gui_common18_icon001_01",
+   "class": "Texture2D"
+  },
+  {
+   "path": "/Game/CBJQ/MainUI/Icons/gui_common18_icon001_02",
+   "class": "Texture2D"
+  },
+  {
+   "path": "/Game/CBJQ/MainUI/Icons/gui_common18_icon001_03",
+   "class": "Texture2D"
+  },
+  {
+   "path": "/Game/CBJQ/MainUI/Icons/gui_common18_icon002_01",
+   "class": "Texture2D"
+  },
+  {
+   "path": "/Game/CBJQ/MainUI/Icons/gui_common18_icon002_02",
+   "class": "Texture2D"
+  },
+  {
+   "path": "/Game/CBJQ/MainUI/Icons/gui_common18_icon002_03",
+   "class": "Texture2D"
+  },
+  {
+   "path": "/Game/CBJQ/MainUI/Icons/gui_common18_icon003_01",
+   "class": "Texture2D"
+  },
+  {
+   "path": "/Game/CBJQ/MainUI/Icons/gui_common18_icon003_02",
+   "class": "Texture2D"
+  },
+  {
+   "path": "/Game/CBJQ/MainUI/Icons/gui_common18_icon003_03",
+   "class": "Texture2D"
+  },
+  {
+   "path": "/Game/CBJQ/MainUI/Icons/gui_common19_bg001_01",
+   "class": "Texture2D"
+  },
+  {
+   "path": "/Game/CBJQ/MainUI/Icons/gui_common19_bg001_02",
+   "class": "Texture2D"
+  },
+  {
+   "path": "/Game/CBJQ/MainUI/Icons/gui_common19_bg001_03",
+   "class": "Texture2D"
+  },
+  {
+   "path": "/Game/CBJQ/MainUI/Icons/gui_common19_bg001_04",
+   "class": "Texture2D"
+  },
+  {
+   "path": "/Game/CBJQ/MainUI/Icons/gui_common19_bg001_05",
+   "class": "Texture2D"
+  },
+  {
+   "path": "/Game/CBJQ/MainUI/Icons/gui_common19_btn001_01",
+   "class": "Texture2D"
+  },
+  {
+   "path": "/Game/CBJQ/MainUI/Icons/gui_common19_other001_01",
+   "class": "Texture2D"
+  },
+  {
+   "path": "/Game/CBJQ/MainUI/Icons/gui_common19_other001_02",
+   "class": "Texture2D"
+  },
+  {
+   "path": "/Game/CBJQ/MainUI/Icons/gui_common19_other002_01",
+   "class": "Texture2D"
+  },
+  {
+   "path": "/Game/CBJQ/MainUI/Icons/gui_common20_btn001_01",
+   "class": "Texture2D"
+  },
+  {
+   "path": "/Game/CBJQ/MainUI/Icons/gui_common20_btn001_04",
+   "class": "Texture2D"
+  },
+  {
+   "path": "/Game/CBJQ/MainUI/Icons/gui_common20_btn001_08",
+   "class": "Texture2D"
+  },
+  {
+   "path": "/Game/CBJQ/MainUI/Icons/gui_common20_btn001_12",
+   "class": "Texture2D"
+  },
+  {
+   "path": "/Game/CBJQ/MainUI/Icons/gui_common20_other001_01",
+   "class": "Texture2D"
+  },
+  {
+   "path": "/Game/CBJQ/MainUI/Icons/gui_common20_other001_02",
+   "class": "Texture2D"
+  },
+  {
+   "path": "/Game/CBJQ/MainUI/Icons/gui_common20_other001_03",
+   "class": "Texture2D"
+  },
+  {
+   "path": "/Game/CBJQ/MainUI/Icons/gui_common20_other001_04",
+   "class": "Texture2D"
+  },
+  {
+   "path": "/Game/CBJQ/MainUI/Icons/gui_common20_other001_05",
+   "class": "Texture2D"
+  },
+  {
+   "path": "/Game/CBJQ/MainUI/Icons/gui_common20_other001_06",
+   "class": "Texture2D"
+  },
+  {
+   "path": "/Game/CBJQ/MainUI/Icons/gui_common20_other002_01",
+   "class": "Texture2D"
+  },
+  {
+   "path": "/Game/CBJQ/MainUI/Icons/gui_common20_other002_02",
+   "class": "Texture2D"
+  },
+  {
+   "path": "/Game/CBJQ/MainUI/Icons/gui_common20_other002_03",
+   "class": "Texture2D"
+  },
+  {
+   "path": "/Game/CBJQ/MainUI/Icons/gui_common20_other002_04",
+   "class": "Texture2D"
+  },
+  {
+   "path": "/Game/CBJQ/MainUI/Icons/gui_common20_other002_05",
+   "class": "Texture2D"
+  },
+  {
+   "path": "/Game/CBJQ/MainUI/Icons/gui_common20_other002_06",
+   "class": "Texture2D"
+  },
+  {
+   "path": "/Game/CBJQ/MainUI/Icons/gui_common20_other004_01",
+   "class": "Texture2D"
+  },
+  {
+   "path": "/Game/CBJQ/MainUI/Icons/gui_common20_other004_02",
+   "class": "Texture2D"
+  },
+  {
+   "path": "/Game/CBJQ/MainUI/Icons/gui_common20_other004_03",
+   "class": "Texture2D"
+  },
+  {
+   "path": "/Game/CBJQ/MainUI/Icons/gui_common20_other004_04",
+   "class": "Texture2D"
+  },
+  {
+   "path": "/Game/CBJQ/MainUI/Icons/gui_common20_other004_05",
+   "class": "Texture2D"
+  },
+  {
+   "path": "/Game/CBJQ/MainUI/Icons/gui_common20_other004_06",
+   "class": "Texture2D"
+  },
+  {
+   "path": "/Game/CBJQ/MainUI/Icons/gui_common20_other005_01",
+   "class": "Texture2D"
+  },
+  {
+   "path": "/Game/CBJQ/MainUI/Icons/gui_common20_other006_01",
+   "class": "Texture2D"
+  },
+  {
+   "path": "/Game/CBJQ/MainUI/Icons/gui_common20_other007_01",
+   "class": "Texture2D"
+  },
+  {
+   "path": "/Game/CBJQ/MainUI/Icons/gui_common20_other007_02",
+   "class": "Texture2D"
+  },
+  {
+   "path": "/Game/CBJQ/MainUI/Icons/gui_common20_other007_03",
+   "class": "Texture2D"
+  },
+  {
+   "path": "/Game/CBJQ/MainUI/Icons/gui_common21_other001_01",
+   "class": "Texture2D"
+  },
+  {
+   "path": "/Game/CBJQ/MainUI/Icons/gui_common21_other002_01",
+   "class": "Texture2D"
+  },
+  {
+   "path": "/Game/CBJQ/MainUI/Icons/gui_common21_other003_01",
+   "class": "Texture2D"
+  },
+  {
+   "path": "/Game/CBJQ/MainUI/Icons/gui_common21_other004_02-1",
+   "class": "Texture2D"
+  },
+  {
+   "path": "/Game/CBJQ/MainUI/Icons/gui_common21_other004_02",
+   "class": "Texture2D"
+  },
+  {
+   "path": "/Game/CBJQ/MainUI/Icons/gui_common21_other005_01",
+   "class": "Texture2D"
+  },
+  {
+   "path": "/Game/CBJQ/MainUI/Icons/gui_common21_other008_01",
+   "class": "Texture2D"
+  },
+  {
+   "path": "/Game/CBJQ/MainUI/Icons/gui_common22_other001_01",
+   "class": "Texture2D"
+  },
+  {
+   "path": "/Game/CBJQ/MainUI/Icons/gui_common22_other001_04",
+   "class": "Texture2D"
+  },
+  {
+   "path": "/Game/CBJQ/MainUI/Icons/gui_common22_other001_05",
+   "class": "Texture2D"
+  },
+  {
+   "path": "/Game/CBJQ/MainUI/Icons/gui_common23_other001_01",
+   "class": "Texture2D"
+  },
+  {
+   "path": "/Game/CBJQ/MainUI/Icons/gui_common23_other001_02",
+   "class": "Texture2D"
+  },
+  {
+   "path": "/Game/CBJQ/MainUI/Icons/gui_common24_other001_01",
+   "class": "Texture2D"
+  },
+  {
+   "path": "/Game/CBJQ/MainUI/Icons/gui_common24_other002_01",
+   "class": "Texture2D"
+  },
+  {
+   "path": "/Game/CBJQ/MainUI/Icons/gui_common24_other002_02",
+   "class": "Texture2D"
+  },
+  {
+   "path": "/Game/CBJQ/MainUI/Icons/gui_common24_other002_03",
+   "class": "Texture2D"
+  },
+  {
+   "path": "/Game/CBJQ/MainUI/Icons/gui_common24_other004_01",
+   "class": "Texture2D"
+  },
+  {
+   "path": "/Game/CBJQ/MainUI/Icons/gui_common24_other005_01",
+   "class": "Texture2D"
+  },
+  {
+   "path": "/Game/CBJQ/MainUI/Icons/gui_common24_other006_01",
+   "class": "Texture2D"
+  },
+  {
+   "path": "/Game/CBJQ/MainUI/Icons/gui_common24_other007_01",
+   "class": "Texture2D"
+  },
+  {
+   "path": "/Game/CBJQ/MainUI/Icons/gui_common24_other008_01",
+   "class": "Texture2D"
+  },
+  {
+   "path": "/Game/CBJQ/MainUI/Icons/gui_common24_other008_02",
+   "class": "Texture2D"
+  },
+  {
+   "path": "/Game/CBJQ/MainUI/Icons/gui_common24_other009_01",
+   "class": "Texture2D"
+  },
+  {
+   "path": "/Game/CBJQ/MainUI/Icons/gui_common24_other010_01",
+   "class": "Texture2D"
+  },
+  {
+   "path": "/Game/CBJQ/MainUI/Icons/gui_common25_icon001_01",
+   "class": "Texture2D"
+  },
+  {
+   "path": "/Game/CBJQ/MainUI/Icons/gui_common25_other001_01",
+   "class": "Texture2D"
+  },
+  {
+   "path": "/Game/CBJQ/MainUI/Icons/gui_common25_other001_02",
+   "class": "Texture2D"
+  },
+  {
+   "path": "/Game/CBJQ/MainUI/Icons/gui_common25_other001_03",
+   "class": "Texture2D"
+  },
+  {
+   "path": "/Game/CBJQ/MainUI/Icons/gui_common25_other001_04",
+   "class": "Texture2D"
+  },
+  {
+   "path": "/Game/CBJQ/MainUI/Icons/gui_common26_other001_01",
+   "class": "Texture2D"
+  },
+  {
+   "path": "/Game/CBJQ/MainUI/Icons/gui_common26_other002_01",
+   "class": "Texture2D"
+  },
+  {
+   "path": "/Game/CBJQ/MainUI/Icons/gui_common26_other003_01",
+   "class": "Texture2D"
+  },
+  {
+   "path": "/Game/CBJQ/MainUI/Icons/gui_common26_other004_01",
+   "class": "Texture2D"
+  },
+  {
+   "path": "/Game/CBJQ/MainUI/Icons/gui_common26_other005_01",
+   "class": "Texture2D"
+  },
+  {
+   "path": "/Game/CBJQ/MainUI/Icons/gui_common27_btn001_01",
+   "class": "Texture2D"
+  },
+  {
+   "path": "/Game/CBJQ/MainUI/Icons/gui_common27_btn003_01",
+   "class": "Texture2D"
+  },
+  {
+   "path": "/Game/CBJQ/MainUI/Icons/gui_common27_btn004_01",
+   "class": "Texture2D"
+  },
+  {
+   "path": "/Game/CBJQ/MainUI/Icons/gui_common27_btn005_01",
+   "class": "Texture2D"
+  },
+  {
+   "path": "/Game/CBJQ/MainUI/Icons/gui_common27_btn006_01",
+   "class": "Texture2D"
+  },
+  {
+   "path": "/Game/CBJQ/MainUI/Icons/gui_common28_btn001_01",
+   "class": "Texture2D"
+  },
+  {
+   "path": "/Game/CBJQ/MainUI/Icons/gui_common28_other001_01",
+   "class": "Texture2D"
+  },
+  {
+   "path": "/Game/CBJQ/MainUI/Icons/gui_common29_icon001_01",
+   "class": "Texture2D"
+  },
+  {
+   "path": "/Game/CBJQ/MainUI/Icons/gui_common30_other001_01",
+   "class": "Texture2D"
+  },
+  {
+   "path": "/Game/CBJQ/MainUI/Icons/gui_common31_icon001_01",
+   "class": "Texture2D"
+  },
+  {
+   "path": "/Game/CBJQ/MainUI/Icons/gui_common31_icon001_02",
+   "class": "Texture2D"
+  },
+  {
+   "path": "/Game/CBJQ/MainUI/Icons/gui_common31_other001_01",
+   "class": "Texture2D"
+  },
+  {
+   "path": "/Game/CBJQ/MainUI/Icons/gui_common31_other001_02",
+   "class": "Texture2D"
+  },
+  {
+   "path": "/Game/CBJQ/MainUI/Icons/gui_common31_other001_03",
+   "class": "Texture2D"
+  },
+  {
+   "path": "/Game/CBJQ/MainUI/Icons/gui_common31_other001_04",
+   "class": "Texture2D"
+  },
+  {
+   "path": "/Game/CBJQ/MainUI/Icons/gui_common32_other001_01",
+   "class": "Texture2D"
+  },
+  {
+   "path": "/Game/CBJQ/MainUI/Icons/gui_common33_other001_01",
+   "class": "Texture2D"
+  },
+  {
+   "path": "/Game/CBJQ/MainUI/Icons/gui_common33_other001_02",
+   "class": "Texture2D"
+  },
+  {
+   "path": "/Game/CBJQ/MainUI/Icons/gui_common33_other001_03",
+   "class": "Texture2D"
+  },
+  {
+   "path": "/Game/CBJQ/MainUI/Icons/gui_common34_icon001_17",
+   "class": "Texture2D"
+  },
+  {
+   "path": "/Game/CBJQ/MainUI/Icons/gui_common34_icon001_18",
+   "class": "Texture2D"
+  },
+  {
+   "path": "/Game/CBJQ/MainUI/Icons/gui_common34_icon001_19",
+   "class": "Texture2D"
+  },
+  {
+   "path": "/Game/CBJQ/MainUI/Icons/gui_common34_other001_01",
+   "class": "Texture2D"
+  },
+  {
+   "path": "/Game/CBJQ/MainUI/Icons/gui_common35_icon001_01",
+   "class": "Texture2D"
+  },
+  {
+   "path": "/Game/CBJQ/MainUI/Icons/gui_common35_other001_01",
+   "class": "Texture2D"
+  },
+  {
+   "path": "/Game/CBJQ/MainUI/Icons/gui_common36_other001_03",
+   "class": "Texture2D"
+  },
+  {
+   "path": "/Game/CBJQ/MainUI/Icons/gui_common36_other001_04",
+   "class": "Texture2D"
+  },
+  {
+   "path": "/Game/CBJQ/MainUI/Icons/gui_common37_other001_01",
+   "class": "Texture2D"
+  },
+  {
+   "path": "/Game/CBJQ/MainUI/Icons/gui_common37_other002_01",
+   "class": "Texture2D"
+  },
+  {
+   "path": "/Game/CBJQ/MainUI/Icons/gui_common37_other002_02",
+   "class": "Texture2D"
+  },
+  {
+   "path": "/Game/CBJQ/MainUI/Icons/gui_common37_other002_03",
+   "class": "Texture2D"
+  },
+  {
+   "path": "/Game/CBJQ/MainUI/Icons/gui_common37_other003_01",
+   "class": "Texture2D"
+  },
+  {
+   "path": "/Game/CBJQ/MainUI/Icons/gui_common37_other004_01",
+   "class": "Texture2D"
+  },
+  {
+   "path": "/Game/CBJQ/MainUI/Icons/gui_common37_other005_01",
+   "class": "Texture2D"
+  },
+  {
+   "path": "/Game/CBJQ/MainUI/Icons/gui_common38_other001_01",
+   "class": "Texture2D"
+  },
+  {
+   "path": "/Game/CBJQ/MainUI/Icons/gui_common39_bg001_01",
+   "class": "Texture2D"
+  },
+  {
+   "path": "/Game/CBJQ/MainUI/Icons/gui_common39_other001_01",
+   "class": "Texture2D"
+  },
+  {
+   "path": "/Game/CBJQ/MainUI/Icons/gui_common39_other001_02",
+   "class": "Texture2D"
+  },
+  {
+   "path": "/Game/CBJQ/MainUI/Icons/gui_common39_other001_03",
+   "class": "Texture2D"
+  },
+  {
+   "path": "/Game/CBJQ/MainUI/Icons/gui_common40_bg001_01",
+   "class": "Texture2D"
+  },
+  {
+   "path": "/Game/CBJQ/MainUI/Icons/gui_common40_bg002_01",
+   "class": "Texture2D"
+  },
+  {
+   "path": "/Game/CBJQ/MainUI/Icons/gui_common40_bg003_01",
+   "class": "Texture2D"
+  },
+  {
+   "path": "/Game/CBJQ/MainUI/Icons/gui_common40_bg003_02",
+   "class": "Texture2D"
+  },
+  {
+   "path": "/Game/CBJQ/MainUI/Icons/gui_common40_btn001_01",
+   "class": "Texture2D"
+  },
+  {
+   "path": "/Game/CBJQ/MainUI/Icons/gui_common40_btn002_01",
+   "class": "Texture2D"
+  },
+  {
+   "path": "/Game/CBJQ/MainUI/Icons/gui_common40_btn003_01",
+   "class": "Texture2D"
+  },
+  {
+   "path": "/Game/CBJQ/MainUI/Icons/gui_common40_btn004_01",
+   "class": "Texture2D"
+  },
+  {
+   "path": "/Game/CBJQ/MainUI/Icons/gui_common40_icon001_01",
+   "class": "Texture2D"
+  },
+  {
+   "path": "/Game/CBJQ/MainUI/Icons/gui_common40_icon001_03",
+   "class": "Texture2D"
+  },
+  {
+   "path": "/Game/CBJQ/MainUI/Icons/gui_common40_other001_01",
+   "class": "Texture2D"
+  },
+  {
+   "path": "/Game/CBJQ/MainUI/Icons/gui_common40_other001_02",
+   "class": "Texture2D"
+  },
+  {
+   "path": "/Game/CBJQ/MainUI/Icons/gui_common40_other001_03",
+   "class": "Texture2D"
+  },
+  {
+   "path": "/Game/CBJQ/MainUI/Icons/gui_common41_other01_01",
+   "class": "Texture2D"
+  },
+  {
+   "path": "/Game/CBJQ/MainUI/Icons/gui_common41_other02_01",
+   "class": "Texture2D"
+  },
+  {
+   "path": "/Game/CBJQ/MainUI/Icons/gui_common42_other001_01",
+   "class": "Texture2D"
+  },
+  {
+   "path": "/Game/CBJQ/MainUI/Icons/gui_common42_other001_02",
+   "class": "Texture2D"
+  },
+  {
+   "path": "/Game/CBJQ/MainUI/Icons/gui_common42_other001_04",
+   "class": "Texture2D"
+  },
+  {
+   "path": "/Game/CBJQ/MainUI/Icons/gui_common42_other001_05",
+   "class": "Texture2D"
+  },
+  {
+   "path": "/Game/CBJQ/MainUI/Icons/gui_common42_other001_06",
+   "class": "Texture2D"
+  },
+  {
+   "path": "/Game/CBJQ/MainUI/Icons/gui_common42_other002_01",
+   "class": "Texture2D"
+  },
+  {
+   "path": "/Game/CBJQ/MainUI/Icons/gui_common42_other002_02",
+   "class": "Texture2D"
+  },
+  {
+   "path": "/Game/CBJQ/MainUI/Icons/gui_common42_other002_03",
+   "class": "Texture2D"
+  },
+  {
+   "path": "/Game/CBJQ/MainUI/Icons/gui_common44_icon001_01",
+   "class": "Texture2D"
+  },
+  {
+   "path": "/Game/CBJQ/MainUI/Icons/gui_common44_icon001_02",
+   "class": "Texture2D"
+  },
+  {
+   "path": "/Game/CBJQ/MainUI/Icons/gui_common44_icon001_03",
+   "class": "Texture2D"
+  },
+  {
+   "path": "/Game/CBJQ/MainUI/Icons/gui_common44_other001_01",
+   "class": "Texture2D"
+  },
+  {
+   "path": "/Game/CBJQ/MainUI/Icons/gui_common44_other002_01",
+   "class": "Texture2D"
+  },
+  {
+   "path": "/Game/CBJQ/MainUI/Icons/gui_common44_other002_02",
+   "class": "Texture2D"
+  },
+  {
+   "path": "/Game/CBJQ/MainUI/Icons/gui_common44_other002_03",
+   "class": "Texture2D"
+  },
+  {
+   "path": "/Game/CBJQ/MainUI/Icons/gui_common44_other003_01",
+   "class": "Texture2D"
+  },
+  {
+   "path": "/Game/CBJQ/MainUI/Icons/gui_common44_other004_01",
+   "class": "Texture2D"
+  },
+  {
+   "path": "/Game/CBJQ/MainUI/Icons/gui_common44_other004_02",
+   "class": "Texture2D"
+  },
+  {
+   "path": "/Game/CBJQ/MainUI/Icons/gui_common45_icon001_01",
+   "class": "Texture2D"
+  },
+  {
+   "path": "/Game/CBJQ/MainUI/Icons/gui_common45_icon001_02",
+   "class": "Texture2D"
+  },
+  {
+   "path": "/Game/CBJQ/MainUI/Icons/gui_common45_icon001_03",
+   "class": "Texture2D"
+  },
+  {
+   "path": "/Game/CBJQ/MainUI/Icons/gui_common45_icon001_04",
+   "class": "Texture2D"
+  },
+  {
+   "path": "/Game/CBJQ/MainUI/Icons/gui_common46_icon001_01",
+   "class": "Texture2D"
+  },
+  {
+   "path": "/Game/CBJQ/MainUI/Icons/gui_common46_other001_01",
+   "class": "Texture2D"
+  },
+  {
+   "path": "/Game/CBJQ/MainUI/Icons/gui_common46_other002_01",
+   "class": "Texture2D"
+  },
+  {
+   "path": "/Game/CBJQ/MainUI/Icons/gui_common47_other001_01",
+   "class": "Texture2D"
+  },
+  {
+   "path": "/Game/CBJQ/MainUI/Icons/gui_common_capsule01_04",
+   "class": "Texture2D"
+  },
+  {
+   "path": "/Game/CBJQ/MainUI/Icons/gui_common_capsule01_06",
+   "class": "Texture2D"
+  },
+  {
+   "path": "/Game/CBJQ/MainUI/Icons/gui_common_capsule01_08",
+   "class": "Texture2D"
+  },
+  {
+   "path": "/Game/CBJQ/MainUI/Icons/gui_common_capsule01_106",
+   "class": "Texture2D"
+  },
+  {
+   "path": "/Game/CBJQ/MainUI/Icons/gui_common_capsule01_19",
+   "class": "Texture2D"
+  },
+  {
+   "path": "/Game/CBJQ/MainUI/Icons/gui_common_capsule01_27",
+   "class": "Texture2D"
+  },
+  {
+   "path": "/Game/CBJQ/MainUI/Icons/gui_common_capsule01_32",
+   "class": "Texture2D"
+  },
+  {
+   "path": "/Game/CBJQ/MainUI/Icons/gui_common_capsule01_40",
+   "class": "Texture2D"
+  },
+  {
+   "path": "/Game/CBJQ/MainUI/Icons/gui_common_capsule01_44",
+   "class": "Texture2D"
+  },
+  {
+   "path": "/Game/CBJQ/MainUI/Icons/gui_common_capsule01_45",
+   "class": "Texture2D"
+  },
+  {
+   "path": "/Game/CBJQ/MainUI/Icons/gui_common_capsule01_54",
+   "class": "Texture2D"
+  },
+  {
+   "path": "/Game/CBJQ/MainUI/Icons/gui_common_capsule01_68",
+   "class": "Texture2D"
+  },
+  {
+   "path": "/Game/CBJQ/MainUI/Icons/gui_common_capsule02_08",
+   "class": "Texture2D"
+  },
+  {
+   "path": "/Game/CBJQ/MainUI/Icons/gui_common_capsule02_85",
+   "class": "Texture2D"
+  },
+  {
+   "path": "/Game/CBJQ/MainUI/Icons/gui_common_capsule03_08",
+   "class": "Texture2D"
+  },
+  {
+   "path": "/Game/CBJQ/MainUI/Icons/gui_common_capsule04_08",
+   "class": "Texture2D"
+  },
+  {
+   "path": "/Game/CBJQ/MainUI/Icons/gui_common_circular01_120",
+   "class": "Texture2D"
+  },
+  {
+   "path": "/Game/CBJQ/MainUI/Icons/gui_common_circular01_32",
+   "class": "Texture2D"
+  },
+  {
+   "path": "/Game/CBJQ/MainUI/Icons/gui_defense02_other004_01",
+   "class": "Texture2D"
+  },
+  {
+   "path": "/Game/CBJQ/MainUI/Icons/gui_Dialogue01_other0010_01",
+   "class": "Texture2D"
+  },
+  {
+   "path": "/Game/CBJQ/MainUI/Icons/gui_Dialogue01_other0010_02",
+   "class": "Texture2D"
+  },
+  {
+   "path": "/Game/CBJQ/MainUI/Icons/gui_Dialogue01_other0012_02",
+   "class": "Texture2D"
+  },
+  {
+   "path": "/Game/CBJQ/MainUI/Icons/gui_Dialogue01_other0012_03",
+   "class": "Texture2D"
+  },
+  {
+   "path": "/Game/CBJQ/MainUI/Icons/gui_dlc01_other031_01",
+   "class": "Texture2D"
+  },
+  {
+   "path": "/Game/CBJQ/MainUI/Icons/gui_dlc03_bg009_09",
+   "class": "Texture2D"
+  },
+  {
+   "path": "/Game/CBJQ/MainUI/Icons/gui_dlc09_99_icon006_02",
+   "class": "Texture2D"
+  },
+  {
+   "path": "/Game/CBJQ/MainUI/Icons/gui_dlc5_11_other002_02",
+   "class": "Texture2D"
+  },
+  {
+   "path": "/Game/CBJQ/MainUI/Icons/gui_dlc5_11_other002_12",
+   "class": "Texture2D"
+  },
+  {
+   "path": "/Game/CBJQ/MainUI/Icons/gui_dlc5_11_other002_13",
+   "class": "Texture2D"
+  },
+  {
+   "path": "/Game/CBJQ/MainUI/Icons/gui_dlc5_11_other003_01",
+   "class": "Texture2D"
+  },
+  {
+   "path": "/Game/CBJQ/MainUI/Icons/gui_dlc5_11_other003_18",
+   "class": "Texture2D"
+  },
+  {
+   "path": "/Game/CBJQ/MainUI/Icons/gui_dorm01_btn002_03",
+   "class": "Texture2D"
+  },
+  {
+   "path": "/Game/CBJQ/MainUI/Icons/gui_dorm01_btn002_06",
+   "class": "Texture2D"
+  },
+  {
+   "path": "/Game/CBJQ/MainUI/Icons/gui_dorm01_icon004_01",
+   "class": "Texture2D"
+  },
+  {
+   "path": "/Game/CBJQ/MainUI/Icons/gui_dorm01_icon005_01",
+   "class": "Texture2D"
+  },
+  {
+   "path": "/Game/CBJQ/MainUI/Icons/gui_dorm02_other005_01",
+   "class": "Texture2D"
+  },
+  {
+   "path": "/Game/CBJQ/MainUI/Icons/gui_dorm02_other011_10",
+   "class": "Texture2D"
+  },
+  {
+   "path": "/Game/CBJQ/MainUI/Icons/gui_dorm05_icon001_03",
+   "class": "Texture2D"
+  },
+  {
+   "path": "/Game/CBJQ/MainUI/Icons/gui_dorm05_other001_07",
+   "class": "Texture2D"
+  },
+  {
+   "path": "/Game/CBJQ/MainUI/Icons/gui_dorm07_bg001_09",
+   "class": "Texture2D"
+  },
+  {
+   "path": "/Game/CBJQ/MainUI/Icons/gui_dorm11_bg001_01",
+   "class": "Texture2D"
+  },
+  {
+   "path": "/Game/CBJQ/MainUI/Icons/gui_dorm13_icon001_01",
+   "class": "Texture2D"
+  },
+  {
+   "path": "/Game/CBJQ/MainUI/Icons/gui_dream09_other003_01",
+   "class": "Texture2D"
+  },
+  {
+   "path": "/Game/CBJQ/MainUI/Icons/gui_dungeons03_icon001_02",
+   "class": "Texture2D"
+  },
+  {
+   "path": "/Game/CBJQ/MainUI/Icons/gui_dungeons03_icon001_03",
+   "class": "Texture2D"
+  },
+  {
+   "path": "/Game/CBJQ/MainUI/Icons/gui_dungeons03_icon001_04",
+   "class": "Texture2D"
+  },
+  {
+   "path": "/Game/CBJQ/MainUI/Icons/gui_dungeons04_icon001_01",
+   "class": "Texture2D"
+  },
+  {
+   "path": "/Game/CBJQ/MainUI/Icons/gui_dungeonslevel01_other003_01",
+   "class": "Texture2D"
+  },
+  {
+   "path": "/Game/CBJQ/MainUI/Icons/gui_dungeonslevel01_other012_01",
+   "class": "Texture2D"
+  },
+  {
+   "path": "/Game/CBJQ/MainUI/Icons/gui_dungeonsonline01_icon001_04",
+   "class": "Texture2D"
+  },
+  {
+   "path": "/Game/CBJQ/MainUI/Icons/gui_dungeonsonline02_bg002_01",
+   "class": "Texture2D"
+  },
+  {
+   "path": "/Game/CBJQ/MainUI/Icons/gui_DungeonsRole01_other001_01",
+   "class": "Texture2D"
+  },
+  {
+   "path": "/Game/CBJQ/MainUI/Icons/gui_dungeonsrole01_other004_02",
+   "class": "Texture2D"
+  },
+  {
+   "path": "/Game/CBJQ/MainUI/Icons/gui_dungeonsrole01_other006_01",
+   "class": "Texture2D"
+  },
+  {
+   "path": "/Game/CBJQ/MainUI/Icons/gui_event_floor003",
+   "class": "Texture2D"
+  },
+  {
+   "path": "/Game/CBJQ/MainUI/Icons/gui_event_icon006",
+   "class": "Texture2D"
+  },
+  {
+   "path": "/Game/CBJQ/MainUI/Icons/gui_expression01_bg001_09",
+   "class": "Texture2D"
+  },
+  {
+   "path": "/Game/CBJQ/MainUI/Icons/gui_fashion01_bg001_01",
+   "class": "Texture2D"
+  },
+  {
+   "path": "/Game/CBJQ/MainUI/Icons/gui_fashion01_bg001_02",
+   "class": "Texture2D"
+  },
+  {
+   "path": "/Game/CBJQ/MainUI/Icons/gui_fashion01_icon003_06",
+   "class": "Texture2D"
+  },
+  {
+   "path": "/Game/CBJQ/MainUI/Icons/gui_fashion01_other001_01",
+   "class": "Texture2D"
+  },
+  {
+   "path": "/Game/CBJQ/MainUI/Icons/gui_fashion01_other002_01",
+   "class": "Texture2D"
+  },
+  {
+   "path": "/Game/CBJQ/MainUI/Icons/gui_fashion01_other004_01",
+   "class": "Texture2D"
+  },
+  {
+   "path": "/Game/CBJQ/MainUI/Icons/gui_fashion01_other004_02",
+   "class": "Texture2D"
+  },
+  {
+   "path": "/Game/CBJQ/MainUI/Icons/gui_fashion01_other005_01",
+   "class": "Texture2D"
+  },
+  {
+   "path": "/Game/CBJQ/MainUI/Icons/gui_fashion03_01",
+   "class": "Texture2D"
+  },
+  {
+   "path": "/Game/CBJQ/MainUI/Icons/gui_fashion03_03",
+   "class": "Texture2D"
+  },
+  {
+   "path": "/Game/CBJQ/MainUI/Icons/gui_fashion03_04",
+   "class": "Texture2D"
+  },
+  {
+   "path": "/Game/CBJQ/MainUI/Icons/gui_fashion03_05",
+   "class": "Texture2D"
+  },
+  {
+   "path": "/Game/CBJQ/MainUI/Icons/gui_fashion03_06",
+   "class": "Texture2D"
+  },
+  {
+   "path": "/Game/CBJQ/MainUI/Icons/gui_fight27_bg001_03",
+   "class": "Texture2D"
+  },
+  {
+   "path": "/Game/CBJQ/MainUI/Icons/gui_fight27_other001_02",
+   "class": "Texture2D"
+  },
+  {
+   "path": "/Game/CBJQ/MainUI/Icons/gui_fight27_other001_04",
+   "class": "Texture2D"
+  },
+  {
+   "path": "/Game/CBJQ/MainUI/Icons/gui_fight27_other002_01",
+   "class": "Texture2D"
+  },
+  {
+   "path": "/Game/CBJQ/MainUI/Icons/gui_fight27_other004_00",
+   "class": "Texture2D"
+  },
+  {
+   "path": "/Game/CBJQ/MainUI/Icons/gui_fight28_bg003_02",
+   "class": "Texture2D"
+  },
+  {
+   "path": "/Game/CBJQ/MainUI/Icons/gui_fight33_other003_03",
+   "class": "Texture2D"
+  },
+  {
+   "path": "/Game/CBJQ/MainUI/Icons/gui_fight36_icon002_01",
+   "class": "Texture2D"
+  },
+  {
+   "path": "/Game/CBJQ/MainUI/Icons/gui_fight36_icon002_02",
+   "class": "Texture2D"
+  },
+  {
+   "path": "/Game/CBJQ/MainUI/Icons/gui_fight39_bg001_06",
+   "class": "Texture2D"
+  },
+  {
+   "path": "/Game/CBJQ/MainUI/Icons/gui_fight39_other001_01",
+   "class": "Texture2D"
+  },
+  {
+   "path": "/Game/CBJQ/MainUI/Icons/gui_fight39_other001_02",
+   "class": "Texture2D"
+  },
+  {
+   "path": "/Game/CBJQ/MainUI/Icons/gui_friend01_bg001_02",
+   "class": "Texture2D"
+  },
+  {
+   "path": "/Game/CBJQ/MainUI/Icons/gui_friend01_icon001_03",
+   "class": "Texture2D"
+  },
+  {
+   "path": "/Game/CBJQ/MainUI/Icons/gui_gacha01_bg001_03",
+   "class": "Texture2D"
+  },
+  {
+   "path": "/Game/CBJQ/MainUI/Icons/gui_gacha01_bg004_02",
+   "class": "Texture2D"
+  },
+  {
+   "path": "/Game/CBJQ/MainUI/Icons/gui_gacha07_other002_01",
+   "class": "Texture2D"
+  },
+  {
+   "path": "/Game/CBJQ/MainUI/Icons/gui_general01_bg002_01",
+   "class": "Texture2D"
+  },
+  {
+   "path": "/Game/CBJQ/MainUI/Icons/gui_general01_bg002_02",
+   "class": "Texture2D"
+  },
+  {
+   "path": "/Game/CBJQ/MainUI/Icons/gui_general01_bg002_03",
+   "class": "Texture2D"
+  },
+  {
+   "path": "/Game/CBJQ/MainUI/Icons/gui_general04_bg001_01",
+   "class": "Texture2D"
+  },
+  {
+   "path": "/Game/CBJQ/MainUI/Icons/gui_level01_pic004_03",
+   "class": "Texture2D"
+  },
+  {
+   "path": "/Game/CBJQ/MainUI/Icons/gui_levelstory01_icon02",
+   "class": "Texture2D"
+  },
+  {
+   "path": "/Game/CBJQ/MainUI/Icons/gui_levelstory01_icon03",
+   "class": "Texture2D"
+  },
+  {
+   "path": "/Game/CBJQ/MainUI/Icons/gui_levelstory01_icon06",
+   "class": "Texture2D"
+  },
+  {
+   "path": "/Game/CBJQ/MainUI/Icons/gui_levelstory01_icon07",
+   "class": "Texture2D"
+  },
+  {
+   "path": "/Game/CBJQ/MainUI/Icons/gui_levelstory01_icon08",
+   "class": "Texture2D"
+  },
+  {
+   "path": "/Game/CBJQ/MainUI/Icons/gui_lever01_icon006",
+   "class": "Texture2D"
+  },
+  {
+   "path": "/Game/CBJQ/MainUI/Icons/gui_mail_floor001_01",
+   "class": "Texture2D"
+  },
+  {
+   "path": "/Game/CBJQ/MainUI/Icons/gui_main03_icon001_01",
+   "class": "Texture2D"
+  },
+  {
+   "path": "/Game/CBJQ/MainUI/Icons/gui_main03_icon001_02",
+   "class": "Texture2D"
+  },
+  {
+   "path": "/Game/CBJQ/MainUI/Icons/gui_main05_bg001_01",
+   "class": "Texture2D"
+  },
+  {
+   "path": "/Game/CBJQ/MainUI/Icons/gui_main05_bg001_02",
+   "class": "Texture2D"
+  },
+  {
+   "path": "/Game/CBJQ/MainUI/Icons/gui_main05_bg001_03",
+   "class": "Texture2D"
+  },
+  {
+   "path": "/Game/CBJQ/MainUI/Icons/gui_main05_bg001_05",
+   "class": "Texture2D"
+  },
+  {
+   "path": "/Game/CBJQ/MainUI/Icons/gui_main05_bg001_06",
+   "class": "Texture2D"
+  },
+  {
+   "path": "/Game/CBJQ/MainUI/Icons/gui_main05_bg002_01",
+   "class": "Texture2D"
+  },
+  {
+   "path": "/Game/CBJQ/MainUI/Icons/gui_main05_bg003_01",
+   "class": "Texture2D"
+  },
+  {
+   "path": "/Game/CBJQ/MainUI/Icons/gui_main05_bg004_01",
+   "class": "Texture2D"
+  },
+  {
+   "path": "/Game/CBJQ/MainUI/Icons/gui_main05_bg005_01",
+   "class": "Texture2D"
+  },
+  {
+   "path": "/Game/CBJQ/MainUI/Icons/gui_main05_btn001_01",
+   "class": "Texture2D"
+  },
+  {
+   "path": "/Game/CBJQ/MainUI/Icons/gui_main05_btn001_02",
+   "class": "Texture2D"
+  },
+  {
+   "path": "/Game/CBJQ/MainUI/Icons/gui_main05_btn001_03",
+   "class": "Texture2D"
+  },
+  {
+   "path": "/Game/CBJQ/MainUI/Icons/gui_main05_btn002_01",
+   "class": "Texture2D"
+  },
+  {
+   "path": "/Game/CBJQ/MainUI/Icons/gui_main05_btn003_01",
+   "class": "Texture2D"
+  },
+  {
+   "path": "/Game/CBJQ/MainUI/Icons/gui_main05_btn003_02",
+   "class": "Texture2D"
+  },
+  {
+   "path": "/Game/CBJQ/MainUI/Icons/gui_main05_btn003_03",
+   "class": "Texture2D"
+  },
+  {
+   "path": "/Game/CBJQ/MainUI/Icons/gui_main05_btn003_04",
+   "class": "Texture2D"
+  },
+  {
+   "path": "/Game/CBJQ/MainUI/Icons/gui_main05_btn004_01",
+   "class": "Texture2D"
+  },
+  {
+   "path": "/Game/CBJQ/MainUI/Icons/gui_main05_btn004_02",
+   "class": "Texture2D"
+  },
+  {
+   "path": "/Game/CBJQ/MainUI/Icons/gui_main05_btn004_03",
+   "class": "Texture2D"
+  },
+  {
+   "path": "/Game/CBJQ/MainUI/Icons/gui_main05_btn004_04",
+   "class": "Texture2D"
+  },
+  {
+   "path": "/Game/CBJQ/MainUI/Icons/gui_main05_btn004_05",
+   "class": "Texture2D"
+  },
+  {
+   "path": "/Game/CBJQ/MainUI/Icons/gui_main05_btn004_06",
+   "class": "Texture2D"
+  },
+  {
+   "path": "/Game/CBJQ/MainUI/Icons/gui_main05_btn004_08",
+   "class": "Texture2D"
+  },
+  {
+   "path": "/Game/CBJQ/MainUI/Icons/gui_main05_btn005_01",
+   "class": "Texture2D"
+  },
+  {
+   "path": "/Game/CBJQ/MainUI/Icons/gui_main05_btn006_02",
+   "class": "Texture2D"
+  },
+  {
+   "path": "/Game/CBJQ/MainUI/Icons/gui_main05_btn007_01",
+   "class": "Texture2D"
+  },
+  {
+   "path": "/Game/CBJQ/MainUI/Icons/gui_main05_btn007_02",
+   "class": "Texture2D"
+  },
+  {
+   "path": "/Game/CBJQ/MainUI/Icons/gui_main05_btn008_01",
+   "class": "Texture2D"
+  },
+  {
+   "path": "/Game/CBJQ/MainUI/Icons/gui_main05_btn008_02",
+   "class": "Texture2D"
+  },
+  {
+   "path": "/Game/CBJQ/MainUI/Icons/gui_main05_btn009_01",
+   "class": "Texture2D"
+  },
+  {
+   "path": "/Game/CBJQ/MainUI/Icons/gui_main05_btn009_02",
+   "class": "Texture2D"
+  },
+  {
+   "path": "/Game/CBJQ/MainUI/Icons/gui_main05_icon001_01",
+   "class": "Texture2D"
+  },
+  {
+   "path": "/Game/CBJQ/MainUI/Icons/gui_main05_icon002_01",
+   "class": "Texture2D"
+  },
+  {
+   "path": "/Game/CBJQ/MainUI/Icons/gui_main05_icon003_01",
+   "class": "Texture2D"
+  },
+  {
+   "path": "/Game/CBJQ/MainUI/Icons/gui_main05_icon004_01",
+   "class": "Texture2D"
+  },
+  {
+   "path": "/Game/CBJQ/MainUI/Icons/gui_main05_icon005_01",
+   "class": "Texture2D"
+  },
+  {
+   "path": "/Game/CBJQ/MainUI/Icons/gui_main05_icon006_01",
+   "class": "Texture2D"
+  },
+  {
+   "path": "/Game/CBJQ/MainUI/Icons/gui_main05_icon007_01",
+   "class": "Texture2D"
+  },
+  {
+   "path": "/Game/CBJQ/MainUI/Icons/gui_main05_icon008_01",
+   "class": "Texture2D"
+  },
+  {
+   "path": "/Game/CBJQ/MainUI/Icons/gui_main05_icon009_01",
+   "class": "Texture2D"
+  },
+  {
+   "path": "/Game/CBJQ/MainUI/Icons/gui_main05_icon010_01",
+   "class": "Texture2D"
+  },
+  {
+   "path": "/Game/CBJQ/MainUI/Icons/gui_main05_icon011_01",
+   "class": "Texture2D"
+  },
+  {
+   "path": "/Game/CBJQ/MainUI/Icons/gui_main05_other001_01",
+   "class": "Texture2D"
+  },
+  {
+   "path": "/Game/CBJQ/MainUI/Icons/gui_main05_other002_01",
+   "class": "Texture2D"
+  },
+  {
+   "path": "/Game/CBJQ/MainUI/Icons/gui_main05_other003_02",
+   "class": "Texture2D"
+  },
+  {
+   "path": "/Game/CBJQ/MainUI/Icons/gui_main06_btn001_01",
+   "class": "Texture2D"
+  },
+  {
+   "path": "/Game/CBJQ/MainUI/Icons/gui_main06_btn001_02",
+   "class": "Texture2D"
+  },
+  {
+   "path": "/Game/CBJQ/MainUI/Icons/gui_main06_btn001_03",
+   "class": "Texture2D"
+  },
+  {
+   "path": "/Game/CBJQ/MainUI/Icons/gui_main06_btn001_04",
+   "class": "Texture2D"
+  },
+  {
+   "path": "/Game/CBJQ/MainUI/Icons/gui_main06_btn001_05",
+   "class": "Texture2D"
+  },
+  {
+   "path": "/Game/CBJQ/MainUI/Icons/gui_main06_btn002_01",
+   "class": "Texture2D"
+  },
+  {
+   "path": "/Game/CBJQ/MainUI/Icons/gui_main06_btn003_02",
+   "class": "Texture2D"
+  },
+  {
+   "path": "/Game/CBJQ/MainUI/Icons/gui_main06_other001_01",
+   "class": "Texture2D"
+  },
+  {
+   "path": "/Game/CBJQ/MainUI/Icons/gui_main06_other001_03",
+   "class": "Texture2D"
+  },
+  {
+   "path": "/Game/CBJQ/MainUI/Icons/gui_main06_other001_05",
+   "class": "Texture2D"
+  },
+  {
+   "path": "/Game/CBJQ/MainUI/Icons/gui_main06_other001_06",
+   "class": "Texture2D"
+  },
+  {
+   "path": "/Game/CBJQ/MainUI/Icons/gui_main07_btn001_01",
+   "class": "Texture2D"
+  },
+  {
+   "path": "/Game/CBJQ/MainUI/Icons/gui_main07_btn001_02",
+   "class": "Texture2D"
+  },
+  {
+   "path": "/Game/CBJQ/MainUI/Icons/gui_main07_btn001_03",
+   "class": "Texture2D"
+  },
+  {
+   "path": "/Game/CBJQ/MainUI/Icons/gui_main07_btn001_04",
+   "class": "Texture2D"
+  },
+  {
+   "path": "/Game/CBJQ/MainUI/Icons/gui_main07_btn002_01",
+   "class": "Texture2D"
+  },
+  {
+   "path": "/Game/CBJQ/MainUI/Icons/gui_main07_btn002_02",
+   "class": "Texture2D"
+  },
+  {
+   "path": "/Game/CBJQ/MainUI/Icons/gui_main07_btn002_03",
+   "class": "Texture2D"
+  },
+  {
+   "path": "/Game/CBJQ/MainUI/Icons/gui_main07_btn002_04",
+   "class": "Texture2D"
+  },
+  {
+   "path": "/Game/CBJQ/MainUI/Icons/gui_main07_btn002_05",
+   "class": "Texture2D"
+  },
+  {
+   "path": "/Game/CBJQ/MainUI/Icons/gui_main07_icon001_01",
+   "class": "Texture2D"
+  },
+  {
+   "path": "/Game/CBJQ/MainUI/Icons/gui_main07_icon001_02",
+   "class": "Texture2D"
+  },
+  {
+   "path": "/Game/CBJQ/MainUI/Icons/gui_main07_icon001_03",
+   "class": "Texture2D"
+  },
+  {
+   "path": "/Game/CBJQ/MainUI/Icons/gui_main07_icon001_04",
+   "class": "Texture2D"
+  },
+  {
+   "path": "/Game/CBJQ/MainUI/Icons/gui_main07_icon001_05",
+   "class": "Texture2D"
+  },
+  {
+   "path": "/Game/CBJQ/MainUI/Icons/gui_main07_icon001_06",
+   "class": "Texture2D"
+  },
+  {
+   "path": "/Game/CBJQ/MainUI/Icons/gui_main07_other001_01",
+   "class": "Texture2D"
+  },
+  {
+   "path": "/Game/CBJQ/MainUI/Icons/gui_main07_other002_01",
+   "class": "Texture2D"
+  },
+  {
+   "path": "/Game/CBJQ/MainUI/Icons/gui_main07_other002_02",
+   "class": "Texture2D"
+  },
+  {
+   "path": "/Game/CBJQ/MainUI/Icons/gui_main08_btn001_01",
+   "class": "Texture2D"
+  },
+  {
+   "path": "/Game/CBJQ/MainUI/Icons/gui_main08_btn001_02",
+   "class": "Texture2D"
+  },
+  {
+   "path": "/Game/CBJQ/MainUI/Icons/gui_main08_btn001_03",
+   "class": "Texture2D"
+  },
+  {
+   "path": "/Game/CBJQ/MainUI/Icons/gui_main08_icon001_01",
+   "class": "Texture2D"
+  },
+  {
+   "path": "/Game/CBJQ/MainUI/Icons/gui_main08_other001_01",
+   "class": "Texture2D"
+  },
+  {
+   "path": "/Game/CBJQ/MainUI/Icons/gui_main08_other001_02",
+   "class": "Texture2D"
+  },
+  {
+   "path": "/Game/CBJQ/MainUI/Icons/gui_main08_other001_03",
+   "class": "Texture2D"
+  },
+  {
+   "path": "/Game/CBJQ/MainUI/Icons/gui_main09_bg001_01",
+   "class": "Texture2D"
+  },
+  {
+   "path": "/Game/CBJQ/MainUI/Icons/gui_main09_btn001_01",
+   "class": "Texture2D"
+  },
+  {
+   "path": "/Game/CBJQ/MainUI/Icons/gui_main09_btn001_015",
+   "class": "Texture2D"
+  },
+  {
+   "path": "/Game/CBJQ/MainUI/Icons/gui_main09_btn001_016",
+   "class": "Texture2D"
+  },
+  {
+   "path": "/Game/CBJQ/MainUI/Icons/gui_main09_btn001_02",
+   "class": "Texture2D"
+  },
+  {
+   "path": "/Game/CBJQ/MainUI/Icons/gui_main09_btn001_03",
+   "class": "Texture2D"
+  },
+  {
+   "path": "/Game/CBJQ/MainUI/Icons/gui_main09_btn001_04",
+   "class": "Texture2D"
+  },
+  {
+   "path": "/Game/CBJQ/MainUI/Icons/gui_main09_btn001_05",
+   "class": "Texture2D"
+  },
+  {
+   "path": "/Game/CBJQ/MainUI/Icons/gui_main09_btn001_08",
+   "class": "Texture2D"
+  },
+  {
+   "path": "/Game/CBJQ/MainUI/Icons/gui_main09_btn001_09",
+   "class": "Texture2D"
+  },
+  {
+   "path": "/Game/CBJQ/MainUI/Icons/gui_main09_btn001_10",
+   "class": "Texture2D"
+  },
+  {
+   "path": "/Game/CBJQ/MainUI/Icons/gui_main09_btn001_11",
+   "class": "Texture2D"
+  },
+  {
+   "path": "/Game/CBJQ/MainUI/Icons/gui_main09_btn001_12",
+   "class": "Texture2D"
+  },
+  {
+   "path": "/Game/CBJQ/MainUI/Icons/gui_main09_btn001_13",
+   "class": "Texture2D"
+  },
+  {
+   "path": "/Game/CBJQ/MainUI/Icons/gui_main09_btn001_16",
+   "class": "Texture2D"
+  },
+  {
+   "path": "/Game/CBJQ/MainUI/Icons/gui_main09_btn001_17",
+   "class": "Texture2D"
+  },
+  {
+   "path": "/Game/CBJQ/MainUI/Icons/gui_main09_btn001_18",
+   "class": "Texture2D"
+  },
+  {
+   "path": "/Game/CBJQ/MainUI/Icons/gui_main09_btn002_01",
+   "class": "Texture2D"
+  },
+  {
+   "path": "/Game/CBJQ/MainUI/Icons/gui_main09_btn002_02",
+   "class": "Texture2D"
+  },
+  {
+   "path": "/Game/CBJQ/MainUI/Icons/gui_main09_btn002_03",
+   "class": "Texture2D"
+  },
+  {
+   "path": "/Game/CBJQ/MainUI/Icons/gui_main09_btn002_04",
+   "class": "Texture2D"
+  },
+  {
+   "path": "/Game/CBJQ/MainUI/Icons/gui_main09_btn002_05",
+   "class": "Texture2D"
+  },
+  {
+   "path": "/Game/CBJQ/MainUI/Icons/gui_main09_icon001_01",
+   "class": "Texture2D"
+  },
+  {
+   "path": "/Game/CBJQ/MainUI/Icons/gui_main09_icon001_010",
+   "class": "Texture2D"
+  },
+  {
+   "path": "/Game/CBJQ/MainUI/Icons/gui_main09_icon001_02",
+   "class": "Texture2D"
+  },
+  {
+   "path": "/Game/CBJQ/MainUI/Icons/gui_main09_icon001_03",
+   "class": "Texture2D"
+  },
+  {
+   "path": "/Game/CBJQ/MainUI/Icons/gui_main09_icon001_04",
+   "class": "Texture2D"
+  },
+  {
+   "path": "/Game/CBJQ/MainUI/Icons/gui_main09_icon001_05",
+   "class": "Texture2D"
+  },
+  {
+   "path": "/Game/CBJQ/MainUI/Icons/gui_main09_icon001_06",
+   "class": "Texture2D"
+  },
+  {
+   "path": "/Game/CBJQ/MainUI/Icons/gui_main09_icon001_07",
+   "class": "Texture2D"
+  },
+  {
+   "path": "/Game/CBJQ/MainUI/Icons/gui_main09_icon001_08",
+   "class": "Texture2D"
+  },
+  {
+   "path": "/Game/CBJQ/MainUI/Icons/gui_main09_icon001_09",
+   "class": "Texture2D"
+  },
+  {
+   "path": "/Game/CBJQ/MainUI/Icons/gui_main09_icon001_10",
+   "class": "Texture2D"
+  },
+  {
+   "path": "/Game/CBJQ/MainUI/Icons/gui_main09_icon001_11",
+   "class": "Texture2D"
+  },
+  {
+   "path": "/Game/CBJQ/MainUI/Icons/gui_main09_icon001_12",
+   "class": "Texture2D"
+  },
+  {
+   "path": "/Game/CBJQ/MainUI/Icons/gui_main09_other001_001",
+   "class": "Texture2D"
+  },
+  {
+   "path": "/Game/CBJQ/MainUI/Icons/gui_main10_btn001_01",
+   "class": "Texture2D"
+  },
+  {
+   "path": "/Game/CBJQ/MainUI/Icons/gui_main10_btn001_02",
+   "class": "Texture2D"
+  },
+  {
+   "path": "/Game/CBJQ/MainUI/Icons/gui_main10_btn001_03",
+   "class": "Texture2D"
+  },
+  {
+   "path": "/Game/CBJQ/MainUI/Icons/gui_main10_btn001_04",
+   "class": "Texture2D"
+  },
+  {
+   "path": "/Game/CBJQ/MainUI/Icons/gui_main11_other001_01",
+   "class": "Texture2D"
+  },
+  {
+   "path": "/Game/CBJQ/MainUI/Icons/gui_main11_other001_02",
+   "class": "Texture2D"
+  },
+  {
+   "path": "/Game/CBJQ/MainUI/Icons/gui_main11_other001_03",
+   "class": "Texture2D"
+  },
+  {
+   "path": "/Game/CBJQ/MainUI/Icons/gui_main11_other001_04",
+   "class": "Texture2D"
+  },
+  {
+   "path": "/Game/CBJQ/MainUI/Icons/gui_main11_other001_05",
+   "class": "Texture2D"
+  },
+  {
+   "path": "/Game/CBJQ/MainUI/Icons/gui_main11_other001_06",
+   "class": "Texture2D"
+  },
+  {
+   "path": "/Game/CBJQ/MainUI/Icons/gui_newtask01_bg001_01",
+   "class": "Texture2D"
+  },
+  {
+   "path": "/Game/CBJQ/MainUI/Icons/gui_newtask01_icon001_02",
+   "class": "Texture2D"
+  },
+  {
+   "path": "/Game/CBJQ/MainUI/Icons/gui_riki01_bg003_00",
+   "class": "Texture2D"
+  },
+  {
+   "path": "/Game/CBJQ/MainUI/Icons/gui_riki01_bt001_07",
+   "class": "Texture2D"
+  },
+  {
+   "path": "/Game/CBJQ/MainUI/Icons/gui_riki01_icon001_00",
+   "class": "Texture2D"
+  },
+  {
+   "path": "/Game/CBJQ/MainUI/Icons/gui_riki01_icon002_00",
+   "class": "Texture2D"
+  },
+  {
+   "path": "/Game/CBJQ/MainUI/Icons/gui_riki01_icon002_01",
+   "class": "Texture2D"
+  },
+  {
+   "path": "/Game/CBJQ/MainUI/Icons/gui_riki01_icon002_02",
+   "class": "Texture2D"
+  },
+  {
+   "path": "/Game/CBJQ/MainUI/Icons/gui_riki01_icon002_03",
+   "class": "Texture2D"
+  },
+  {
+   "path": "/Game/CBJQ/MainUI/Icons/gui_riki01_icon003_00",
+   "class": "Texture2D"
+  },
+  {
+   "path": "/Game/CBJQ/MainUI/Icons/gui_riki01_other001_00_PNG_uasset",
+   "class": "Texture2D"
+  },
+  {
+   "path": "/Game/CBJQ/MainUI/Icons/gui_riki01_other002_00",
+   "class": "Texture2D"
+  },
+  {
+   "path": "/Game/CBJQ/MainUI/Icons/gui_riki01_other002_01",
+   "class": "Texture2D"
+  },
+  {
+   "path": "/Game/CBJQ/MainUI/Icons/gui_riki01_other002_02",
+   "class": "Texture2D"
+  },
+  {
+   "path": "/Game/CBJQ/MainUI/Icons/gui_riki01_other003_00",
+   "class": "Texture2D"
+  },
+  {
+   "path": "/Game/CBJQ/MainUI/Icons/gui_riki01_other004_00",
+   "class": "Texture2D"
+  },
+  {
+   "path": "/Game/CBJQ/MainUI/Icons/gui_riki01_other004_01",
+   "class": "Texture2D"
+  },
+  {
+   "path": "/Game/CBJQ/MainUI/Icons/gui_riki01_other005_00",
+   "class": "Texture2D"
+  },
+  {
+   "path": "/Game/CBJQ/MainUI/Icons/gui_riki01_other006_00",
+   "class": "Texture2D"
+  },
+  {
+   "path": "/Game/CBJQ/MainUI/Icons/gui_riki01_other006_01",
+   "class": "Texture2D"
+  },
+  {
+   "path": "/Game/CBJQ/MainUI/Icons/gui_riki01_other007_00",
+   "class": "Texture2D"
+  },
+  {
+   "path": "/Game/CBJQ/MainUI/Icons/gui_riki01_other007_01",
+   "class": "Texture2D"
+  },
+  {
+   "path": "/Game/CBJQ/MainUI/Icons/gui_riki02_btn001_01",
+   "class": "Texture2D"
+  },
+  {
+   "path": "/Game/CBJQ/MainUI/Icons/gui_riki02_icon001_01",
+   "class": "Texture2D"
+  },
+  {
+   "path": "/Game/CBJQ/MainUI/Icons/gui_riki02_icon002_01",
+   "class": "Texture2D"
+  },
+  {
+   "path": "/Game/CBJQ/MainUI/Icons/gui_riki02_icon003_01",
+   "class": "Texture2D"
+  },
+  {
+   "path": "/Game/CBJQ/MainUI/Icons/gui_riki02_icon004_01",
+   "class": "Texture2D"
+  },
+  {
+   "path": "/Game/CBJQ/MainUI/Icons/gui_riki02_icon005_01",
+   "class": "Texture2D"
+  },
+  {
+   "path": "/Game/CBJQ/MainUI/Icons/gui_riki02_icon006_01",
+   "class": "Texture2D"
+  },
+  {
+   "path": "/Game/CBJQ/MainUI/Icons/gui_riki02_icon007_01",
+   "class": "Texture2D"
+  },
+  {
+   "path": "/Game/CBJQ/MainUI/Icons/gui_riki02_icon008_01",
+   "class": "Texture2D"
+  },
+  {
+   "path": "/Game/CBJQ/MainUI/Icons/gui_riki02_other001_01",
+   "class": "Texture2D"
+  },
+  {
+   "path": "/Game/CBJQ/MainUI/Icons/gui_riki02_other002_01",
+   "class": "Texture2D"
+  },
+  {
+   "path": "/Game/CBJQ/MainUI/Icons/gui_riki02_other002_02",
+   "class": "Texture2D"
+  },
+  {
+   "path": "/Game/CBJQ/MainUI/Icons/gui_riki02_other002_03",
+   "class": "Texture2D"
+  },
+  {
+   "path": "/Game/CBJQ/MainUI/Icons/gui_riki02_other002_04",
+   "class": "Texture2D"
+  },
+  {
+   "path": "/Game/CBJQ/MainUI/Icons/gui_riki02_other002_05",
+   "class": "Texture2D"
+  },
+  {
+   "path": "/Game/CBJQ/MainUI/Icons/gui_riki02_other003_01",
+   "class": "Texture2D"
+  },
+  {
+   "path": "/Game/CBJQ/MainUI/Icons/gui_riki02_other004_01",
+   "class": "Texture2D"
+  },
+  {
+   "path": "/Game/CBJQ/MainUI/Icons/gui_riki02_other005_01",
+   "class": "Texture2D"
+  },
+  {
+   "path": "/Game/CBJQ/MainUI/Icons/gui_riki03_icon001_01",
+   "class": "Texture2D"
+  },
+  {
+   "path": "/Game/CBJQ/MainUI/Icons/gui_riki03_icon001_02",
+   "class": "Texture2D"
+  },
+  {
+   "path": "/Game/CBJQ/MainUI/Icons/gui_riki03_other001_01",
+   "class": "Texture2D"
+  },
+  {
+   "path": "/Game/CBJQ/MainUI/Icons/gui_riki03_other001_02",
+   "class": "Texture2D"
+  },
+  {
+   "path": "/Game/CBJQ/MainUI/Icons/gui_riki03_other002_01",
+   "class": "Texture2D"
+  },
+  {
+   "path": "/Game/CBJQ/MainUI/Icons/gui_riki03_other002_02",
+   "class": "Texture2D"
+  },
+  {
+   "path": "/Game/CBJQ/MainUI/Icons/gui_riki04_other001_01",
+   "class": "Texture2D"
+  },
+  {
+   "path": "/Game/CBJQ/MainUI/Icons/gui_riki04_other001_02",
+   "class": "Texture2D"
+  },
+  {
+   "path": "/Game/CBJQ/MainUI/Icons/gui_riki04_other001_03",
+   "class": "Texture2D"
+  },
+  {
+   "path": "/Game/CBJQ/MainUI/Icons/gui_riki05_bg001_01",
+   "class": "Texture2D"
+  },
+  {
+   "path": "/Game/CBJQ/MainUI/Icons/gui_riki05_icon001_01",
+   "class": "Texture2D"
+  },
+  {
+   "path": "/Game/CBJQ/MainUI/Icons/gui_riki05_icon001_02",
+   "class": "Texture2D"
+  },
+  {
+   "path": "/Game/CBJQ/MainUI/Icons/gui_riki05_icon001_03",
+   "class": "Texture2D"
+  },
+  {
+   "path": "/Game/CBJQ/MainUI/Icons/gui_riki05_icon001_04",
+   "class": "Texture2D"
+  },
+  {
+   "path": "/Game/CBJQ/MainUI/Icons/gui_riki05_icon001_05",
+   "class": "Texture2D"
+  },
+  {
+   "path": "/Game/CBJQ/MainUI/Icons/gui_riki05_icon001_06",
+   "class": "Texture2D"
+  },
+  {
+   "path": "/Game/CBJQ/MainUI/Icons/gui_riki05_icon001_07",
+   "class": "Texture2D"
+  },
+  {
+   "path": "/Game/CBJQ/MainUI/Icons/gui_riki05_icon001_08",
+   "class": "Texture2D"
+  },
+  {
+   "path": "/Game/CBJQ/MainUI/Icons/gui_rogue07_other001_09",
+   "class": "Texture2D"
+  },
+  {
+   "path": "/Game/CBJQ/MainUI/Icons/gui_role01_btn001_01",
+   "class": "Texture2D"
+  },
+  {
+   "path": "/Game/CBJQ/MainUI/Icons/gui_role01_pic002_01",
+   "class": "Texture2D"
+  },
+  {
+   "path": "/Game/CBJQ/MainUI/Icons/gui_role02_icon007_01",
+   "class": "Texture2D"
+  },
+  {
+   "path": "/Game/CBJQ/MainUI/Icons/gui_role08_bg001_01",
+   "class": "Texture2D"
+  },
+  {
+   "path": "/Game/CBJQ/MainUI/Icons/gui_role08_bg001_02",
+   "class": "Texture2D"
+  },
+  {
+   "path": "/Game/CBJQ/MainUI/Icons/gui_role08_bg001_03",
+   "class": "Texture2D"
+  },
+  {
+   "path": "/Game/CBJQ/MainUI/Icons/gui_role08_bg001_04",
+   "class": "Texture2D"
+  },
+  {
+   "path": "/Game/CBJQ/MainUI/Icons/gui_role08_bg001_05",
+   "class": "Texture2D"
+  },
+  {
+   "path": "/Game/CBJQ/MainUI/Icons/gui_role08_bg001_06",
+   "class": "Texture2D"
+  },
+  {
+   "path": "/Game/CBJQ/MainUI/Icons/gui_role08_bg001_07",
+   "class": "Texture2D"
+  },
+  {
+   "path": "/Game/CBJQ/MainUI/Icons/gui_role08_bg001_08",
+   "class": "Texture2D"
+  },
+  {
+   "path": "/Game/CBJQ/MainUI/Icons/gui_role08_bg002_01",
+   "class": "Texture2D"
+  },
+  {
+   "path": "/Game/CBJQ/MainUI/Icons/gui_role08_bg002_02",
+   "class": "Texture2D"
+  },
+  {
+   "path": "/Game/CBJQ/MainUI/Icons/gui_role08_bg002_03",
+   "class": "Texture2D"
+  },
+  {
+   "path": "/Game/CBJQ/MainUI/Icons/gui_role08_bg004_01",
+   "class": "Texture2D"
+  },
+  {
+   "path": "/Game/CBJQ/MainUI/Icons/gui_role08_bg004_02",
+   "class": "Texture2D"
+  },
+  {
+   "path": "/Game/CBJQ/MainUI/Icons/gui_role08_bg004_03",
+   "class": "Texture2D"
+  },
+  {
+   "path": "/Game/CBJQ/MainUI/Icons/gui_role08_bg005_01",
+   "class": "Texture2D"
+  },
+  {
+   "path": "/Game/CBJQ/MainUI/Icons/gui_role08_bg005_02",
+   "class": "Texture2D"
+  },
+  {
+   "path": "/Game/CBJQ/MainUI/Icons/gui_role08_bg005_03",
+   "class": "Texture2D"
+  },
+  {
+   "path": "/Game/CBJQ/MainUI/Icons/gui_role08_bg005_04",
+   "class": "Texture2D"
+  },
+  {
+   "path": "/Game/CBJQ/MainUI/Icons/gui_role08_bg005_05",
+   "class": "Texture2D"
+  },
+  {
+   "path": "/Game/CBJQ/MainUI/Icons/gui_role08_bg006_01",
+   "class": "Texture2D"
+  },
+  {
+   "path": "/Game/CBJQ/MainUI/Icons/gui_role08_bg006_02",
+   "class": "Texture2D"
+  },
+  {
+   "path": "/Game/CBJQ/MainUI/Icons/gui_role08_bg006_03",
+   "class": "Texture2D"
+  },
+  {
+   "path": "/Game/CBJQ/MainUI/Icons/gui_role08_bg006_04",
+   "class": "Texture2D"
+  },
+  {
+   "path": "/Game/CBJQ/MainUI/Icons/gui_role08_bg011_01",
+   "class": "Texture2D"
+  },
+  {
+   "path": "/Game/CBJQ/MainUI/Icons/gui_role08_bg011_02",
+   "class": "Texture2D"
+  },
+  {
+   "path": "/Game/CBJQ/MainUI/Icons/gui_role08_bg011_03",
+   "class": "Texture2D"
+  },
+  {
+   "path": "/Game/CBJQ/MainUI/Icons/gui_role08_bg011_04",
+   "class": "Texture2D"
+  },
+  {
+   "path": "/Game/CBJQ/MainUI/Icons/gui_role08_bg013_01",
+   "class": "Texture2D"
+  },
+  {
+   "path": "/Game/CBJQ/MainUI/Icons/gui_role08_bg014_01",
+   "class": "Texture2D"
+  },
+  {
+   "path": "/Game/CBJQ/MainUI/Icons/gui_role08_btn001_01",
+   "class": "Texture2D"
+  },
+  {
+   "path": "/Game/CBJQ/MainUI/Icons/gui_role08_btn002_01",
+   "class": "Texture2D"
+  },
+  {
+   "path": "/Game/CBJQ/MainUI/Icons/gui_role08_btn002_02",
+   "class": "Texture2D"
+  },
+  {
+   "path": "/Game/CBJQ/MainUI/Icons/gui_role08_btn004_02",
+   "class": "Texture2D"
+  },
+  {
+   "path": "/Game/CBJQ/MainUI/Icons/gui_role08_btn006_02",
+   "class": "Texture2D"
+  },
+  {
+   "path": "/Game/CBJQ/MainUI/Icons/gui_role08_btn007_01",
+   "class": "Texture2D"
+  },
+  {
+   "path": "/Game/CBJQ/MainUI/Icons/gui_role08_btn007_02",
+   "class": "Texture2D"
+  },
+  {
+   "path": "/Game/CBJQ/MainUI/Icons/gui_role08_btn008_02",
+   "class": "Texture2D"
+  },
+  {
+   "path": "/Game/CBJQ/MainUI/Icons/gui_role08_btn010_01",
+   "class": "Texture2D"
+  },
+  {
+   "path": "/Game/CBJQ/MainUI/Icons/gui_role08_other001_01",
+   "class": "Texture2D"
+  },
+  {
+   "path": "/Game/CBJQ/MainUI/Icons/gui_role08_other002_01",
+   "class": "Texture2D"
+  },
+  {
+   "path": "/Game/CBJQ/MainUI/Icons/gui_role08_other002_02",
+   "class": "Texture2D"
+  },
+  {
+   "path": "/Game/CBJQ/MainUI/Icons/gui_role08_other002_03",
+   "class": "Texture2D"
+  },
+  {
+   "path": "/Game/CBJQ/MainUI/Icons/gui_role08_other002_04",
+   "class": "Texture2D"
+  },
+  {
+   "path": "/Game/CBJQ/MainUI/Icons/gui_role08_other004_01",
+   "class": "Texture2D"
+  },
+  {
+   "path": "/Game/CBJQ/MainUI/Icons/gui_role08_other004_02",
+   "class": "Texture2D"
+  },
+  {
+   "path": "/Game/CBJQ/MainUI/Icons/gui_role08_other006_01",
+   "class": "Texture2D"
+  },
+  {
+   "path": "/Game/CBJQ/MainUI/Icons/gui_role08_other007_01",
+   "class": "Texture2D"
+  },
+  {
+   "path": "/Game/CBJQ/MainUI/Icons/gui_role08_other007_02",
+   "class": "Texture2D"
+  },
+  {
+   "path": "/Game/CBJQ/MainUI/Icons/gui_role08_other009_01",
+   "class": "Texture2D"
+  },
+  {
+   "path": "/Game/CBJQ/MainUI/Icons/gui_role12_other001_01",
+   "class": "Texture2D"
+  },
+  {
+   "path": "/Game/CBJQ/MainUI/Icons/gui_role12_other001_02",
+   "class": "Texture2D"
+  },
+  {
+   "path": "/Game/CBJQ/MainUI/Icons/gui_role12_other001_03",
+   "class": "Texture2D"
+  },
+  {
+   "path": "/Game/CBJQ/MainUI/Icons/gui_role12_other001_07",
+   "class": "Texture2D"
+  },
+  {
+   "path": "/Game/CBJQ/MainUI/Icons/gui_role12_other002_01",
+   "class": "Texture2D"
+  },
+  {
+   "path": "/Game/CBJQ/MainUI/Icons/gui_role12_other002_02",
+   "class": "Texture2D"
+  },
+  {
+   "path": "/Game/CBJQ/MainUI/Icons/gui_rouge03_other001_14",
+   "class": "Texture2D"
+  },
+  {
+   "path": "/Game/CBJQ/MainUI/Icons/gui_rouge03_other001_15",
+   "class": "Texture2D"
+  },
+  {
+   "path": "/Game/CBJQ/MainUI/Icons/gui_score01_other001_00",
+   "class": "Texture2D"
+  },
+  {
+   "path": "/Game/CBJQ/MainUI/Icons/gui_score01_other001_01",
+   "class": "Texture2D"
+  },
+  {
+   "path": "/Game/CBJQ/MainUI/Icons/gui_screen01_icon001_00",
+   "class": "Texture2D"
+  },
+  {
+   "path": "/Game/CBJQ/MainUI/Icons/gui_screen01_icon001_01",
+   "class": "Texture2D"
+  },
+  {
+   "path": "/Game/CBJQ/MainUI/Icons/gui_screen01_other001_00",
+   "class": "Texture2D"
+  },
+  {
+   "path": "/Game/CBJQ/MainUI/Icons/gui_servant01_other002_02",
+   "class": "Texture2D"
+  },
+  {
+   "path": "/Game/CBJQ/MainUI/Icons/gui_servant02_bg003_02",
+   "class": "Texture2D"
+  },
+  {
+   "path": "/Game/CBJQ/MainUI/Icons/gui_servant02_bg007_01",
+   "class": "Texture2D"
+  },
+  {
+   "path": "/Game/CBJQ/MainUI/Icons/gui_servant02_bg010_02",
+   "class": "Texture2D"
+  },
+  {
+   "path": "/Game/CBJQ/MainUI/Icons/gui_servant02_bg012_01",
+   "class": "Texture2D"
+  },
+  {
+   "path": "/Game/CBJQ/MainUI/Icons/gui_servant02_btn007_03",
+   "class": "Texture2D"
+  },
+  {
+   "path": "/Game/CBJQ/MainUI/Icons/gui_servant02_icon003_04",
+   "class": "Texture2D"
+  },
+  {
+   "path": "/Game/CBJQ/MainUI/Icons/gui_servant02_other001_01",
+   "class": "Texture2D"
+  },
+  {
+   "path": "/Game/CBJQ/MainUI/Icons/gui_servant02_other001_02",
+   "class": "Texture2D"
+  },
+  {
+   "path": "/Game/CBJQ/MainUI/Icons/gui_servant02_other001_03",
+   "class": "Texture2D"
+  },
+  {
+   "path": "/Game/CBJQ/MainUI/Icons/gui_servant02_other002_01",
+   "class": "Texture2D"
+  },
+  {
+   "path": "/Game/CBJQ/MainUI/Icons/gui_servant02_other003_01",
+   "class": "Texture2D"
+  },
+  {
+   "path": "/Game/CBJQ/MainUI/Icons/gui_servant02_other011_01",
+   "class": "Texture2D"
+  },
+  {
+   "path": "/Game/CBJQ/MainUI/Icons/gui_settlement01_other005_01",
+   "class": "Texture2D"
+  },
+  {
+   "path": "/Game/CBJQ/MainUI/Icons/gui_setup01_button003_01",
+   "class": "Texture2D"
+  },
+  {
+   "path": "/Game/CBJQ/MainUI/Icons/gui_setup01_icon001",
+   "class": "Texture2D"
+  },
+  {
+   "path": "/Game/CBJQ/MainUI/Icons/gui_setup01_icon002",
+   "class": "Texture2D"
+  },
+  {
+   "path": "/Game/CBJQ/MainUI/Icons/gui_setup01_other004_01",
+   "class": "Texture2D"
+  },
+  {
+   "path": "/Game/CBJQ/MainUI/Icons/gui_setup01_other008_03",
+   "class": "Texture2D"
+  },
+  {
+   "path": "/Game/CBJQ/MainUI/Icons/gui_setup01_other008_04",
+   "class": "Texture2D"
+  },
+  {
+   "path": "/Game/CBJQ/MainUI/Icons/gui_setup01_other008_05",
+   "class": "Texture2D"
+  },
+  {
+   "path": "/Game/CBJQ/MainUI/Icons/gui_setup01_other008_06",
+   "class": "Texture2D"
+  },
+  {
+   "path": "/Game/CBJQ/MainUI/Icons/gui_setup02_other005_01",
+   "class": "Texture2D"
+  },
+  {
+   "path": "/Game/CBJQ/MainUI/Icons/gui_setup02_other005_02",
+   "class": "Texture2D"
+  },
+  {
+   "path": "/Game/CBJQ/MainUI/Icons/gui_setup02_other005_03",
+   "class": "Texture2D"
+  },
+  {
+   "path": "/Game/CBJQ/MainUI/Icons/gui_setup02_other005_04",
+   "class": "Texture2D"
+  },
+  {
+   "path": "/Game/CBJQ/MainUI/Icons/gui_setup02_other005_05",
+   "class": "Texture2D"
+  },
+  {
+   "path": "/Game/CBJQ/MainUI/Icons/gui_setup02_other005_06",
+   "class": "Texture2D"
+  },
+  {
+   "path": "/Game/CBJQ/MainUI/Icons/gui_setup02_other005_07",
+   "class": "Texture2D"
+  },
+  {
+   "path": "/Game/CBJQ/MainUI/Icons/gui_setup02_other005_08",
+   "class": "Texture2D"
+  },
+  {
+   "path": "/Game/CBJQ/MainUI/Icons/gui_setup02_other005_09",
+   "class": "Texture2D"
+  },
+  {
+   "path": "/Game/CBJQ/MainUI/Icons/gui_setup02_other005_10",
+   "class": "Texture2D"
+  },
+  {
+   "path": "/Game/CBJQ/MainUI/Icons/gui_setup02_other005_11",
+   "class": "Texture2D"
+  },
+  {
+   "path": "/Game/CBJQ/MainUI/Icons/gui_setup02_other005_12",
+   "class": "Texture2D"
+  },
+  {
+   "path": "/Game/CBJQ/MainUI/Icons/gui_setup02_other005_13",
+   "class": "Texture2D"
+  },
+  {
+   "path": "/Game/CBJQ/MainUI/Icons/gui_setup02_other007_01",
+   "class": "Texture2D"
+  },
+  {
+   "path": "/Game/CBJQ/MainUI/Icons/gui_setup02_other007_02",
+   "class": "Texture2D"
+  },
+  {
+   "path": "/Game/CBJQ/MainUI/Icons/gui_setup02_other007_03",
+   "class": "Texture2D"
+  },
+  {
+   "path": "/Game/CBJQ/MainUI/Icons/gui_setup02_other007_04",
+   "class": "Texture2D"
+  },
+  {
+   "path": "/Game/CBJQ/MainUI/Icons/gui_setup02_other007_05",
+   "class": "Texture2D"
+  },
+  {
+   "path": "/Game/CBJQ/MainUI/Icons/gui_setup02_other007_06",
+   "class": "Texture2D"
+  },
+  {
+   "path": "/Game/CBJQ/MainUI/Icons/gui_setup02_other007_07",
+   "class": "Texture2D"
+  },
+  {
+   "path": "/Game/CBJQ/MainUI/Icons/gui_setup02_other007_08",
+   "class": "Texture2D"
+  },
+  {
+   "path": "/Game/CBJQ/MainUI/Icons/gui_setup02_other007_09",
+   "class": "Texture2D"
+  },
+  {
+   "path": "/Game/CBJQ/MainUI/Icons/gui_setup02_other007_10",
+   "class": "Texture2D"
+  },
+  {
+   "path": "/Game/CBJQ/MainUI/Icons/gui_setup02_other007_11",
+   "class": "Texture2D"
+  },
+  {
+   "path": "/Game/CBJQ/MainUI/Icons/gui_setup02_other007_12",
+   "class": "Texture2D"
+  },
+  {
+   "path": "/Game/CBJQ/MainUI/Icons/gui_setup02_other007_13",
+   "class": "Texture2D"
+  },
+  {
+   "path": "/Game/CBJQ/MainUI/Icons/gui_setup02_other007_14",
+   "class": "Texture2D"
+  },
+  {
+   "path": "/Game/CBJQ/MainUI/Icons/gui_setup02_other007_15",
+   "class": "Texture2D"
+  },
+  {
+   "path": "/Game/CBJQ/MainUI/Icons/gui_setup02_other007_16",
+   "class": "Texture2D"
+  },
+  {
+   "path": "/Game/CBJQ/MainUI/Icons/gui_setup02_other007_17",
+   "class": "Texture2D"
+  },
+  {
+   "path": "/Game/CBJQ/MainUI/Icons/gui_setup02_other007_18",
+   "class": "Texture2D"
+  },
+  {
+   "path": "/Game/CBJQ/MainUI/Icons/gui_setup02_other007_24",
+   "class": "Texture2D"
+  },
+  {
+   "path": "/Game/CBJQ/MainUI/Icons/gui_setup02_other007_25",
+   "class": "Texture2D"
+  },
+  {
+   "path": "/Game/CBJQ/MainUI/Icons/gui_store04_icon002_01",
+   "class": "Texture2D"
+  },
+  {
+   "path": "/Game/CBJQ/MainUI/Icons/gui_task01_bg001_05",
+   "class": "Texture2D"
+  },
+  {
+   "path": "/Game/CBJQ/MainUI/Icons/gui_task01_bg001_06",
+   "class": "Texture2D"
+  },
+  {
+   "path": "/Game/CBJQ/MainUI/Icons/gui_task01_btn001_01",
+   "class": "Texture2D"
+  },
+  {
+   "path": "/Game/CBJQ/MainUI/Icons/gui_task01_other001_01",
+   "class": "Texture2D"
+  },
+  {
+   "path": "/Game/CBJQ/MainUI/Icons/gui_tower01_other011_01",
+   "class": "Texture2D"
+  },
+  {
+   "path": "/Game/CBJQ/MainUI/Icons/gui_waterparty_other007_07",
+   "class": "Texture2D"
+  },
+  {
+   "path": "/Game/CBJQ/MainUI/Icons/gui_weapon07_btn001_01",
+   "class": "Texture2D"
+  },
+  {
+   "path": "/Game/CBJQ/MainUI/Icons/icon_attribute02_001",
+   "class": "Texture2D"
+  },
+  {
+   "path": "/Game/CBJQ/MainUI/Icons/icon_attribute02_002",
+   "class": "Texture2D"
+  },
+  {
+   "path": "/Game/CBJQ/MainUI/Icons/icon_attribute02_003",
+   "class": "Texture2D"
+  },
+  {
+   "path": "/Game/CBJQ/MainUI/Icons/icon_attribute02_004",
+   "class": "Texture2D"
+  },
+  {
+   "path": "/Game/CBJQ/MainUI/Icons/icon_attribute02_005",
+   "class": "Texture2D"
+  },
+  {
+   "path": "/Game/CBJQ/MainUI/Icons/icon_attribute02_006",
+   "class": "Texture2D"
+  },
+  {
+   "path": "/Game/CBJQ/MainUI/Icons/icon_attribute02_007",
+   "class": "Texture2D"
+  },
+  {
+   "path": "/Game/CBJQ/MainUI/Icons/icon_attribute02_008",
+   "class": "Texture2D"
+  },
+  {
+   "path": "/Game/CBJQ/MainUI/Icons/icon_attribute02_009",
+   "class": "Texture2D"
+  },
+  {
+   "path": "/Game/CBJQ/MainUI/Icons/icon_attribute02_010",
+   "class": "Texture2D"
+  },
+  {
+   "path": "/Game/CBJQ/MainUI/Icons/icon_attribute02_011",
+   "class": "Texture2D"
+  },
+  {
+   "path": "/Game/CBJQ/MainUI/Icons/icon_attribute02_012",
+   "class": "Texture2D"
+  },
+  {
+   "path": "/Game/CBJQ/MainUI/Icons/icon_badge001_130",
+   "class": "Texture2D"
+  },
+  {
+   "path": "/Game/CBJQ/MainUI/Icons/icon_badge002_130",
+   "class": "Texture2D"
+  },
+  {
+   "path": "/Game/CBJQ/MainUI/Icons/icon_badge003_130",
+   "class": "Texture2D"
+  },
+  {
+   "path": "/Game/CBJQ/MainUI/Icons/icon_badge004_130",
+   "class": "Texture2D"
+  },
+  {
+   "path": "/Game/CBJQ/MainUI/Icons/icon_badge005_130",
+   "class": "Texture2D"
+  },
+  {
+   "path": "/Game/CBJQ/MainUI/Icons/icon_badge006_130",
+   "class": "Texture2D"
+  },
+  {
+   "path": "/Game/CBJQ/MainUI/Icons/icon_badge007_130",
+   "class": "Texture2D"
+  },
+  {
+   "path": "/Game/CBJQ/MainUI/Icons/icon_badge008_130",
+   "class": "Texture2D"
+  },
+  {
+   "path": "/Game/CBJQ/MainUI/Icons/icon_badge009_130",
+   "class": "Texture2D"
+  },
+  {
+   "path": "/Game/CBJQ/MainUI/Icons/icon_badge010_130",
+   "class": "Texture2D"
+  },
+  {
+   "path": "/Game/CBJQ/MainUI/Icons/icon_badge011_130",
+   "class": "Texture2D"
+  },
+  {
+   "path": "/Game/CBJQ/MainUI/Icons/icon_badge012_130",
+   "class": "Texture2D"
+  },
+  {
+   "path": "/Game/CBJQ/MainUI/Icons/icon_badge013_130",
+   "class": "Texture2D"
+  },
+  {
+   "path": "/Game/CBJQ/MainUI/Icons/icon_badge014_130",
+   "class": "Texture2D"
+  },
+  {
+   "path": "/Game/CBJQ/MainUI/Icons/icon_badge015_130",
+   "class": "Texture2D"
+  },
+  {
+   "path": "/Game/CBJQ/MainUI/Icons/icon_badge016_130",
+   "class": "Texture2D"
+  },
+  {
+   "path": "/Game/CBJQ/MainUI/Icons/icon_badge017_130",
+   "class": "Texture2D"
+  },
+  {
+   "path": "/Game/CBJQ/MainUI/Icons/icon_badge018_130",
+   "class": "Texture2D"
+  },
+  {
+   "path": "/Game/CBJQ/MainUI/Icons/icon_badge019_130",
+   "class": "Texture2D"
+  },
+  {
+   "path": "/Game/CBJQ/MainUI/Icons/icon_badge020_130",
+   "class": "Texture2D"
+  },
+  {
+   "path": "/Game/CBJQ/MainUI/Icons/icon_badge021_130",
+   "class": "Texture2D"
+  },
+  {
+   "path": "/Game/CBJQ/MainUI/Icons/icon_badge022_130",
+   "class": "Texture2D"
+  },
+  {
+   "path": "/Game/CBJQ/MainUI/Icons/icon_badge023_130",
+   "class": "Texture2D"
+  },
+  {
+   "path": "/Game/CBJQ/MainUI/Icons/icon_badge024_130",
+   "class": "Texture2D"
+  },
+  {
+   "path": "/Game/CBJQ/MainUI/Icons/icon_badge025_130",
+   "class": "Texture2D"
+  },
+  {
+   "path": "/Game/CBJQ/MainUI/Icons/icon_badge026_130",
+   "class": "Texture2D"
+  },
+  {
+   "path": "/Game/CBJQ/MainUI/Icons/icon_badge027_130",
+   "class": "Texture2D"
+  },
+  {
+   "path": "/Game/CBJQ/MainUI/Icons/icon_badge028_130",
+   "class": "Texture2D"
+  },
+  {
+   "path": "/Game/CBJQ/MainUI/Icons/icon_badge029_130",
+   "class": "Texture2D"
+  },
+  {
+   "path": "/Game/CBJQ/MainUI/Icons/icon_badge030_130",
+   "class": "Texture2D"
+  },
+  {
+   "path": "/Game/CBJQ/MainUI/Icons/icon_badge031_130",
+   "class": "Texture2D"
+  },
+  {
+   "path": "/Game/CBJQ/MainUI/Icons/icon_badge032_130",
+   "class": "Texture2D"
+  },
+  {
+   "path": "/Game/CBJQ/MainUI/Icons/icon_badge033_130",
+   "class": "Texture2D"
+  },
+  {
+   "path": "/Game/CBJQ/MainUI/Icons/icon_badge034_130",
+   "class": "Texture2D"
+  },
+  {
+   "path": "/Game/CBJQ/MainUI/Icons/icon_badge035_130",
+   "class": "Texture2D"
+  },
+  {
+   "path": "/Game/CBJQ/MainUI/Icons/icon_badge036_130",
+   "class": "Texture2D"
+  },
+  {
+   "path": "/Game/CBJQ/MainUI/Icons/icon_badge037_130",
+   "class": "Texture2D"
+  },
+  {
+   "path": "/Game/CBJQ/MainUI/Icons/icon_badge038_130",
+   "class": "Texture2D"
+  },
+  {
+   "path": "/Game/CBJQ/MainUI/Icons/icon_badge039_130",
+   "class": "Texture2D"
+  },
+  {
+   "path": "/Game/CBJQ/MainUI/Icons/icon_badge040_130",
+   "class": "Texture2D"
+  },
+  {
+   "path": "/Game/CBJQ/MainUI/Icons/icon_badge041_130",
+   "class": "Texture2D"
+  },
+  {
+   "path": "/Game/CBJQ/MainUI/Icons/icon_badge042_130",
+   "class": "Texture2D"
+  },
+  {
+   "path": "/Game/CBJQ/MainUI/Icons/icon_badge043_130",
+   "class": "Texture2D"
+  },
+  {
+   "path": "/Game/CBJQ/MainUI/Icons/icon_badge044_130",
+   "class": "Texture2D"
+  },
+  {
+   "path": "/Game/CBJQ/MainUI/Icons/icon_badge045_130",
+   "class": "Texture2D"
+  },
+  {
+   "path": "/Game/CBJQ/MainUI/Icons/icon_badge046_130",
+   "class": "Texture2D"
+  },
+  {
+   "path": "/Game/CBJQ/MainUI/Icons/icon_badge047_130",
+   "class": "Texture2D"
+  },
+  {
+   "path": "/Game/CBJQ/MainUI/Icons/icon_badge048_130",
+   "class": "Texture2D"
+  },
+  {
+   "path": "/Game/CBJQ/MainUI/Icons/icon_badge049_130",
+   "class": "Texture2D"
+  },
+  {
+   "path": "/Game/CBJQ/MainUI/Icons/icon_badge050_130",
+   "class": "Texture2D"
+  },
+  {
+   "path": "/Game/CBJQ/MainUI/Icons/icon_badge051_130",
+   "class": "Texture2D"
+  },
+  {
+   "path": "/Game/CBJQ/MainUI/Icons/icon_badge052_130",
+   "class": "Texture2D"
+  },
+  {
+   "path": "/Game/CBJQ/MainUI/Icons/icon_badge053_130",
+   "class": "Texture2D"
+  },
+  {
+   "path": "/Game/CBJQ/MainUI/Icons/icon_badge054_130",
+   "class": "Texture2D"
+  },
+  {
+   "path": "/Game/CBJQ/MainUI/Icons/icon_badge055_130",
+   "class": "Texture2D"
+  },
+  {
+   "path": "/Game/CBJQ/MainUI/Icons/icon_badge056_130",
+   "class": "Texture2D"
+  },
+  {
+   "path": "/Game/CBJQ/MainUI/Icons/icon_badge057_130",
+   "class": "Texture2D"
+  },
+  {
+   "path": "/Game/CBJQ/MainUI/Icons/icon_badge058_130",
+   "class": "Texture2D"
+  },
+  {
+   "path": "/Game/CBJQ/MainUI/Icons/icon_badge059_130",
+   "class": "Texture2D"
+  },
+  {
+   "path": "/Game/CBJQ/MainUI/Icons/icon_badge060_130",
+   "class": "Texture2D"
+  },
+  {
+   "path": "/Game/CBJQ/MainUI/Icons/icon_badge061_130",
+   "class": "Texture2D"
+  },
+  {
+   "path": "/Game/CBJQ/MainUI/Icons/icon_badge062_130",
+   "class": "Texture2D"
+  },
+  {
+   "path": "/Game/CBJQ/MainUI/Icons/icon_badge063_130",
+   "class": "Texture2D"
+  },
+  {
+   "path": "/Game/CBJQ/MainUI/Icons/icon_badge064_130",
+   "class": "Texture2D"
+  },
+  {
+   "path": "/Game/CBJQ/MainUI/Icons/icon_badge065_130",
+   "class": "Texture2D"
+  },
+  {
+   "path": "/Game/CBJQ/MainUI/Icons/icon_badge066_130",
+   "class": "Texture2D"
+  },
+  {
+   "path": "/Game/CBJQ/MainUI/Icons/icon_badge067_130",
+   "class": "Texture2D"
+  },
+  {
+   "path": "/Game/CBJQ/MainUI/Icons/icon_badge068_130",
+   "class": "Texture2D"
+  },
+  {
+   "path": "/Game/CBJQ/MainUI/Icons/icon_badge069_130",
+   "class": "Texture2D"
+  },
+  {
+   "path": "/Game/CBJQ/MainUI/Icons/icon_badge070_130",
+   "class": "Texture2D"
+  },
+  {
+   "path": "/Game/CBJQ/MainUI/Icons/icon_badge071_130_",
+   "class": "Texture2D"
+  },
+  {
+   "path": "/Game/CBJQ/MainUI/Icons/icon_badge072_130",
+   "class": "Texture2D"
+  },
+  {
+   "path": "/Game/CBJQ/MainUI/Icons/icon_badge073_130",
+   "class": "Texture2D"
+  },
+  {
+   "path": "/Game/CBJQ/MainUI/Icons/icon_badge074_130",
+   "class": "Texture2D"
+  },
+  {
+   "path": "/Game/CBJQ/MainUI/Icons/icon_bp_weaponskin_1_130",
+   "class": "Texture2D"
+  },
+  {
+   "path": "/Game/CBJQ/MainUI/Icons/icon_bp_weaponskin_1_200",
+   "class": "Texture2D"
+  },
+  {
+   "path": "/Game/CBJQ/MainUI/Icons/icon_girl001a_fashion02_130_a",
+   "class": "Texture2D"
+  },
+  {
+   "path": "/Game/CBJQ/MainUI/Icons/icon_girl001b_fashion02_130_a",
+   "class": "Texture2D"
+  },
+  {
+   "path": "/Game/CBJQ/MainUI/Icons/icon_girl001_fashion02_130_a",
+   "class": "Texture2D"
+  },
+  {
+   "path": "/Game/CBJQ/MainUI/Icons/icon_girl001_fashion03_130_a",
+   "class": "Texture2D"
+  },
+  {
+   "path": "/Game/CBJQ/MainUI/Icons/icon_girl002a_fashion02_130_a",
+   "class": "Texture2D"
+  },
+  {
+   "path": "/Game/CBJQ/MainUI/Icons/icon_girl002a_fashion03_130_a",
+   "class": "Texture2D"
+  },
+  {
+   "path": "/Game/CBJQ/MainUI/Icons/icon_girl002b_fashion02_130_a",
+   "class": "Texture2D"
+  },
+  {
+   "path": "/Game/CBJQ/MainUI/Icons/icon_girl002b_fashion03_130_a",
+   "class": "Texture2D"
+  },
+  {
+   "path": "/Game/CBJQ/MainUI/Icons/icon_girl002_fashion02_130_a",
+   "class": "Texture2D"
+  },
+  {
+   "path": "/Game/CBJQ/MainUI/Icons/icon_girl003a_fashion02_130_a",
+   "class": "Texture2D"
+  },
+  {
+   "path": "/Game/CBJQ/MainUI/Icons/icon_girl003a_fashion03_130_a",
+   "class": "Texture2D"
+  },
+  {
+   "path": "/Game/CBJQ/MainUI/Icons/icon_girl004a_fashion01_130_a",
+   "class": "Texture2D"
+  },
+  {
+   "path": "/Game/CBJQ/MainUI/Icons/icon_girl004a_fashion02_130_a",
+   "class": "Texture2D"
+  },
+  {
+   "path": "/Game/CBJQ/MainUI/Icons/icon_girl004b_fashion02_130_a",
+   "class": "Texture2D"
+  },
+  {
+   "path": "/Game/CBJQ/MainUI/Icons/icon_girl004b_fashion03_130_a",
+   "class": "Texture2D"
+  },
+  {
+   "path": "/Game/CBJQ/MainUI/Icons/icon_girl004b_fashion04_130_a",
+   "class": "Texture2D"
+  },
+  {
+   "path": "/Game/CBJQ/MainUI/Icons/icon_girl004c_fashion02_130_a",
+   "class": "Texture2D"
+  },
+  {
+   "path": "/Game/CBJQ/MainUI/Icons/icon_girl004_fashion06_130_a",
+   "class": "Texture2D"
+  },
+  {
+   "path": "/Game/CBJQ/MainUI/Icons/icon_girl005a_fashion01_130_a",
+   "class": "Texture2D"
+  },
+  {
+   "path": "/Game/CBJQ/MainUI/Icons/icon_girl005a_fashion02_130_a",
+   "class": "Texture2D"
+  },
+  {
+   "path": "/Game/CBJQ/MainUI/Icons/icon_girl005b_fashion02_130_a",
+   "class": "Texture2D"
+  },
+  {
+   "path": "/Game/CBJQ/MainUI/Icons/icon_girl005b_fashion03_130_a",
+   "class": "Texture2D"
+  },
+  {
+   "path": "/Game/CBJQ/MainUI/Icons/icon_girl005b_fashion04_130_a",
+   "class": "Texture2D"
+  },
+  {
+   "path": "/Game/CBJQ/MainUI/Icons/icon_girl005c_fashion02_130_a",
+   "class": "Texture2D"
+  },
+  {
+   "path": "/Game/CBJQ/MainUI/Icons/icon_girl006a_fashion01_130_a",
+   "class": "Texture2D"
+  },
+  {
+   "path": "/Game/CBJQ/MainUI/Icons/icon_girl006a_fashion02_130_a",
+   "class": "Texture2D"
+  },
+  {
+   "path": "/Game/CBJQ/MainUI/Icons/icon_girl006b_fashion02_130_a",
+   "class": "Texture2D"
+  },
+  {
+   "path": "/Game/CBJQ/MainUI/Icons/icon_girl006b_fashion03_130_a",
+   "class": "Texture2D"
+  },
+  {
+   "path": "/Game/CBJQ/MainUI/Icons/icon_girl007a_fashion04_130_a",
+   "class": "Texture2D"
+  },
+  {
+   "path": "/Game/CBJQ/MainUI/Icons/icon_girl007a_fashion05_130_a",
+   "class": "Texture2D"
+  },
+  {
+   "path": "/Game/CBJQ/MainUI/Icons/icon_girl008a_fashion01_130_a",
+   "class": "Texture2D"
+  },
+  {
+   "path": "/Game/CBJQ/MainUI/Icons/icon_girl008a_fashion02_130_a",
+   "class": "Texture2D"
+  },
+  {
+   "path": "/Game/CBJQ/MainUI/Icons/icon_girl008a_fashion03_130_a",
+   "class": "Texture2D"
+  },
+  {
+   "path": "/Game/CBJQ/MainUI/Icons/icon_girl008a_fashion04_130_a",
+   "class": "Texture2D"
+  },
+  {
+   "path": "/Game/CBJQ/MainUI/Icons/icon_girl008b_fashion02_130_a",
+   "class": "Texture2D"
+  },
+  {
+   "path": "/Game/CBJQ/MainUI/Icons/icon_girl008b_fashion03_130_a",
+   "class": "Texture2D"
+  },
+  {
+   "path": "/Game/CBJQ/MainUI/Icons/icon_girl008b_fashion04_130_a",
+   "class": "Texture2D"
+  },
+  {
+   "path": "/Game/CBJQ/MainUI/Icons/icon_girl008b_fashion05_130_a",
+   "class": "Texture2D"
+  },
+  {
+   "path": "/Game/CBJQ/MainUI/Icons/icon_girl008c_fashion02_130_a",
+   "class": "Texture2D"
+  },
+  {
+   "path": "/Game/CBJQ/MainUI/Icons/icon_girl008c_fashion03_130_a",
+   "class": "Texture2D"
+  },
+  {
+   "path": "/Game/CBJQ/MainUI/Icons/icon_girl008c_fashion04_130_a",
+   "class": "Texture2D"
+  },
+  {
+   "path": "/Game/CBJQ/MainUI/Icons/icon_girl008_fashion05_130_a",
+   "class": "Texture2D"
+  },
+  {
+   "path": "/Game/CBJQ/MainUI/Icons/icon_girl010a_fashion01_130_a",
+   "class": "Texture2D"
+  },
+  {
+   "path": "/Game/CBJQ/MainUI/Icons/icon_girl010a_fashion02_130_a",
+   "class": "Texture2D"
+  },
+  {
+   "path": "/Game/CBJQ/MainUI/Icons/icon_girl010a_fashion04_130_a",
+   "class": "Texture2D"
+  },
+  {
+   "path": "/Game/CBJQ/MainUI/Icons/icon_girl010b_fashion02_130_a",
+   "class": "Texture2D"
+  },
+  {
+   "path": "/Game/CBJQ/MainUI/Icons/icon_girl010b_fashion03_130_a",
+   "class": "Texture2D"
+  },
+  {
+   "path": "/Game/CBJQ/MainUI/Icons/icon_girl010b_fashion04_130_a",
+   "class": "Texture2D"
+  },
+  {
+   "path": "/Game/CBJQ/MainUI/Icons/icon_girl010_fashion02_130_a",
+   "class": "Texture2D"
+  },
+  {
+   "path": "/Game/CBJQ/MainUI/Icons/icon_girl011a_fashion01_130_a",
+   "class": "Texture2D"
+  },
+  {
+   "path": "/Game/CBJQ/MainUI/Icons/icon_girl011a_fashion03_130_a",
+   "class": "Texture2D"
+  },
+  {
+   "path": "/Game/CBJQ/MainUI/Icons/icon_girl011a_fashion04_130_a",
+   "class": "Texture2D"
+  },
+  {
+   "path": "/Game/CBJQ/MainUI/Icons/icon_girl011b_fashion02_130_a",
+   "class": "Texture2D"
+  },
+  {
+   "path": "/Game/CBJQ/MainUI/Icons/icon_girl011b_fashion03_130_a",
+   "class": "Texture2D"
+  },
+  {
+   "path": "/Game/CBJQ/MainUI/Icons/icon_girl011b_fashion04_130_a",
+   "class": "Texture2D"
+  },
+  {
+   "path": "/Game/CBJQ/MainUI/Icons/icon_girl011_fashion01_130_a",
+   "class": "Texture2D"
+  },
+  {
+   "path": "/Game/CBJQ/MainUI/Icons/icon_girl011_fashion03_130_a",
+   "class": "Texture2D"
+  },
+  {
+   "path": "/Game/CBJQ/MainUI/Icons/icon_girl012a_fashion01_130_a",
+   "class": "Texture2D"
+  },
+  {
+   "path": "/Game/CBJQ/MainUI/Icons/icon_girl012a_fashion02_130_a",
+   "class": "Texture2D"
+  },
+  {
+   "path": "/Game/CBJQ/MainUI/Icons/icon_girl012b_fashion02_130_a",
+   "class": "Texture2D"
+  },
+  {
+   "path": "/Game/CBJQ/MainUI/Icons/icon_girl012_fashion03_130_a",
+   "class": "Texture2D"
+  },
+  {
+   "path": "/Game/CBJQ/MainUI/Icons/icon_girl013a_fashion02_130_a",
+   "class": "Texture2D"
+  },
+  {
+   "path": "/Game/CBJQ/MainUI/Icons/icon_girl013a_fashion04_130_a",
+   "class": "Texture2D"
+  },
+  {
+   "path": "/Game/CBJQ/MainUI/Icons/icon_girl013a_fashion05_130_a",
+   "class": "Texture2D"
+  },
+  {
+   "path": "/Game/CBJQ/MainUI/Icons/icon_girl013b_fashion02_130_a",
+   "class": "Texture2D"
+  },
+  {
+   "path": "/Game/CBJQ/MainUI/Icons/icon_girl013b_fashion03_130_a",
+   "class": "Texture2D"
+  },
+  {
+   "path": "/Game/CBJQ/MainUI/Icons/icon_girl014a_fashion01_130_a",
+   "class": "Texture2D"
+  },
+  {
+   "path": "/Game/CBJQ/MainUI/Icons/icon_girl014a_fashion02_130_a",
+   "class": "Texture2D"
+  },
+  {
+   "path": "/Game/CBJQ/MainUI/Icons/icon_girl014a_fashion03_130_a",
+   "class": "Texture2D"
+  },
+  {
+   "path": "/Game/CBJQ/MainUI/Icons/icon_girl014b_fashion02_130_a",
+   "class": "Texture2D"
+  },
+  {
+   "path": "/Game/CBJQ/MainUI/Icons/icon_girl014b_fashion03_130_a",
+   "class": "Texture2D"
+  },
+  {
+   "path": "/Game/CBJQ/MainUI/Icons/icon_girl014b_fashion04_130_a",
+   "class": "Texture2D"
+  },
+  {
+   "path": "/Game/CBJQ/MainUI/Icons/icon_girl014_fashion02_130_a",
+   "class": "Texture2D"
+  },
+  {
+   "path": "/Game/CBJQ/MainUI/Icons/icon_girl015a_fashion02_130_a",
+   "class": "Texture2D"
+  },
+  {
+   "path": "/Game/CBJQ/MainUI/Icons/icon_girl015a_fashion03_130_a",
+   "class": "Texture2D"
+  },
+  {
+   "path": "/Game/CBJQ/MainUI/Icons/icon_girl015a_fashion04_130_a",
+   "class": "Texture2D"
+  },
+  {
+   "path": "/Game/CBJQ/MainUI/Icons/icon_girl015b_fashion02_130_a",
+   "class": "Texture2D"
+  },
+  {
+   "path": "/Game/CBJQ/MainUI/Icons/icon_girl015b_fashion03_130_a",
+   "class": "Texture2D"
+  },
+  {
+   "path": "/Game/CBJQ/MainUI/Icons/icon_girl015_fashion01_130_a",
+   "class": "Texture2D"
+  },
+  {
+   "path": "/Game/CBJQ/MainUI/Icons/icon_girl015_fashion04_130_a",
+   "class": "Texture2D"
+  },
+  {
+   "path": "/Game/CBJQ/MainUI/Icons/icon_girl015_fashion05_130_a",
+   "class": "Texture2D"
+  },
+  {
+   "path": "/Game/CBJQ/MainUI/Icons/icon_girl016_fashion02_130_a",
+   "class": "Texture2D"
+  },
+  {
+   "path": "/Game/CBJQ/MainUI/Icons/icon_girl016_fashion04_130_a",
+   "class": "Texture2D"
+  },
+  {
+   "path": "/Game/CBJQ/MainUI/Icons/icon_girl017a_fashion02_130_a",
+   "class": "Texture2D"
+  },
+  {
+   "path": "/Game/CBJQ/MainUI/Icons/icon_girl017_fashion01_130_a",
+   "class": "Texture2D"
+  },
+  {
+   "path": "/Game/CBJQ/MainUI/Icons/icon_girl017_fashion02_130_a",
+   "class": "Texture2D"
+  },
+  {
+   "path": "/Game/CBJQ/MainUI/Icons/icon_girl018a_fashion02_130_a",
+   "class": "Texture2D"
+  },
+  {
+   "path": "/Game/CBJQ/MainUI/Icons/icon_girl018a_fashion03_130_a",
+   "class": "Texture2D"
+  },
+  {
+   "path": "/Game/CBJQ/MainUI/Icons/icon_girl018_fashion02_130_a",
+   "class": "Texture2D"
+  },
+  {
+   "path": "/Game/CBJQ/MainUI/Icons/icon_girl018_fashion03_130_a",
+   "class": "Texture2D"
+  },
+  {
+   "path": "/Game/CBJQ/MainUI/Icons/icon_girl020a_fashion02_130_a",
+   "class": "Texture2D"
+  },
+  {
+   "path": "/Game/CBJQ/MainUI/Icons/icon_girl020_fashion02_130_a",
+   "class": "Texture2D"
+  },
+  {
+   "path": "/Game/CBJQ/MainUI/Icons/icon_girl020_fashion03_130_a",
+   "class": "Texture2D"
+  },
+  {
+   "path": "/Game/CBJQ/MainUI/Icons/icon_girl020_fashion04_130_a",
+   "class": "Texture2D"
+  },
+  {
+   "path": "/Game/CBJQ/MainUI/Icons/icon_girl021_fashion02_130_a",
+   "class": "Texture2D"
+  },
+  {
+   "path": "/Game/CBJQ/MainUI/Icons/icon_girl021_fashion03_130_a",
+   "class": "Texture2D"
+  },
+  {
+   "path": "/Game/CBJQ/MainUI/Icons/icon_girl021_fashion04_130_a",
+   "class": "Texture2D"
+  },
+  {
+   "path": "/Game/CBJQ/MainUI/Icons/icon_girl022_fashion02_130_a",
+   "class": "Texture2D"
+  },
+  {
+   "path": "/Game/CBJQ/MainUI/Icons/icon_girl023_fashion02_130_a",
+   "class": "Texture2D"
+  },
+  {
+   "path": "/Game/CBJQ/MainUI/Icons/icon_girl023_fashion03_130_a",
+   "class": "Texture2D"
+  },
+  {
+   "path": "/Game/CBJQ/MainUI/Icons/icon_girl024_fashion02_130_a",
+   "class": "Texture2D"
+  },
+  {
+   "path": "/Game/CBJQ/MainUI/Icons/icon_item_gacha001_130",
+   "class": "Texture2D"
+  },
+  {
+   "path": "/Game/CBJQ/MainUI/Icons/icon_item_gacha001_200",
+   "class": "Texture2D"
+  },
+  {
+   "path": "/Game/CBJQ/MainUI/Icons/icon_item_gacha002_130",
+   "class": "Texture2D"
+  },
+  {
+   "path": "/Game/CBJQ/MainUI/Icons/icon_item_gacha002_200",
+   "class": "Texture2D"
+  },
+  {
+   "path": "/Game/CBJQ/MainUI/Icons/icon_item_gacha003_130",
+   "class": "Texture2D"
+  },
+  {
+   "path": "/Game/CBJQ/MainUI/Icons/icon_item_gacha003_200",
+   "class": "Texture2D"
+  },
+  {
+   "path": "/Game/CBJQ/MainUI/Icons/icon_item_gacha004_130",
+   "class": "Texture2D"
+  },
+  {
+   "path": "/Game/CBJQ/MainUI/Icons/icon_item_gacha004_200",
+   "class": "Texture2D"
+  },
+  {
+   "path": "/Game/CBJQ/MainUI/Icons/icon_item_gacha005_130",
+   "class": "Texture2D"
+  },
+  {
+   "path": "/Game/CBJQ/MainUI/Icons/icon_item_gacha005_200",
+   "class": "Texture2D"
+  },
+  {
+   "path": "/Game/CBJQ/MainUI/Icons/icon_money001_00_130",
+   "class": "Texture2D"
+  },
+  {
+   "path": "/Game/CBJQ/MainUI/Icons/icon_money001_00_200",
+   "class": "Texture2D"
+  },
+  {
+   "path": "/Game/CBJQ/MainUI/Icons/icon_money001_01_130",
+   "class": "Texture2D"
+  },
+  {
+   "path": "/Game/CBJQ/MainUI/Icons/icon_money001_01_200",
+   "class": "Texture2D"
+  },
+  {
+   "path": "/Game/CBJQ/MainUI/Icons/icon_money001_02_130",
+   "class": "Texture2D"
+  },
+  {
+   "path": "/Game/CBJQ/MainUI/Icons/icon_money001_02_200",
+   "class": "Texture2D"
+  },
+  {
+   "path": "/Game/CBJQ/MainUI/Icons/icon_money001_03_130",
+   "class": "Texture2D"
+  },
+  {
+   "path": "/Game/CBJQ/MainUI/Icons/icon_money001_03_200",
+   "class": "Texture2D"
+  },
+  {
+   "path": "/Game/CBJQ/MainUI/Icons/icon_money001_04_130",
+   "class": "Texture2D"
+  },
+  {
+   "path": "/Game/CBJQ/MainUI/Icons/icon_money001_04_200",
+   "class": "Texture2D"
+  },
+  {
+   "path": "/Game/CBJQ/MainUI/Icons/icon_money001_05_130",
+   "class": "Texture2D"
+  },
+  {
+   "path": "/Game/CBJQ/MainUI/Icons/icon_money001_05_200",
+   "class": "Texture2D"
+  },
+  {
+   "path": "/Game/CBJQ/MainUI/Icons/icon_money001_06_130",
+   "class": "Texture2D"
+  },
+  {
+   "path": "/Game/CBJQ/MainUI/Icons/icon_money001_06_200",
+   "class": "Texture2D"
+  },
+  {
+   "path": "/Game/CBJQ/MainUI/Icons/icon_money001_07_130",
+   "class": "Texture2D"
+  },
+  {
+   "path": "/Game/CBJQ/MainUI/Icons/icon_money001_07_200",
+   "class": "Texture2D"
+  },
+  {
+   "path": "/Game/CBJQ/MainUI/Icons/icon_money002_01_130",
+   "class": "Texture2D"
+  },
+  {
+   "path": "/Game/CBJQ/MainUI/Icons/icon_money002_01_200",
+   "class": "Texture2D"
+  },
+  {
+   "path": "/Game/CBJQ/MainUI/Icons/icon_money003_01_130",
+   "class": "Texture2D"
+  },
+  {
+   "path": "/Game/CBJQ/MainUI/Icons/icon_money003_01_200",
+   "class": "Texture2D"
+  },
+  {
+   "path": "/Game/CBJQ/MainUI/Icons/icon_playerdorm001_130",
+   "class": "Texture2D"
+  },
+  {
+   "path": "/Game/CBJQ/MainUI/Icons/icon_playerdorm001_200",
+   "class": "Texture2D"
+  },
+  {
+   "path": "/Game/CBJQ/MainUI/Icons/icon_playerdorm002_130",
+   "class": "Texture2D"
+  },
+  {
+   "path": "/Game/CBJQ/MainUI/Icons/icon_playerdorm002_200",
+   "class": "Texture2D"
+  },
+  {
+   "path": "/Game/CBJQ/MainUI/Icons/icon_playerdorm003_130",
+   "class": "Texture2D"
+  },
+  {
+   "path": "/Game/CBJQ/MainUI/Icons/icon_playerdorm003_200",
+   "class": "Texture2D"
+  },
+  {
+   "path": "/Game/CBJQ/MainUI/Icons/icon_playerdorm004_130",
+   "class": "Texture2D"
+  },
+  {
+   "path": "/Game/CBJQ/MainUI/Icons/icon_playerdorm004_200",
+   "class": "Texture2D"
+  },
+  {
+   "path": "/Game/CBJQ/MainUI/Icons/icon_playerdorm005_130",
+   "class": "Texture2D"
+  },
+  {
+   "path": "/Game/CBJQ/MainUI/Icons/icon_playerdorm005_200",
+   "class": "Texture2D"
+  },
+  {
+   "path": "/Game/CBJQ/MainUI/Icons/icon_playerhead_001_130",
+   "class": "Texture2D"
+  },
+  {
+   "path": "/Game/CBJQ/MainUI/Icons/icon_playerhead_002_130",
+   "class": "Texture2D"
+  },
+  {
+   "path": "/Game/CBJQ/MainUI/Icons/icon_playerhead_003_130",
+   "class": "Texture2D"
+  },
+  {
+   "path": "/Game/CBJQ/MainUI/Icons/icon_playerhead_004_130",
+   "class": "Texture2D"
+  },
+  {
+   "path": "/Game/CBJQ/MainUI/Icons/icon_playerhead_005_130",
+   "class": "Texture2D"
+  },
+  {
+   "path": "/Game/CBJQ/MainUI/Icons/icon_playerhead_006_130",
+   "class": "Texture2D"
+  },
+  {
+   "path": "/Game/CBJQ/MainUI/Icons/icon_playerhead_007_130",
+   "class": "Texture2D"
+  },
+  {
+   "path": "/Game/CBJQ/MainUI/Icons/icon_playerhead_008_130",
+   "class": "Texture2D"
+  },
+  {
+   "path": "/Game/CBJQ/MainUI/Icons/icon_playerhead_009_130",
+   "class": "Texture2D"
+  },
+  {
+   "path": "/Game/CBJQ/MainUI/Icons/icon_playerhead_010_130",
+   "class": "Texture2D"
+  },
+  {
+   "path": "/Game/CBJQ/MainUI/Icons/icon_playerhead_011_130",
+   "class": "Texture2D"
+  },
+  {
+   "path": "/Game/CBJQ/MainUI/Icons/icon_playerhead_012_130",
+   "class": "Texture2D"
+  },
+  {
+   "path": "/Game/CBJQ/MainUI/Icons/icon_playerhead_013_130",
+   "class": "Texture2D"
+  },
+  {
+   "path": "/Game/CBJQ/MainUI/Icons/icon_playerhead_014_130",
+   "class": "Texture2D"
+  },
+  {
+   "path": "/Game/CBJQ/MainUI/Icons/icon_playerhead_015_130",
+   "class": "Texture2D"
+  },
+  {
+   "path": "/Game/CBJQ/MainUI/Icons/icon_playerhead_016_130",
+   "class": "Texture2D"
+  },
+  {
+   "path": "/Game/CBJQ/MainUI/Icons/icon_playerhead_017_130",
+   "class": "Texture2D"
+  },
+  {
+   "path": "/Game/CBJQ/MainUI/Icons/icon_playerhead_018_130",
+   "class": "Texture2D"
+  },
+  {
+   "path": "/Game/CBJQ/MainUI/Icons/icon_playerhead_019_130",
+   "class": "Texture2D"
+  },
+  {
+   "path": "/Game/CBJQ/MainUI/Icons/icon_playerhead_020_130",
+   "class": "Texture2D"
+  },
+  {
+   "path": "/Game/CBJQ/MainUI/Icons/icon_playerhead_021_130",
+   "class": "Texture2D"
+  },
+  {
+   "path": "/Game/CBJQ/MainUI/Icons/icon_playerhead_022_130",
+   "class": "Texture2D"
+  },
+  {
+   "path": "/Game/CBJQ/MainUI/Icons/icon_playerhead_023_130",
+   "class": "Texture2D"
+  },
+  {
+   "path": "/Game/CBJQ/MainUI/Icons/icon_playerhead_024_130",
+   "class": "Texture2D"
+  },
+  {
+   "path": "/Game/CBJQ/MainUI/Icons/icon_playerhead_025_130",
+   "class": "Texture2D"
+  },
+  {
+   "path": "/Game/CBJQ/MainUI/Icons/icon_playerhead_026_130",
+   "class": "Texture2D"
+  },
+  {
+   "path": "/Game/CBJQ/MainUI/Icons/icon_playerhead_027_130",
+   "class": "Texture2D"
+  },
+  {
+   "path": "/Game/CBJQ/MainUI/Icons/icon_playerhead_028_130",
+   "class": "Texture2D"
+  },
+  {
+   "path": "/Game/CBJQ/MainUI/Icons/icon_playerhead_029_130",
+   "class": "Texture2D"
+  },
+  {
+   "path": "/Game/CBJQ/MainUI/Icons/icon_playerhead_030_130",
+   "class": "Texture2D"
+  },
+  {
+   "path": "/Game/CBJQ/MainUI/Icons/icon_playerhead_031_130",
+   "class": "Texture2D"
+  },
+  {
+   "path": "/Game/CBJQ/MainUI/Icons/icon_playerhead_032_130",
+   "class": "Texture2D"
+  },
+  {
+   "path": "/Game/CBJQ/MainUI/Icons/icon_playerhead_033_130",
+   "class": "Texture2D"
+  },
+  {
+   "path": "/Game/CBJQ/MainUI/Icons/icon_playerhead_034_130",
+   "class": "Texture2D"
+  },
+  {
+   "path": "/Game/CBJQ/MainUI/Icons/icon_playerhead_035_130",
+   "class": "Texture2D"
+  },
+  {
+   "path": "/Game/CBJQ/MainUI/Icons/icon_playerhead_036_130",
+   "class": "Texture2D"
+  },
+  {
+   "path": "/Game/CBJQ/MainUI/Icons/icon_playerhead_037_130",
+   "class": "Texture2D"
+  },
+  {
+   "path": "/Game/CBJQ/MainUI/Icons/icon_playerhead_038_130",
+   "class": "Texture2D"
+  },
+  {
+   "path": "/Game/CBJQ/MainUI/Icons/icon_playerhead_039_130",
+   "class": "Texture2D"
+  },
+  {
+   "path": "/Game/CBJQ/MainUI/Icons/icon_playerhead_040_130",
+   "class": "Texture2D"
+  },
+  {
+   "path": "/Game/CBJQ/MainUI/Icons/icon_playerhead_041_130",
+   "class": "Texture2D"
+  },
+  {
+   "path": "/Game/CBJQ/MainUI/Icons/icon_playerhead_042_130",
+   "class": "Texture2D"
+  },
+  {
+   "path": "/Game/CBJQ/MainUI/Icons/icon_playerhead_043_130",
+   "class": "Texture2D"
+  },
+  {
+   "path": "/Game/CBJQ/MainUI/Icons/icon_playerhead_044_130",
+   "class": "Texture2D"
+  },
+  {
+   "path": "/Game/CBJQ/MainUI/Icons/icon_playerhead_045_130",
+   "class": "Texture2D"
+  },
+  {
+   "path": "/Game/CBJQ/MainUI/Icons/icon_playerhead_046_130",
+   "class": "Texture2D"
+  },
+  {
+   "path": "/Game/CBJQ/MainUI/Icons/icon_playerhead_047_130",
+   "class": "Texture2D"
+  },
+  {
+   "path": "/Game/CBJQ/MainUI/Icons/icon_playerhead_048_130",
+   "class": "Texture2D"
+  },
+  {
+   "path": "/Game/CBJQ/MainUI/Icons/icon_playerhead_049_130",
+   "class": "Texture2D"
+  },
+  {
+   "path": "/Game/CBJQ/MainUI/Icons/icon_playerhead_050_130",
+   "class": "Texture2D"
+  },
+  {
+   "path": "/Game/CBJQ/MainUI/Icons/icon_playerhead_051_130",
+   "class": "Texture2D"
+  },
+  {
+   "path": "/Game/CBJQ/MainUI/Icons/icon_playerhead_052_130",
+   "class": "Texture2D"
+  },
+  {
+   "path": "/Game/CBJQ/MainUI/Icons/icon_playerhead_053_130",
+   "class": "Texture2D"
+  },
+  {
+   "path": "/Game/CBJQ/MainUI/Icons/icon_playerhead_054_130",
+   "class": "Texture2D"
+  },
+  {
+   "path": "/Game/CBJQ/MainUI/Icons/icon_playerhead_055_130",
+   "class": "Texture2D"
+  },
+  {
+   "path": "/Game/CBJQ/MainUI/Icons/icon_playerhead_056_130",
+   "class": "Texture2D"
+  },
+  {
+   "path": "/Game/CBJQ/MainUI/Icons/icon_playerhead_057_130",
+   "class": "Texture2D"
+  },
+  {
+   "path": "/Game/CBJQ/MainUI/Icons/icon_playerhead_058_130",
+   "class": "Texture2D"
+  },
+  {
+   "path": "/Game/CBJQ/MainUI/Icons/icon_playerhead_059_130",
+   "class": "Texture2D"
+  },
+  {
+   "path": "/Game/CBJQ/MainUI/Icons/icon_playerhead_060_130",
+   "class": "Texture2D"
+  },
+  {
+   "path": "/Game/CBJQ/MainUI/Icons/icon_playerhead_061_130",
+   "class": "Texture2D"
+  },
+  {
+   "path": "/Game/CBJQ/MainUI/Icons/icon_playerhead_062_130",
+   "class": "Texture2D"
+  },
+  {
+   "path": "/Game/CBJQ/MainUI/Icons/icon_playerhead_063_130",
+   "class": "Texture2D"
+  },
+  {
+   "path": "/Game/CBJQ/MainUI/Icons/icon_playerhead_069_130",
+   "class": "Texture2D"
+  },
+  {
+   "path": "/Game/CBJQ/MainUI/Icons/icon_playerhead_070_130",
+   "class": "Texture2D"
+  },
+  {
+   "path": "/Game/CBJQ/MainUI/Icons/icon_playerhead_071_130",
+   "class": "Texture2D"
+  },
+  {
+   "path": "/Game/CBJQ/MainUI/Icons/icon_playerhead_072_130",
+   "class": "Texture2D"
+  },
+  {
+   "path": "/Game/CBJQ/MainUI/Icons/icon_playerhead_073_130",
+   "class": "Texture2D"
+  },
+  {
+   "path": "/Game/CBJQ/MainUI/Icons/icon_playerhead_074_130",
+   "class": "Texture2D"
+  },
+  {
+   "path": "/Game/CBJQ/MainUI/Icons/icon_playerhead_075_130",
+   "class": "Texture2D"
+  },
+  {
+   "path": "/Game/CBJQ/MainUI/Icons/icon_playerhead_076_130",
+   "class": "Texture2D"
+  },
+  {
+   "path": "/Game/CBJQ/MainUI/Icons/icon_playerhead_077_130",
+   "class": "Texture2D"
+  },
+  {
+   "path": "/Game/CBJQ/MainUI/Icons/icon_playerhead_078_130",
+   "class": "Texture2D"
+  },
+  {
+   "path": "/Game/CBJQ/MainUI/Icons/icon_playerhead_079_130",
+   "class": "Texture2D"
+  },
+  {
+   "path": "/Game/CBJQ/MainUI/Icons/icon_playerhead_080_130",
+   "class": "Texture2D"
+  },
+  {
+   "path": "/Game/CBJQ/MainUI/Icons/icon_playerhead_081_130",
+   "class": "Texture2D"
+  },
+  {
+   "path": "/Game/CBJQ/MainUI/Icons/icon_playerhead_082_130",
+   "class": "Texture2D"
+  },
+  {
+   "path": "/Game/CBJQ/MainUI/Icons/icon_playerhead_083_130",
+   "class": "Texture2D"
+  },
+  {
+   "path": "/Game/CBJQ/MainUI/Icons/icon_playerhead_084_130",
+   "class": "Texture2D"
+  },
+  {
+   "path": "/Game/CBJQ/MainUI/Icons/icon_playerhead_086_130",
+   "class": "Texture2D"
+  },
+  {
+   "path": "/Game/CBJQ/MainUI/Icons/icon_playerhead_087_130",
+   "class": "Texture2D"
+  },
+  {
+   "path": "/Game/CBJQ/MainUI/Icons/icon_playerhead_089_130",
+   "class": "Texture2D"
+  },
+  {
+   "path": "/Game/CBJQ/MainUI/Icons/icon_playerhead_090_130",
+   "class": "Texture2D"
+  },
+  {
+   "path": "/Game/CBJQ/MainUI/Icons/icon_playerhead_091_130",
+   "class": "Texture2D"
+  },
+  {
+   "path": "/Game/CBJQ/MainUI/Icons/icon_playerhead_095_130",
+   "class": "Texture2D"
+  },
+  {
+   "path": "/Game/CBJQ/MainUI/Icons/icon_playerhead_096_130",
+   "class": "Texture2D"
+  },
+  {
+   "path": "/Game/CBJQ/MainUI/Icons/icon_playerhead_097_130",
+   "class": "Texture2D"
+  },
+  {
+   "path": "/Game/CBJQ/MainUI/Icons/icon_playerhead_098_130",
+   "class": "Texture2D"
+  },
+  {
+   "path": "/Game/CBJQ/MainUI/Icons/icon_playerhead_099_130",
+   "class": "Texture2D"
+  },
+  {
+   "path": "/Game/CBJQ/MainUI/Icons/icon_playerhead_100_130",
+   "class": "Texture2D"
+  },
+  {
+   "path": "/Game/CBJQ/MainUI/Icons/icon_playerhead_101_130",
+   "class": "Texture2D"
+  },
+  {
+   "path": "/Game/CBJQ/MainUI/Icons/icon_playerhead_102_130",
+   "class": "Texture2D"
+  },
+  {
+   "path": "/Game/CBJQ/MainUI/Icons/icon_playerhead_103_130",
+   "class": "Texture2D"
+  },
+  {
+   "path": "/Game/CBJQ/MainUI/Icons/icon_playerhead_104_130",
+   "class": "Texture2D"
+  },
+  {
+   "path": "/Game/CBJQ/MainUI/Icons/icon_playerhead_105_130",
+   "class": "Texture2D"
+  },
+  {
+   "path": "/Game/CBJQ/MainUI/Icons/icon_playerhead_106_130",
+   "class": "Texture2D"
+  },
+  {
+   "path": "/Game/CBJQ/MainUI/Icons/icon_playerhead_107_130",
+   "class": "Texture2D"
+  },
+  {
+   "path": "/Game/CBJQ/MainUI/Icons/icon_playerhead_108_130",
+   "class": "Texture2D"
+  },
+  {
+   "path": "/Game/CBJQ/MainUI/Icons/icon_playerhead_109_130",
+   "class": "Texture2D"
+  },
+  {
+   "path": "/Game/CBJQ/MainUI/Icons/icon_playerhead_110_130",
+   "class": "Texture2D"
+  },
+  {
+   "path": "/Game/CBJQ/MainUI/Icons/icon_playerhead_111_130",
+   "class": "Texture2D"
+  },
+  {
+   "path": "/Game/CBJQ/MainUI/Icons/icon_playerhead_112_130",
+   "class": "Texture2D"
+  },
+  {
+   "path": "/Game/CBJQ/MainUI/Icons/icon_playerhead_113_130",
+   "class": "Texture2D"
+  },
+  {
+   "path": "/Game/CBJQ/MainUI/Icons/icon_playerhead_114_130",
+   "class": "Texture2D"
+  },
+  {
+   "path": "/Game/CBJQ/MainUI/Icons/icon_playerhead_116_130",
+   "class": "Texture2D"
+  },
+  {
+   "path": "/Game/CBJQ/MainUI/Icons/icon_playerhead_117_130",
+   "class": "Texture2D"
+  },
+  {
+   "path": "/Game/CBJQ/MainUI/Icons/icon_playerhead_118_130",
+   "class": "Texture2D"
+  },
+  {
+   "path": "/Game/CBJQ/MainUI/Icons/icon_playerhead_119_130",
+   "class": "Texture2D"
+  },
+  {
+   "path": "/Game/CBJQ/MainUI/Icons/icon_playerhead_120_130",
+   "class": "Texture2D"
+  },
+  {
+   "path": "/Game/CBJQ/MainUI/Icons/icon_playerhead_121_130",
+   "class": "Texture2D"
+  },
+  {
+   "path": "/Game/CBJQ/MainUI/Icons/icon_playerhead_122_130",
+   "class": "Texture2D"
+  },
+  {
+   "path": "/Game/CBJQ/MainUI/Icons/icon_playerhead_123_130",
+   "class": "Texture2D"
+  },
+  {
+   "path": "/Game/CBJQ/MainUI/Icons/icon_playerhead_124_130",
+   "class": "Texture2D"
+  },
+  {
+   "path": "/Game/CBJQ/MainUI/Icons/icon_playerhead_125_130",
+   "class": "Texture2D"
+  },
+  {
+   "path": "/Game/CBJQ/MainUI/Icons/icon_playerhead_126_130",
+   "class": "Texture2D"
+  },
+  {
+   "path": "/Game/CBJQ/MainUI/Icons/icon_playerhead_127_130",
+   "class": "Texture2D"
+  },
+  {
+   "path": "/Game/CBJQ/MainUI/Icons/icon_playerhead_129_130",
+   "class": "Texture2D"
+  },
+  {
+   "path": "/Game/CBJQ/MainUI/Icons/icon_playerhead_133_130",
+   "class": "Texture2D"
+  },
+  {
+   "path": "/Game/CBJQ/MainUI/Icons/icon_playerhead_140_130",
+   "class": "Texture2D"
+  },
+  {
+   "path": "/Game/CBJQ/MainUI/Icons/icon_player_exp_130",
+   "class": "Texture2D"
+  },
+  {
+   "path": "/Game/CBJQ/MainUI/Icons/icon_player_exp_200",
+   "class": "Texture2D"
+  },
+  {
+   "path": "/Game/CBJQ/MainUI/Icons/icon_props001_01_130",
+   "class": "Texture2D"
+  },
+  {
+   "path": "/Game/CBJQ/MainUI/Icons/icon_props001_01_200",
+   "class": "Texture2D"
+  },
+  {
+   "path": "/Game/CBJQ/MainUI/Icons/icon_props003_00_130",
+   "class": "Texture2D"
+  },
+  {
+   "path": "/Game/CBJQ/MainUI/Icons/icon_props003_00_200",
+   "class": "Texture2D"
+  },
+  {
+   "path": "/Game/CBJQ/MainUI/Icons/icon_props003_01_130",
+   "class": "Texture2D"
+  },
+  {
+   "path": "/Game/CBJQ/MainUI/Icons/icon_props003_01_200",
+   "class": "Texture2D"
+  },
+  {
+   "path": "/Game/CBJQ/MainUI/Icons/icon_props003_02_130",
+   "class": "Texture2D"
+  },
+  {
+   "path": "/Game/CBJQ/MainUI/Icons/icon_props003_02_200",
+   "class": "Texture2D"
+  },
+  {
+   "path": "/Game/CBJQ/MainUI/Icons/icon_props003_03_130",
+   "class": "Texture2D"
+  },
+  {
+   "path": "/Game/CBJQ/MainUI/Icons/icon_props003_03_200",
+   "class": "Texture2D"
+  },
+  {
+   "path": "/Game/CBJQ/MainUI/Icons/icon_props005_00_130",
+   "class": "Texture2D"
+  },
+  {
+   "path": "/Game/CBJQ/MainUI/Icons/icon_props005_00_200",
+   "class": "Texture2D"
+  },
+  {
+   "path": "/Game/CBJQ/MainUI/Icons/icon_props005_01_130",
+   "class": "Texture2D"
+  },
+  {
+   "path": "/Game/CBJQ/MainUI/Icons/icon_props005_01_200",
+   "class": "Texture2D"
+  },
+  {
+   "path": "/Game/CBJQ/MainUI/Icons/icon_props005_02_130",
+   "class": "Texture2D"
+  },
+  {
+   "path": "/Game/CBJQ/MainUI/Icons/icon_props005_02_200",
+   "class": "Texture2D"
+  },
+  {
+   "path": "/Game/CBJQ/MainUI/Icons/icon_props006_00_130",
+   "class": "Texture2D"
+  },
+  {
+   "path": "/Game/CBJQ/MainUI/Icons/icon_props006_00_200",
+   "class": "Texture2D"
+  },
+  {
+   "path": "/Game/CBJQ/MainUI/Icons/icon_props006_01_130",
+   "class": "Texture2D"
+  },
+  {
+   "path": "/Game/CBJQ/MainUI/Icons/icon_props006_01_200",
+   "class": "Texture2D"
+  },
+  {
+   "path": "/Game/CBJQ/MainUI/Icons/icon_props006_02_130",
+   "class": "Texture2D"
+  },
+  {
+   "path": "/Game/CBJQ/MainUI/Icons/icon_props006_02_200",
+   "class": "Texture2D"
+  },
+  {
+   "path": "/Game/CBJQ/MainUI/Icons/icon_props006_03_130",
+   "class": "Texture2D"
+  },
+  {
+   "path": "/Game/CBJQ/MainUI/Icons/icon_props006_03_200",
+   "class": "Texture2D"
+  },
+  {
+   "path": "/Game/CBJQ/MainUI/Icons/icon_props007_00_130",
+   "class": "Texture2D"
+  },
+  {
+   "path": "/Game/CBJQ/MainUI/Icons/icon_props007_00_200",
+   "class": "Texture2D"
+  },
+  {
+   "path": "/Game/CBJQ/MainUI/Icons/icon_props007_01_130",
+   "class": "Texture2D"
+  },
+  {
+   "path": "/Game/CBJQ/MainUI/Icons/icon_props007_01_200",
+   "class": "Texture2D"
+  },
+  {
+   "path": "/Game/CBJQ/MainUI/Icons/icon_props007_02_130",
+   "class": "Texture2D"
+  },
+  {
+   "path": "/Game/CBJQ/MainUI/Icons/icon_props007_02_200",
+   "class": "Texture2D"
+  },
+  {
+   "path": "/Game/CBJQ/MainUI/Icons/icon_props007_03_130",
+   "class": "Texture2D"
+  },
+  {
+   "path": "/Game/CBJQ/MainUI/Icons/icon_props007_03_200",
+   "class": "Texture2D"
+  },
+  {
+   "path": "/Game/CBJQ/MainUI/Icons/icon_props008_00_130",
+   "class": "Texture2D"
+  },
+  {
+   "path": "/Game/CBJQ/MainUI/Icons/icon_props008_00_200",
+   "class": "Texture2D"
+  },
+  {
+   "path": "/Game/CBJQ/MainUI/Icons/icon_props008_01_130",
+   "class": "Texture2D"
+  },
+  {
+   "path": "/Game/CBJQ/MainUI/Icons/icon_props008_01_200",
+   "class": "Texture2D"
+  },
+  {
+   "path": "/Game/CBJQ/MainUI/Icons/icon_props008_02_130",
+   "class": "Texture2D"
+  },
+  {
+   "path": "/Game/CBJQ/MainUI/Icons/icon_props008_02_200",
+   "class": "Texture2D"
+  },
+  {
+   "path": "/Game/CBJQ/MainUI/Icons/icon_props008_03_130",
+   "class": "Texture2D"
+  },
+  {
+   "path": "/Game/CBJQ/MainUI/Icons/icon_props008_03_200",
+   "class": "Texture2D"
+  },
+  {
+   "path": "/Game/CBJQ/MainUI/Icons/icon_props009_00_130",
+   "class": "Texture2D"
+  },
+  {
+   "path": "/Game/CBJQ/MainUI/Icons/icon_props009_00_200",
+   "class": "Texture2D"
+  },
+  {
+   "path": "/Game/CBJQ/MainUI/Icons/icon_props009_01_130",
+   "class": "Texture2D"
+  },
+  {
+   "path": "/Game/CBJQ/MainUI/Icons/icon_props009_01_200",
+   "class": "Texture2D"
+  },
+  {
+   "path": "/Game/CBJQ/MainUI/Icons/icon_props010_00_130",
+   "class": "Texture2D"
+  },
+  {
+   "path": "/Game/CBJQ/MainUI/Icons/icon_props010_00_200",
+   "class": "Texture2D"
+  },
+  {
+   "path": "/Game/CBJQ/MainUI/Icons/icon_props011_00_130",
+   "class": "Texture2D"
+  },
+  {
+   "path": "/Game/CBJQ/MainUI/Icons/icon_props011_00_200",
+   "class": "Texture2D"
+  },
+  {
+   "path": "/Game/CBJQ/MainUI/Icons/icon_props011_01_130",
+   "class": "Texture2D"
+  },
+  {
+   "path": "/Game/CBJQ/MainUI/Icons/icon_props011_01_200",
+   "class": "Texture2D"
+  },
+  {
+   "path": "/Game/CBJQ/MainUI/Icons/icon_props018_01_130",
+   "class": "Texture2D"
+  },
+  {
+   "path": "/Game/CBJQ/MainUI/Icons/icon_props018_01_200",
+   "class": "Texture2D"
+  },
+  {
+   "path": "/Game/CBJQ/MainUI/Icons/icon_props018_02_130",
+   "class": "Texture2D"
+  },
+  {
+   "path": "/Game/CBJQ/MainUI/Icons/icon_props018_02_200",
+   "class": "Texture2D"
+  },
+  {
+   "path": "/Game/CBJQ/MainUI/Icons/icon_props018_03_130",
+   "class": "Texture2D"
+  },
+  {
+   "path": "/Game/CBJQ/MainUI/Icons/icon_props018_03_200",
+   "class": "Texture2D"
+  },
+  {
+   "path": "/Game/CBJQ/MainUI/Icons/icon_props019_00_130",
+   "class": "Texture2D"
+  },
+  {
+   "path": "/Game/CBJQ/MainUI/Icons/icon_props019_00_200",
+   "class": "Texture2D"
+  },
+  {
+   "path": "/Game/CBJQ/MainUI/Icons/icon_props019_01_130",
+   "class": "Texture2D"
+  },
+  {
+   "path": "/Game/CBJQ/MainUI/Icons/icon_props019_01_200",
+   "class": "Texture2D"
+  },
+  {
+   "path": "/Game/CBJQ/MainUI/Icons/icon_props020_00_130",
+   "class": "Texture2D"
+  },
+  {
+   "path": "/Game/CBJQ/MainUI/Icons/icon_props020_00_200",
+   "class": "Texture2D"
+  },
+  {
+   "path": "/Game/CBJQ/MainUI/Icons/icon_props020_01_130",
+   "class": "Texture2D"
+  },
+  {
+   "path": "/Game/CBJQ/MainUI/Icons/icon_props020_01_200",
+   "class": "Texture2D"
+  },
+  {
+   "path": "/Game/CBJQ/MainUI/Icons/icon_props021_00_130",
+   "class": "Texture2D"
+  },
+  {
+   "path": "/Game/CBJQ/MainUI/Icons/icon_props021_00_200",
+   "class": "Texture2D"
+  },
+  {
+   "path": "/Game/CBJQ/MainUI/Icons/icon_props021_01_130",
+   "class": "Texture2D"
+  },
+  {
+   "path": "/Game/CBJQ/MainUI/Icons/icon_props021_01_200",
+   "class": "Texture2D"
+  },
+  {
+   "path": "/Game/CBJQ/MainUI/Icons/icon_props021_02_130",
+   "class": "Texture2D"
+  },
+  {
+   "path": "/Game/CBJQ/MainUI/Icons/icon_props021_02_200",
+   "class": "Texture2D"
+  },
+  {
+   "path": "/Game/CBJQ/MainUI/Icons/icon_props021_03_130",
+   "class": "Texture2D"
+  },
+  {
+   "path": "/Game/CBJQ/MainUI/Icons/icon_props021_03_200",
+   "class": "Texture2D"
+  },
+  {
+   "path": "/Game/CBJQ/MainUI/Icons/icon_props022_00_130",
+   "class": "Texture2D"
+  },
+  {
+   "path": "/Game/CBJQ/MainUI/Icons/icon_props022_00_200",
+   "class": "Texture2D"
+  },
+  {
+   "path": "/Game/CBJQ/MainUI/Icons/icon_props022_01_130",
+   "class": "Texture2D"
+  },
+  {
+   "path": "/Game/CBJQ/MainUI/Icons/icon_props022_01_200",
+   "class": "Texture2D"
+  },
+  {
+   "path": "/Game/CBJQ/MainUI/Icons/icon_props023_01_130",
+   "class": "Texture2D"
+  },
+  {
+   "path": "/Game/CBJQ/MainUI/Icons/icon_props023_01_200",
+   "class": "Texture2D"
+  },
+  {
+   "path": "/Game/CBJQ/MainUI/Icons/icon_props024_01_130",
+   "class": "Texture2D"
+  },
+  {
+   "path": "/Game/CBJQ/MainUI/Icons/icon_props024_01_200",
+   "class": "Texture2D"
+  },
+  {
+   "path": "/Game/CBJQ/MainUI/Icons/icon_props024_02_130",
+   "class": "Texture2D"
+  },
+  {
+   "path": "/Game/CBJQ/MainUI/Icons/icon_props024_02_200",
+   "class": "Texture2D"
+  },
+  {
+   "path": "/Game/CBJQ/MainUI/Icons/icon_props025_01_130",
+   "class": "Texture2D"
+  },
+  {
+   "path": "/Game/CBJQ/MainUI/Icons/icon_props025_01_200",
+   "class": "Texture2D"
+  },
+  {
+   "path": "/Game/CBJQ/MainUI/Icons/icon_props027_01_130",
+   "class": "Texture2D"
+  },
+  {
+   "path": "/Game/CBJQ/MainUI/Icons/icon_props027_01_200",
+   "class": "Texture2D"
+  },
+  {
+   "path": "/Game/CBJQ/MainUI/Icons/icon_props027_02_130",
+   "class": "Texture2D"
+  },
+  {
+   "path": "/Game/CBJQ/MainUI/Icons/icon_props027_02_200",
+   "class": "Texture2D"
+  },
+  {
+   "path": "/Game/CBJQ/MainUI/Icons/icon_props030_01_130",
+   "class": "Texture2D"
+  },
+  {
+   "path": "/Game/CBJQ/MainUI/Icons/icon_props030_01_200",
+   "class": "Texture2D"
+  },
+  {
+   "path": "/Game/CBJQ/MainUI/Icons/icon_props031_01_130",
+   "class": "Texture2D"
+  },
+  {
+   "path": "/Game/CBJQ/MainUI/Icons/icon_props031_01_200",
+   "class": "Texture2D"
+  },
+  {
+   "path": "/Game/CBJQ/MainUI/Icons/icon_props031_02_130",
+   "class": "Texture2D"
+  },
+  {
+   "path": "/Game/CBJQ/MainUI/Icons/icon_props031_02_200",
+   "class": "Texture2D"
+  },
+  {
+   "path": "/Game/CBJQ/MainUI/Icons/icon_props031_03_130",
+   "class": "Texture2D"
+  },
+  {
+   "path": "/Game/CBJQ/MainUI/Icons/icon_props031_03_200",
+   "class": "Texture2D"
+  },
+  {
+   "path": "/Game/CBJQ/MainUI/Icons/icon_props032_01_130",
+   "class": "Texture2D"
+  },
+  {
+   "path": "/Game/CBJQ/MainUI/Icons/icon_props032_01_200",
+   "class": "Texture2D"
+  },
+  {
+   "path": "/Game/CBJQ/MainUI/Icons/icon_props032_02_130",
+   "class": "Texture2D"
+  },
+  {
+   "path": "/Game/CBJQ/MainUI/Icons/icon_props032_02_200",
+   "class": "Texture2D"
+  },
+  {
+   "path": "/Game/CBJQ/MainUI/Icons/icon_props032_130",
+   "class": "Texture2D"
+  },
+  {
+   "path": "/Game/CBJQ/MainUI/Icons/icon_props032_200",
+   "class": "Texture2D"
+  },
+  {
+   "path": "/Game/CBJQ/MainUI/Icons/icon_props033_01_130",
+   "class": "Texture2D"
+  },
+  {
+   "path": "/Game/CBJQ/MainUI/Icons/icon_props033_01_200",
+   "class": "Texture2D"
+  },
+  {
+   "path": "/Game/CBJQ/MainUI/Icons/icon_props034_01_130",
+   "class": "Texture2D"
+  },
+  {
+   "path": "/Game/CBJQ/MainUI/Icons/icon_props034_01_200",
+   "class": "Texture2D"
+  },
+  {
+   "path": "/Game/CBJQ/MainUI/Icons/icon_props035_01_130",
+   "class": "Texture2D"
+  },
+  {
+   "path": "/Game/CBJQ/MainUI/Icons/icon_props035_01_200",
+   "class": "Texture2D"
+  },
+  {
+   "path": "/Game/CBJQ/MainUI/Icons/icon_props038_01_130",
+   "class": "Texture2D"
+  },
+  {
+   "path": "/Game/CBJQ/MainUI/Icons/icon_props038_01_200",
+   "class": "Texture2D"
+  },
+  {
+   "path": "/Game/CBJQ/MainUI/Icons/icon_props039_00_130",
+   "class": "Texture2D"
+  },
+  {
+   "path": "/Game/CBJQ/MainUI/Icons/icon_props039_00_200",
+   "class": "Texture2D"
+  },
+  {
+   "path": "/Game/CBJQ/MainUI/Icons/icon_props039_01_130",
+   "class": "Texture2D"
+  },
+  {
+   "path": "/Game/CBJQ/MainUI/Icons/icon_props039_01_200",
+   "class": "Texture2D"
+  },
+  {
+   "path": "/Game/CBJQ/MainUI/Icons/icon_props043_02_130",
+   "class": "Texture2D"
+  },
+  {
+   "path": "/Game/CBJQ/MainUI/Icons/icon_props043_02_200",
+   "class": "Texture2D"
+  },
+  {
+   "path": "/Game/CBJQ/MainUI/Icons/icon_props043_03_130",
+   "class": "Texture2D"
+  },
+  {
+   "path": "/Game/CBJQ/MainUI/Icons/icon_props043_03_200",
+   "class": "Texture2D"
+  },
+  {
+   "path": "/Game/CBJQ/MainUI/Icons/icon_props057_130",
+   "class": "Texture2D"
+  },
+  {
+   "path": "/Game/CBJQ/MainUI/Icons/icon_props057_200",
+   "class": "Texture2D"
+  },
+  {
+   "path": "/Game/CBJQ/MainUI/Icons/icon_props058_130",
+   "class": "Texture2D"
+  },
+  {
+   "path": "/Game/CBJQ/MainUI/Icons/icon_props058_200",
+   "class": "Texture2D"
+  },
+  {
+   "path": "/Game/CBJQ/MainUI/Icons/icon_props061_00_130",
+   "class": "Texture2D"
+  },
+  {
+   "path": "/Game/CBJQ/MainUI/Icons/icon_props061_00_200",
+   "class": "Texture2D"
+  },
+  {
+   "path": "/Game/CBJQ/MainUI/Icons/icon_props061_01_130",
+   "class": "Texture2D"
+  },
+  {
+   "path": "/Game/CBJQ/MainUI/Icons/icon_props061_01_200",
+   "class": "Texture2D"
+  },
+  {
+   "path": "/Game/CBJQ/MainUI/Icons/icon_props064_01_130",
+   "class": "Texture2D"
+  },
+  {
+   "path": "/Game/CBJQ/MainUI/Icons/icon_props064_01_200",
+   "class": "Texture2D"
+  },
+  {
+   "path": "/Game/CBJQ/MainUI/Icons/icon_props066_01_130",
+   "class": "Texture2D"
+  },
+  {
+   "path": "/Game/CBJQ/MainUI/Icons/icon_props066_01_200",
+   "class": "Texture2D"
+  },
+  {
+   "path": "/Game/CBJQ/MainUI/Icons/icon_props078_00_130",
+   "class": "Texture2D"
+  },
+  {
+   "path": "/Game/CBJQ/MainUI/Icons/icon_props078_00_200",
+   "class": "Texture2D"
+  },
+  {
+   "path": "/Game/CBJQ/MainUI/Icons/icon_props080_01_130",
+   "class": "Texture2D"
+  },
+  {
+   "path": "/Game/CBJQ/MainUI/Icons/icon_props080_01_130_a",
+   "class": "Texture2D"
+  },
+  {
+   "path": "/Game/CBJQ/MainUI/Icons/icon_props080_01_200",
+   "class": "Texture2D"
+  },
+  {
+   "path": "/Game/CBJQ/MainUI/Icons/icon_props080_01_200_a",
+   "class": "Texture2D"
+  },
+  {
+   "path": "/Game/CBJQ/MainUI/Icons/icon_props081_01_130",
+   "class": "Texture2D"
+  },
+  {
+   "path": "/Game/CBJQ/MainUI/Icons/icon_props081_01_200",
+   "class": "Texture2D"
+  },
+  {
+   "path": "/Game/CBJQ/MainUI/Icons/icon_props081_02_130",
+   "class": "Texture2D"
+  },
+  {
+   "path": "/Game/CBJQ/MainUI/Icons/icon_props081_02_200",
+   "class": "Texture2D"
+  },
+  {
+   "path": "/Game/CBJQ/MainUI/Icons/icon_props081_03_130",
+   "class": "Texture2D"
+  },
+  {
+   "path": "/Game/CBJQ/MainUI/Icons/icon_props081_03_200",
+   "class": "Texture2D"
+  },
+  {
+   "path": "/Game/CBJQ/MainUI/Icons/icon_props081_04_130",
+   "class": "Texture2D"
+  },
+  {
+   "path": "/Game/CBJQ/MainUI/Icons/icon_props081_04_200",
+   "class": "Texture2D"
+  },
+  {
+   "path": "/Game/CBJQ/MainUI/Icons/icon_props081_05_130",
+   "class": "Texture2D"
+  },
+  {
+   "path": "/Game/CBJQ/MainUI/Icons/icon_props081_05_200",
+   "class": "Texture2D"
+  },
+  {
+   "path": "/Game/CBJQ/MainUI/Icons/icon_props081_06_130",
+   "class": "Texture2D"
+  },
+  {
+   "path": "/Game/CBJQ/MainUI/Icons/icon_props081_06_200",
+   "class": "Texture2D"
+  },
+  {
+   "path": "/Game/CBJQ/MainUI/Icons/icon_weapon_hurttype001",
+   "class": "Texture2D"
+  },
+  {
+   "path": "/Game/CBJQ/MainUI/Icons/icon_weapon_hurttype002",
+   "class": "Texture2D"
+  },
+  {
+   "path": "/Game/CBJQ/MainUI/Icons/icon_weapon_hurttype003",
+   "class": "Texture2D"
+  },
+  {
+   "path": "/Game/CBJQ/MainUI/Icons/icon_weapon_hurttype004",
+   "class": "Texture2D"
+  },
+  {
+   "path": "/Game/CBJQ/MainUI/Icons/icon_weapon_hurttype005",
+   "class": "Texture2D"
+  },
+  {
+   "path": "/Game/CBJQ/MainUI/Icons/pic_dlc05_11_102",
+   "class": "Texture2D"
+  },
+  {
+   "path": "/Game/CBJQ/MainUI/Icons/T_Main_AvatarFrame",
+   "class": "Texture2D"
+  },
+  {
+   "path": "/Game/CBJQ/MainUI/Icons/T_Main_BannerBlue",
+   "class": "Texture2D"
+  },
+  {
+   "path": "/Game/CBJQ/MainUI/Icons/T_Main_BannerGreen",
+   "class": "Texture2D"
+  },
+  {
+   "path": "/Game/CBJQ/MainUI/Icons/T_Main_BannerPurple",
+   "class": "Texture2D"
+  },
+  {
+   "path": "/Game/CBJQ/MainUI/Icons/T_Main_BarOrange",
+   "class": "Texture2D"
+  },
+  {
+   "path": "/Game/CBJQ/MainUI/Icons/T_Main_BarSpeaker",
+   "class": "Texture2D"
+  },
+  {
+   "path": "/Game/CBJQ/MainUI/Icons/T_Main_BattleBtn",
+   "class": "Texture2D"
+  },
+  {
+   "path": "/Game/CBJQ/MainUI/Icons/T_Main_CardCube",
+   "class": "Texture2D"
+  },
+  {
+   "path": "/Game/CBJQ/MainUI/Icons/T_Main_CardFrame",
+   "class": "Texture2D"
+  },
+  {
+   "path": "/Game/CBJQ/MainUI/Icons/T_Main_Check",
+   "class": "Texture2D"
+  },
+  {
+   "path": "/Game/CBJQ/MainUI/Icons/T_Main_CircleRing",
+   "class": "Texture2D"
+  },
+  {
+   "path": "/Game/CBJQ/MainUI/Icons/T_Main_CloseBtn",
+   "class": "Texture2D"
+  },
+  {
+   "path": "/Game/CBJQ/MainUI/Icons/T_Main_CornerDark",
+   "class": "Texture2D"
+  },
+  {
+   "path": "/Game/CBJQ/MainUI/Icons/T_Main_Cube",
+   "class": "Texture2D"
+  },
+  {
+   "path": "/Game/CBJQ/MainUI/Icons/T_Main_Diamond",
+   "class": "Texture2D"
+  },
+  {
+   "path": "/Game/CBJQ/MainUI/Icons/T_Main_DiamondIcon",
+   "class": "Texture2D"
+  },
+  {
+   "path": "/Game/CBJQ/MainUI/Icons/T_Main_DiamondSm",
+   "class": "Texture2D"
+  },
+  {
+   "path": "/Game/CBJQ/MainUI/Icons/T_Main_DiamondXs",
+   "class": "Texture2D"
+  },
+  {
+   "path": "/Game/CBJQ/MainUI/Icons/T_Main_Emblem",
+   "class": "Texture2D"
+  },
+  {
+   "path": "/Game/CBJQ/MainUI/Icons/T_Main_EmblemBlue",
+   "class": "Texture2D"
+  },
+  {
+   "path": "/Game/CBJQ/MainUI/Icons/T_Main_EmblemRed",
+   "class": "Texture2D"
+  },
+  {
+   "path": "/Game/CBJQ/MainUI/Icons/T_Main_FrameRound",
+   "class": "Texture2D"
+  },
+  {
+   "path": "/Game/CBJQ/MainUI/Icons/T_Main_Gear2",
+   "class": "Texture2D"
+  },
+  {
+   "path": "/Game/CBJQ/MainUI/Icons/T_Main_IconCube",
+   "class": "Texture2D"
+  },
+  {
+   "path": "/Game/CBJQ/MainUI/Icons/T_Main_IconDevice",
+   "class": "Texture2D"
+  },
+  {
+   "path": "/Game/CBJQ/MainUI/Icons/T_Main_IconEnvelope",
+   "class": "Texture2D"
+  },
+  {
+   "path": "/Game/CBJQ/MainUI/Icons/T_Main_IconGear",
+   "class": "Texture2D"
+  },
+  {
+   "path": "/Game/CBJQ/MainUI/Icons/T_Main_IconLadder",
+   "class": "Texture2D"
+  },
+  {
+   "path": "/Game/CBJQ/MainUI/Icons/T_Main_IconList",
+   "class": "Texture2D"
+  },
+  {
+   "path": "/Game/CBJQ/MainUI/Icons/T_Main_IconPeople",
+   "class": "Texture2D"
+  },
+  {
+   "path": "/Game/CBJQ/MainUI/Icons/T_Main_IconPhoto",
+   "class": "Texture2D"
+  },
+  {
+   "path": "/Game/CBJQ/MainUI/Icons/T_Main_IconSwap",
+   "class": "Texture2D"
+  },
+  {
+   "path": "/Game/CBJQ/MainUI/Icons/T_Main_NotOpen",
+   "class": "Texture2D"
+  },
+  {
+   "path": "/Game/CBJQ/MainUI/Icons/T_Main_PanelDark",
+   "class": "Texture2D"
+  },
+  {
+   "path": "/Game/CBJQ/MainUI/Icons/T_Main_PanelWide",
+   "class": "Texture2D"
+  },
+  {
+   "path": "/Game/CBJQ/MainUI/Icons/T_Main_PlateBlack",
+   "class": "Texture2D"
+  },
+  {
+   "path": "/Game/CBJQ/MainUI/Icons/T_Main_PlateGrey",
+   "class": "Texture2D"
+  },
+  {
+   "path": "/Game/CBJQ/MainUI/Icons/T_Main_PlateWhite",
+   "class": "Texture2D"
+  },
+  {
+   "path": "/Game/CBJQ/MainUI/Icons/T_Main_SettingGear",
+   "class": "Texture2D"
+  }
+ ],
+ "textures_extra": [
+  {
+   "path": "/Game/CBJQ/VFX/Textures/T_VFX_Glow",
+   "size": [
+    32,
+    32
+   ]
+  },
+  {
+   "path": "/Game/CBJQ/VFX/Textures/T_VFX_Ring",
+   "size": [
+    32,
+    32
+   ]
+  },
+  {
+   "path": "/Game/CBJQ/VFX/Textures/T_VFX_Smoke",
+   "size": [
+    32,
+    32
+   ]
+  },
+  {
+   "path": "/Game/CBJQ/VFX/Textures/T_VFX_Spark",
+   "size": [
+    32,
+    32
+   ]
+  }
+ ],
+ "engine_plane_bounds": {
+  "origin": [
+   0.0,
+   0.0,
+   0.0
+  ],
+  "extent": [
+   50.0,
+   50.0,
+   8.040613564774899e-15
+  ]
+ },
+ "finished": "2026-12-31 10:58:09"
+}

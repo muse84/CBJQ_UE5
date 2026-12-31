@@ -1,0 +1,1576 @@
+{
+ "ok": true,
+ "started": "2026-12-31 11:54:41",
+ "errors": [],
+ "meshes": {
+  "girl001_body": {
+   "path": "/Game/Girl001/Library/girl001_anim_library/SkeletalMeshes/Girl001AnimLibrary",
+   "loaded": true,
+   "slots": [
+    {
+     "slot": "girl001_body02_inst",
+     "material": "/Game/Girl001/Library/girl001_anim_library/Materials/girl001_body02_inst.girl001_body02_inst"
+    },
+    {
+     "slot": "girl001_part01_inst_2",
+     "material": "/Game/Girl001/Library/girl001_anim_library/Materials/girl001_part01_inst_2.girl001_part01_inst_2"
+    },
+    {
+     "slot": "girl001_body01_inst",
+     "material": "/Game/Girl001/Library/girl001_anim_library/Materials/girl001_body01_inst.girl001_body01_inst"
+    },
+    {
+     "slot": "girl001_body00_inst",
+     "material": "/Game/Girl001/Library/girl001_anim_library/Materials/girl001_body00_inst.girl001_body00_inst"
+    },
+    {
+     "slot": "girl001_part01_inst",
+     "material": "/Game/Girl001/Library/girl001_anim_library/Materials/girl001_part01_inst.girl001_part01_inst"
+    },
+    {
+     "slot": "girl001_hair01_inst",
+     "material": "/Game/Girl001/Library/girl001_anim_library/Materials/girl001_hair01_inst.girl001_hair01_inst"
+    },
+    {
+     "slot": "girl001_hair01_inst_2",
+     "material": "/Game/Girl001/Library/girl001_anim_library/Materials/girl001_hair01_inst_2.girl001_hair01_inst_2"
+    },
+    {
+     "slot": "girl001_hair01_shadow_inst",
+     "material": "/Game/Girl001/Library/girl001_anim_library/Materials/girl001_hair01_shadow_inst.girl001_hair01_shadow_inst"
+    }
+   ],
+   "class": "SkeletalMesh"
+  },
+  "girl001_face": {
+   "path": "/Game/Girl001/Upgrade/Face/girl001_face01_skm/SkeletalMeshes/Girl001FaceUpgrade",
+   "loaded": true,
+   "slots": [
+    {
+     "slot": "girl001_face01_inst_2",
+     "material": "/Game/Girl001/Upgrade/Face/girl001_face01_skm/Materials/girl001_face01_inst_2.girl001_face01_inst_2"
+    },
+    {
+     "slot": "girl001_eye01_inst",
+     "material": "/Game/Girl001/Upgrade/Face/girl001_face01_skm/Materials/girl001_eye01_inst.girl001_eye01_inst"
+    },
+    {
+     "slot": "girl001_eye01_shadow_inst",
+     "material": "/Game/Girl001/Upgrade/Face/girl001_face01_skm/Materials/girl001_eye01_shadow_inst.girl001_eye01_shadow_inst"
+    },
+    {
+     "slot": "girl001_face01_inst",
+     "material": "/Game/Girl001/Upgrade/Face/girl001_face01_skm/Materials/girl001_face01_inst.girl001_face01_inst"
+    }
+   ],
+   "class": "SkeletalMesh"
+  }
+ },
+ "materials": {
+  "/Game/CBJQ/Characters/Materials/M_Char_Skin_V2": {
+   "path": "/Game/CBJQ/Characters/Materials/M_Char_Skin_V2",
+   "loaded": true,
+   "class": "Material",
+   "shading_model": "<MaterialShadingModel.MSM_SUBSURFACE_PROFILE: 5>",
+   "blend_mode": "<BlendMode.BLEND_OPAQUE: 0>",
+   "two_sided": "False",
+   "subsurface_profile": "/Game/CBJQ/Characters/Materials/SP_Char_Skin.SP_Char_Skin",
+   "scalar_names": [
+    "BloodStrength",
+    "DetailStrength",
+    "RoughnessScale",
+    "OilStrength",
+    "Specular",
+    "OilSpecBoost",
+    "PoreTiling",
+    "PoreStrength",
+    "FinePoreStrength",
+    "FinePoreTiling",
+    "SubsurfaceStrength",
+    "RimStrength"
+   ],
+   "vector_names": [
+    "WarmTint",
+    "Tint",
+    "SubsurfaceTint",
+    "RimTint"
+   ],
+   "texture_names": [
+    "DiffuseTex",
+    "BloodMaskTex",
+    "DetailAlbedoTex",
+    "RoughnessTex",
+    "OilMaskTex",
+    "NormalTex",
+    "PoreNormalTex",
+    "FinePoreNormalTex"
+   ],
+   "static_switch_names": [],
+   "scalar_defaults": {
+    "BloodStrength": 0.16,
+    "DetailStrength": 0.4,
+    "RoughnessScale": 1.0,
+    "OilStrength": 0.14,
+    "Specular": 0.42,
+    "OilSpecBoost": 0.1,
+    "PoreTiling": 5.0,
+    "PoreStrength": 0.7,
+    "FinePoreStrength": 0.45,
+    "FinePoreTiling": 9.0,
+    "SubsurfaceStrength": 0.45,
+    "RimStrength": 0.02
+   },
+   "vector_defaults": {
+    "WarmTint": [
+     0.93,
+     0.72,
+     0.66,
+     1.0
+    ],
+    "Tint": [
+     1.0,
+     0.965,
+     0.935,
+     1.0
+    ],
+    "SubsurfaceTint": [
+     0.72,
+     0.36,
+     0.28,
+     1.0
+    ],
+    "RimTint": [
+     1.0,
+     0.58,
+     0.42,
+     1.0
+    ]
+   },
+   "used_textures": []
+  },
+  "/Game/CBJQ/RealismPilot/SkinC/M_Char_Skin_CStrong": {
+   "path": "/Game/CBJQ/RealismPilot/SkinC/M_Char_Skin_CStrong",
+   "loaded": true,
+   "class": "Material",
+   "shading_model": "<MaterialShadingModel.MSM_SUBSURFACE_PROFILE: 5>",
+   "blend_mode": "<BlendMode.BLEND_OPAQUE: 0>",
+   "two_sided": "False",
+   "subsurface_profile": "/Game/CBJQ/RealismPilot/SkinC/SP_Char_Skin_CStrong.SP_Char_Skin_CStrong",
+   "scalar_names": [
+    "BloodStrength",
+    "DetailStrength",
+    "RoughnessScale",
+    "OilStrength",
+    "Specular",
+    "OilSpecBoost",
+    "PoreTiling",
+    "PoreStrength",
+    "FinePoreStrength",
+    "FinePoreTiling",
+    "SubsurfaceStrength",
+    "RimStrength"
+   ],
+   "vector_names": [
+    "WarmTint",
+    "Tint",
+    "SubsurfaceTint",
+    "RimTint"
+   ],
+   "texture_names": [
+    "DiffuseTex",
+    "BloodMaskTex",
+    "DetailAlbedoTex",
+    "RoughnessTex",
+    "OilMaskTex",
+    "NormalTex",
+    "PoreNormalTex",
+    "FinePoreNormalTex"
+   ],
+   "static_switch_names": [],
+   "scalar_defaults": {
+    "BloodStrength": 0.16,
+    "DetailStrength": 0.4,
+    "RoughnessScale": 1.0,
+    "OilStrength": 0.14,
+    "Specular": 0.42,
+    "OilSpecBoost": 0.1,
+    "PoreTiling": 5.0,
+    "PoreStrength": 0.7,
+    "FinePoreStrength": 0.45,
+    "FinePoreTiling": 9.0,
+    "SubsurfaceStrength": 0.45,
+    "RimStrength": 0.02
+   },
+   "vector_defaults": {
+    "WarmTint": [
+     0.93,
+     0.72,
+     0.66,
+     1.0
+    ],
+    "Tint": [
+     1.0,
+     0.965,
+     0.935,
+     1.0
+    ],
+    "SubsurfaceTint": [
+     0.72,
+     0.36,
+     0.28,
+     1.0
+    ],
+    "RimTint": [
+     1.0,
+     0.58,
+     0.42,
+     1.0
+    ]
+   },
+   "used_textures": []
+  },
+  "/Game/CBJQ/RealismPilot/SkinC/M_Char_Skin_CWeak": {
+   "path": "/Game/CBJQ/RealismPilot/SkinC/M_Char_Skin_CWeak",
+   "loaded": true,
+   "class": "Material",
+   "shading_model": "<MaterialShadingModel.MSM_SUBSURFACE_PROFILE: 5>",
+   "blend_mode": "<BlendMode.BLEND_OPAQUE: 0>",
+   "two_sided": "False",
+   "subsurface_profile": "/Game/CBJQ/RealismPilot/SkinC/SP_Char_Skin_CWeak.SP_Char_Skin_CWeak",
+   "scalar_names": [
+    "BloodStrength",
+    "DetailStrength",
+    "RoughnessScale",
+    "OilStrength",
+    "Specular",
+    "OilSpecBoost",
+    "PoreTiling",
+    "PoreStrength",
+    "FinePoreStrength",
+    "FinePoreTiling",
+    "SubsurfaceStrength",
+    "RimStrength"
+   ],
+   "vector_names": [
+    "WarmTint",
+    "Tint",
+    "SubsurfaceTint",
+    "RimTint"
+   ],
+   "texture_names": [
+    "DiffuseTex",
+    "BloodMaskTex",
+    "DetailAlbedoTex",
+    "RoughnessTex",
+    "OilMaskTex",
+    "NormalTex",
+    "PoreNormalTex",
+    "FinePoreNormalTex"
+   ],
+   "static_switch_names": [],
+   "scalar_defaults": {
+    "BloodStrength": 0.16,
+    "DetailStrength": 0.4,
+    "RoughnessScale": 1.0,
+    "OilStrength": 0.14,
+    "Specular": 0.42,
+    "OilSpecBoost": 0.1,
+    "PoreTiling": 5.0,
+    "PoreStrength": 0.7,
+    "FinePoreStrength": 0.45,
+    "FinePoreTiling": 9.0,
+    "SubsurfaceStrength": 0.45,
+    "RimStrength": 0.02
+   },
+   "vector_defaults": {
+    "WarmTint": [
+     0.93,
+     0.72,
+     0.66,
+     1.0
+    ],
+    "Tint": [
+     1.0,
+     0.965,
+     0.935,
+     1.0
+    ],
+    "SubsurfaceTint": [
+     0.72,
+     0.36,
+     0.28,
+     1.0
+    ],
+    "RimTint": [
+     1.0,
+     0.58,
+     0.42,
+     1.0
+    ]
+   },
+   "used_textures": []
+  },
+  "/Game/CBJQ/RealismPilot/SkinC/SP_Char_Skin_CStrong": {
+   "path": "/Game/CBJQ/RealismPilot/SkinC/SP_Char_Skin_CStrong",
+   "loaded": true,
+   "class": "SubsurfaceProfile",
+   "shading_model": "ERR:SubsurfaceProfile: Failed to find property 'shading_model' for attribute 'shading_model' on 'SubsurfaceProfile'",
+   "blend_mode": "ERR:SubsurfaceProfile: Failed to find property 'blend_mode' for attribute 'blend_mode' on 'SubsurfaceProfile'",
+   "two_sided": "ERR:SubsurfaceProfile: Failed to find property 'two_sided' for attribute 'two_sided' on 'SubsurfaceProfile'",
+   "subsurface_profile": "ERR:SubsurfaceProfile: Failed to find property 'subsurface_profile' for attribute 'subsurface_profile' on 'SubsurfaceProfile'",
+   "scalar_names": "ERR:MaterialEditingLibrary: Failed to convert parameter 'material' when calling function 'MaterialEditingLibrary.GetScalarParameterNames' on 'Default__MaterialEditingLibrary'\n  TypeError: NativizeProperty: Cannot nativize 'SubsurfaceProfile' as 'Material' (ObjectProperty)\n    TypeError: NativizeObject: Cannot nativize 'SubsurfaceProfile' as 'Object' (allowed Class type: 'MaterialInterface')",
+   "vector_names": "ERR:MaterialEditingLibrary: Failed to convert parameter 'material' when calling function 'MaterialEditingLibrary.GetVectorParameterNames' on 'Default__MaterialEditingLibrary'\n  TypeError: NativizeProperty: Cannot nativize 'SubsurfaceProfile' as 'Material' (ObjectProperty)\n    TypeError: NativizeObject: Cannot nativize 'SubsurfaceProfile' as 'Object' (allowed Class type: 'MaterialInterface')",
+   "texture_names": "ERR:MaterialEditingLibrary: Failed to convert parameter 'material' when calling function 'MaterialEditingLibrary.GetTextureParameterNames' on 'Default__MaterialEditingLibrary'\n  TypeError: NativizeProperty: Cannot nativize 'SubsurfaceProfile' as 'Material' (ObjectProperty)\n    TypeError: NativizeObject: Cannot nativize 'SubsurfaceProfile' as 'Object' (allowed Class type: 'MaterialInterface')",
+   "static_switch_names": "ERR:MaterialEditingLibrary: Failed to convert parameter 'material' when calling function 'MaterialEditingLibrary.GetStaticSwitchParameterNames' on 'Default__MaterialEditingLibrary'\n  TypeError: NativizeProperty: Cannot nativize 'SubsurfaceProfile' as 'Material' (ObjectProperty)\n    TypeError: NativizeObject: Cannot nativize 'SubsurfaceProfile' as 'Object' (allowed Class type: 'MaterialInterface')",
+   "scalar_defaults": {},
+   "vector_defaults": {},
+   "used_textures": "ERR:MaterialEditingLibrary: Failed to convert parameter 'material' when calling function 'MaterialEditingLibrary.GetUsedTextures' on 'Default__MaterialEditingLibrary'\n  TypeError: NativizeProperty: Cannot nativize 'SubsurfaceProfile' as 'Material' (ObjectProperty)\n    TypeError: NativizeObject: Cannot nativize 'SubsurfaceProfile' as 'Object' (allowed Class type: 'Material')"
+  },
+  "/Game/CBJQ/RealismPilot/SkinC/SP_Char_Skin_CWeak": {
+   "path": "/Game/CBJQ/RealismPilot/SkinC/SP_Char_Skin_CWeak",
+   "loaded": true,
+   "class": "SubsurfaceProfile",
+   "shading_model": "ERR:SubsurfaceProfile: Failed to find property 'shading_model' for attribute 'shading_model' on 'SubsurfaceProfile'",
+   "blend_mode": "ERR:SubsurfaceProfile: Failed to find property 'blend_mode' for attribute 'blend_mode' on 'SubsurfaceProfile'",
+   "two_sided": "ERR:SubsurfaceProfile: Failed to find property 'two_sided' for attribute 'two_sided' on 'SubsurfaceProfile'",
+   "subsurface_profile": "ERR:SubsurfaceProfile: Failed to find property 'subsurface_profile' for attribute 'subsurface_profile' on 'SubsurfaceProfile'",
+   "scalar_names": "ERR:MaterialEditingLibrary: Failed to convert parameter 'material' when calling function 'MaterialEditingLibrary.GetScalarParameterNames' on 'Default__MaterialEditingLibrary'\n  TypeError: NativizeProperty: Cannot nativize 'SubsurfaceProfile' as 'Material' (ObjectProperty)\n    TypeError: NativizeObject: Cannot nativize 'SubsurfaceProfile' as 'Object' (allowed Class type: 'MaterialInterface')",
+   "vector_names": "ERR:MaterialEditingLibrary: Failed to convert parameter 'material' when calling function 'MaterialEditingLibrary.GetVectorParameterNames' on 'Default__MaterialEditingLibrary'\n  TypeError: NativizeProperty: Cannot nativize 'SubsurfaceProfile' as 'Material' (ObjectProperty)\n    TypeError: NativizeObject: Cannot nativize 'SubsurfaceProfile' as 'Object' (allowed Class type: 'MaterialInterface')",
+   "texture_names": "ERR:MaterialEditingLibrary: Failed to convert parameter 'material' when calling function 'MaterialEditingLibrary.GetTextureParameterNames' on 'Default__MaterialEditingLibrary'\n  TypeError: NativizeProperty: Cannot nativize 'SubsurfaceProfile' as 'Material' (ObjectProperty)\n    TypeError: NativizeObject: Cannot nativize 'SubsurfaceProfile' as 'Object' (allowed Class type: 'MaterialInterface')",
+   "static_switch_names": "ERR:MaterialEditingLibrary: Failed to convert parameter 'material' when calling function 'MaterialEditingLibrary.GetStaticSwitchParameterNames' on 'Default__MaterialEditingLibrary'\n  TypeError: NativizeProperty: Cannot nativize 'SubsurfaceProfile' as 'Material' (ObjectProperty)\n    TypeError: NativizeObject: Cannot nativize 'SubsurfaceProfile' as 'Object' (allowed Class type: 'MaterialInterface')",
+   "scalar_defaults": {},
+   "vector_defaults": {},
+   "used_textures": "ERR:MaterialEditingLibrary: Failed to convert parameter 'material' when calling function 'MaterialEditingLibrary.GetUsedTextures' on 'Default__MaterialEditingLibrary'\n  TypeError: NativizeProperty: Cannot nativize 'SubsurfaceProfile' as 'Material' (ObjectProperty)\n    TypeError: NativizeObject: Cannot nativize 'SubsurfaceProfile' as 'Object' (allowed Class type: 'Material')"
+  }
+ },
+ "mis": {
+  "/Game/Girl001/ColorLookdev/Materials/MI_UpgradeFace_girl001_face01_inst": {
+   "path": "/Game/Girl001/ColorLookdev/Materials/MI_UpgradeFace_girl001_face01_inst",
+   "loaded": true,
+   "class": "MaterialInstanceConstant",
+   "parent": "/Game/CBJQ/Characters/Materials/M_Char_Skin_V2.M_Char_Skin_V2",
+   "base_material": "/Game/CBJQ/Characters/Materials/M_Char_Skin_V2.M_Char_Skin_V2",
+   "shading_model": "ERR:MaterialInstanceConstant: Failed to find property 'shading_model' for attribute 'shading_model' on 'MaterialInstanceConstant'",
+   "blend_mode": "ERR:MaterialInstanceConstant: Failed to find property 'blend_mode' for attribute 'blend_mode' on 'MaterialInstanceConstant'",
+   "two_sided": "ERR:MaterialInstanceConstant: Failed to find property 'two_sided' for attribute 'two_sided' on 'MaterialInstanceConstant'",
+   "overrides": {
+    "scalars": [
+     "Roughness",
+     "RoughnessScale",
+     "NormalStrength",
+     "Metallic",
+     "Specular",
+     "SubsurfaceStrength",
+     "RimStrength",
+     "PoreStrength",
+     "PoreTiling",
+     "BloodStrength",
+     "DetailStrength",
+     "OilStrength",
+     "OilSpecBoost",
+     "FinePoreStrength",
+     "FinePoreTiling"
+    ],
+    "vectors": [
+     "Tint",
+     "SubsurfaceTint",
+     "RimTint",
+     "WarmTint"
+    ],
+    "textures": [
+     "DiffuseTex",
+     "NormalTex",
+     "RoughnessTex",
+     "BloodMaskTex",
+     "PoreNormalTex",
+     "SubsurfaceTex",
+     "DetailAlbedoTex",
+     "OilMaskTex",
+     "FinePoreNormalTex"
+    ]
+   },
+   "scalars": {
+    "BloodStrength": 0.16,
+    "DetailStrength": 0.42,
+    "RoughnessScale": 1.0,
+    "OilStrength": 0.14,
+    "Specular": 0.4,
+    "OilSpecBoost": 0.1,
+    "PoreTiling": 5.0,
+    "PoreStrength": 0.7,
+    "FinePoreStrength": 0.45,
+    "FinePoreTiling": 9.0,
+    "SubsurfaceStrength": 0.45,
+    "RimStrength": 0.02
+   },
+   "vectors": {
+    "WarmTint": [
+     0.99,
+     0.9,
+     0.86,
+     1.0
+    ],
+    "Tint": [
+     1.015,
+     0.975,
+     0.945,
+     1.0
+    ],
+    "SubsurfaceTint": [
+     0.72,
+     0.36,
+     0.28,
+     1.0
+    ],
+    "RimTint": [
+     1.0,
+     0.58,
+     0.42,
+     1.0
+    ]
+   },
+   "textures": {
+    "DiffuseTex": "/Game/Girl001/ColorLookdev/Textures/T_girl001_face01_d.T_girl001_face01_d",
+    "BloodMaskTex": "/Game/CBJQ/Characters/girl001/Derived/T_Char_girl001_FaceBlood_r.T_Char_girl001_FaceBlood_r",
+    "DetailAlbedoTex": "/Game/CBJQ/Characters/girl001/Derived/T_Char_girl001_FaceDetail_d.T_Char_girl001_FaceDetail_d",
+    "RoughnessTex": "/Game/CBJQ/Characters/girl001/Derived/T_Char_girl001_FaceRough_r.T_Char_girl001_FaceRough_r",
+    "OilMaskTex": "/Game/CBJQ/Characters/girl001/Derived/T_Char_girl001_OilMask_r.T_Char_girl001_OilMask_r",
+    "NormalTex": "/Game/Girl001/ColorLookdev/Textures/T_girl001_face01_skin_n.T_girl001_face01_skin_n",
+    "PoreNormalTex": "/Game/CBJQ/Characters/girl001/Derived/T_Char_girl001_Pore_n.T_Char_girl001_Pore_n",
+    "FinePoreNormalTex": "/Game/CBJQ/Characters/girl001/Derived/T_Char_girl001_PoreFine_n.T_Char_girl001_PoreFine_n"
+   }
+  },
+  "/Game/Girl001/ColorLookdev/Materials/MI_UpgradeFace_girl001_face01_inst_2": {
+   "path": "/Game/Girl001/ColorLookdev/Materials/MI_UpgradeFace_girl001_face01_inst_2",
+   "loaded": true,
+   "class": "MaterialInstanceConstant",
+   "parent": "/Game/CBJQ/Characters/Materials/M_Char_Skin_V2.M_Char_Skin_V2",
+   "base_material": "/Game/CBJQ/Characters/Materials/M_Char_Skin_V2.M_Char_Skin_V2",
+   "shading_model": "ERR:MaterialInstanceConstant: Failed to find property 'shading_model' for attribute 'shading_model' on 'MaterialInstanceConstant'",
+   "blend_mode": "ERR:MaterialInstanceConstant: Failed to find property 'blend_mode' for attribute 'blend_mode' on 'MaterialInstanceConstant'",
+   "two_sided": "ERR:MaterialInstanceConstant: Failed to find property 'two_sided' for attribute 'two_sided' on 'MaterialInstanceConstant'",
+   "overrides": {
+    "scalars": [
+     "Roughness",
+     "RoughnessScale",
+     "NormalStrength",
+     "Metallic",
+     "Specular",
+     "SubsurfaceStrength",
+     "RimStrength",
+     "PoreStrength",
+     "PoreTiling",
+     "BloodStrength",
+     "DetailStrength",
+     "OilStrength",
+     "OilSpecBoost",
+     "FinePoreStrength",
+     "FinePoreTiling"
+    ],
+    "vectors": [
+     "Tint",
+     "SubsurfaceTint",
+     "RimTint",
+     "WarmTint"
+    ],
+    "textures": [
+     "DiffuseTex",
+     "NormalTex",
+     "RoughnessTex",
+     "BloodMaskTex",
+     "PoreNormalTex",
+     "SubsurfaceTex",
+     "DetailAlbedoTex",
+     "OilMaskTex",
+     "FinePoreNormalTex"
+    ]
+   },
+   "scalars": {
+    "BloodStrength": 0.16,
+    "DetailStrength": 0.42,
+    "RoughnessScale": 1.0,
+    "OilStrength": 0.14,
+    "Specular": 0.4,
+    "OilSpecBoost": 0.1,
+    "PoreTiling": 5.0,
+    "PoreStrength": 0.7,
+    "FinePoreStrength": 0.45,
+    "FinePoreTiling": 9.0,
+    "SubsurfaceStrength": 0.45,
+    "RimStrength": 0.02
+   },
+   "vectors": {
+    "WarmTint": [
+     0.99,
+     0.9,
+     0.86,
+     1.0
+    ],
+    "Tint": [
+     1.015,
+     0.975,
+     0.945,
+     1.0
+    ],
+    "SubsurfaceTint": [
+     0.72,
+     0.36,
+     0.28,
+     1.0
+    ],
+    "RimTint": [
+     1.0,
+     0.58,
+     0.42,
+     1.0
+    ]
+   },
+   "textures": {
+    "DiffuseTex": "/Game/Girl001/ColorLookdev/Textures/T_girl001_face01_d.T_girl001_face01_d",
+    "BloodMaskTex": "/Game/CBJQ/Characters/girl001/Derived/T_Char_girl001_FaceBlood_r.T_Char_girl001_FaceBlood_r",
+    "DetailAlbedoTex": "/Game/CBJQ/Characters/girl001/Derived/T_Char_girl001_FaceDetail_d.T_Char_girl001_FaceDetail_d",
+    "RoughnessTex": "/Game/CBJQ/Characters/girl001/Derived/T_Char_girl001_FaceRough_r.T_Char_girl001_FaceRough_r",
+    "OilMaskTex": "/Game/CBJQ/Characters/girl001/Derived/T_Char_girl001_OilMask_r.T_Char_girl001_OilMask_r",
+    "NormalTex": "/Game/Girl001/ColorLookdev/Textures/T_girl001_face01_skin_n.T_girl001_face01_skin_n",
+    "PoreNormalTex": "/Game/CBJQ/Characters/girl001/Derived/T_Char_girl001_Pore_n.T_Char_girl001_Pore_n",
+    "FinePoreNormalTex": "/Game/CBJQ/Characters/girl001/Derived/T_Char_girl001_PoreFine_n.T_Char_girl001_PoreFine_n"
+   }
+  },
+  "/Game/Girl001/ColorLookdev/Materials/MI_UpgradePBR_girl001_body00_inst": {
+   "path": "/Game/Girl001/ColorLookdev/Materials/MI_UpgradePBR_girl001_body00_inst",
+   "loaded": true,
+   "class": "MaterialInstanceConstant",
+   "parent": "/Game/CBJQ/Characters/Materials/M_Char_Skin_V2.M_Char_Skin_V2",
+   "base_material": "/Game/CBJQ/Characters/Materials/M_Char_Skin_V2.M_Char_Skin_V2",
+   "shading_model": "ERR:MaterialInstanceConstant: Failed to find property 'shading_model' for attribute 'shading_model' on 'MaterialInstanceConstant'",
+   "blend_mode": "ERR:MaterialInstanceConstant: Failed to find property 'blend_mode' for attribute 'blend_mode' on 'MaterialInstanceConstant'",
+   "two_sided": "ERR:MaterialInstanceConstant: Failed to find property 'two_sided' for attribute 'two_sided' on 'MaterialInstanceConstant'",
+   "overrides": {
+    "scalars": [
+     "Roughness",
+     "RoughnessScale",
+     "Specular",
+     "PoreStrength",
+     "PoreTiling",
+     "BloodStrength",
+     "SubsurfaceStrength",
+     "RimStrength",
+     "DetailStrength",
+     "OilStrength",
+     "OilSpecBoost",
+     "FinePoreStrength",
+     "FinePoreTiling"
+    ],
+    "vectors": [
+     "Tint",
+     "WarmTint",
+     "SubsurfaceTint",
+     "RimTint"
+    ],
+    "textures": [
+     "DiffuseTex",
+     "NormalTex",
+     "RoughnessTex",
+     "PoreNormalTex",
+     "BloodMaskTex",
+     "DetailAlbedoTex",
+     "OilMaskTex",
+     "FinePoreNormalTex"
+    ]
+   },
+   "scalars": {
+    "BloodStrength": 0.14,
+    "DetailStrength": 0.231,
+    "RoughnessScale": 1.0,
+    "OilStrength": 0.077,
+    "Specular": 0.38,
+    "OilSpecBoost": 0.05,
+    "PoreTiling": 8.0,
+    "PoreStrength": 0.65,
+    "FinePoreStrength": 0.405,
+    "FinePoreTiling": 11.0,
+    "SubsurfaceStrength": 0.38,
+    "RimStrength": 0.015
+   },
+   "vectors": {
+    "WarmTint": [
+     0.99,
+     0.9,
+     0.86,
+     1.0
+    ],
+    "Tint": [
+     1.015,
+     0.975,
+     0.945,
+     1.0
+    ],
+    "SubsurfaceTint": [
+     0.72,
+     0.38,
+     0.3,
+     1.0
+    ],
+    "RimTint": [
+     1.0,
+     0.58,
+     0.42,
+     1.0
+    ]
+   },
+   "textures": {
+    "DiffuseTex": "/Game/Girl001/ColorLookdev/Textures/T_girl001_body00_d.T_girl001_body00_d",
+    "BloodMaskTex": "/Game/CBJQ/Characters/girl001/Derived/T_Char_girl001_BodyBlood_r.T_Char_girl001_BodyBlood_r",
+    "DetailAlbedoTex": "/Game/CBJQ/Characters/girl001/Derived/T_Char_girl001_FaceDetail_d.T_Char_girl001_FaceDetail_d",
+    "RoughnessTex": "/Game/CBJQ/Characters/girl001/Derived/T_Char_girl001_BodyRough_r.T_Char_girl001_BodyRough_r",
+    "OilMaskTex": "/Game/CBJQ/Characters/girl001/Derived/T_Char_girl001_OilMask_r.T_Char_girl001_OilMask_r",
+    "NormalTex": "/Game/Girl001/ColorLookdev/Textures/T_girl001_body00_n.T_girl001_body00_n",
+    "PoreNormalTex": "/Game/CBJQ/Characters/girl001/Derived/T_Char_girl001_BodyPore_n.T_Char_girl001_BodyPore_n",
+    "FinePoreNormalTex": "/Game/CBJQ/Characters/girl001/Derived/T_Char_girl001_BodyPoreFine_n.T_Char_girl001_BodyPoreFine_n"
+   }
+  },
+  "/Game/CBJQ/RealismPilot/SkinC/weak/MI_UpgradeFace_girl001_face01_inst": {
+   "path": "/Game/CBJQ/RealismPilot/SkinC/weak/MI_UpgradeFace_girl001_face01_inst",
+   "loaded": true,
+   "class": "MaterialInstanceConstant",
+   "parent": "/Game/CBJQ/RealismPilot/SkinC/M_Char_Skin_CWeak.M_Char_Skin_CWeak",
+   "base_material": "/Game/CBJQ/RealismPilot/SkinC/M_Char_Skin_CWeak.M_Char_Skin_CWeak",
+   "shading_model": "ERR:MaterialInstanceConstant: Failed to find property 'shading_model' for attribute 'shading_model' on 'MaterialInstanceConstant'",
+   "blend_mode": "ERR:MaterialInstanceConstant: Failed to find property 'blend_mode' for attribute 'blend_mode' on 'MaterialInstanceConstant'",
+   "two_sided": "ERR:MaterialInstanceConstant: Failed to find property 'two_sided' for attribute 'two_sided' on 'MaterialInstanceConstant'",
+   "overrides": {
+    "scalars": [
+     "Roughness",
+     "RoughnessScale",
+     "NormalStrength",
+     "Metallic",
+     "Specular",
+     "SubsurfaceStrength",
+     "RimStrength",
+     "PoreStrength",
+     "PoreTiling",
+     "BloodStrength",
+     "DetailStrength",
+     "OilStrength",
+     "OilSpecBoost",
+     "FinePoreStrength",
+     "FinePoreTiling"
+    ],
+    "vectors": [
+     "Tint",
+     "SubsurfaceTint",
+     "RimTint",
+     "WarmTint"
+    ],
+    "textures": [
+     "DiffuseTex",
+     "NormalTex",
+     "RoughnessTex",
+     "BloodMaskTex",
+     "PoreNormalTex",
+     "SubsurfaceTex",
+     "DetailAlbedoTex",
+     "OilMaskTex",
+     "FinePoreNormalTex"
+    ]
+   },
+   "scalars": {
+    "BloodStrength": 0.16,
+    "DetailStrength": 0.42,
+    "RoughnessScale": 1.0,
+    "OilStrength": 0.2,
+    "Specular": 0.46,
+    "OilSpecBoost": 0.14,
+    "PoreTiling": 12.0,
+    "PoreStrength": 1.2,
+    "FinePoreStrength": 0.8,
+    "FinePoreTiling": 14.0,
+    "SubsurfaceStrength": 0.7,
+    "RimStrength": 0.02
+   },
+   "vectors": {
+    "WarmTint": [
+     0.99,
+     0.9,
+     0.86,
+     1.0
+    ],
+    "Tint": [
+     1.015,
+     0.975,
+     0.945,
+     1.0
+    ],
+    "SubsurfaceTint": [
+     0.72,
+     0.36,
+     0.28,
+     1.0
+    ],
+    "RimTint": [
+     1.0,
+     0.58,
+     0.42,
+     1.0
+    ]
+   },
+   "textures": {
+    "DiffuseTex": "/Game/Girl001/ColorLookdev/Textures/T_girl001_face01_d.T_girl001_face01_d",
+    "BloodMaskTex": "/Game/CBJQ/Characters/girl001/Derived/T_Char_girl001_FaceBlood_r.T_Char_girl001_FaceBlood_r",
+    "DetailAlbedoTex": "/Game/CBJQ/Characters/girl001/Derived/T_Char_girl001_FaceDetail_d.T_Char_girl001_FaceDetail_d",
+    "RoughnessTex": "/Game/CBJQ/Characters/girl001/Derived/RealismC/T_Char_girl001_FaceRoughC_weak_r.T_Char_girl001_FaceRoughC_weak_r",
+    "OilMaskTex": "/Game/CBJQ/Characters/girl001/Derived/T_Char_girl001_OilMask_r.T_Char_girl001_OilMask_r",
+    "NormalTex": "/Game/Girl001/ColorLookdev/Textures/T_girl001_face01_skin_n.T_girl001_face01_skin_n",
+    "PoreNormalTex": "/Game/CBJQ/Characters/girl001/Derived/T_Char_girl001_Pore_n.T_Char_girl001_Pore_n",
+    "FinePoreNormalTex": "/Game/CBJQ/Characters/girl001/Derived/T_Char_girl001_PoreFine_n.T_Char_girl001_PoreFine_n"
+   }
+  },
+  "/Game/CBJQ/RealismPilot/SkinC/weak/MI_UpgradeFace_girl001_face01_inst_2": {
+   "path": "/Game/CBJQ/RealismPilot/SkinC/weak/MI_UpgradeFace_girl001_face01_inst_2",
+   "loaded": true,
+   "class": "MaterialInstanceConstant",
+   "parent": "/Game/CBJQ/RealismPilot/SkinC/M_Char_Skin_CWeak.M_Char_Skin_CWeak",
+   "base_material": "/Game/CBJQ/RealismPilot/SkinC/M_Char_Skin_CWeak.M_Char_Skin_CWeak",
+   "shading_model": "ERR:MaterialInstanceConstant: Failed to find property 'shading_model' for attribute 'shading_model' on 'MaterialInstanceConstant'",
+   "blend_mode": "ERR:MaterialInstanceConstant: Failed to find property 'blend_mode' for attribute 'blend_mode' on 'MaterialInstanceConstant'",
+   "two_sided": "ERR:MaterialInstanceConstant: Failed to find property 'two_sided' for attribute 'two_sided' on 'MaterialInstanceConstant'",
+   "overrides": {
+    "scalars": [
+     "Roughness",
+     "RoughnessScale",
+     "NormalStrength",
+     "Metallic",
+     "Specular",
+     "SubsurfaceStrength",
+     "RimStrength",
+     "PoreStrength",
+     "PoreTiling",
+     "BloodStrength",
+     "DetailStrength",
+     "OilStrength",
+     "OilSpecBoost",
+     "FinePoreStrength",
+     "FinePoreTiling"
+    ],
+    "vectors": [
+     "Tint",
+     "SubsurfaceTint",
+     "RimTint",
+     "WarmTint"
+    ],
+    "textures": [
+     "DiffuseTex",
+     "NormalTex",
+     "RoughnessTex",
+     "BloodMaskTex",
+     "PoreNormalTex",
+     "SubsurfaceTex",
+     "DetailAlbedoTex",
+     "OilMaskTex",
+     "FinePoreNormalTex"
+    ]
+   },
+   "scalars": {
+    "BloodStrength": 0.16,
+    "DetailStrength": 0.42,
+    "RoughnessScale": 1.0,
+    "OilStrength": 0.2,
+    "Specular": 0.46,
+    "OilSpecBoost": 0.14,
+    "PoreTiling": 12.0,
+    "PoreStrength": 1.2,
+    "FinePoreStrength": 0.8,
+    "FinePoreTiling": 14.0,
+    "SubsurfaceStrength": 0.7,
+    "RimStrength": 0.02
+   },
+   "vectors": {
+    "WarmTint": [
+     0.99,
+     0.9,
+     0.86,
+     1.0
+    ],
+    "Tint": [
+     1.015,
+     0.975,
+     0.945,
+     1.0
+    ],
+    "SubsurfaceTint": [
+     0.72,
+     0.36,
+     0.28,
+     1.0
+    ],
+    "RimTint": [
+     1.0,
+     0.58,
+     0.42,
+     1.0
+    ]
+   },
+   "textures": {
+    "DiffuseTex": "/Game/Girl001/ColorLookdev/Textures/T_girl001_face01_d.T_girl001_face01_d",
+    "BloodMaskTex": "/Game/CBJQ/Characters/girl001/Derived/T_Char_girl001_FaceBlood_r.T_Char_girl001_FaceBlood_r",
+    "DetailAlbedoTex": "/Game/CBJQ/Characters/girl001/Derived/T_Char_girl001_FaceDetail_d.T_Char_girl001_FaceDetail_d",
+    "RoughnessTex": "/Game/CBJQ/Characters/girl001/Derived/RealismC/T_Char_girl001_FaceRoughC_weak_r.T_Char_girl001_FaceRoughC_weak_r",
+    "OilMaskTex": "/Game/CBJQ/Characters/girl001/Derived/T_Char_girl001_OilMask_r.T_Char_girl001_OilMask_r",
+    "NormalTex": "/Game/Girl001/ColorLookdev/Textures/T_girl001_face01_skin_n.T_girl001_face01_skin_n",
+    "PoreNormalTex": "/Game/CBJQ/Characters/girl001/Derived/T_Char_girl001_Pore_n.T_Char_girl001_Pore_n",
+    "FinePoreNormalTex": "/Game/CBJQ/Characters/girl001/Derived/T_Char_girl001_PoreFine_n.T_Char_girl001_PoreFine_n"
+   }
+  },
+  "/Game/CBJQ/RealismPilot/SkinC/weak/MI_UpgradePBR_girl001_body00_inst": {
+   "path": "/Game/CBJQ/RealismPilot/SkinC/weak/MI_UpgradePBR_girl001_body00_inst",
+   "loaded": true,
+   "class": "MaterialInstanceConstant",
+   "parent": "/Game/CBJQ/RealismPilot/SkinC/M_Char_Skin_CWeak.M_Char_Skin_CWeak",
+   "base_material": "/Game/CBJQ/RealismPilot/SkinC/M_Char_Skin_CWeak.M_Char_Skin_CWeak",
+   "shading_model": "ERR:MaterialInstanceConstant: Failed to find property 'shading_model' for attribute 'shading_model' on 'MaterialInstanceConstant'",
+   "blend_mode": "ERR:MaterialInstanceConstant: Failed to find property 'blend_mode' for attribute 'blend_mode' on 'MaterialInstanceConstant'",
+   "two_sided": "ERR:MaterialInstanceConstant: Failed to find property 'two_sided' for attribute 'two_sided' on 'MaterialInstanceConstant'",
+   "overrides": {
+    "scalars": [
+     "Roughness",
+     "RoughnessScale",
+     "Specular",
+     "PoreStrength",
+     "PoreTiling",
+     "BloodStrength",
+     "SubsurfaceStrength",
+     "RimStrength",
+     "DetailStrength",
+     "OilStrength",
+     "OilSpecBoost",
+     "FinePoreStrength",
+     "FinePoreTiling"
+    ],
+    "vectors": [
+     "Tint",
+     "WarmTint",
+     "SubsurfaceTint",
+     "RimTint"
+    ],
+    "textures": [
+     "DiffuseTex",
+     "NormalTex",
+     "RoughnessTex",
+     "PoreNormalTex",
+     "BloodMaskTex",
+     "DetailAlbedoTex",
+     "OilMaskTex",
+     "FinePoreNormalTex"
+    ]
+   },
+   "scalars": {
+    "BloodStrength": 0.14,
+    "DetailStrength": 0.231,
+    "RoughnessScale": 1.0,
+    "OilStrength": 0.12,
+    "Specular": 0.46,
+    "OilSpecBoost": 0.08,
+    "PoreTiling": 14.0,
+    "PoreStrength": 1.2,
+    "FinePoreStrength": 0.75,
+    "FinePoreTiling": 16.0,
+    "SubsurfaceStrength": 0.7,
+    "RimStrength": 0.015
+   },
+   "vectors": {
+    "WarmTint": [
+     0.99,
+     0.9,
+     0.86,
+     1.0
+    ],
+    "Tint": [
+     1.015,
+     0.975,
+     0.945,
+     1.0
+    ],
+    "SubsurfaceTint": [
+     0.72,
+     0.38,
+     0.3,
+     1.0
+    ],
+    "RimTint": [
+     1.0,
+     0.58,
+     0.42,
+     1.0
+    ]
+   },
+   "textures": {
+    "DiffuseTex": "/Game/Girl001/ColorLookdev/Textures/T_girl001_body00_d.T_girl001_body00_d",
+    "BloodMaskTex": "/Game/CBJQ/Characters/girl001/Derived/T_Char_girl001_BodyBlood_r.T_Char_girl001_BodyBlood_r",
+    "DetailAlbedoTex": "/Game/CBJQ/Characters/girl001/Derived/T_Char_girl001_FaceDetail_d.T_Char_girl001_FaceDetail_d",
+    "RoughnessTex": "/Game/CBJQ/Characters/girl001/Derived/RealismC/T_Char_girl001_BodyRoughC_weak_r.T_Char_girl001_BodyRoughC_weak_r",
+    "OilMaskTex": "/Game/CBJQ/Characters/girl001/Derived/T_Char_girl001_OilMask_r.T_Char_girl001_OilMask_r",
+    "NormalTex": "/Game/Girl001/ColorLookdev/Textures/T_girl001_body00_n.T_girl001_body00_n",
+    "PoreNormalTex": "/Game/CBJQ/Characters/girl001/Derived/T_Char_girl001_BodyPore_n.T_Char_girl001_BodyPore_n",
+    "FinePoreNormalTex": "/Game/CBJQ/Characters/girl001/Derived/T_Char_girl001_BodyPoreFine_n.T_Char_girl001_BodyPoreFine_n"
+   }
+  },
+  "/Game/CBJQ/RealismPilot/SkinC/strong/MI_UpgradeFace_girl001_face01_inst": {
+   "path": "/Game/CBJQ/RealismPilot/SkinC/strong/MI_UpgradeFace_girl001_face01_inst",
+   "loaded": true,
+   "class": "MaterialInstanceConstant",
+   "parent": "/Game/CBJQ/RealismPilot/SkinC/M_Char_Skin_CStrong.M_Char_Skin_CStrong",
+   "base_material": "/Game/CBJQ/RealismPilot/SkinC/M_Char_Skin_CStrong.M_Char_Skin_CStrong",
+   "shading_model": "ERR:MaterialInstanceConstant: Failed to find property 'shading_model' for attribute 'shading_model' on 'MaterialInstanceConstant'",
+   "blend_mode": "ERR:MaterialInstanceConstant: Failed to find property 'blend_mode' for attribute 'blend_mode' on 'MaterialInstanceConstant'",
+   "two_sided": "ERR:MaterialInstanceConstant: Failed to find property 'two_sided' for attribute 'two_sided' on 'MaterialInstanceConstant'",
+   "overrides": {
+    "scalars": [
+     "Roughness",
+     "RoughnessScale",
+     "NormalStrength",
+     "Metallic",
+     "Specular",
+     "SubsurfaceStrength",
+     "RimStrength",
+     "PoreStrength",
+     "PoreTiling",
+     "BloodStrength",
+     "DetailStrength",
+     "OilStrength",
+     "OilSpecBoost",
+     "FinePoreStrength",
+     "FinePoreTiling"
+    ],
+    "vectors": [
+     "Tint",
+     "SubsurfaceTint",
+     "RimTint",
+     "WarmTint"
+    ],
+    "textures": [
+     "DiffuseTex",
+     "NormalTex",
+     "RoughnessTex",
+     "BloodMaskTex",
+     "PoreNormalTex",
+     "SubsurfaceTex",
+     "DetailAlbedoTex",
+     "OilMaskTex",
+     "FinePoreNormalTex"
+    ]
+   },
+   "scalars": {
+    "BloodStrength": 0.16,
+    "DetailStrength": 0.42,
+    "RoughnessScale": 1.0,
+    "OilStrength": 0.26,
+    "Specular": 0.5,
+    "OilSpecBoost": 0.18,
+    "PoreTiling": 16.0,
+    "PoreStrength": 1.55,
+    "FinePoreStrength": 1.0,
+    "FinePoreTiling": 18.0,
+    "SubsurfaceStrength": 0.9,
+    "RimStrength": 0.02
+   },
+   "vectors": {
+    "WarmTint": [
+     0.99,
+     0.9,
+     0.86,
+     1.0
+    ],
+    "Tint": [
+     1.015,
+     0.975,
+     0.945,
+     1.0
+    ],
+    "SubsurfaceTint": [
+     0.72,
+     0.36,
+     0.28,
+     1.0
+    ],
+    "RimTint": [
+     1.0,
+     0.58,
+     0.42,
+     1.0
+    ]
+   },
+   "textures": {
+    "DiffuseTex": "/Game/Girl001/ColorLookdev/Textures/T_girl001_face01_d.T_girl001_face01_d",
+    "BloodMaskTex": "/Game/CBJQ/Characters/girl001/Derived/T_Char_girl001_FaceBlood_r.T_Char_girl001_FaceBlood_r",
+    "DetailAlbedoTex": "/Game/CBJQ/Characters/girl001/Derived/T_Char_girl001_FaceDetail_d.T_Char_girl001_FaceDetail_d",
+    "RoughnessTex": "/Game/CBJQ/Characters/girl001/Derived/RealismC/T_Char_girl001_FaceRoughC_strong_r.T_Char_girl001_FaceRoughC_strong_r",
+    "OilMaskTex": "/Game/CBJQ/Characters/girl001/Derived/T_Char_girl001_OilMask_r.T_Char_girl001_OilMask_r",
+    "NormalTex": "/Game/Girl001/ColorLookdev/Textures/T_girl001_face01_skin_n.T_girl001_face01_skin_n",
+    "PoreNormalTex": "/Game/CBJQ/Characters/girl001/Derived/T_Char_girl001_Pore_n.T_Char_girl001_Pore_n",
+    "FinePoreNormalTex": "/Game/CBJQ/Characters/girl001/Derived/T_Char_girl001_PoreFine_n.T_Char_girl001_PoreFine_n"
+   }
+  },
+  "/Game/CBJQ/RealismPilot/SkinC/strong/MI_UpgradeFace_girl001_face01_inst_2": {
+   "path": "/Game/CBJQ/RealismPilot/SkinC/strong/MI_UpgradeFace_girl001_face01_inst_2",
+   "loaded": true,
+   "class": "MaterialInstanceConstant",
+   "parent": "/Game/CBJQ/RealismPilot/SkinC/M_Char_Skin_CStrong.M_Char_Skin_CStrong",
+   "base_material": "/Game/CBJQ/RealismPilot/SkinC/M_Char_Skin_CStrong.M_Char_Skin_CStrong",
+   "shading_model": "ERR:MaterialInstanceConstant: Failed to find property 'shading_model' for attribute 'shading_model' on 'MaterialInstanceConstant'",
+   "blend_mode": "ERR:MaterialInstanceConstant: Failed to find property 'blend_mode' for attribute 'blend_mode' on 'MaterialInstanceConstant'",
+   "two_sided": "ERR:MaterialInstanceConstant: Failed to find property 'two_sided' for attribute 'two_sided' on 'MaterialInstanceConstant'",
+   "overrides": {
+    "scalars": [
+     "Roughness",
+     "RoughnessScale",
+     "NormalStrength",
+     "Metallic",
+     "Specular",
+     "SubsurfaceStrength",
+     "RimStrength",
+     "PoreStrength",
+     "PoreTiling",
+     "BloodStrength",
+     "DetailStrength",
+     "OilStrength",
+     "OilSpecBoost",
+     "FinePoreStrength",
+     "FinePoreTiling"
+    ],
+    "vectors": [
+     "Tint",
+     "SubsurfaceTint",
+     "RimTint",
+     "WarmTint"
+    ],
+    "textures": [
+     "DiffuseTex",
+     "NormalTex",
+     "RoughnessTex",
+     "BloodMaskTex",
+     "PoreNormalTex",
+     "SubsurfaceTex",
+     "DetailAlbedoTex",
+     "OilMaskTex",
+     "FinePoreNormalTex"
+    ]
+   },
+   "scalars": {
+    "BloodStrength": 0.16,
+    "DetailStrength": 0.42,
+    "RoughnessScale": 1.0,
+    "OilStrength": 0.26,
+    "Specular": 0.5,
+    "OilSpecBoost": 0.18,
+    "PoreTiling": 16.0,
+    "PoreStrength": 1.55,
+    "FinePoreStrength": 1.0,
+    "FinePoreTiling": 18.0,
+    "SubsurfaceStrength": 0.9,
+    "RimStrength": 0.02
+   },
+   "vectors": {
+    "WarmTint": [
+     0.99,
+     0.9,
+     0.86,
+     1.0
+    ],
+    "Tint": [
+     1.015,
+     0.975,
+     0.945,
+     1.0
+    ],
+    "SubsurfaceTint": [
+     0.72,
+     0.36,
+     0.28,
+     1.0
+    ],
+    "RimTint": [
+     1.0,
+     0.58,
+     0.42,
+     1.0
+    ]
+   },
+   "textures": {
+    "DiffuseTex": "/Game/Girl001/ColorLookdev/Textures/T_girl001_face01_d.T_girl001_face01_d",
+    "BloodMaskTex": "/Game/CBJQ/Characters/girl001/Derived/T_Char_girl001_FaceBlood_r.T_Char_girl001_FaceBlood_r",
+    "DetailAlbedoTex": "/Game/CBJQ/Characters/girl001/Derived/T_Char_girl001_FaceDetail_d.T_Char_girl001_FaceDetail_d",
+    "RoughnessTex": "/Game/CBJQ/Characters/girl001/Derived/RealismC/T_Char_girl001_FaceRoughC_strong_r.T_Char_girl001_FaceRoughC_strong_r",
+    "OilMaskTex": "/Game/CBJQ/Characters/girl001/Derived/T_Char_girl001_OilMask_r.T_Char_girl001_OilMask_r",
+    "NormalTex": "/Game/Girl001/ColorLookdev/Textures/T_girl001_face01_skin_n.T_girl001_face01_skin_n",
+    "PoreNormalTex": "/Game/CBJQ/Characters/girl001/Derived/T_Char_girl001_Pore_n.T_Char_girl001_Pore_n",
+    "FinePoreNormalTex": "/Game/CBJQ/Characters/girl001/Derived/T_Char_girl001_PoreFine_n.T_Char_girl001_PoreFine_n"
+   }
+  },
+  "/Game/CBJQ/RealismPilot/SkinC/strong/MI_UpgradePBR_girl001_body00_inst": {
+   "path": "/Game/CBJQ/RealismPilot/SkinC/strong/MI_UpgradePBR_girl001_body00_inst",
+   "loaded": true,
+   "class": "MaterialInstanceConstant",
+   "parent": "/Game/CBJQ/RealismPilot/SkinC/M_Char_Skin_CStrong.M_Char_Skin_CStrong",
+   "base_material": "/Game/CBJQ/RealismPilot/SkinC/M_Char_Skin_CStrong.M_Char_Skin_CStrong",
+   "shading_model": "ERR:MaterialInstanceConstant: Failed to find property 'shading_model' for attribute 'shading_model' on 'MaterialInstanceConstant'",
+   "blend_mode": "ERR:MaterialInstanceConstant: Failed to find property 'blend_mode' for attribute 'blend_mode' on 'MaterialInstanceConstant'",
+   "two_sided": "ERR:MaterialInstanceConstant: Failed to find property 'two_sided' for attribute 'two_sided' on 'MaterialInstanceConstant'",
+   "overrides": {
+    "scalars": [
+     "Roughness",
+     "RoughnessScale",
+     "Specular",
+     "PoreStrength",
+     "PoreTiling",
+     "BloodStrength",
+     "SubsurfaceStrength",
+     "RimStrength",
+     "DetailStrength",
+     "OilStrength",
+     "OilSpecBoost",
+     "FinePoreStrength",
+     "FinePoreTiling"
+    ],
+    "vectors": [
+     "Tint",
+     "WarmTint",
+     "SubsurfaceTint",
+     "RimTint"
+    ],
+    "textures": [
+     "DiffuseTex",
+     "NormalTex",
+     "RoughnessTex",
+     "PoreNormalTex",
+     "BloodMaskTex",
+     "DetailAlbedoTex",
+     "OilMaskTex",
+     "FinePoreNormalTex"
+    ]
+   },
+   "scalars": {
+    "BloodStrength": 0.14,
+    "DetailStrength": 0.231,
+    "RoughnessScale": 1.0,
+    "OilStrength": 0.16,
+    "Specular": 0.5,
+    "OilSpecBoost": 0.1,
+    "PoreTiling": 20.0,
+    "PoreStrength": 1.5,
+    "FinePoreStrength": 0.95,
+    "FinePoreTiling": 22.0,
+    "SubsurfaceStrength": 0.9,
+    "RimStrength": 0.015
+   },
+   "vectors": {
+    "WarmTint": [
+     0.99,
+     0.9,
+     0.86,
+     1.0
+    ],
+    "Tint": [
+     1.015,
+     0.975,
+     0.945,
+     1.0
+    ],
+    "SubsurfaceTint": [
+     0.72,
+     0.38,
+     0.3,
+     1.0
+    ],
+    "RimTint": [
+     1.0,
+     0.58,
+     0.42,
+     1.0
+    ]
+   },
+   "textures": {
+    "DiffuseTex": "/Game/Girl001/ColorLookdev/Textures/T_girl001_body00_d.T_girl001_body00_d",
+    "BloodMaskTex": "/Game/CBJQ/Characters/girl001/Derived/T_Char_girl001_BodyBlood_r.T_Char_girl001_BodyBlood_r",
+    "DetailAlbedoTex": "/Game/CBJQ/Characters/girl001/Derived/T_Char_girl001_FaceDetail_d.T_Char_girl001_FaceDetail_d",
+    "RoughnessTex": "/Game/CBJQ/Characters/girl001/Derived/RealismC/T_Char_girl001_BodyRoughC_strong_r.T_Char_girl001_BodyRoughC_strong_r",
+    "OilMaskTex": "/Game/CBJQ/Characters/girl001/Derived/T_Char_girl001_OilMask_r.T_Char_girl001_OilMask_r",
+    "NormalTex": "/Game/Girl001/ColorLookdev/Textures/T_girl001_body00_n.T_girl001_body00_n",
+    "PoreNormalTex": "/Game/CBJQ/Characters/girl001/Derived/T_Char_girl001_BodyPore_n.T_Char_girl001_BodyPore_n",
+    "FinePoreNormalTex": "/Game/CBJQ/Characters/girl001/Derived/T_Char_girl001_BodyPoreFine_n.T_Char_girl001_BodyPoreFine_n"
+   }
+  },
+  "/Game/CBJQ/RealismPilot/SkinD/weak/MI_UpgradeFace_girl001_face01_inst": {
+   "path": "/Game/CBJQ/RealismPilot/SkinD/weak/MI_UpgradeFace_girl001_face01_inst",
+   "loaded": true,
+   "class": "MaterialInstanceConstant",
+   "parent": "/Game/CBJQ/RealismPilot/SkinC/M_Char_Skin_CWeak.M_Char_Skin_CWeak",
+   "base_material": "/Game/CBJQ/RealismPilot/SkinC/M_Char_Skin_CWeak.M_Char_Skin_CWeak",
+   "shading_model": "ERR:MaterialInstanceConstant: Failed to find property 'shading_model' for attribute 'shading_model' on 'MaterialInstanceConstant'",
+   "blend_mode": "ERR:MaterialInstanceConstant: Failed to find property 'blend_mode' for attribute 'blend_mode' on 'MaterialInstanceConstant'",
+   "two_sided": "ERR:MaterialInstanceConstant: Failed to find property 'two_sided' for attribute 'two_sided' on 'MaterialInstanceConstant'",
+   "overrides": {
+    "scalars": [
+     "Roughness",
+     "RoughnessScale",
+     "NormalStrength",
+     "Metallic",
+     "Specular",
+     "SubsurfaceStrength",
+     "RimStrength",
+     "PoreStrength",
+     "PoreTiling",
+     "BloodStrength",
+     "DetailStrength",
+     "OilStrength",
+     "OilSpecBoost",
+     "FinePoreStrength",
+     "FinePoreTiling"
+    ],
+    "vectors": [
+     "Tint",
+     "SubsurfaceTint",
+     "RimTint",
+     "WarmTint"
+    ],
+    "textures": [
+     "DiffuseTex",
+     "NormalTex",
+     "RoughnessTex",
+     "BloodMaskTex",
+     "PoreNormalTex",
+     "SubsurfaceTex",
+     "DetailAlbedoTex",
+     "OilMaskTex",
+     "FinePoreNormalTex"
+    ]
+   },
+   "scalars": {
+    "BloodStrength": 0.16,
+    "DetailStrength": 0.42,
+    "RoughnessScale": 1.0,
+    "OilStrength": 0.2,
+    "Specular": 0.62,
+    "OilSpecBoost": 0.14,
+    "PoreTiling": 12.0,
+    "PoreStrength": 1.2,
+    "FinePoreStrength": 0.8,
+    "FinePoreTiling": 14.0,
+    "SubsurfaceStrength": 0.82,
+    "RimStrength": 0.02
+   },
+   "vectors": {
+    "WarmTint": [
+     0.99,
+     0.9,
+     0.86,
+     1.0
+    ],
+    "Tint": [
+     1.015,
+     0.975,
+     0.945,
+     1.0
+    ],
+    "SubsurfaceTint": [
+     0.72,
+     0.36,
+     0.28,
+     1.0
+    ],
+    "RimTint": [
+     1.0,
+     0.58,
+     0.42,
+     1.0
+    ]
+   },
+   "textures": {
+    "DiffuseTex": "/Game/Girl001/ColorLookdev/Textures/T_girl001_face01_d.T_girl001_face01_d",
+    "BloodMaskTex": "/Game/CBJQ/Characters/girl001/Derived/T_Char_girl001_FaceBlood_r.T_Char_girl001_FaceBlood_r",
+    "DetailAlbedoTex": "/Game/CBJQ/Characters/girl001/Derived/T_Char_girl001_FaceDetail_d.T_Char_girl001_FaceDetail_d",
+    "RoughnessTex": "/Game/CBJQ/Characters/girl001/Derived/RealismC/T_Char_girl001_FaceRoughC_weak_r.T_Char_girl001_FaceRoughC_weak_r",
+    "OilMaskTex": "/Game/CBJQ/Characters/girl001/Derived/T_Char_girl001_OilMask_r.T_Char_girl001_OilMask_r",
+    "NormalTex": "/Game/Girl001/ColorLookdev/Textures/T_girl001_face01_skin_n.T_girl001_face01_skin_n",
+    "PoreNormalTex": "/Game/CBJQ/Characters/girl001/Derived/T_Char_girl001_Pore_n.T_Char_girl001_Pore_n",
+    "FinePoreNormalTex": "/Game/CBJQ/Characters/girl001/Derived/T_Char_girl001_PoreFine_n.T_Char_girl001_PoreFine_n"
+   }
+  },
+  "/Game/CBJQ/RealismPilot/SkinD/weak/MI_UpgradeFace_girl001_face01_inst_2": {
+   "path": "/Game/CBJQ/RealismPilot/SkinD/weak/MI_UpgradeFace_girl001_face01_inst_2",
+   "loaded": true,
+   "class": "MaterialInstanceConstant",
+   "parent": "/Game/CBJQ/RealismPilot/SkinC/M_Char_Skin_CWeak.M_Char_Skin_CWeak",
+   "base_material": "/Game/CBJQ/RealismPilot/SkinC/M_Char_Skin_CWeak.M_Char_Skin_CWeak",
+   "shading_model": "ERR:MaterialInstanceConstant: Failed to find property 'shading_model' for attribute 'shading_model' on 'MaterialInstanceConstant'",
+   "blend_mode": "ERR:MaterialInstanceConstant: Failed to find property 'blend_mode' for attribute 'blend_mode' on 'MaterialInstanceConstant'",
+   "two_sided": "ERR:MaterialInstanceConstant: Failed to find property 'two_sided' for attribute 'two_sided' on 'MaterialInstanceConstant'",
+   "overrides": {
+    "scalars": [
+     "Roughness",
+     "RoughnessScale",
+     "NormalStrength",
+     "Metallic",
+     "Specular",
+     "SubsurfaceStrength",
+     "RimStrength",
+     "PoreStrength",
+     "PoreTiling",
+     "BloodStrength",
+     "DetailStrength",
+     "OilStrength",
+     "OilSpecBoost",
+     "FinePoreStrength",
+     "FinePoreTiling"
+    ],
+    "vectors": [
+     "Tint",
+     "SubsurfaceTint",
+     "RimTint",
+     "WarmTint"
+    ],
+    "textures": [
+     "DiffuseTex",
+     "NormalTex",
+     "RoughnessTex",
+     "BloodMaskTex",
+     "PoreNormalTex",
+     "SubsurfaceTex",
+     "DetailAlbedoTex",
+     "OilMaskTex",
+     "FinePoreNormalTex"
+    ]
+   },
+   "scalars": {
+    "BloodStrength": 0.16,
+    "DetailStrength": 0.42,
+    "RoughnessScale": 1.0,
+    "OilStrength": 0.2,
+    "Specular": 0.62,
+    "OilSpecBoost": 0.14,
+    "PoreTiling": 12.0,
+    "PoreStrength": 1.2,
+    "FinePoreStrength": 0.8,
+    "FinePoreTiling": 14.0,
+    "SubsurfaceStrength": 0.82,
+    "RimStrength": 0.02
+   },
+   "vectors": {
+    "WarmTint": [
+     0.99,
+     0.9,
+     0.86,
+     1.0
+    ],
+    "Tint": [
+     1.015,
+     0.975,
+     0.945,
+     1.0
+    ],
+    "SubsurfaceTint": [
+     0.72,
+     0.36,
+     0.28,
+     1.0
+    ],
+    "RimTint": [
+     1.0,
+     0.58,
+     0.42,
+     1.0
+    ]
+   },
+   "textures": {
+    "DiffuseTex": "/Game/Girl001/ColorLookdev/Textures/T_girl001_face01_d.T_girl001_face01_d",
+    "BloodMaskTex": "/Game/CBJQ/Characters/girl001/Derived/T_Char_girl001_FaceBlood_r.T_Char_girl001_FaceBlood_r",
+    "DetailAlbedoTex": "/Game/CBJQ/Characters/girl001/Derived/T_Char_girl001_FaceDetail_d.T_Char_girl001_FaceDetail_d",
+    "RoughnessTex": "/Game/CBJQ/Characters/girl001/Derived/RealismC/T_Char_girl001_FaceRoughC_weak_r.T_Char_girl001_FaceRoughC_weak_r",
+    "OilMaskTex": "/Game/CBJQ/Characters/girl001/Derived/T_Char_girl001_OilMask_r.T_Char_girl001_OilMask_r",
+    "NormalTex": "/Game/Girl001/ColorLookdev/Textures/T_girl001_face01_skin_n.T_girl001_face01_skin_n",
+    "PoreNormalTex": "/Game/CBJQ/Characters/girl001/Derived/T_Char_girl001_Pore_n.T_Char_girl001_Pore_n",
+    "FinePoreNormalTex": "/Game/CBJQ/Characters/girl001/Derived/T_Char_girl001_PoreFine_n.T_Char_girl001_PoreFine_n"
+   }
+  },
+  "/Game/CBJQ/RealismPilot/SkinD/weak/MI_UpgradePBR_girl001_body00_inst": {
+   "path": "/Game/CBJQ/RealismPilot/SkinD/weak/MI_UpgradePBR_girl001_body00_inst",
+   "loaded": true,
+   "class": "MaterialInstanceConstant",
+   "parent": "/Game/CBJQ/RealismPilot/SkinC/M_Char_Skin_CWeak.M_Char_Skin_CWeak",
+   "base_material": "/Game/CBJQ/RealismPilot/SkinC/M_Char_Skin_CWeak.M_Char_Skin_CWeak",
+   "shading_model": "ERR:MaterialInstanceConstant: Failed to find property 'shading_model' for attribute 'shading_model' on 'MaterialInstanceConstant'",
+   "blend_mode": "ERR:MaterialInstanceConstant: Failed to find property 'blend_mode' for attribute 'blend_mode' on 'MaterialInstanceConstant'",
+   "two_sided": "ERR:MaterialInstanceConstant: Failed to find property 'two_sided' for attribute 'two_sided' on 'MaterialInstanceConstant'",
+   "overrides": {
+    "scalars": [
+     "Roughness",
+     "RoughnessScale",
+     "Specular",
+     "PoreStrength",
+     "PoreTiling",
+     "BloodStrength",
+     "SubsurfaceStrength",
+     "RimStrength",
+     "DetailStrength",
+     "OilStrength",
+     "OilSpecBoost",
+     "FinePoreStrength",
+     "FinePoreTiling"
+    ],
+    "vectors": [
+     "Tint",
+     "WarmTint",
+     "SubsurfaceTint",
+     "RimTint"
+    ],
+    "textures": [
+     "DiffuseTex",
+     "NormalTex",
+     "RoughnessTex",
+     "PoreNormalTex",
+     "BloodMaskTex",
+     "DetailAlbedoTex",
+     "OilMaskTex",
+     "FinePoreNormalTex"
+    ]
+   },
+   "scalars": {
+    "BloodStrength": 0.14,
+    "DetailStrength": 0.231,
+    "RoughnessScale": 1.0,
+    "OilStrength": 0.12,
+    "Specular": 0.62,
+    "OilSpecBoost": 0.12,
+    "PoreTiling": 14.0,
+    "PoreStrength": 1.2,
+    "FinePoreStrength": 0.75,
+    "FinePoreTiling": 16.0,
+    "SubsurfaceStrength": 0.82,
+    "RimStrength": 0.015
+   },
+   "vectors": {
+    "WarmTint": [
+     0.99,
+     0.9,
+     0.86,
+     1.0
+    ],
+    "Tint": [
+     1.015,
+     0.975,
+     0.945,
+     1.0
+    ],
+    "SubsurfaceTint": [
+     0.72,
+     0.38,
+     0.3,
+     1.0
+    ],
+    "RimTint": [
+     1.0,
+     0.58,
+     0.42,
+     1.0
+    ]
+   },
+   "textures": {
+    "DiffuseTex": "/Game/Girl001/ColorLookdev/Textures/T_girl001_body00_d.T_girl001_body00_d",
+    "BloodMaskTex": "/Game/CBJQ/Characters/girl001/Derived/T_Char_girl001_BodyBlood_r.T_Char_girl001_BodyBlood_r",
+    "DetailAlbedoTex": "/Game/CBJQ/Characters/girl001/Derived/T_Char_girl001_FaceDetail_d.T_Char_girl001_FaceDetail_d",
+    "RoughnessTex": "/Game/CBJQ/Characters/girl001/Derived/RealismC/T_Char_girl001_BodyRoughC_weak_r.T_Char_girl001_BodyRoughC_weak_r",
+    "OilMaskTex": "/Game/CBJQ/Characters/girl001/Derived/T_Char_girl001_OilMask_r.T_Char_girl001_OilMask_r",
+    "NormalTex": "/Game/Girl001/ColorLookdev/Textures/T_girl001_body00_n.T_girl001_body00_n",
+    "PoreNormalTex": "/Game/CBJQ/Characters/girl001/Derived/T_Char_girl001_BodyPore_n.T_Char_girl001_BodyPore_n",
+    "FinePoreNormalTex": "/Game/CBJQ/Characters/girl001/Derived/T_Char_girl001_BodyPoreFine_n.T_Char_girl001_BodyPoreFine_n"
+   }
+  }
+ },
+ "asset_lists": {
+  "/Game/CBJQ/RealismPilot/SkinC": [
+   "/Game/CBJQ/RealismPilot/SkinC/M_Char_Skin_CStrong.M_Char_Skin_CStrong",
+   "/Game/CBJQ/RealismPilot/SkinC/M_Char_Skin_CWeak.M_Char_Skin_CWeak",
+   "/Game/CBJQ/RealismPilot/SkinC/SP_Char_Skin_CStrong.SP_Char_Skin_CStrong",
+   "/Game/CBJQ/RealismPilot/SkinC/SP_Char_Skin_CWeak.SP_Char_Skin_CWeak",
+   "/Game/CBJQ/RealismPilot/SkinC/strong/MI_UpgradeFace_girl001_face01_inst.MI_UpgradeFace_girl001_face01_inst",
+   "/Game/CBJQ/RealismPilot/SkinC/strong/MI_UpgradeFace_girl001_face01_inst_2.MI_UpgradeFace_girl001_face01_inst_2",
+   "/Game/CBJQ/RealismPilot/SkinC/strong/MI_UpgradePBR_girl001_body00_inst.MI_UpgradePBR_girl001_body00_inst",
+   "/Game/CBJQ/RealismPilot/SkinC/strong/MI_girl002_body00_inst.MI_girl002_body00_inst",
+   "/Game/CBJQ/RealismPilot/SkinC/strong/MI_girl002_face01_inst.MI_girl002_face01_inst",
+   "/Game/CBJQ/RealismPilot/SkinC/strong/MI_girl002_face01_inst_2.MI_girl002_face01_inst_2",
+   "/Game/CBJQ/RealismPilot/SkinC/strong/MI_girl007_body00_inst.MI_girl007_body00_inst",
+   "/Game/CBJQ/RealismPilot/SkinC/strong/MI_girl007_face01_inst.MI_girl007_face01_inst",
+   "/Game/CBJQ/RealismPilot/SkinC/strong/MI_girl007_face01_inst_2.MI_girl007_face01_inst_2",
+   "/Game/CBJQ/RealismPilot/SkinC/weak/MI_UpgradeFace_girl001_face01_inst.MI_UpgradeFace_girl001_face01_inst",
+   "/Game/CBJQ/RealismPilot/SkinC/weak/MI_UpgradeFace_girl001_face01_inst_2.MI_UpgradeFace_girl001_face01_inst_2",
+   "/Game/CBJQ/RealismPilot/SkinC/weak/MI_UpgradePBR_girl001_body00_inst.MI_UpgradePBR_girl001_body00_inst",
+   "/Game/CBJQ/RealismPilot/SkinC/weak/MI_girl002_body00_inst.MI_girl002_body00_inst",
+   "/Game/CBJQ/RealismPilot/SkinC/weak/MI_girl002_face01_inst.MI_girl002_face01_inst",
+   "/Game/CBJQ/RealismPilot/SkinC/weak/MI_girl002_face01_inst_2.MI_girl002_face01_inst_2",
+   "/Game/CBJQ/RealismPilot/SkinC/weak/MI_girl007_body00_inst.MI_girl007_body00_inst",
+   "/Game/CBJQ/RealismPilot/SkinC/weak/MI_girl007_face01_inst.MI_girl007_face01_inst",
+   "/Game/CBJQ/RealismPilot/SkinC/weak/MI_girl007_face01_inst_2.MI_girl007_face01_inst_2"
+  ],
+  "/Game/CBJQ/RealismPilot/SkinD": [
+   "/Game/CBJQ/RealismPilot/SkinD/weak/MI_UpgradeFace_girl001_face01_inst.MI_UpgradeFace_girl001_face01_inst",
+   "/Game/CBJQ/RealismPilot/SkinD/weak/MI_UpgradeFace_girl001_face01_inst_2.MI_UpgradeFace_girl001_face01_inst_2",
+   "/Game/CBJQ/RealismPilot/SkinD/weak/MI_UpgradePBR_girl001_body00_inst.MI_UpgradePBR_girl001_body00_inst",
+   "/Game/CBJQ/RealismPilot/SkinD/weak/MI_girl002_body00_inst.MI_girl002_body00_inst",
+   "/Game/CBJQ/RealismPilot/SkinD/weak/MI_girl002_face01_inst.MI_girl002_face01_inst",
+   "/Game/CBJQ/RealismPilot/SkinD/weak/MI_girl002_face01_inst_2.MI_girl002_face01_inst_2",
+   "/Game/CBJQ/RealismPilot/SkinD/weak/MI_girl007_body00_inst.MI_girl007_body00_inst",
+   "/Game/CBJQ/RealismPilot/SkinD/weak/MI_girl007_face01_inst.MI_girl007_face01_inst",
+   "/Game/CBJQ/RealismPilot/SkinD/weak/MI_girl007_face01_inst_2.MI_girl007_face01_inst_2"
+  ],
+  "/Game/CBJQ/RealismPilot/Skin": [
+   "/Game/CBJQ/RealismPilot/Skin/MI_UpgradeFace_girl001_face01_PilotSkin_dn030.MI_UpgradeFace_girl001_face01_PilotSkin_dn030",
+   "/Game/CBJQ/RealismPilot/Skin/MI_UpgradeFace_girl001_face01_PilotSkin_dn045.MI_UpgradeFace_girl001_face01_PilotSkin_dn045",
+   "/Game/CBJQ/RealismPilot/Skin/MI_girl007a_04_body00_PilotSkin_dn030.MI_girl007a_04_body00_PilotSkin_dn030",
+   "/Game/CBJQ/RealismPilot/Skin/MI_girl007a_04_body00_PilotSkin_dn045.MI_girl007a_04_body00_PilotSkin_dn045",
+   "/Game/CBJQ/RealismPilot/Skin/Textures/T_Char_girl001_FaceReal_d_dn030.T_Char_girl001_FaceReal_d_dn030",
+   "/Game/CBJQ/RealismPilot/Skin/Textures/T_Char_girl001_FaceReal_d_dn045.T_Char_girl001_FaceReal_d_dn045",
+   "/Game/CBJQ/RealismPilot/Skin/Textures/T_Char_girl007a_04_BodyReal_d_dn030.T_Char_girl007a_04_BodyReal_d_dn030",
+   "/Game/CBJQ/RealismPilot/Skin/Textures/T_Char_girl007a_04_BodyReal_d_dn045.T_Char_girl007a_04_BodyReal_d_dn045"
+  ],
+  "/Game/CBJQ/RealismPilot/Body": [
+   "/Game/CBJQ/RealismPilot/Body/MI_girl007a_04_body00_PilotBody_best.MI_girl007a_04_body00_PilotBody_best",
+   "/Game/CBJQ/RealismPilot/Body/MI_girl007a_04_body00_PilotBody_dn055.MI_girl007a_04_body00_PilotBody_dn055",
+   "/Game/CBJQ/RealismPilot/Body/MI_girl007a_04_body00_PilotBody_dn065.MI_girl007a_04_body00_PilotBody_dn065",
+   "/Game/CBJQ/RealismPilot/Body/MI_girl007a_04_body00_PilotBody_noTile.MI_girl007a_04_body00_PilotBody_noTile",
+   "/Game/CBJQ/RealismPilot/Body/MI_girl007a_04_body00_PilotBody_v3_noTile_dn055.MI_girl007a_04_body00_PilotBody_v3_noTile_dn055",
+   "/Game/CBJQ/RealismPilot/Body/MI_girl007a_04_body00_PilotBody_v3_pbr_strong.MI_girl007a_04_body00_PilotBody_v3_pbr_strong",
+   "/Game/CBJQ/RealismPilot/Body/MI_girl007a_04_body00_PilotBody_v3_pbr_weak.MI_girl007a_04_body00_PilotBody_v3_pbr_weak",
+   "/Game/CBJQ/RealismPilot/Body/MI_girl007a_04_body00_PilotBody_v3_tile085_dn055.MI_girl007a_04_body00_PilotBody_v3_tile085_dn055",
+   "/Game/CBJQ/RealismPilot/Body/MI_girl007a_04_body00_PilotBody_v3_tile085_dn055_pbr.MI_girl007a_04_body00_PilotBody_v3_tile085_dn055_pbr",
+   "/Game/CBJQ/RealismPilot/Body/MI_girl007a_04_body00_PilotBody_v3_tile085_dn065.MI_girl007a_04_body00_PilotBody_v3_tile085_dn065",
+   "/Game/CBJQ/RealismPilot/Body/Textures/T_Char_girl007a_04_BodyRealV3_d_noTile_dn055.T_Char_girl007a_04_BodyRealV3_d_noTile_dn055",
+   "/Game/CBJQ/RealismPilot/Body/Textures/T_Char_girl007a_04_BodyRealV3_d_tile085_dn055.T_Char_girl007a_04_BodyRealV3_d_tile085_dn055",
+   "/Game/CBJQ/RealismPilot/Body/Textures/T_Char_girl007a_04_BodyRealV3_d_tile085_dn065.T_Char_girl007a_04_BodyRealV3_d_tile085_dn065",
+   "/Game/CBJQ/RealismPilot/Body/Textures/T_Char_girl007a_04_BodyReal_d_dn055.T_Char_girl007a_04_BodyReal_d_dn055",
+   "/Game/CBJQ/RealismPilot/Body/Textures/T_Char_girl007a_04_BodyReal_d_dn065.T_Char_girl007a_04_BodyReal_d_dn065",
+   "/Game/CBJQ/RealismPilot/Body/Textures/T_Char_girl007a_04_BodyReal_d_dn065_ao06.T_Char_girl007a_04_BodyReal_d_dn065_ao06",
+   "/Game/CBJQ/RealismPilot/Body/Textures/T_Char_girl007a_04_BodyReal_d_noTile.T_Char_girl007a_04_BodyReal_d_noTile",
+   "/Game/CBJQ/RealismPilot/Body/Textures/T_Char_girl007a_04_BodySkinDetail_ao.T_Char_girl007a_04_BodySkinDetail_ao",
+   "/Game/CBJQ/RealismPilot/Body/Textures/T_Char_girl007a_04_BodySkinDetail_n.T_Char_girl007a_04_BodySkinDetail_n",
+   "/Game/CBJQ/RealismPilot/Body/Textures/T_Char_girl007a_04_BodySkinDetail_r.T_Char_girl007a_04_BodySkinDetail_r"
+  ],
+  "/Game/CBJQ/RealismPilot/Eye": [
+   "/Game/CBJQ/RealismPilot/Eye/MI_girl001_eye01_V4_inst.MI_girl001_eye01_V4_inst",
+   "/Game/CBJQ/RealismPilot/Eye/MI_girl002_eye01_V4_inst.MI_girl002_eye01_V4_inst",
+   "/Game/CBJQ/RealismPilot/Eye/MI_girl007_eye01_V4_inst.MI_girl007_eye01_V4_inst",
+   "/Game/CBJQ/RealismPilot/Eye/M_Char_Eye_V4.M_Char_Eye_V4",
+   "/Game/CBJQ/RealismPilot/Eye/Textures/T_girl001_EyeDetailV4_d.T_girl001_EyeDetailV4_d",
+   "/Game/CBJQ/RealismPilot/Eye/Textures/T_girl001_EyeWetMaskV4_r.T_girl001_EyeWetMaskV4_r",
+   "/Game/CBJQ/RealismPilot/Eye/Textures/T_girl002_EyeDetailV4_d.T_girl002_EyeDetailV4_d",
+   "/Game/CBJQ/RealismPilot/Eye/Textures/T_girl002_EyeWetMaskV4_r.T_girl002_EyeWetMaskV4_r",
+   "/Game/CBJQ/RealismPilot/Eye/Textures/T_girl007_EyeDetailV4_d.T_girl007_EyeDetailV4_d",
+   "/Game/CBJQ/RealismPilot/Eye/Textures/T_girl007_EyeWetMaskV4_r.T_girl007_EyeWetMaskV4_r"
+  ],
+  "/Game/CBJQ/Characters/girl001/Derived/RealismC": [
+   "/Game/CBJQ/Characters/girl001/Derived/RealismC/T_Char_girl001_BodyRoughC_strong_r.T_Char_girl001_BodyRoughC_strong_r",
+   "/Game/CBJQ/Characters/girl001/Derived/RealismC/T_Char_girl001_BodyRoughC_weak_r.T_Char_girl001_BodyRoughC_weak_r",
+   "/Game/CBJQ/Characters/girl001/Derived/RealismC/T_Char_girl001_FaceRoughC_strong_r.T_Char_girl001_FaceRoughC_strong_r",
+   "/Game/CBJQ/Characters/girl001/Derived/RealismC/T_Char_girl001_FaceRoughC_weak_r.T_Char_girl001_FaceRoughC_weak_r"
+  ]
+ },
+ "finished": "2026-12-31 11:54:41"
+}

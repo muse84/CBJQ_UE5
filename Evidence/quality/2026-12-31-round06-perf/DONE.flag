@@ -1,0 +1,5 @@
+Round 06 perf done 2026-12-31: TSR 100 vs 67, full x3 each + face x1 each, 8/8 exit=0 no retry.
+Evidence: G:\CBJQ_UE5\Evidence\quality\2026-12-31-round06-perf\
+Files changed: CBJQ/Source/CBJQ/CBJQMainMenuGameMode.h/.cpp (new -CBJQMainPerfLog), Pipeline/run_lookdev_round06.ps1, make_lookdev_round06_board.py, check_lookdev_round06_logs.py.
+Perf full: A avg 4.17ms/240.0fps; B avg 3.41ms/292.9fps (1.222x, +22.03% fps); p95 4.853->4.197ms.
+Log check ok=True, 0 mismatch, 0 errors. Build/test 50/50 ok.

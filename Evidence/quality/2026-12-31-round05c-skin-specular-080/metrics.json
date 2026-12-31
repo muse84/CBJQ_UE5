@@ -1,0 +1,1507 @@
+{
+  "source": "G:\\CBJQ_UE5\\Evidence\\quality\\2026-12-31-round05c-skin-specular-080",
+  "presets": {
+    "full": {
+      "A_vs_B": {
+        "size": [
+          1920,
+          1080
+        ],
+        "mae": 0.3697,
+        "psnr_db": 49.27,
+        "changed_gt4_pct": 0.259,
+        "changed_gt20_pct": 0.006,
+        "diff_bbox": [
+          0,
+          0,
+          1920,
+          1080
+        ],
+        "mean_luma_a": 199.197,
+        "mean_luma_b": 199.223,
+        "mean_luma_delta": 0.026,
+        "luma_ge_245_pct_a": 0.007,
+        "luma_ge_245_pct_b": 0.008,
+        "luma_ge_250_pct_a": 0.0,
+        "luma_ge_250_pct_b": 0.0,
+        "diff_bbox_area_px": 2073600,
+        "structured_bbox_thr25": null,
+        "thr25_stats": {
+          "pixels_ge_thr": 63,
+          "qualifying_rows": 0,
+          "qualifying_cols": 0
+        },
+        "pixels_ge_8": 1939,
+        "pixels_ge_12": 761,
+        "pixels_ge_20": 144,
+        "pixels_ge_25": 63,
+        "coherent_skin_bbox": [
+          648,
+          600,
+          696,
+          840
+        ],
+        "coherent_skin_info": {
+          "method": "24px block-mean signed gray diff |B-A|>=1.0 with |A2-A|<0.5 noise gate, largest connected component, +16px pad",
+          "block": 24,
+          "thr": 1.0,
+          "noise_thr": 0.5,
+          "qualifying_blocks": 23,
+          "components": 4,
+          "main_component_blocks": 11,
+          "other_component_blocks": 12,
+          "main_bbox_blocks_px": [
+            648,
+            600,
+            696,
+            840
+          ],
+          "peak_block_xy": [
+            648,
+            720
+          ],
+          "peak_mean_signed_gray_diff": 2.035,
+          "main_block_list": [
+            [
+              648,
+              600,
+              1.648
+            ],
+            [
+              672,
+              600,
+              1.335
+            ],
+            [
+              648,
+              624,
+              1.658
+            ],
+            [
+              648,
+              648,
+              1.486
+            ],
+            [
+              648,
+              672,
+              1.495
+            ],
+            [
+              648,
+              696,
+              1.55
+            ],
+            [
+              648,
+              720,
+              2.035
+            ],
+            [
+              648,
+              744,
+              1.516
+            ],
+            [
+              648,
+              768,
+              1.328
+            ],
+            [
+              648,
+              792,
+              1.424
+            ],
+            [
+              648,
+              816,
+              1.148
+            ]
+          ],
+          "other_block_list": [
+            [
+              696,
+              192,
+              1.309
+            ],
+            [
+              744,
+              552,
+              1.054
+            ],
+            [
+              720,
+              576,
+              1.516
+            ],
+            [
+              744,
+              576,
+              1.243
+            ],
+            [
+              720,
+              600,
+              1.002
+            ],
+            [
+              744,
+              600,
+              1.858
+            ],
+            [
+              744,
+              624,
+              2.007
+            ],
+            [
+              744,
+              648,
+              1.609
+            ],
+            [
+              744,
+              672,
+              1.274
+            ],
+            [
+              768,
+              696,
+              1.068
+            ],
+            [
+              768,
+              744,
+              1.002
+            ],
+            [
+              792,
+              744,
+              1.363
+            ]
+          ]
+        }
+      },
+      "A_vs_A2": {
+        "size": [
+          1920,
+          1080
+        ],
+        "mae": 0.3421,
+        "psnr_db": 50.74,
+        "changed_gt4_pct": 0.122,
+        "changed_gt20_pct": 0.003,
+        "diff_bbox": [
+          0,
+          0,
+          1920,
+          1080
+        ],
+        "mean_luma_a": 199.197,
+        "mean_luma_b": 199.193,
+        "mean_luma_delta": -0.004,
+        "luma_ge_245_pct_a": 0.007,
+        "luma_ge_245_pct_b": 0.008,
+        "luma_ge_250_pct_a": 0.0,
+        "luma_ge_250_pct_b": 0.0,
+        "diff_bbox_area_px": 2073600,
+        "structured_bbox_thr25": null,
+        "thr25_stats": {
+          "pixels_ge_thr": 32,
+          "qualifying_rows": 0,
+          "qualifying_cols": 0
+        },
+        "pixels_ge_8": 865,
+        "pixels_ge_12": 339,
+        "pixels_ge_20": 81,
+        "pixels_ge_25": 32
+      },
+      "B_vs_A2": {
+        "size": [
+          1920,
+          1080
+        ],
+        "mae": 0.2597,
+        "psnr_db": 49.98,
+        "changed_gt4_pct": 0.238,
+        "changed_gt20_pct": 0.009,
+        "diff_bbox": [
+          0,
+          0,
+          1920,
+          1080
+        ],
+        "mean_luma_a": 199.223,
+        "mean_luma_b": 199.193,
+        "mean_luma_delta": -0.03,
+        "luma_ge_245_pct_a": 0.008,
+        "luma_ge_245_pct_b": 0.008,
+        "luma_ge_250_pct_a": 0.0,
+        "luma_ge_250_pct_b": 0.0,
+        "diff_bbox_area_px": 2073600,
+        "structured_bbox_thr25": null
+      },
+      "face_skin_region": {
+        "box_basis": "face skin (cheek/mouth/chin, below bangs, away from eyes and side hair; face01 slots)",
+        "A": {
+          "box": [
+            722,
+            215,
+            750,
+            238
+          ],
+          "mean_luma": 225.384,
+          "mean_rgb": [
+            246.177,
+            219.404,
+            201.514
+          ],
+          "luma_ge_245_pct": 0.0,
+          "luma_ge_250_pct": 0.0,
+          "luma_max": 240
+        },
+        "B": {
+          "box": [
+            722,
+            215,
+            750,
+            238
+          ],
+          "mean_luma": 225.967,
+          "mean_rgb": [
+            246.205,
+            220.168,
+            202.685
+          ],
+          "luma_ge_245_pct": 0.0,
+          "luma_ge_250_pct": 0.0,
+          "luma_max": 244
+        },
+        "A2": {
+          "box": [
+            722,
+            215,
+            750,
+            238
+          ],
+          "mean_luma": 225.349,
+          "mean_rgb": [
+            246.166,
+            219.39,
+            201.438
+          ],
+          "luma_ge_245_pct": 0.0,
+          "luma_ge_250_pct": 0.0,
+          "luma_max": 240
+        },
+        "delta_luma_B_minus_A": 0.583,
+        "delta_luma_A2_minus_A": -0.035,
+        "delta_luma_B_minus_A2": 0.618,
+        "diff_A_vs_B": {
+          "mae": 1.2505,
+          "mean_signed_gray": 0.584,
+          "max_abs_gray": 9,
+          "changed_gt4_pct": 1.242,
+          "changed_gt20_pct": 0.0,
+          "changed_ge25_pct": 0.0
+        },
+        "diff_A_vs_A2": {
+          "mae": 0.8556,
+          "mean_signed_gray": -0.034,
+          "max_abs_gray": 9,
+          "changed_gt4_pct": 0.466,
+          "changed_gt20_pct": 0.0,
+          "changed_ge25_pct": 0.0
+        },
+        "diff_B_vs_A2": {
+          "mae": 1.2655,
+          "mean_signed_gray": -0.618,
+          "max_abs_gray": 9,
+          "changed_gt4_pct": 1.553,
+          "changed_gt20_pct": 0.0,
+          "changed_ge25_pct": 0.0
+        }
+      },
+      "body_skin_region": {
+        "box_basis": "body skin (clean thigh skin; body00 slot; face framing has no visible bare body skin)",
+        "A": {
+          "box": [
+            630,
+            600,
+            700,
+            740
+          ],
+          "mean_luma": 217.352,
+          "mean_rgb": [
+            242.196,
+            210.04,
+            189.885
+          ],
+          "luma_ge_245_pct": 0.0,
+          "luma_ge_250_pct": 0.0,
+          "luma_max": 239
+        },
+        "B": {
+          "box": [
+            630,
+            600,
+            700,
+            740
+          ],
+          "mean_luma": 218.314,
+          "mean_rgb": [
+            242.252,
+            211.252,
+            191.959
+          ],
+          "luma_ge_245_pct": 0.0,
+          "luma_ge_250_pct": 0.0,
+          "luma_max": 239
+        },
+        "A2": {
+          "box": [
+            630,
+            600,
+            700,
+            740
+          ],
+          "mean_luma": 217.357,
+          "mean_rgb": [
+            242.207,
+            210.038,
+            189.871
+          ],
+          "luma_ge_245_pct": 0.0,
+          "luma_ge_250_pct": 0.0,
+          "luma_max": 239
+        },
+        "delta_luma_B_minus_A": 0.962,
+        "delta_luma_A2_minus_A": 0.005,
+        "delta_luma_B_minus_A2": 0.957,
+        "diff_A_vs_B": {
+          "mae": 1.6277,
+          "mean_signed_gray": 0.962,
+          "max_abs_gray": 26,
+          "changed_gt4_pct": 2.724,
+          "changed_gt20_pct": 0.061,
+          "changed_ge25_pct": 0.02
+        },
+        "diff_A_vs_A2": {
+          "mae": 0.8931,
+          "mean_signed_gray": 0.004,
+          "max_abs_gray": 21,
+          "changed_gt4_pct": 1.051,
+          "changed_gt20_pct": 0.01,
+          "changed_ge25_pct": 0.0
+        },
+        "diff_B_vs_A2": {
+          "mae": 1.6261,
+          "mean_signed_gray": -0.958,
+          "max_abs_gray": 28,
+          "changed_gt4_pct": 2.99,
+          "changed_gt20_pct": 0.071,
+          "changed_ge25_pct": 0.041
+        }
+      },
+      "outfit_control_region": {
+        "box_basis": "outfit cloth/jacket/straps control region (outfit slots; expected untouched by skin switch)",
+        "A": {
+          "box": [
+            660,
+            300,
+            760,
+            420
+          ],
+          "mean_luma": 100.967,
+          "mean_rgb": [
+            104.134,
+            99.991,
+            97.702
+          ],
+          "luma_ge_245_pct": 0.158,
+          "luma_ge_250_pct": 0.0,
+          "luma_max": 247
+        },
+        "B": {
+          "box": [
+            660,
+            300,
+            760,
+            420
+          ],
+          "mean_luma": 101.06,
+          "mean_rgb": [
+            104.235,
+            100.094,
+            97.793
+          ],
+          "luma_ge_245_pct": 0.15,
+          "luma_ge_250_pct": 0.0,
+          "luma_max": 247
+        },
+        "A2": {
+          "box": [
+            660,
+            300,
+            760,
+            420
+          ],
+          "mean_luma": 100.922,
+          "mean_rgb": [
+            104.087,
+            99.958,
+            97.673
+          ],
+          "luma_ge_245_pct": 0.15,
+          "luma_ge_250_pct": 0.0,
+          "luma_max": 247
+        },
+        "delta_luma_B_minus_A": 0.093,
+        "delta_luma_A2_minus_A": -0.045,
+        "delta_luma_B_minus_A2": 0.138,
+        "diff_A_vs_B": {
+          "mae": 0.7972,
+          "mean_signed_gray": 0.093,
+          "max_abs_gray": 37,
+          "changed_gt4_pct": 3.25,
+          "changed_gt20_pct": 0.067,
+          "changed_ge25_pct": 0.042
+        },
+        "diff_A_vs_A2": {
+          "mae": 0.6161,
+          "mean_signed_gray": -0.046,
+          "max_abs_gray": 23,
+          "changed_gt4_pct": 1.575,
+          "changed_gt20_pct": 0.033,
+          "changed_ge25_pct": 0.0
+        },
+        "diff_B_vs_A2": {
+          "mae": 0.7988,
+          "mean_signed_gray": -0.138,
+          "max_abs_gray": 39,
+          "changed_gt4_pct": 3.55,
+          "changed_gt20_pct": 0.15,
+          "changed_ge25_pct": 0.05
+        }
+      },
+      "coherent_skin_localization": {
+        "box_px": [
+          648,
+          600,
+          696,
+          840
+        ],
+        "basis": "24px block-mean signed gray diff |B-A|>=1.0 with |A2-A|<0.5 noise gate, main component +16px pad"
+      }
+    },
+    "half": {
+      "A_vs_B": {
+        "size": [
+          1920,
+          1080
+        ],
+        "mae": 0.3794,
+        "psnr_db": 49.25,
+        "changed_gt4_pct": 0.241,
+        "changed_gt20_pct": 0.005,
+        "diff_bbox": [
+          0,
+          0,
+          1920,
+          1080
+        ],
+        "mean_luma_a": 198.549,
+        "mean_luma_b": 198.575,
+        "mean_luma_delta": 0.026,
+        "luma_ge_245_pct_a": 0.018,
+        "luma_ge_245_pct_b": 0.02,
+        "luma_ge_250_pct_a": 0.0,
+        "luma_ge_250_pct_b": 0.001,
+        "diff_bbox_area_px": 2073600,
+        "structured_bbox_thr25": null,
+        "thr25_stats": {
+          "pixels_ge_thr": 51,
+          "qualifying_rows": 0,
+          "qualifying_cols": 0
+        },
+        "pixels_ge_8": 1912,
+        "pixels_ge_12": 731,
+        "pixels_ge_20": 131,
+        "pixels_ge_25": 51,
+        "coherent_skin_bbox": [
+          816,
+          840,
+          888,
+          1080
+        ],
+        "coherent_skin_info": {
+          "method": "24px block-mean signed gray diff |B-A|>=1.0 with |A2-A|<0.5 noise gate, largest connected component, +16px pad",
+          "block": 24,
+          "thr": 1.0,
+          "noise_thr": 0.5,
+          "qualifying_blocks": 39,
+          "components": 5,
+          "main_component_blocks": 19,
+          "other_component_blocks": 20,
+          "main_bbox_blocks_px": [
+            816,
+            840,
+            888,
+            1080
+          ],
+          "peak_block_xy": [
+            816,
+            1032
+          ],
+          "peak_mean_signed_gray_diff": 2.946,
+          "main_block_list": [
+            [
+              840,
+              840,
+              1.026
+            ],
+            [
+              816,
+              864,
+              1.37
+            ],
+            [
+              840,
+              864,
+              1.458
+            ],
+            [
+              864,
+              864,
+              1.033
+            ],
+            [
+              816,
+              888,
+              1.472
+            ],
+            [
+              840,
+              888,
+              1.434
+            ],
+            [
+              864,
+              888,
+              1.038
+            ],
+            [
+              816,
+              912,
+              1.611
+            ],
+            [
+              840,
+              912,
+              1.271
+            ],
+            [
+              816,
+              936,
+              1.571
+            ],
+            [
+              840,
+              936,
+              1.099
+            ],
+            [
+              816,
+              960,
+              1.865
+            ],
+            [
+              840,
+              960,
+              1.123
+            ],
+            [
+              816,
+              984,
+              2.019
+            ],
+            [
+              816,
+              1008,
+              2.392
+            ],
+            [
+              840,
+              1008,
+              1.028
+            ],
+            [
+              816,
+              1032,
+              2.946
+            ],
+            [
+              816,
+              1056,
+              2.467
+            ],
+            [
+              840,
+              1056,
+              1.089
+            ]
+          ],
+          "other_block_list": [
+            [
+              912,
+              264,
+              1.818
+            ],
+            [
+              816,
+              792,
+              1.05
+            ],
+            [
+              936,
+              792,
+              1.12
+            ],
+            [
+              960,
+              792,
+              1.373
+            ],
+            [
+              936,
+              816,
+              1.524
+            ],
+            [
+              960,
+              816,
+              1.984
+            ],
+            [
+              960,
+              840,
+              1.422
+            ],
+            [
+              984,
+              840,
+              1.016
+            ],
+            [
+              960,
+              864,
+              2.436
+            ],
+            [
+              984,
+              864,
+              1.2
+            ],
+            [
+              960,
+              888,
+              2.076
+            ],
+            [
+              984,
+              888,
+              1.53
+            ],
+            [
+              960,
+              912,
+              1.46
+            ],
+            [
+              984,
+              912,
+              1.734
+            ],
+            [
+              984,
+              936,
+              1.832
+            ],
+            [
+              984,
+              960,
+              1.826
+            ],
+            [
+              984,
+              984,
+              1.729
+            ],
+            [
+              1008,
+              984,
+              1.141
+            ],
+            [
+              1008,
+              1008,
+              1.035
+            ],
+            [
+              1032,
+              1056,
+              1.561
+            ]
+          ]
+        }
+      },
+      "A_vs_A2": {
+        "size": [
+          1920,
+          1080
+        ],
+        "mae": 0.304,
+        "psnr_db": 51.15,
+        "changed_gt4_pct": 0.125,
+        "changed_gt20_pct": 0.003,
+        "diff_bbox": [
+          0,
+          0,
+          1920,
+          1080
+        ],
+        "mean_luma_a": 198.549,
+        "mean_luma_b": 198.549,
+        "mean_luma_delta": 0.0,
+        "luma_ge_245_pct_a": 0.018,
+        "luma_ge_245_pct_b": 0.019,
+        "luma_ge_250_pct_a": 0.0,
+        "luma_ge_250_pct_b": 0.0,
+        "diff_bbox_area_px": 2073600,
+        "structured_bbox_thr25": null,
+        "thr25_stats": {
+          "pixels_ge_thr": 32,
+          "qualifying_rows": 0,
+          "qualifying_cols": 0
+        },
+        "pixels_ge_8": 954,
+        "pixels_ge_12": 380,
+        "pixels_ge_20": 77,
+        "pixels_ge_25": 32
+      },
+      "B_vs_A2": {
+        "size": [
+          1920,
+          1080
+        ],
+        "mae": 0.3812,
+        "psnr_db": 49.29,
+        "changed_gt4_pct": 0.239,
+        "changed_gt20_pct": 0.004,
+        "diff_bbox": [
+          0,
+          0,
+          1920,
+          1080
+        ],
+        "mean_luma_a": 198.575,
+        "mean_luma_b": 198.549,
+        "mean_luma_delta": -0.026,
+        "luma_ge_245_pct_a": 0.02,
+        "luma_ge_245_pct_b": 0.019,
+        "luma_ge_250_pct_a": 0.001,
+        "luma_ge_250_pct_b": 0.0,
+        "diff_bbox_area_px": 2073600,
+        "structured_bbox_thr25": null
+      },
+      "face_skin_region": {
+        "box_basis": "face skin (cheek/mouth/chin, below bangs, away from eyes and side hair; face01 slots)",
+        "A": {
+          "box": [
+            930,
+            310,
+            1005,
+            338
+          ],
+          "mean_luma": 186.21,
+          "mean_rgb": [
+            207.889,
+            180.499,
+            158.741
+          ],
+          "luma_ge_245_pct": 1.143,
+          "luma_ge_250_pct": 0.048,
+          "luma_max": 250
+        },
+        "B": {
+          "box": [
+            930,
+            310,
+            1005,
+            338
+          ],
+          "mean_luma": 186.681,
+          "mean_rgb": [
+            207.959,
+            181.102,
+            159.716
+          ],
+          "luma_ge_245_pct": 2.19,
+          "luma_ge_250_pct": 0.619,
+          "luma_max": 253
+        },
+        "A2": {
+          "box": [
+            930,
+            310,
+            1005,
+            338
+          ],
+          "mean_luma": 186.21,
+          "mean_rgb": [
+            207.876,
+            180.507,
+            158.762
+          ],
+          "luma_ge_245_pct": 1.143,
+          "luma_ge_250_pct": 0.048,
+          "luma_max": 250
+        },
+        "delta_luma_B_minus_A": 0.471,
+        "delta_luma_A2_minus_A": 0.0,
+        "delta_luma_B_minus_A2": 0.471,
+        "diff_A_vs_B": {
+          "mae": 1.3246,
+          "mean_signed_gray": 0.471,
+          "max_abs_gray": 34,
+          "changed_gt4_pct": 2.81,
+          "changed_gt20_pct": 0.095,
+          "changed_ge25_pct": 0.095
+        },
+        "diff_A_vs_A2": {
+          "mae": 0.6675,
+          "mean_signed_gray": 0.0,
+          "max_abs_gray": 20,
+          "changed_gt4_pct": 1.048,
+          "changed_gt20_pct": 0.0,
+          "changed_ge25_pct": 0.0
+        },
+        "diff_B_vs_A2": {
+          "mae": 1.3235,
+          "mean_signed_gray": -0.471,
+          "max_abs_gray": 30,
+          "changed_gt4_pct": 2.762,
+          "changed_gt20_pct": 0.095,
+          "changed_ge25_pct": 0.048
+        }
+      },
+      "body_skin_region": {
+        "box_basis": "body skin (clean thigh skin; body00 slot; face framing has no visible bare body skin)",
+        "A": {
+          "box": [
+            800,
+            900,
+            875,
+            1060
+          ],
+          "mean_luma": 216.336,
+          "mean_rgb": [
+            248.665,
+            206.909,
+            180.143
+          ],
+          "luma_ge_245_pct": 0.0,
+          "luma_ge_250_pct": 0.0,
+          "luma_max": 238
+        },
+        "B": {
+          "box": [
+            800,
+            900,
+            875,
+            1060
+          ],
+          "mean_luma": 217.565,
+          "mean_rgb": [
+            248.685,
+            208.469,
+            182.892
+          ],
+          "luma_ge_245_pct": 0.0,
+          "luma_ge_250_pct": 0.0,
+          "luma_max": 238
+        },
+        "A2": {
+          "box": [
+            800,
+            900,
+            875,
+            1060
+          ],
+          "mean_luma": 216.352,
+          "mean_rgb": [
+            248.672,
+            206.925,
+            180.173
+          ],
+          "luma_ge_245_pct": 0.0,
+          "luma_ge_250_pct": 0.0,
+          "luma_max": 238
+        },
+        "delta_luma_B_minus_A": 1.229,
+        "delta_luma_A2_minus_A": 0.016,
+        "delta_luma_B_minus_A2": 1.213,
+        "diff_A_vs_B": {
+          "mae": 1.8894,
+          "mean_signed_gray": 1.229,
+          "max_abs_gray": 19,
+          "changed_gt4_pct": 2.7,
+          "changed_gt20_pct": 0.0,
+          "changed_ge25_pct": 0.0
+        },
+        "diff_A_vs_A2": {
+          "mae": 0.7147,
+          "mean_signed_gray": 0.016,
+          "max_abs_gray": 23,
+          "changed_gt4_pct": 0.575,
+          "changed_gt20_pct": 0.008,
+          "changed_ge25_pct": 0.0
+        },
+        "diff_B_vs_A2": {
+          "mae": 1.9195,
+          "mean_signed_gray": -1.213,
+          "max_abs_gray": 19,
+          "changed_gt4_pct": 2.958,
+          "changed_gt20_pct": 0.0,
+          "changed_ge25_pct": 0.0
+        }
+      },
+      "outfit_control_region": {
+        "box_basis": "outfit cloth/jacket/straps control region (outfit slots; expected untouched by skin switch)",
+        "A": {
+          "box": [
+            840,
+            500,
+            1000,
+            640
+          ],
+          "mean_luma": 100.576,
+          "mean_rgb": [
+            102.23,
+            97.618,
+            111.561
+          ],
+          "luma_ge_245_pct": 0.286,
+          "luma_ge_250_pct": 0.0,
+          "luma_max": 246
+        },
+        "B": {
+          "box": [
+            840,
+            500,
+            1000,
+            640
+          ],
+          "mean_luma": 100.561,
+          "mean_rgb": [
+            102.22,
+            97.598,
+            111.561
+          ],
+          "luma_ge_245_pct": 0.304,
+          "luma_ge_250_pct": 0.0,
+          "luma_max": 246
+        },
+        "A2": {
+          "box": [
+            840,
+            500,
+            1000,
+            640
+          ],
+          "mean_luma": 100.582,
+          "mean_rgb": [
+            102.229,
+            97.622,
+            111.573
+          ],
+          "luma_ge_245_pct": 0.308,
+          "luma_ge_250_pct": 0.0,
+          "luma_max": 246
+        },
+        "delta_luma_B_minus_A": -0.015,
+        "delta_luma_A2_minus_A": 0.006,
+        "delta_luma_B_minus_A2": -0.021,
+        "diff_A_vs_B": {
+          "mae": 0.4766,
+          "mean_signed_gray": -0.015,
+          "max_abs_gray": 25,
+          "changed_gt4_pct": 1.312,
+          "changed_gt20_pct": 0.018,
+          "changed_ge25_pct": 0.004
+        },
+        "diff_A_vs_A2": {
+          "mae": 0.3443,
+          "mean_signed_gray": 0.006,
+          "max_abs_gray": 19,
+          "changed_gt4_pct": 0.696,
+          "changed_gt20_pct": 0.0,
+          "changed_ge25_pct": 0.0
+        },
+        "diff_B_vs_A2": {
+          "mae": 0.4796,
+          "mean_signed_gray": 0.021,
+          "max_abs_gray": 24,
+          "changed_gt4_pct": 1.362,
+          "changed_gt20_pct": 0.018,
+          "changed_ge25_pct": 0.0
+        }
+      },
+      "coherent_skin_localization": {
+        "box_px": [
+          816,
+          840,
+          888,
+          1080
+        ],
+        "basis": "24px block-mean signed gray diff |B-A|>=1.0 with |A2-A|<0.5 noise gate, main component +16px pad"
+      }
+    },
+    "face": {
+      "A_vs_B": {
+        "size": [
+          1920,
+          1080
+        ],
+        "mae": 0.3558,
+        "psnr_db": 49.16,
+        "changed_gt4_pct": 0.263,
+        "changed_gt20_pct": 0.009,
+        "diff_bbox": [
+          0,
+          0,
+          1920,
+          1080
+        ],
+        "mean_luma_a": 199.2,
+        "mean_luma_b": 199.196,
+        "mean_luma_delta": -0.005,
+        "luma_ge_245_pct_a": 0.018,
+        "luma_ge_245_pct_b": 0.022,
+        "luma_ge_250_pct_a": 0.002,
+        "luma_ge_250_pct_b": 0.005,
+        "diff_bbox_area_px": 2073600,
+        "structured_bbox_thr25": null,
+        "thr25_stats": {
+          "pixels_ge_thr": 106,
+          "qualifying_rows": 1,
+          "qualifying_cols": 0
+        },
+        "pixels_ge_8": 2339,
+        "pixels_ge_12": 950,
+        "pixels_ge_20": 204,
+        "pixels_ge_25": 106,
+        "coherent_skin_bbox": [
+          840,
+          552,
+          888,
+          600
+        ],
+        "coherent_skin_info": {
+          "method": "24px block-mean signed gray diff |B-A|>=1.0 with |A2-A|<0.5 noise gate, largest connected component, +16px pad",
+          "block": 24,
+          "thr": 1.0,
+          "noise_thr": 0.5,
+          "qualifying_blocks": 6,
+          "components": 3,
+          "main_component_blocks": 3,
+          "other_component_blocks": 3,
+          "main_bbox_blocks_px": [
+            840,
+            552,
+            888,
+            600
+          ],
+          "peak_block_xy": [
+            864,
+            552
+          ],
+          "peak_mean_signed_gray_diff": 5.247,
+          "main_block_list": [
+            [
+              840,
+              552,
+              2.255
+            ],
+            [
+              864,
+              552,
+              5.247
+            ],
+            [
+              840,
+              576,
+              1.868
+            ]
+          ],
+          "other_block_list": [
+            [
+              984,
+              576,
+              1.118
+            ],
+            [
+              1008,
+              576,
+              1.542
+            ],
+            [
+              960,
+              672,
+              1.774
+            ]
+          ]
+        }
+      },
+      "A_vs_A2": {
+        "size": [
+          1920,
+          1080
+        ],
+        "mae": 0.3594,
+        "psnr_db": 49.95,
+        "changed_gt4_pct": 0.195,
+        "changed_gt20_pct": 0.004,
+        "diff_bbox": [
+          0,
+          0,
+          1920,
+          1080
+        ],
+        "mean_luma_a": 199.2,
+        "mean_luma_b": 199.194,
+        "mean_luma_delta": -0.007,
+        "luma_ge_245_pct_a": 0.018,
+        "luma_ge_245_pct_b": 0.018,
+        "luma_ge_250_pct_a": 0.002,
+        "luma_ge_250_pct_b": 0.002,
+        "diff_bbox_area_px": 2073600,
+        "structured_bbox_thr25": null,
+        "thr25_stats": {
+          "pixels_ge_thr": 50,
+          "qualifying_rows": 1,
+          "qualifying_cols": 0
+        },
+        "pixels_ge_8": 1557,
+        "pixels_ge_12": 573,
+        "pixels_ge_20": 95,
+        "pixels_ge_25": 50
+      },
+      "B_vs_A2": {
+        "size": [
+          1920,
+          1080
+        ],
+        "mae": 0.3523,
+        "psnr_db": 49.86,
+        "changed_gt4_pct": 0.222,
+        "changed_gt20_pct": 0.005,
+        "diff_bbox": [
+          0,
+          0,
+          1920,
+          1080
+        ],
+        "mean_luma_a": 199.196,
+        "mean_luma_b": 199.194,
+        "mean_luma_delta": -0.002,
+        "luma_ge_245_pct_a": 0.022,
+        "luma_ge_245_pct_b": 0.018,
+        "luma_ge_250_pct_a": 0.005,
+        "luma_ge_250_pct_b": 0.002,
+        "diff_bbox_area_px": 2073600,
+        "structured_bbox_thr25": null
+      },
+      "face_skin_region": {
+        "box_basis": "face skin (cheek/mouth/chin, below bangs, away from eyes and side hair; face01 slots)",
+        "A": {
+          "box": [
+            895,
+            622,
+            992,
+            690
+          ],
+          "mean_luma": 224.471,
+          "mean_rgb": [
+            245.007,
+            218.864,
+            199.451
+          ],
+          "luma_ge_245_pct": 1.759,
+          "luma_ge_250_pct": 0.424,
+          "luma_max": 252
+        },
+        "B": {
+          "box": [
+            895,
+            622,
+            992,
+            690
+          ],
+          "mean_luma": 225.0,
+          "mean_rgb": [
+            245.053,
+            219.539,
+            200.587
+          ],
+          "luma_ge_245_pct": 2.638,
+          "luma_ge_250_pct": 1.273,
+          "luma_max": 255
+        },
+        "A2": {
+          "box": [
+            895,
+            622,
+            992,
+            690
+          ],
+          "mean_luma": 224.426,
+          "mean_rgb": [
+            244.977,
+            218.816,
+            199.409
+          ],
+          "luma_ge_245_pct": 1.743,
+          "luma_ge_250_pct": 0.485,
+          "luma_max": 252
+        },
+        "delta_luma_B_minus_A": 0.529,
+        "delta_luma_A2_minus_A": -0.045,
+        "delta_luma_B_minus_A2": 0.574,
+        "diff_A_vs_B": {
+          "mae": 1.2629,
+          "mean_signed_gray": 0.529,
+          "max_abs_gray": 18,
+          "changed_gt4_pct": 1.167,
+          "changed_gt20_pct": 0.0,
+          "changed_ge25_pct": 0.0
+        },
+        "diff_A_vs_A2": {
+          "mae": 0.9186,
+          "mean_signed_gray": -0.045,
+          "max_abs_gray": 25,
+          "changed_gt4_pct": 0.667,
+          "changed_gt20_pct": 0.015,
+          "changed_ge25_pct": 0.015
+        },
+        "diff_B_vs_A2": {
+          "mae": 1.1482,
+          "mean_signed_gray": -0.573,
+          "max_abs_gray": 25,
+          "changed_gt4_pct": 1.152,
+          "changed_gt20_pct": 0.03,
+          "changed_ge25_pct": 0.015
+        }
+      },
+      "body_skin_region": {
+        "box": null,
+        "box_basis": "body skin (clean thigh skin; body00 slot; face framing has no visible bare body skin)",
+        "note": "not visible without outfit/glove in this framing"
+      },
+      "outfit_control_region": {
+        "box_basis": "outfit cloth/jacket/straps control region (outfit slots; expected untouched by skin switch)",
+        "A": {
+          "box": [
+            1040,
+            760,
+            1200,
+            900
+          ],
+          "mean_luma": 109.85,
+          "mean_rgb": [
+            112.966,
+            110.753,
+            96.806
+          ],
+          "luma_ge_245_pct": 0.103,
+          "luma_ge_250_pct": 0.0,
+          "luma_max": 248
+        },
+        "B": {
+          "box": [
+            1040,
+            760,
+            1200,
+            900
+          ],
+          "mean_luma": 109.763,
+          "mean_rgb": [
+            112.877,
+            110.669,
+            96.706
+          ],
+          "luma_ge_245_pct": 0.103,
+          "luma_ge_250_pct": 0.0,
+          "luma_max": 248
+        },
+        "A2": {
+          "box": [
+            1040,
+            760,
+            1200,
+            900
+          ],
+          "mean_luma": 109.821,
+          "mean_rgb": [
+            112.937,
+            110.727,
+            96.766
+          ],
+          "luma_ge_245_pct": 0.103,
+          "luma_ge_250_pct": 0.0,
+          "luma_max": 248
+        },
+        "delta_luma_B_minus_A": -0.087,
+        "delta_luma_A2_minus_A": -0.029,
+        "delta_luma_B_minus_A2": -0.058,
+        "diff_A_vs_B": {
+          "mae": 0.5476,
+          "mean_signed_gray": -0.087,
+          "max_abs_gray": 49,
+          "changed_gt4_pct": 1.455,
+          "changed_gt20_pct": 0.085,
+          "changed_ge25_pct": 0.054
+        },
+        "diff_A_vs_A2": {
+          "mae": 0.5006,
+          "mean_signed_gray": -0.029,
+          "max_abs_gray": 38,
+          "changed_gt4_pct": 1.071,
+          "changed_gt20_pct": 0.031,
+          "changed_ge25_pct": 0.022
+        },
+        "diff_B_vs_A2": {
+          "mae": 0.4746,
+          "mean_signed_gray": 0.057,
+          "max_abs_gray": 40,
+          "changed_gt4_pct": 1.317,
+          "changed_gt20_pct": 0.04,
+          "changed_ge25_pct": 0.031
+        }
+      },
+      "coherent_skin_localization": {
+        "box_px": [
+          840,
+          552,
+          888,
+          600
+        ],
+        "basis": "24px block-mean signed gray diff |B-A|>=1.0 with |A2-A|<0.5 noise gate, main component +16px pad"
+      }
+    }
+  },
+  "boards": {
+    "full": {
+      "path": "G:\\CBJQ_UE5\\Evidence\\quality\\2026-12-31-round05c-skin-specular-080\\review_full_AB.jpg",
+      "size": [
+        2896,
+        2198
+      ],
+      "bytes": 298462,
+      "zooms": {
+        "face_skin": {
+          "box": [
+            700,
+            170,
+            762,
+            248
+          ],
+          "scale": 6.0
+        },
+        "body_skin": {
+          "box": [
+            620,
+            580,
+            710,
+            750
+          ],
+          "scale": 3.0
+        },
+        "outfit_control": {
+          "box": [
+            650,
+            280,
+            770,
+            440
+          ],
+          "scale": 3.0
+        }
+      }
+    },
+    "half": {
+      "path": "G:\\CBJQ_UE5\\Evidence\\quality\\2026-12-31-round05c-skin-specular-080\\review_half_AB.jpg",
+      "size": [
+        2896,
+        2210
+      ],
+      "bytes": 338836,
+      "zooms": {
+        "face_skin": {
+          "box": [
+            890,
+            230,
+            1050,
+            360
+          ],
+          "scale": 3.0
+        },
+        "body_skin": {
+          "box": [
+            790,
+            870,
+            890,
+            1070
+          ],
+          "scale": 3.0
+        },
+        "outfit_control": {
+          "box": [
+            840,
+            490,
+            1010,
+            650
+          ],
+          "scale": 3.0
+        }
+      }
+    },
+    "face": {
+      "path": "G:\\CBJQ_UE5\\Evidence\\quality\\2026-12-31-round05c-skin-specular-080\\review_face_AB.jpg",
+      "size": [
+        2896,
+        1568
+      ],
+      "bytes": 275814,
+      "zooms": {
+        "face_skin": {
+          "box": [
+            840,
+            560,
+            1030,
+            740
+          ],
+          "scale": 3.0
+        },
+        "outfit_control": {
+          "box": [
+            1020,
+            740,
+            1220,
+            910
+          ],
+          "scale": 2.0
+        }
+      }
+    }
+  }
+}

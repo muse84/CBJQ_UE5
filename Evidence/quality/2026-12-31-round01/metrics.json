@@ -1,0 +1,172 @@
+{
+  "presets": {
+    "full": {
+      "A_vs_B": {
+        "size": [
+          1920,
+          1080
+        ],
+        "mae": 0.8492,
+        "psnr_db": 39.03,
+        "changed_gt4_pct": 4.556,
+        "changed_gt20_pct": 0.2,
+        "diff_bbox": [
+          0,
+          0,
+          1920,
+          1080
+        ]
+      },
+      "A_vs_A2": {
+        "size": [
+          1920,
+          1080
+        ],
+        "mae": 0.2812,
+        "psnr_db": 52.33,
+        "changed_gt4_pct": 0.06,
+        "changed_gt20_pct": 0.0,
+        "diff_bbox": [
+          0,
+          0,
+          1920,
+          1080
+        ]
+      },
+      "B_vs_A2": {
+        "size": [
+          1920,
+          1080
+        ],
+        "mae": 0.7618,
+        "psnr_db": 39.08,
+        "changed_gt4_pct": 4.565,
+        "changed_gt20_pct": 0.201,
+        "diff_bbox": [
+          0,
+          0,
+          1920,
+          1080
+        ]
+      }
+    },
+    "half": {
+      "A_vs_B": {
+        "size": [
+          1920,
+          1080
+        ],
+        "mae": 1.1607,
+        "psnr_db": 36.83,
+        "changed_gt4_pct": 8.194,
+        "changed_gt20_pct": 0.324,
+        "diff_bbox": [
+          0,
+          0,
+          1920,
+          1080
+        ]
+      },
+      "A_vs_A2": {
+        "size": [
+          1920,
+          1080
+        ],
+        "mae": 0.3616,
+        "psnr_db": 49.89,
+        "changed_gt4_pct": 0.215,
+        "changed_gt20_pct": 0.003,
+        "diff_bbox": [
+          0,
+          0,
+          1920,
+          1080
+        ]
+      },
+      "B_vs_A2": {
+        "size": [
+          1920,
+          1080
+        ],
+        "mae": 1.2442,
+        "psnr_db": 36.83,
+        "changed_gt4_pct": 8.194,
+        "changed_gt20_pct": 0.315,
+        "diff_bbox": [
+          0,
+          0,
+          1920,
+          1080
+        ]
+      }
+    },
+    "face": {
+      "A_vs_B": {
+        "size": [
+          1920,
+          1080
+        ],
+        "mae": 1.6813,
+        "psnr_db": 34.5,
+        "changed_gt4_pct": 12.517,
+        "changed_gt20_pct": 0.617,
+        "diff_bbox": [
+          0,
+          0,
+          1920,
+          1080
+        ]
+      },
+      "A_vs_A2": {
+        "size": [
+          1920,
+          1080
+        ],
+        "mae": 0.3447,
+        "psnr_db": 50.18,
+        "changed_gt4_pct": 0.19,
+        "changed_gt20_pct": 0.004,
+        "diff_bbox": [
+          0,
+          0,
+          1920,
+          1080
+        ]
+      },
+      "B_vs_A2": {
+        "size": [
+          1920,
+          1080
+        ],
+        "mae": 1.8388,
+        "psnr_db": 34.44,
+        "changed_gt4_pct": 12.552,
+        "changed_gt20_pct": 0.628,
+        "diff_bbox": [
+          0,
+          0,
+          1920,
+          1080
+        ]
+      }
+    }
+  },
+  "pairs": {
+    "full_AB.jpg": [
+      1928,
+      584
+    ],
+    "half_AB.jpg": [
+      1928,
+      584
+    ],
+    "face_AB.jpg": [
+      1928,
+      584
+    ],
+    "board_AB.jpg": [
+      1288,
+      1228
+    ]
+  }
+}
