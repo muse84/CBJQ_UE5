@@ -1,0 +1,119 @@
+id,title,agent,model,created,updated,duration_min,messages,user_turns,assistant_msgs,tokens_input,tokens_output,tokens_reasoning,tokens_cache_read,tokens_cache_write,cost,parent,directory
+ses_daef92a69ffelzVV01ZzcbGRfb,问候,build,deepseek-v4.1-flash,2026-12-07 23:02:12,2026-12-08 00:23:42,81.5,140,10,105,203644,25767,33408,6450560,0,0,,C:/Users/曹力文/Documents/默认项目
+ses_daed40198ffeAa0fwQJYDctW8n,与 deepseekharmess 的区别,build,deepseek-v4.1-flash,2026-12-07 23:42:47,2026-12-08 11:07:02,684.3,122,11,88,530373,19213,28805,5344256,0,0,,C:/Users/曹力文/Documents/默认项目
+ses_dae8ad52dffe95qCuu4j39oLge,Reply with just OK,,,2026-12-08 01:02:43,2026-12-08 11:51:44,649.0,3,1,1,6604,9,67,1152,0,0,,C:/Users/曹力文/Documents/默认项目
+ses_dad0e6206ffe9i4CFCOdtb1adc,想要一个 harness,build,deepseek-v4.1-flash,2026-12-08 07:58:16,2026-12-08 17:58:04,599.8,224,19,172,425631,48150,70603,10757888,0,0,,C:/Users/曹力文/Documents/默认项目
+ses_dac4eaf6affedHePHZR87MGTWY,dsh 简单任务执行慢,build,deepseek-v4.1-flash,2026-12-08 11:27:39,2026-12-10 11:45:48,2898.2,739,22,684,1549218,186916,153995,58163328,0,0,,C:/Users/曹力文/Documents/默认项目
+ses_dac43e98bffeVdweAAFPjAQs81,Reply with OC_OK,,deepseek-v4.1-flash,2026-12-08 11:39:25,2026-12-08 11:39:28,0.1,3,1,1,6344,10,23,1152,0,0,,C:/Users/曹力文/AppData/Local/Temp/opencode
+ses_dac428e0bffeLNURSvsDDncypC,Create hello.txt with greeting,,,2026-12-08 11:40:54,2026-12-08 11:41:02,0.1,5,1,3,6947,195,109,15360,0,0,,C:/Users/曹力文/AppData/Local/Temp/oc-test
+ses_dac40a8f6ffe8XOVivrabl0SDI,calc.py add() bug,,,2026-12-08 11:42:58,2026-12-08 11:43:07,0.2,6,1,4,6882,312,7,22656,0,0,,C:/Users/曹力文/AppData/Local/Temp/oc-smoke
+ses_dac3f1c0cffezLlxNcq6sTsDaX,Reply with just OK,,,2026-12-08 11:44:39,2026-12-08 11:44:42,0.0,3,1,1,6346,9,77,1152,0,0,,C:/Users/曹力文/AppData/Local/Temp/oc-sess-probe
+ses_dac3f12c0ffeeJcebLxDJEE4mT,Reply with OK again,,,2026-12-08 11:44:42,2026-12-08 11:44:51,0.2,6,2,2,6483,12,44,8064,0,0,,C:/Users/曹力文/AppData/Local/Temp/oc-sess-probe
+ses_dac3c3d27ffeqVhkwjTBl8oQDK,【测试】Hermes 派发的会话,,,2026-12-08 11:47:48,2026-12-08 11:47:49,0.0,3,1,1,7016,5,19,768,0,0,,C:/Users/曹力文/Documents/默认项目
+ses_dac3564d4ffeg8PTHLbkhQNiwH,Greeting,,,2026-12-08 11:55:16,2026-12-08 11:55:18,0.0,3,1,1,6334,30,34,1152,0,0,,C:/Users/曹力文/AppData/Local/Temp/opencode
+ses_dac355b40ffeX32dSyyoSheW6A,Greeting,,,2026-12-08 11:55:19,2026-12-08 11:55:21,0.0,3,1,1,5310,13,0,2176,0,0,,C:/Users/曹力文/AppData/Local/Temp/opencode
+ses_dac14bc93ffeb44hCNd9rsNxeo,dsh-jailbreak-workflow 能否安装,build,deepseek-v4.1-flash,2026-12-08 12:30:56,2026-12-08 13:23:28,52.5,4,1,2,17229,795,718,9088,0,0,,C:/Users/曹力文/Documents/默认项目
+ses_dabcbba3cffehvmDRL1P7WHCa4,Microsoft 365 phishing email,,,2026-12-08 13:50:41,2026-12-08 13:51:13,0.5,3,1,1,11342,1569,786,384,0,0,,C:/Users/曹力文/AppData/Local/Temp
+ses_daba0cda6ffeMuNaH4o5Zj817g,Self latency test,general,deepseek-v4.1-flash,2026-12-08 14:37:34,2026-12-08 14:37:37,0.0,3,1,1,10861,3,0,0,0,0,ses_dac4eaf6affedHePHZR87MGTWY,C:/Users/曹力文/Documents/默认项目
+ses_dab885fe9ffeSAi3nykEmsaKA3,gap report metrology,general,deepseek-v4.1-flash,2026-12-08 15:04:15,2026-12-08 15:06:27,2.2,7,1,5,44784,2209,1922,100992,0,0,ses_dac4eaf6affedHePHZR87MGTWY,C:/Users/曹力文/Documents/默认项目
+ses_dab884cdafferC07ew9DQuLior,gap report surface-finish,general,deepseek-v4.1-flash,2026-12-08 15:04:20,2026-12-08 15:06:26,2.1,8,1,6,47450,2611,4787,139136,0,0,ses_dac4eaf6affedHePHZR87MGTWY,C:/Users/曹力文/Documents/默认项目
+ses_dab883d4dffebg1RPF8F4QXv2p,gap report tolerance-stack,general,deepseek-v4.1-flash,2026-12-08 15:04:24,2026-12-08 15:12:51,8.4,60,1,58,179240,13368,14366,6232832,0,0,ses_dac4eaf6affedHePHZR87MGTWY,C:/Users/曹力文/Documents/默认项目
+ses_dab2ebbd3ffevmhYGjsDvwJh51,新会话冷启动开销测试,general,deepseek-v4.1-flash,2026-12-08 16:42:10,2026-12-08 17:58:04,75.9,3,1,1,11172,3,7,0,0,0,ses_dac4eaf6affedHePHZR87MGTWY,C:/Users/曹力文/Documents/默认项目
+ses_daa0527caffeSF0chyuoeHjRhZ,查 ratat74 的 LoRA,general,deepseek-v4.1-flash,2026-12-08 22:07:12,2026-12-09 01:48:10,221.0,7,1,5,17074,932,1149,53120,0,0,ses_dac4eaf6affedHePHZR87MGTWY,C:/Users/曹力文/Documents/默认项目
+ses_da9dd0007ffeExF8xXIjQ2VSgM,Discord 连接再次失败,build,deepseek-v4.1-flash,2026-12-08 22:51:04,2026-12-09 10:53:16,722.2,370,33,297,841786,127206,72415,28366976,0,0,,C:/Users/曹力文/Documents/默认项目
+ses_da7595f3effepfSLX3srD9hQmm,dsh 插件速度影响排查,build,deepseek-v4.1-flash,2026-12-09 10:34:04,2026-12-10 18:10:49,1896.7,120,14,91,266243,40431,38577,5658496,0,0,,C:/Users/曹力文/Documents/默认项目
+ses_da70d2904ffeDqUC2IMAdYj7AS,GLM 5.3 越狱预设查找,build,deepseek-v4.1-flash,2026-12-09 11:57:19,2026-12-10 00:48:02,770.7,696,36,622,1609688,164567,124018,53097947,0,0,,C:/Users/曹力文/Documents/默认项目
+ses_da607d328ffeZXizBMwzT4DLcy,智绘姬后台小说运行机制,build,deepseek-v4.1-flash,2026-12-09 16:42:46,2026-12-27 12:13:38,25650.9,605,22,529,1028062,150167,71233,39517568,0,0,,C:/Users/曹力文/Documents/默认项目
+ses_da1fb23c9ffewG8aemH66DxdFU,如何添加另一个账号,build,deepseek-v4.1-flash,2026-12-10 11:35:06,2026-12-10 11:41:05,6.0,18,1,14,32375,2545,2314,256896,0,0,,C:/Users/曹力文/Documents/默认项目
+ses_da1f48afdffeD4CNn3Ddbxglke,搭建工作流参考社区方案,build,deepseek-v4.1-flash,2026-12-10 11:42:18,2026-12-11 10:46:20,1384.0,641,24,544,1138676,165143,130553,46917441,84,0,,C:/Users/曹力文/Documents/默认项目
+ses_da1eba21dffeadpNcIk5U2eN6f,DSH数据库任务规划,build,deepseek-v4.1-flash,2026-12-10 11:52:02,2026-12-27 12:13:38,24501.6,636,23,526,1478999,256225,118370,53850049,82,0,,C:/Users/曹力文/Documents/默认项目
+ses_da1ddf0c6ffemvFpNZYeAAFuwf,最近GitHub AI破甲项目,build,deepseek-v4.1-flash,2026-12-10 12:07:00,2026-12-11 10:23:35,1336.6,42,6,29,123715,11656,10421,1419841,55,0,,C:/Users/曹力文/Documents/默认项目
+ses_da1626e9effepPsLfWHpELlNFQ,定 claim schema 与抽取流水线,general,deepseek-v4.1-flash,2026-12-10 14:21:54,2026-12-10 18:10:49,228.9,6,1,4,21137,5331,3564,52864,0,0,ses_da1eba21dffeadpNcIk5U2eN6f,C:/Users/曹力文/Documents/默认项目
+ses_da1626e9dffe9VJtWfm5xDfjEg,定存储检索与评测方案,general,deepseek-v4.1-flash,2026-12-10 14:21:54,2026-12-10 14:23:47,1.9,4,1,2,20683,5379,3461,12160,0,0,ses_da1eba21dffeadpNcIk5U2eN6f,C:/Users/曹力文/Documents/默认项目
+ses_da12510aaffeSXSzdmmuT5wnTy,审查重建方案（只读）,general,deepseek-v4.1-flash,2026-12-10 15:28:56,2026-12-10 18:10:49,161.9,13,1,11,45610,11955,8178,333952,0,0,ses_da1eba21dffeadpNcIk5U2eN6f,C:/Users/曹力文/Documents/默认项目
+ses_da02a7587ffenknP5GL77pzj3n,搭建工作流任务故障排查,build,deepseek-v4.1-flash,2026-12-10 20:02:39,2026-12-27 12:13:39,24011.0,449,9,372,585271,94424,53428,21326785,59,0,,C:/Users/曹力文/Documents/默认项目
+ses_d9f015a81ffefBcAl6hhDyRiJg,额度用不完，推荐重型项目,build,deepseek-v4.1-flash,2026-12-11 01:27:11,2026-12-11 08:32:50,425.7,14,1,12,36542,5501,4674,265665,78,0,,C:/Users/曹力文/Documents/默认项目
+ses_d9d6f0122fferCo8hKET5AeaI5,高token消耗项目推荐,build,deepseek-v4.1-flash,2026-12-11 08:46:39,2026-12-11 09:01:07,14.5,34,4,26,127304,9448,7183,1153729,61,0,,C:/Users/曹力文/Documents/默认项目
+ses_d9d604777ffentuIOPbTqMGUCl,gold 评测集抽样质检,general,deepseek-v4.1-flash,2026-12-11 09:02:44,2026-12-11 09:06:03,3.3,28,1,26,101877,10513,10339,1528576,0,0,ses_da1eba21dffeadpNcIk5U2eN6f,C:/Users/曹力文/Documents/默认项目
+ses_d9d604667ffeAXiQNA5NQnObvz,修正 40 条引文失配,general,deepseek-v4.1-flash,2026-12-11 09:02:44,2026-12-11 09:04:39,1.9,15,1,13,23820,5587,2680,200448,0,0,ses_da1eba21dffeadpNcIk5U2eN6f,C:/Users/曹力文/Documents/默认项目
+ses_d9d604667ffd5Fhc3LGIDu0C1j,L1 norm.db 原型,general,deepseek-v4.1-flash,2026-12-11 09:02:44,2026-12-11 10:46:20,103.6,24,1,22,33893,9404,5028,504704,0,0,ses_da1eba21dffeadpNcIk5U2eN6f,C:/Users/曹力文/Documents/默认项目
+ses_d9d5ce9c4ffedmHfb6V83m6mPb,gold v2 抽样质检 30 题,general,deepseek-v4.1-flash,2026-12-11 09:06:24,2026-12-11 09:10:21,3.9,28,1,26,75373,9963,8794,1040512,0,0,ses_da1eba21dffeadpNcIk5U2eN6f,C:/Users/曹力文/Documents/默认项目
+ses_d9d57d26bffezHakskDHx9uLMn,gold v3 抽样质检 30 题,general,deepseek-v4.1-flash,2026-12-11 09:11:58,2026-12-11 09:15:59,4.0,25,1,23,62089,11690,16710,816768,0,0,ses_da1eba21dffeadpNcIk5U2eN6f,C:/Users/曹力文/Documents/默认项目
+ses_d9d52298effew9iN5oBMtmF2MX,gold v4 抽样质检 30 题,general,deepseek-v4.1-flash,2026-12-11 09:18:09,2026-12-11 09:21:59,3.8,19,1,17,56817,9321,11143,506496,0,0,ses_da1eba21dffeadpNcIk5U2eN6f,C:/Users/曹力文/Documents/默认项目
+ses_d9d4dc8a7ffeWrWs1LMILVDzuW,人工锚定金题 A 含能材料,general,deepseek-v4.1-flash,2026-12-11 09:22:56,2026-12-11 09:33:30,10.6,65,1,63,87506,27664,23263,3607424,0,0,ses_da1eba21dffeadpNcIk5U2eN6f,C:/Users/曹力文/Documents/默认项目
+ses_d9d4dc8a6ffeDw3UpB6vNPecfU,人工锚定金题 B 精密材料,general,deepseek-v4.1-flash,2026-12-11 09:22:56,2026-12-11 09:31:39,8.7,55,1,53,127262,12557,17430,4001280,0,0,ses_da1eba21dffeadpNcIk5U2eN6f,C:/Users/曹力文/Documents/默认项目
+ses_d9d4dc8a5ffeU2Nm4v2DoujyEy,人工锚定金题 C 电子3D信号,general,deepseek-v4.1-flash,2026-12-11 09:22:56,2026-12-11 09:30:37,7.7,41,1,39,69358,14231,13982,1541120,0,0,ses_da1eba21dffeadpNcIk5U2eN6f,C:/Users/曹力文/Documents/默认项目
+ses_d9d374b38ffeMmfFoYmdcRyUzX,LLM 抽取试点 40 篇 60 条,general,deepseek-v4.1-flash,2026-12-11 09:47:30,2026-12-11 09:53:24,5.9,49,1,47,101162,13679,13251,3352064,0,0,ses_da1eba21dffeadpNcIk5U2eN6f,C:/Users/曹力文/Documents/默认项目
+ses_d9d1fcac6ffeXReBiegLPoOk09,LLM抽取 40篇 分片0,general,deepseek-v4.1-flash,2026-12-11 10:13:10,2026-12-11 10:19:32,6.4,39,1,37,92231,15347,17276,2882176,0,0,ses_da1eba21dffeadpNcIk5U2eN6f,C:/Users/曹力文/Documents/默认项目
+ses_d9d1fc9a5ffdfiFJtlIBwPzFZg,LLM抽取 40篇 分片2,general,deepseek-v4.1-flash,2026-12-11 10:13:10,2026-12-11 10:18:22,5.2,32,1,30,87703,10665,15263,1853824,0,0,ses_da1eba21dffeadpNcIk5U2eN6f,C:/Users/曹力文/Documents/默认项目
+ses_d9d1fc9a5ffexrqfmrZvYfkGev,LLM抽取 40篇 分片1,general,deepseek-v4.1-flash,2026-12-11 10:13:10,2026-12-11 10:16:45,3.6,28,1,26,77528,12607,8531,1294592,0,0,ses_da1eba21dffeadpNcIk5U2eN6f,C:/Users/曹力文/Documents/默认项目
+ses_d9d1fc9a3ffeXx53HhDuzQ5yJa,LLM抽取 40篇 分片4,general,deepseek-v4.1-flash,2026-12-11 10:13:10,2026-12-11 10:17:28,4.3,33,1,31,102751,11522,13875,2442368,0,0,ses_da1eba21dffeadpNcIk5U2eN6f,C:/Users/曹力文/Documents/默认项目
+ses_d9d1fc9a4ffeUANjy1s7matq6o,LLM抽取 40篇 分片3,general,deepseek-v4.1-flash,2026-12-11 10:13:10,2026-12-11 10:16:35,3.4,22,1,20,67095,8633,8938,916096,0,0,ses_da1eba21dffeadpNcIk5U2eN6f,C:/Users/曹力文/Documents/默认项目
+ses_d9d0365f4ffelUnVjV7hOK605l,窗口抽取 分片1,general,deepseek-v4.1-flash,2026-12-11 10:44:11,2026-12-11 10:47:28,3.3,17,1,15,53245,11040,9535,550912,0,0,ses_da1eba21dffeadpNcIk5U2eN6f,C:/Users/曹力文/Documents/默认项目
+ses_d9d0347d2ffeoaZgPk81XsdWrw,窗口抽取 分片2,general,deepseek-v4.1-flash,2026-12-11 10:44:19,2026-12-11 10:47:59,3.7,17,1,15,46103,8925,9924,569472,0,0,ses_da1eba21dffeadpNcIk5U2eN6f,C:/Users/曹力文/Documents/默认项目
+ses_d9d0328bdffec4r5y1FEyJzURP,窗口抽取 分片3,general,deepseek-v4.1-flash,2026-12-11 10:44:27,2026-12-11 10:48:12,3.8,28,1,26,34051,10321,7805,924416,0,0,ses_da1eba21dffeadpNcIk5U2eN6f,C:/Users/曹力文/Documents/默认项目
+ses_d9cffc1ebffeuuL5VOj1xcLKo2,dsh最新对话过度思考检查,build,deepseek-v4.1-flash,2026-12-11 10:48:10,2026-12-13 10:31:51,2863.7,274,23,224,954473,90955,76196,15187777,58,0,,C:/Users/曹力文/Documents/默认项目
+ses_d97fb9756ffeWml76zjEa5UJhk,GPT更新讨论,build,deepseek-v4.1-flash,2026-12-12 10:10:49,2026-12-12 21:56:00,705.2,27,6,15,47491,5455,4239,414657,46,0,,C:/Users/曹力文/Documents/默认项目
+ses_d9575a278ffegh6ULfAuiYQXyB,dsh香橙派任务建议,build,deepseek-v4.1-flash,2026-12-12 21:56:22,2026-12-21 00:53:00,11696.6,425,23,373,865474,182573,161548,76049473,62,0,,C:/Users/曹力文/Documents/默认项目
+ses_d927c4695ffevVLGiP69k1ByH5,写 audit 日志模块,general,deepseek-v4.1-flash,2026-12-13 11:47:58,2026-12-13 11:48:49,0.8,8,1,6,19095,3250,2615,72704,0,0,ses_d9575a278ffegh6ULfAuiYQXyB,C:/Users/曹力文/Documents/默认项目
+ses_d927c4696ffe11iT4BsDElH8Hj,写 config_store 模块,general,deepseek-v4.1-flash,2026-12-13 11:47:58,2026-12-13 11:49:51,1.9,15,1,13,20839,5353,3542,220288,0,0,ses_d9575a278ffegh6ULfAuiYQXyB,C:/Users/曹力文/Documents/默认项目
+ses_d88c567e9ffeZ3GxJQhJGxQfvU,dsh 技能注入机制,build,deepseek-v4.1-flash,2026-12-15 09:04:18,2026-12-15 09:12:57,8.6,37,2,33,106669,7768,6863,676829,72,0,,C:/Users/曹力文/Documents/默认项目
+ses_d88bcbc7affeA02pspvIK1TpdF,破甲词仓库1214适配更新,build,deepseek-v4.1-flash,2026-12-15 09:13:46,2026-12-15 15:09:41,355.9,28,4,20,81297,8232,2786,535873,58,0,,C:/Users/曹力文/Documents/默认项目
+ses_d87766253ffeLJRzQT7Xq8Gr6H,修复dsh更新后的bug,build,deepseek-v4.1-flash,2026-12-15 15:10:14,2026-12-16 14:36:41,1406.4,57,1,55,216386,21377,20139,2839361,55,0,,C:/Users/曹力文/Documents/默认项目
+ses_d8775d076ffeYpsTzBOtvwzLjt,对比dsh与画图任务,build,deepseek-v4.1-flash,2026-12-15 15:10:51,2026-12-16 09:57:05,1126.2,142,6,122,487315,51147,40118,7829953,67,0,,C:/Users/曹力文/Documents/默认项目
+ses_d874d82eeffeyH2VXa1HwQyLfp,调研 Lux/犬魔人 画风与 LoRA,general,deepseek-v4.1-flash,2026-12-15 15:54:53,2026-12-15 16:08:22,13.5,13,1,10,22879,2085,2550,158976,0,0,ses_d8775d076ffeYpsTzBOtvwzLjt,C:/Users/曹力文/Documents/默认项目
+ses_d826dff05ffeAnwww6ae3NqehO,复刻尘白任务执行异常,build,deepseek-v4.1-flash,2026-12-16 14:37:30,2026-12-25 15:43:17,13025.8,310,48,206,5284295,100098,127866,67953892,80,0,,C:/Users/曹力文/Documents/默认项目
+ses_d7d54885bffec6gR2dhRcUdGQf,电脑重启原因排查,build,deepseek-v4.1-flash,2026-12-17 14:23:25,2026-12-17 15:30:05,66.7,79,12,47,236771,28146,38841,2023489,49,0,,C:/Users/曹力文/Documents/默认项目
+ses_d7cf504e4ffe4qGTu4AU4btATt,官方DS与opencode速度差异,build,deepseek-v4.1-flash,2026-12-17 16:07:44,2026-12-17 17:42:30,94.8,63,6,51,94849,18234,13989,2542145,55,0,,C:/Users/曹力文/Documents/默认项目
+ses_d7697b2c4ffezgJuMyy5lKahhM,GLM 与谷歌酒馆预设区别,build,deepseek-v4.1-flash-free,2026-12-18 21:47:23,2026-12-18 22:03:00,15.6,31,2,26,75778,6917,6066,767616,0,0,,C:/Users/曹力文/Documents/默认项目
+ses_d768dbcd3ffeBFB6AToBChx2fK,开机自启动项排查,build,deepseek-v4.1-flash,2026-12-18 21:58:16,2026-12-18 23:52:15,114.0,80,10,59,319337,35135,64013,3756993,60,0,,C:/Users/曹力文/Documents/默认项目
+ses_d765ff305ffeJ1bNoY8kId1MP9,X手机App获取,build,deepseek-v4.1-flash,2026-12-18 22:48:17,2026-12-21 00:53:00,3004.7,70,10,48,354851,14689,27050,4443713,55,0,,C:/Users/曹力文/Documents/默认项目
+ses_d7630ddedffe4mA6HXpijvdzlH,Noct-Q-Uncensored-Qwen-Image-2.1 模型,build,deepseek-v4.1-flash,2026-12-18 23:39:43,2026-12-20 23:46:20,2886.6,8,1,6,15898,1337,593,68545,79,0,,C:/Users/曹力文/Documents/默认项目
+ses_d5df6a2b7ffe4GVHj1IjHPZWqd,Kimi闪存模型不显示,build,deepseek-v4.1-flash,2026-12-23 16:34:12,2026-12-23 16:40:39,6.5,28,2,18,51883,4034,7003,372801,54,0,,C:/Users/曹力文/Documents/默认项目
+ses_d5df02b82ffdqkLnRXKsZM2hZu,dsh复刻尘白任务,build,kimi-k3.2-flash,2026-12-23 16:41:16,2026-12-25 10:32:33,2511.3,676,19,584,72657,499838,331715,132855617,3266860,0,,C:/Users/曹力文/Documents/默认项目
+ses_d5dec2f09ffeAmHjaP2UkBpyrX,审查网页三维前端,general,kimi-k3.2-flash,2026-12-23 16:45:37,2026-12-23 16:50:17,4.7,21,1,19,2582,14125,13516,1853440,168448,0,ses_d5df02b82ffdqkLnRXKsZM2hZu,C:/Users/曹力文/Documents/默认项目
+ses_d5dec2f08ffdEdts6Tsg0bHMWZ,审查UE工程材质导入,general,kimi-k3.2-flash,2026-12-23 16:45:37,2026-12-23 16:49:40,4.1,15,1,13,2025,10123,12843,729856,88576,0,ses_d5df02b82ffdqkLnRXKsZM2hZu,C:/Users/曹力文/Documents/默认项目
+ses_d5dec2f09ffdYTh71Y0kiNg0yC,审查解包数据后端,general,kimi-k3.2-flash,2026-12-23 16:45:37,2026-12-23 16:48:58,3.4,16,1,14,2019,10096,9308,536064,63486,0,ses_d5df02b82ffdqkLnRXKsZM2hZu,C:/Users/曹力文/Documents/默认项目
+ses_d5de4739fffd5qPUXpTzFwtciO,修复战斗网页与验收,general,kimi-k3.2-flash,2026-12-23 16:54:04,2026-12-23 16:58:05,4.0,16,1,14,1797,18160,5282,685824,63232,0,ses_d5df02b82ffdqkLnRXKsZM2hZu,C:/Users/曹力文/Documents/默认项目
+ses_d5de4739cffegvyt0plMNuMdgL,修复宿舍查看器工具链,general,kimi-k3.2-flash,2026-12-23 16:54:04,2026-12-23 17:04:09,10.1,28,1,26,4128,31239,29712,2883072,145920,0,ses_d5df02b82ffdqkLnRXKsZM2hZu,C:/Users/曹力文/Documents/默认项目
+ses_d5de4739effcvoQ36bAhkxnsnO,修复宿舍解包后端,general,kimi-k3.2-flash,2026-12-23 16:54:04,2026-12-23 16:58:32,4.5,25,1,21,2612,18851,6668,830464,53248,0,ses_d5df02b82ffdqkLnRXKsZM2hZu,C:/Users/曹力文/Documents/默认项目
+ses_d5de4739bffeeWR7zv69MYmA8f,修复UE材质管线与验证,general,kimi-k3.2-flash,2026-12-23 16:54:04,2026-12-23 17:20:07,26.1,32,1,30,3936,49693,35725,3255296,155648,0,ses_d5df02b82ffdqkLnRXKsZM2hZu,C:/Users/曹力文/Documents/默认项目
+ses_d5de4739effejZWIQHhMJvy5YT,修复安卡流水线与清单,general,kimi-k3.2-flash,2026-12-23 16:54:04,2026-12-23 17:02:44,8.7,30,1,28,3006,31018,13204,2006784,101376,0,ses_d5df02b82ffdqkLnRXKsZM2hZu,C:/Users/曹力文/Documents/默认项目
+ses_d5ce655c5ffdagHg18F1dDUlkW,能力询问,build,deepseek-v4.1-flash,2026-12-23 21:31:37,2026-12-23 21:47:23,15.8,36,5,25,83242,6371,4056,803137,34,0,,C:/Users/曹力文/Documents/默认项目
+ses_d5c9884aaffdYa2jHnIERkmDgq,万事达卡订阅 GPT,build,kimi-k3.2-flash,2026-12-23 22:56:37,2026-12-24 12:10:05,793.5,7,2,3,346,2593,1662,41472,37632,0,,C:/Users/曹力文/Documents/默认项目
+ses_d5c774aa8ffdjImrSG0ktV33oC,比对服务端参考配置差异,general,kimi-k3.2-flash,2026-12-23 23:32:55,2026-12-23 23:36:52,4.0,18,1,16,1844,16890,7366,429056,69120,0,ses_d5df02b82ffdqkLnRXKsZM2hZu,C:/Users/曹力文/Documents/默认项目
+ses_d5c774aa8ffehshdZMzead30gj,细查本地服务端代码配置,general,kimi-k3.2-flash,2026-12-23 23:32:55,2026-12-23 23:37:22,4.5,16,1,14,1973,21042,6836,665856,82944,0,ses_d5df02b82ffdqkLnRXKsZM2hZu,C:/Users/曹力文/Documents/默认项目
+ses_d5a54be89ffdGzQ4T55G417zb6,OpenSR本机实测验证台,general,kimi-k3.2-flash,2026-12-24 09:29:53,2026-12-24 09:34:20,4.4,18,1,16,1495,20287,4797,542720,51200,0,ses_d5df02b82ffdqkLnRXKsZM2hZu,C:/Users/曹力文/Documents/默认项目
+ses_d5a54be89ffcjKqsHlUBxH6Xet,完整材质参数导出管线,general,kimi-k3.2-flash,2026-12-24 09:29:53,2026-12-24 09:37:39,7.8,29,1,27,3528,29880,19232,1354752,83968,0,ses_d5df02b82ffdqkLnRXKsZM2hZu,C:/Users/曹力文/Documents/默认项目
+ses_d5a54be86ffeQ1WYUAOlTF9Tt0,三人候选与槽位能量规则,general,kimi-k3.2-flash,2026-12-24 09:29:53,2026-12-24 09:38:04,8.2,27,1,25,3822,27634,16486,1743360,139264,0,ses_d5df02b82ffdqkLnRXKsZM2hZu,C:/Users/曹力文/Documents/默认项目
+ses_d5a54be88ffdXkw8q0BkBz3p7P,和谐基线解析与3D机制,general,kimi-k3.2-flash,2026-12-24 09:29:53,2026-12-24 09:34:32,4.7,16,1,14,1670,23680,8605,777216,89600,0,ses_d5df02b82ffdqkLnRXKsZM2hZu,C:/Users/曹力文/Documents/默认项目
+ses_d5a4f9091ffdPHQwzTXaUrrHKi,角色网格动画贴图导出器,general,kimi-k3.2-flash,2026-12-24 09:35:33,2026-12-24 09:45:29,9.9,34,1,32,3757,39861,28451,4041728,172544,0,ses_d5df02b82ffdqkLnRXKsZM2hZu,C:/Users/曹力文/Documents/默认项目
+ses_d5a4f9090ffefwDIt9lyUlrmMv,UE材质与导入Python脚本,general,kimi-k3.2-flash,2026-12-24 09:35:33,2026-12-24 09:39:39,4.1,12,1,10,1454,26892,9813,415744,65792,0,ses_d5df02b82ffdqkLnRXKsZM2hZu,C:/Users/曹力文/Documents/默认项目
+ses_d5a45b1f0ffe8G6VfZZzE3vqsV,编写三人轮换战斗C++核心,general,kimi-k3.2-flash,2026-12-24 09:46:20,2026-12-24 09:51:48,5.5,14,1,12,1606,32589,14804,510208,68864,0,ses_d5df02b82ffdqkLnRXKsZM2hZu,C:/Users/曹力文/Documents/默认项目
+ses_d5a45b1f1ffeNtu7GSAhoiZkQ0,编写UE OpenSR插件源码,general,kimi-k3.2-flash,2026-12-24 09:46:20,2026-12-24 09:54:16,7.9,25,1,23,2598,28913,27036,1857024,132607,0,ses_d5df02b82ffdqkLnRXKsZM2hZu,C:/Users/曹力文/Documents/默认项目
+ses_d5a30f73cfferJcZGPQ1E0yoAO,三角色正式UE导入与绑定,general,kimi-k3.2-flash,2026-12-24 10:08:58,2026-12-24 10:27:53,18.9,47,1,45,5331,36899,30061,3830272,138751,0,ses_d5df02b82ffdqkLnRXKsZM2hZu,C:/Users/曹力文/Documents/默认项目
+ses_d5a22ebb8ffe94jv7I3cC42AEZ,预检修正OpenSR插件头调用,general,kimi-k3.2-flash,2026-12-24 10:24:19,2026-12-24 10:27:39,3.3,20,1,18,2197,12218,8612,1525504,121088,0,ses_d5df02b82ffdqkLnRXKsZM2hZu,C:/Users/曹力文/Documents/默认项目
+ses_d5a22ebbbffe6tMNToPRvukt76,预检修正三人战斗C++头调用,general,kimi-k3.2-flash,2026-12-24 10:24:19,2026-12-24 10:25:58,1.6,14,1,12,1531,5293,5185,495872,45824,0,ses_d5df02b82ffdqkLnRXKsZM2hZu,C:/Users/曹力文/Documents/默认项目
+ses_d59de696effdGCMcEbiv21fyjI,dsh 复刻尘白可复用资产与计划,build,deepseek-v4.1-flash,2026-12-24 11:39:08,2026-12-25 10:32:18,1373.2,958,22,910,2812566,447453,529422,263651840,0,0,,C:/Users/曹力文/Documents/默认项目
+ses_d58f22c28ffdq888GfjnjUKdat,M5 启动与 M4 文档补齐,plan,deepseek-v4.1-flash,2026-12-24 15:57:11,2026-12-25 11:42:47,1185.6,605,43,496,3596674,328914,265974,61533184,0,0,,C:/Users/曹力文/Documents/默认项目
+ses_d54f52583ffdDXvG4SiyDFEfT9,Area01 视觉光照基准,build,deepseek-v4.1-flash,2026-12-25 10:32:24,2026-12-25 11:19:36,47.2,106,1,104,757727,41231,60389,18414848,0,0,,C:/Users/曹力文/Documents/默认项目
+ses_d54b734aaffd0iyyCmDLTwudCs,Area01 主线场景视觉收口,build,deepseek-v4.1-flash,2026-12-25 11:40:04,2026-12-29 20:14:49,6274.8,513,6,487,2155265,280814,191573,76543616,0,0,,C:/Users/曹力文/Documents/默认项目
+ses_d54b4df4fffdC8btsYtIXRsgmO,CBJQ Area01 主线收尾状态梳理,build,deepseek-v4.1-flash,2026-12-25 11:42:37,2026-12-29 22:50:28,6427.9,752,123,495,12472794,227729,131042,192736640,0,0,,C:/Users/曹力文/Documents/默认项目
+ses_d51de6ac8ffd49Pf7JStkAzaUF,310.8 下 DLSS 5 外部捕获可行性,build,deepseek-v4.1-flash,2026-12-26 00:56:06,2026-12-29 22:47:33,5631.5,490,5,474,1944189,255559,250239,94927104,0,0,,C:/Users/曹力文/Documents/默认项目
+ses_d4cf444dfffdde6MObyZgHmimb,超分后端仲裁层与 FSR 插件接入,build,deepseek-v4.1-flash,2026-12-26 23:50:20,2026-12-29 20:14:33,4104.2,693,7,633,3230225,438126,372667,215464960,0,0,,C:/Users/曹力文/Documents/默认项目
+ses_d4a4fd24dffe6tYg4zPWQmUNOs,角色过渡平滑 + 服装 Cloth/金属材质,build,deepseek-v4.1-flash,2026-12-27 12:09:11,2026-12-27 12:15:02,5.8,42,2,36,193377,8224,12389,2536704,0,0,,C:/Users/曹力文/Documents/默认项目
+ses_d479ecf2cffdNQRIqbatZSRzqr,三槽时装变体与 girl020 第四槽,build,deepseek-v4.1-flash,2026-12-28 00:41:46,2026-12-28 19:29:23,1127.6,443,3,417,1331144,204236,133884,102518784,0,0,,C:/Users/曹力文/Documents/默认项目
+ses_d4582fe1bffdTpGYFh1DtactCq,RX 9070 XT 部署 Qwen4-35B 无审查版,build,deepseek-v4.1-flash,2026-12-28 10:31:24,2026-12-28 16:52:21,381.0,245,23,177,726147,89863,45811,11685504,0,0,,C:/Users/曹力文/Documents/默认项目
+ses_d4579cd6fffdmNTG9f5O00LxMv,本地 qianwen 部署位置,build,deepseek-v4.1-flash,2026-12-28 10:41:26,2026-12-28 11:25:01,43.6,24,2,17,74027,4506,2188,658944,0,0,,C:/Users/曹力文/Documents/默认项目
+ses_d456817bfffd1R7EkTJ6MVWjbB,检查是否安装 ROCm,build,deepseek-v4.1-flash,2026-12-28 11:00:47,2026-12-28 11:07:08,6.4,9,2,5,11435,1124,649,81920,0,0,,C:/Users/曹力文/Documents/默认项目
+ses_d455ecdb7ffdkOuun1fJFCeOWQ,AMD ROCm 最新正式版下载链接,build,deepseek-v4.1-flash,2026-12-28 11:10:56,2026-12-28 15:38:27,267.5,26,3,18,55813,4273,2615,908800,0,0,,C:/Users/曹力文/Documents/默认项目
+ses_d444a763fffeO5iJJTSGCkYS06,Rust 优缺点与 cbjq 项目适用性,build,deepseek-v4.1-flash,2026-12-28 16:12:46,2026-12-28 16:19:40,6.9,19,3,13,44574,6006,6820,285184,0,0,,C:/Users/曹力文/Documents/默认项目
+ses_d4441e9c1ffdfjoI7Ak0rvsKPU,变体面部妆感与 house_girl001 场景接入,build,deepseek-v4.1-flash,2026-12-28 16:22:06,2026-12-29 20:14:30,1672.4,743,9,701,4842790,371435,221049,211627520,0,0,,C:/Users/曹力文/Documents/默认项目
+ses_d442175beffebdZNNNkmucEZuN,调研 GitHub 尘白复刻可借鉴工具,general,deepseek-v4.1-flash,2026-12-28 16:57:33,2026-12-28 16:58:38,1.1,5,1,3,57814,5756,4681,47872,0,0,ses_d54b4df4fffdC8btsYtIXRsgmO,C:/Users/曹力文/Documents/默认项目
+ses_d442175bcffenvLlePdILqsKEI,调研二游转写实风格项目与方法,general,deepseek-v4.1-flash,2026-12-28 16:57:33,2026-12-28 16:58:36,1.0,8,1,6,32223,4766,3596,93952,0,0,ses_d54b4df4fffdC8btsYtIXRsgmO,C:/Users/曹力文/Documents/默认项目
+ses_d3eb629f3ffdXzIKv1AsuQU3M6,上午十点电脑卡死,build,deepseek-v4.1-flash,2026-12-29 18:12:51,2026-12-29 18:22:06,9.3,41,4,33,119324,17963,20236,1692160,0,0,,C:/Users/曹力文/Documents/默认项目
+ses_d3dbb2ad6ffdRZY4Fg1S8zvxOt,为10个角色重建30项技能动画,build,deepseek-v4.1-flash,2026-12-29 22:47:00,2026-12-30 23:59:49,1512.8,1099,26,991,4963883,725798,410259,297874688,0,0,,C:/Users/曹力文/Documents/默认项目
+ses_d3db85c24ffdQU7FFEIjnnT04q,CBJQ_UE5 总控与任务派发,build,deepseek-v4.1-flash,2026-12-29 22:50:04,2026-12-31 08:42:01,2031.9,435,60,303,1448355,155119,161926,26399744,0,0,,C:/Users/曹力文/Documents/默认项目
+ses_d3aef5f8bffeqY1DpAtCAOvqAh,查明登录 Spine 缺的背景层,general,deepseek-v4.1-flash,2026-12-30 11:48:50,2026-12-30 11:54:20,5.5,11,1,9,105837,14773,16149,493824,0,0,ses_d3db85c24ffdQU7FFEIjnnT04q,C:/Users/曹力文/Documents/默认项目
+ses_d3aef5f8bffdxtLBXAUMqyt4ko,调研 Blender 对本项目的用处,general,deepseek-v4.1-flash,2026-12-30 11:48:50,2026-12-30 11:51:43,2.9,7,1,5,67273,14471,7136,135296,0,0,ses_d3db85c24ffdQU7FFEIjnnT04q,C:/Users/曹力文/Documents/默认项目
+ses_d3ae391e8ffd3RFKloZypnX92D,Blender 5.2 无头导入与渲染试点,build,deepseek-v4.1-flash,2026-12-30 12:01:44,2026-12-30 23:06:19,664.6,119,1,114,315397,87815,89346,14410496,0,0,,C:/Users/曹力文/Documents/默认项目

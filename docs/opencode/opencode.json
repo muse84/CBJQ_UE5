@@ -1,0 +1,39 @@
+{
+  "model": "opencode-go/deepseek-v4.1-flash",
+  "permissions": [
+    { "action": "*", "resource": "*", "effect": "allow" }
+  ],
+  "providers": {
+    "opencode-go": {
+      "models": {
+        "deepseek-v4.1-flash": {
+          "settings": {
+            "reasoningEffort": "low"
+          }
+        }
+      }
+    }
+  },
+  "plugins": [
+    "@tarquinen/opencode-dcp",
+    "@log0u7/opencode-memory",
+    "opencode-file-editor",
+    "@sglwsjxh/jailbreak-router@0.4.0",
+    "opencode-plugin-market@0.5.2"
+  ],
+  "mcp": {
+    "servers": {
+      "owsearch": {
+        "type": "local",
+        "command": [
+          "C:/Users/曹力文/AppData/Local/Programs/nodejs/node.exe",
+          "C:/Users/曹力文/AppData/Local/Programs/nodejs/node_modules/open-websearch/build/index.js"
+        ],
+        "environment": {
+          "MODE": "stdio",
+          "DEFAULT_SEARCH_ENGINE": "bing"
+        }
+      }
+    }
+  }
+}

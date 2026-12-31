@@ -42,7 +42,11 @@ PLAN_BRIEF.md             给外部 AI 规划用的一页式简报（2026-12-30 
 ROADMAP.md                路线图与缺口总表
 LOCAL_ENV.md              本机环境/路径/命令/未入库项
 docs/screens/             关键截图与对比板（压缩 JPG）
-docs/MASTER_PLAN_APPENDIX_L-AE.md  master plan 附录 L–AE（里程碑记录）
+docs/MASTER_PLAN_PART1.md / MASTER_PLAN_APPENDIX_L-AE.md  Master Plan 正文（1–474 行）+ 附录 L–AE
+docs/opencode/             AGENTS.md、opencode.json（脱敏）
+docs/sessions/             完整会话导出（worker / 总控）
+docs/stats/                token 与耗时统计（md + sessions.csv）
+docs/LOCAL_HARDWARE.md     开发机硬件配置
 ```
 
 ## 阅读顺序（给外部协作者 / AI）
@@ -51,7 +55,8 @@ docs/MASTER_PLAN_APPENDIX_L-AE.md  master plan 附录 L–AE（里程碑记录�
 2. [`ROADMAP.md`](ROADMAP.md)（已完成 / 缺口 / 候选方向）
 3. [`HANDOFF_NEXT_SESSION.md`](HANDOFF_NEXT_SESSION.md) 顶部 100 行（最新状态）
 4. [`docs/MASTER_PLAN_APPENDIX_L-AE.md`](docs/MASTER_PLAN_APPENDIX_L-AE.md)（master plan 附录 L–AE：从时装导入到登录/主界面 v8 的全部里程碑记录）
-5. [`Evidence/m6/README.md`](Evidence/m6/README.md) 对应章节（§40–§45：技能动画、登录、主界面）
+5. [`docs/README.md`](docs/README.md)（资料索引：Master Plan 正文、AGENTS.md、OpenCode 配置、会话导出、token/耗时统计、硬件配置）
+6. [`Evidence/m6/README.md`](Evidence/m6/README.md) 对应章节（§40–§45：技能动画、登录、主界面）
 5. 要动代码：`CBJQ/Source/CBJQ/`，测试在 `CBJQTests.cpp`（`ExpectedMinTests=50`）
 6. 要动资产/关卡：`Pipeline/ue/`、`Pipeline/v5_probe/`、`LOCAL_ENV.md`
 
