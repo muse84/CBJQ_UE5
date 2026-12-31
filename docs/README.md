@@ -4,7 +4,7 @@
 |---|---|
 | `MASTER_PLAN_PART1.md` | 原始 Master Plan 第 1–474 行（目标、架构决策、附录 A–K） |
 | `MASTER_PLAN_APPENDIX_L-AE.md` | Master Plan 附录 L–AE（2026-12-28 → 2026-12-31 全部里程碑） |
-| `opencode/AGENTS.md` | 本机 OpenCode 全局 AGENTS.md（工程纪律、沟通、步数预算、总控派单规则） |
+| `opencode/AGENTS.md` | 全局规则修订建议，未自动同步到用户配置。项目规则见 [AGENTS.md](../AGENTS.md)，画质实验见 [QUALITY.md](QUALITY.md) |
 | `opencode/opencode.json` | OpenCode 配置（模型、插件、MCP；已扫描脱敏，无密钥） |
 | `opencode/dcp.jsonc` | DCP 插件配置（仅 schema 引用） |
 | `sessions/worker_main_skills_login_mainmenu.md` | 主力 worker 会话完整导出（1099 条消息 / 1521 次工具调用：技能动画 → 登录 → 主界面迭代） |
