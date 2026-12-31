@@ -393,9 +393,409 @@ def _normal_chain(nt, tex_node, bsdf):
     nt.links.new(nmap.outputs["Normal"], bsdf.inputs["Normal"])
 
 
-def build_material(mat: bpy.types.Material, slot_name: str, lib: TextureLibrary, overrides: dict | None = None) -> dict:
+# ---------------------------------------------------------------------------
+# Skin v2 (optional, default OFF): layered skin material for the Blender pilot
+# ---------------------------------------------------------------------------
+# Mirrors the UE M_Char_Skin_CWeak master graph + SkinC/weak girl001 MIs (see
+# Evidence/quality/2026-12-31-round05-skin/investigation.md and
+# Evidence/quality/2026-12-31-blender-skin-v2/investigation.md):
+#   Base Color = Diffuse * tint, lerp toward Diffuse*WarmTint by BloodMask*BloodStrength,
+#                multiplicative DetailAlbedo overlay (2*detail centered on 1.0);
+#   Roughness  = clamp(RoughC_weak_linear * RoughnessScale, 0.18, 0.75) pulled toward
+#                OilRoughTarget by OilMask; Coat Weight also driven by OilMask;
+#   Normal     = real skin normal + tiled Pore (5x) + tiled FinePore (9x), combined in
+#                tangent space and normalized (xy strengths, z reconstructed);
+#   Principled = Random Walk (Skin) SSS, radius (1.0, 0.35, 0.2), 3-6 mm scale.
+SKIN_V2_TEX_DIR = PROJECT_ROOT / "Evidence" / "quality" / "2026-12-31-blender-skin-v2" / "textures"
+
+# Per-part texture file names inside skin_tex_dir.
+SKIN_V2_TEXTURES = {
+    "common": {
+        "detail": "face_detail_d.png",       # SkinC weak MIs use FaceDetail_d for face AND body
+        "oil": "oilmask_r.png",              # shared T-zone/lip oil mask
+    },
+    "face": {
+        "diffuse": "face01_d.png",
+        "blood": "face_blood_r.png",
+        "rough": "face_roughc_weak_r.png",
+        "normal": "face_skin_n.png",
+        "pore": "face_pore_n.png",
+        "porefine": "face_porefine_n.png",
+        "diffuse_fallback": "girl001_face01_d",
+    },
+    "body": {
+        "diffuse": "body00_d.png",
+        "blood": "body_blood_r.png",
+        "rough": "body_roughc_weak_r.png",
+        "normal": "body00_n.png",
+        "pore": "body_pore_n.png",
+        "porefine": "body_porefine_n.png",
+        "diffuse_fallback": "girl001_body00_d",
+    },
+}
+
+SKIN_V2_PARAMS = {
+    # base colour (r2 after first A/B review: toned down pores + blood blotches)
+    "tint": (1.0, 1.0, 1.0),              # UE MI Tint (1.015, 0.975, 0.945) left neutral on purpose
+    "warm_tint": (0.93, 0.72, 0.66),      # UE WarmTint
+    "blood_strength_face": 0.14,          # r1 0.16; UE SkinC weak face 0.16
+    "blood_strength_body": 0.05,          # r1 0.14 made legs blotchy/sunburnt in hero; brief 0.05-0.15
+    "detail_strength_face": 0.24,         # r1 0.28; brief 0.15-0.3 (UE weak face 0.42)
+    "detail_strength_body": 0.16,         # r1 0.18; brief 0.15-0.3 (UE weak body 0.231)
+    # roughness / oil
+    "roughness_scale": 1.0,
+    "rough_min": 0.18,
+    "rough_max": 0.75,
+    "oil_mix_scale": 0.75,                # oil_lin * scale -> lerp weight toward oil_rough_target
+    "oil_mix_max": 0.60,
+    "oil_rough_target": 0.22,
+    # normals (r1 0.90 / 0.60 / 0.38 read as coarse orange peel in the 2x face crop)
+    "dx_flip_green": True,                # DirectX (G=Y-) -> Blender OpenGL tangent space
+    "normal_strength": 0.80,
+    "pore_tiling": 5.0,
+    "pore_strength": 0.40,
+    "fine_pore_tiling": 9.0,
+    "fine_pore_strength": 0.26,
+    # SSS (r3: body weight 0.90->0.85, scale 0.0045->0.0035 to cut the red/dark SSS terminator on the thighs)
+    "subsurface_method": "RANDOM_WALK_SKIN",
+    "subsurface_weight_face": 0.90,
+    "subsurface_weight_body": 0.85,
+    "subsurface_radius": (1.0, 0.35, 0.2),
+    "subsurface_scale_face": 0.004,       # metres
+    "subsurface_scale_body": 0.0035,      # metres
+    "subsurface_ior": 1.40,
+    "subsurface_anisotropy": 0.80,
+    # surface / coat
+    "ior": 1.40,
+    "specular_ior_level": 0.46,
+    "anisotropic": 0.0,                   # specular anisotropy left 0 (brief's 0.8 -> Subsurface Anisotropy)
+    "coat_oil_scale": 0.32,               # Coat Weight = clamp(oil_lin * scale, 0, coat_max)
+    "coat_max": 0.22,
+    "coat_roughness": 0.14,
+    "coat_ior": 1.36,
+}
+
+
+def is_skin_v2_slot(slot_name: str) -> bool:
+    """True for girl001 skin slots (face01_inst / face01_inst_2 / body00_inst), never eye/shadow."""
+    low = re.sub(r"\.\d{3}$", "", slot_name or "").lower()
+    if "shadow" in low or "eye" in low:
+        return False
+    return ("face01_inst" in low) or ("body00_inst" in low)
+
+
+def _skin_v2_part(slot_name: str) -> str:
+    low = re.sub(r"\.\d{3}$", "", slot_name or "").lower()
+    return "face" if "face01_inst" in low else "body"
+
+
+def _sk2_node(nt, ntype: str, loc, label: str | None = None):
+    n = nt.nodes.new(ntype)
+    n.location = loc
+    if label:
+        n.label = label
+    return n
+
+
+def _sk2_math(nt, op: str, loc, label: str | None = None, clamp: bool = False, a=None, b=None, c=None):
+    n = _sk2_node(nt, "ShaderNodeMath", loc, label)
+    n.operation = op
+    n.use_clamp = clamp
+    for idx, val in ((0, a), (1, b), (2, c)):
+        if val is None:
+            continue
+        if isinstance(val, (int, float)):
+            n.inputs[idx].default_value = float(val)
+        else:
+            nt.links.new(val, n.inputs[idx])
+    return n.outputs[0]
+
+
+def _sk2_mixrgb(nt, blend: str, loc, label: str | None = None, fac=1.0, c1=None, c2=None):
+    n = _sk2_node(nt, "ShaderNodeMixRGB", loc, label)
+    n.blend_type = blend
+    n.use_clamp = True
+    if isinstance(fac, (int, float)):
+        n.inputs["Fac"].default_value = float(fac)
+    else:
+        nt.links.new(fac, n.inputs["Fac"])
+    for sock_name, val in (("Color1", c1), ("Color2", c2)):
+        if val is None:
+            continue
+        if isinstance(val, (tuple, list)):
+            n.inputs[sock_name].default_value = val if len(val) == 4 else (*val, 1.0)
+        else:
+            nt.links.new(val, n.inputs[sock_name])
+    return n
+
+
+def _sk2_decode_r(nt, img_node, loc, label: str | None = None):
+    """Linear value of a gamma-preencoded *_r mask: SeparateColor.R -> POWER 2.2."""
+    sep = _sk2_node(nt, "ShaderNodeSeparateColor", (loc[0], loc[1]), (label or "") + " sep")
+    nt.links.new(img_node.outputs["Color"], sep.inputs["Color"])
+    return _sk2_math(nt, "POWER", (loc[0] + 170, loc[1] - 40), (label or "") + " ^2.2", a=sep.outputs["Red"], b=2.2)
+
+
+def _sk2_normal_xy(nt, img_node, strength: float, flip_green: bool, loc, tag: str):
+    """Tangent-space normal map RGB -> (x, y, 0) colour with strength applied to XY only."""
+    sep = _sk2_node(nt, "ShaderNodeSeparateColor", loc, tag + " sep")
+    nt.links.new(img_node.outputs["Color"], sep.inputs["Color"])
+    g_out = sep.outputs["Green"]
+    if flip_green:
+        g_out = _sk2_math(nt, "SUBTRACT", (loc[0] + 170, loc[1] - 120), tag + " 1-G", a=1.0, b=g_out)
+    x = _sk2_math(nt, "MULTIPLY", (loc[0] + 170, loc[1] + 40), tag + " 2R", a=sep.outputs["Red"], b=2.0)
+    x = _sk2_math(nt, "SUBTRACT", (loc[0] + 340, loc[1] + 40), tag + " 2R-1", a=x, b=1.0)
+    x = _sk2_math(nt, "MULTIPLY", (loc[0] + 510, loc[1] + 40), tag + " *strength", a=x, b=strength)
+    y = _sk2_math(nt, "MULTIPLY", (loc[0] + 340, loc[1] - 120), tag + " 2G", a=g_out, b=2.0)
+    y = _sk2_math(nt, "SUBTRACT", (loc[0] + 510, loc[1] - 120), tag + " 2G-1", a=y, b=1.0)
+    y = _sk2_math(nt, "MULTIPLY", (loc[0] + 680, loc[1] - 120), tag + " *strength", a=y, b=strength)
+    comb = _sk2_node(nt, "ShaderNodeCombineColor", (loc[0] + 860, loc[1]), tag + " xy")
+    nt.links.new(x, comb.inputs["Red"])
+    nt.links.new(y, comb.inputs["Green"])
+    comb.inputs["Blue"].default_value = 0.0
+    return comb.outputs["Color"]
+
+
+def build_skin_material_v2(mat: bpy.types.Material, slot_name: str, lib: TextureLibrary,
+                           tex_dir: Path | None = None, params: dict | None = None) -> dict:
+    """Layered skin material (skin_v2) for the girl001 face/body skin slots. Returns a log record."""
+    slot = re.sub(r"\.\d{3}$", "", slot_name)
+    part = _skin_v2_part(slot)
+    p = dict(SKIN_V2_PARAMS)
+    if params:
+        p.update(params)
+    tex_root = Path(tex_dir) if tex_dir else SKIN_V2_TEX_DIR
+    props_path = lib.props(slot)
+    props = parse_props(props_path) if props_path else {"parent": "", "textures": {}, "scalars": {}}
+    log = {
+        "slot": slot,
+        "material": mat.name,
+        "props_file": props_path.name if props_path else None,
+        "parent": props["parent"],
+        "skin_v2": True,
+        "part": part,
+        "tex_dir": str(tex_root),
+        "textures_used": {},
+        "missing_textures": [],
+        "textures_missing": [],
+        "roughness_scale": p["roughness_scale"],
+        "emissive_level": None,
+        "alpha_linked": False,
+        "normal_linked": True,
+        "material_map_linked": False,
+        "params": {},
+    }
+
+    # Resolve texture files (common + part-specific).
+    files = {}
+    for key, fn in SKIN_V2_TEXTURES["common"].items():
+        files[key] = tex_root / fn
+    for key, val in SKIN_V2_TEXTURES[part].items():
+        if key == "diffuse_fallback":
+            continue
+        files[key] = tex_root / val
+    # Diffuse / normal fall back to the A-path TextureLibrary if a v2 copy is missing.
+    fb_d = lib.png(SKIN_V2_TEXTURES[part]["diffuse_fallback"])
+    fb_n = lib.png(props["textures"].get("NormalMap")) if props.get("textures") else None
+    for key in ("diffuse", "normal"):
+        if not files[key].is_file() and (fb_d if key == "diffuse" else fb_n) is not None:
+            files[key] = (fb_d if key == "diffuse" else fb_n)
+            log.setdefault("fallbacks", {})[key] = files[key].name
+    missing = [k for k, path in files.items() if not Path(path).is_file()]
+    if missing:
+        raise RuntimeError(f"skin_v2 missing textures for {slot} in {tex_root}: {missing}")
+    log["textures_missing"] = missing
+
+    try:
+        mat.use_nodes = True
+    except Exception:
+        pass
+    nt = mat.node_tree
+    nt.nodes.clear()
+    out = _sk2_node(nt, "ShaderNodeOutputMaterial", (1250, 0), "SK2 Output")
+    bsdf = _sk2_node(nt, "ShaderNodeBsdfPrincipled", (860, 0), "SK2 Principled")
+    nt.links.new(bsdf.outputs["BSDF"], out.inputs["Surface"])
+
+    def add_img(key, role, colorspace, x, y):
+        path = Path(files[key])
+        node = _add_image(nt, path, colorspace, x, y)
+        node.label = f"SK2 {role}: {path.name}"
+        node.name = f"SK2 {role}"
+        log["textures_used"][role] = path.name if path.parent == tex_root else f"{path.name} (fallback)"
+        return node
+
+    img_d = add_img("diffuse", "DiffuseTex", "sRGB", -1560, 620)
+    img_blood = add_img("blood", "BloodMaskTex", "Non-Color", -1560, 360)
+    img_detail = add_img("detail", "DetailAlbedoTex", "Non-Color", -1560, 120)
+    img_rough = add_img("rough", "RoughnessTex", "Non-Color", -1560, -160)
+    img_oil = add_img("oil", "OilMaskTex", "Non-Color", -1560, -440)
+    img_n = add_img("normal", "NormalTex", "Non-Color", -1560, -760)
+    img_pore = add_img("pore", "PoreNormalTex", "Non-Color", -1560, -1180)
+    img_fine = add_img("porefine", "FinePoreNormalTex", "Non-Color", -1560, -1620)
+
+    # ---- Base Color: Diffuse -> blood warm lerp -> tint -> detail overlay ----
+    blood_lin = _sk2_decode_r(nt, img_blood, (-1300, 360), "blood")
+    blood_strength = p["blood_strength_face"] if part == "face" else p["blood_strength_body"]
+    blood_fac = _sk2_math(nt, "MULTIPLY", (-900, 360), "blood*strength", a=blood_lin, b=blood_strength, clamp=True)
+    warm_mul = _sk2_mixrgb(nt, "MULTIPLY", (-1000, 560), "diffuse*WarmTint", fac=1.0,
+                           c1=img_d.outputs["Color"], c2=p["warm_tint"])
+    base_blood = _sk2_mixrgb(nt, "MIX", (-760, 620), "SK2 blood warm", fac=blood_fac,
+                             c1=img_d.outputs["Color"], c2=warm_mul.outputs["Color"])
+    base_tint = _sk2_mixrgb(nt, "MULTIPLY", (-560, 620), "SK2 tint", fac=1.0,
+                            c1=base_blood.outputs["Color"], c2=p["tint"])
+
+    sep_det = _sk2_node(nt, "ShaderNodeSeparateColor", (-1300, 120), "detail sep")
+    nt.links.new(img_detail.outputs["Color"], sep_det.inputs["Color"])
+    det_r = _sk2_math(nt, "POWER", (-1100, 180), "detail R^2.2", a=sep_det.outputs["Red"], b=2.2)
+    det_g = _sk2_math(nt, "POWER", (-1100, 100), "detail G^2.2", a=sep_det.outputs["Green"], b=2.2)
+    det_b = _sk2_math(nt, "POWER", (-1100, 20), "detail B^2.2", a=sep_det.outputs["Blue"], b=2.2)
+    det_comb = _sk2_node(nt, "ShaderNodeCombineColor", (-900, 120), "SK2 detail linear")
+    nt.links.new(det_r, det_comb.inputs["Red"])
+    nt.links.new(det_g, det_comb.inputs["Green"])
+    nt.links.new(det_b, det_comb.inputs["Blue"])
+    det2 = _sk2_mixrgb(nt, "MULTIPLY", (-720, 120), "SK2 detail*2", fac=1.0,
+                       c1=det_comb.outputs["Color"], c2=(2.0, 2.0, 2.0, 1.0))
+    base_shaded = _sk2_mixrgb(nt, "MULTIPLY", (-360, 520), "SK2 base*detail2", fac=1.0,
+                              c1=base_tint.outputs["Color"], c2=det2.outputs["Color"])
+    detail_strength = p["detail_strength_face"] if part == "face" else p["detail_strength_body"]
+    base_final = _sk2_mixrgb(nt, "MIX", (-140, 620), "SK2 base final", fac=detail_strength,
+                             c1=base_tint.outputs["Color"], c2=base_shaded.outputs["Color"])
+    nt.links.new(base_final.outputs["Color"], bsdf.inputs["Base Color"])
+
+    # ---- Roughness: clamp(RoughC*scale) -> lerp toward oil target by OilMask ----
+    rc_lin = _sk2_decode_r(nt, img_rough, (-1300, -160), "roughc")
+    r_scaled = _sk2_math(nt, "MULTIPLY", (-900, -140), "rough*RoughnessScale", a=rc_lin, b=p["roughness_scale"])
+    r_lo = _sk2_math(nt, "MAXIMUM", (-720, -140), "clamp min", a=r_scaled, b=p["rough_min"])
+    r_clamped = _sk2_math(nt, "MINIMUM", (-540, -140), "clamp max", a=r_lo, b=p["rough_max"])
+    oil_lin = _sk2_decode_r(nt, img_oil, (-1300, -440), "oil")
+    oil_w0 = _sk2_math(nt, "MULTIPLY", (-1060, -420), "oil*OilMixScale", a=oil_lin, b=p["oil_mix_scale"])
+    oil_w = _sk2_math(nt, "MINIMUM", (-880, -420), "oil weight clamp", a=oil_w0, b=p["oil_mix_max"], clamp=True)
+    oil_delta = _sk2_math(nt, "SUBTRACT", (-160, -420), "target - rough", a=p["oil_rough_target"], b=r_clamped)
+    oil_mul = _sk2_math(nt, "MULTIPLY", (20, -420), "oil lerp step", a=oil_delta, b=oil_w)
+    r_oiled = _sk2_math(nt, "ADD", (200, -220), "rough + oil step", a=r_clamped, b=oil_mul)
+    r_final_lo = _sk2_math(nt, "MAXIMUM", (380, -220), "SK2 rough final min", a=r_oiled, b=p["rough_min"])
+    r_final = _sk2_math(nt, "MINIMUM", (560, -220), "SK2 rough final max", a=r_final_lo, b=p["rough_max"])
+    nt.links.new(r_final, bsdf.inputs["Roughness"])
+
+    # ---- Coat: OilMask-driven wet highlight on T-zone / lips ----
+    coat_w0 = _sk2_math(nt, "MULTIPLY", (-1060, -600), "oil*CoatScale", a=oil_lin, b=p["coat_oil_scale"])
+    coat_w = _sk2_math(nt, "MINIMUM", (-880, -600), "SK2 coat weight", a=coat_w0, b=p["coat_max"], clamp=True)
+    nt.links.new(coat_w, bsdf.inputs["Coat Weight"])
+
+    # ---- Normals: base + tiled pore + tiled fine pore, tangent-space sum/normalize ----
+    tc_p = _sk2_node(nt, "ShaderNodeTexCoord", (-2020, -1180), "SK2 UV pore")
+    map_p = _sk2_node(nt, "ShaderNodeMapping", (-1820, -1180), "SK2 pore tiling")
+    map_p.inputs["Scale"].default_value = (p["pore_tiling"], p["pore_tiling"], 1.0)
+    nt.links.new(tc_p.outputs["UV"], map_p.inputs["Vector"])
+    nt.links.new(map_p.outputs["Vector"], img_pore.inputs["Vector"])
+    tc_f = _sk2_node(nt, "ShaderNodeTexCoord", (-2020, -1620), "SK2 UV porefine")
+    map_f = _sk2_node(nt, "ShaderNodeMapping", (-1820, -1620), "SK2 porefine tiling")
+    map_f.inputs["Scale"].default_value = (p["fine_pore_tiling"], p["fine_pore_tiling"], 1.0)
+    nt.links.new(tc_f.outputs["UV"], map_f.inputs["Vector"])
+    nt.links.new(map_f.outputs["Vector"], img_fine.inputs["Vector"])
+
+    flip = bool(p["dx_flip_green"])
+    n_base = _sk2_normal_xy(nt, img_n, p["normal_strength"], flip, (-1260, -760), "nbase")
+    n_pore = _sk2_normal_xy(nt, img_pore, p["pore_strength"], flip, (-1260, -1180), "npore")
+    n_fine = _sk2_normal_xy(nt, img_fine, p["fine_pore_strength"], flip, (-1260, -1620), "nfine")
+    v_add1 = _sk2_node(nt, "ShaderNodeVectorMath", (0, -760), "SK2 n base+pore")
+    v_add1.operation = "ADD"
+    nt.links.new(n_base, v_add1.inputs[0])
+    nt.links.new(n_pore, v_add1.inputs[1])
+    v_add2 = _sk2_node(nt, "ShaderNodeVectorMath", (180, -760), "SK2 n +fine")
+    v_add2.operation = "ADD"
+    nt.links.new(v_add1.outputs["Vector"], v_add2.inputs[0])
+    nt.links.new(n_fine, v_add2.inputs[1])
+    v_addz = _sk2_node(nt, "ShaderNodeVectorMath", (360, -760), "SK2 n +z")
+    v_addz.operation = "ADD"
+    nt.links.new(v_add2.outputs["Vector"], v_addz.inputs[0])
+    v_addz.inputs[1].default_value = (0.0, 0.0, 1.0)
+    v_norm = _sk2_node(nt, "ShaderNodeVectorMath", (540, -760), "SK2 n normalize")
+    v_norm.operation = "NORMALIZE"
+    nt.links.new(v_addz.outputs["Vector"], v_norm.inputs[0])
+    v_half = _sk2_node(nt, "ShaderNodeVectorMath", (720, -760), "SK2 n *0.5")
+    v_half.operation = "MULTIPLY"
+    nt.links.new(v_norm.outputs["Vector"], v_half.inputs[0])
+    v_half.inputs[1].default_value = (0.5, 0.5, 0.5)
+    v_enc = _sk2_node(nt, "ShaderNodeVectorMath", (900, -760), "SK2 n +0.5")
+    v_enc.operation = "ADD"
+    nt.links.new(v_half.outputs["Vector"], v_enc.inputs[0])
+    v_enc.inputs[1].default_value = (0.5, 0.5, 0.5)
+    nmap = _sk2_node(nt, "ShaderNodeNormalMap", (1080, -760), "SK2 NormalMap (strength 1)")
+    nmap.space = "TANGENT"
+    nmap.inputs["Strength"].default_value = 1.0
+    nt.links.new(v_enc.outputs["Vector"], nmap.inputs["Color"])
+    nt.links.new(nmap.outputs["Normal"], bsdf.inputs["Normal"])
+
+    # ---- Principled scalar settings ----
+    try:
+        bsdf.subsurface_method = p["subsurface_method"]
+    except Exception as exc:  # pragma: no cover - API guard
+        log["subsurface_method_error"] = repr(exc)
+    sss_scale = p["subsurface_scale_face"] if part == "face" else p["subsurface_scale_body"]
+    sss_weight = p["subsurface_weight_face"] if part == "face" else p["subsurface_weight_body"]
+    scalars = {
+        "Metallic": 0.0,
+        "IOR": p["ior"],
+        "Specular IOR Level": p["specular_ior_level"],
+        "Anisotropic": p["anisotropic"],
+        "Subsurface Weight": sss_weight,
+        "Subsurface Radius": p["subsurface_radius"],
+        "Subsurface Scale": sss_scale,
+        "Subsurface IOR": p["subsurface_ior"],
+        "Subsurface Anisotropy": p["subsurface_anisotropy"],
+        "Coat Roughness": p["coat_roughness"],
+        "Coat IOR": p["coat_ior"],
+        "Coat Tint": (1.0, 1.0, 1.0, 1.0),
+        "Specular Tint": (1.0, 1.0, 1.0, 1.0),
+        "Sheen Weight": 0.0,
+        "Emission Strength": 0.0,
+        "Alpha": 1.0,
+    }
+    for k, v in scalars.items():
+        _set_input(bsdf, k, v)
+
+    log["subsurface_method"] = getattr(bsdf, "subsurface_method", None)
+    log["nodes"] = len(nt.nodes)
+    log["params"] = {
+        "tint": list(p["tint"]),
+        "warm_tint": list(p["warm_tint"]),
+        "blood_strength": blood_strength,
+        "detail_strength": detail_strength,
+        "roughness_scale": p["roughness_scale"],
+        "rough_clamp": [p["rough_min"], p["rough_max"]],
+        "oil_mix_scale": p["oil_mix_scale"],
+        "oil_mix_max": p["oil_mix_max"],
+        "oil_rough_target": p["oil_rough_target"],
+        "normal_strength": p["normal_strength"],
+        "pore_tiling": p["pore_tiling"],
+        "pore_strength": p["pore_strength"],
+        "fine_pore_tiling": p["fine_pore_tiling"],
+        "fine_pore_strength": p["fine_pore_strength"],
+        "dx_flip_green": flip,
+        "subsurface_method": log["subsurface_method"],
+        "subsurface_weight": sss_weight,
+        "subsurface_radius": list(p["subsurface_radius"]),
+        "subsurface_scale": sss_scale,
+        "subsurface_ior": p["subsurface_ior"],
+        "subsurface_anisotropy": p["subsurface_anisotropy"],
+        "ior": p["ior"],
+        "specular_ior_level": p["specular_ior_level"],
+        "anisotropic": p["anisotropic"],
+        "coat_oil_scale": p["coat_oil_scale"],
+        "coat_max": p["coat_max"],
+        "coat_roughness": p["coat_roughness"],
+        "coat_ior": p["coat_ior"],
+    }
+    return log
+
+
+def build_material(mat: bpy.types.Material, slot_name: str, lib: TextureLibrary, overrides: dict | None = None,
+                   skin_v2: bool = False, skin_tex_dir: Path | None = None, skin_params: dict | None = None) -> dict:
     """(Re)build one Cycles material from the original game textures. Returns a log record."""
     slot = re.sub(r"\.\d{3}$", "", slot_name)
+    if skin_v2 and is_skin_v2_slot(slot):
+        return build_skin_material_v2(mat, slot, lib, skin_tex_dir, skin_params)
     props_path = lib.props(slot)
     props = parse_props(props_path) if props_path else {"parent": "", "textures": {}, "scalars": {}}
     parent = props["parent"]
@@ -538,7 +938,9 @@ def build_material(mat: bpy.types.Material, slot_name: str, lib: TextureLibrary,
     return log
 
 
-def build_materials_for_mesh(mesh_obj: bpy.types.Object, lib: TextureLibrary) -> list[dict]:
+def build_materials_for_mesh(mesh_obj: bpy.types.Object, lib: TextureLibrary,
+                             skin_v2: bool = False, skin_tex_dir: Path | None = None,
+                             skin_params: dict | None = None) -> list[dict]:
     logs = []
     seen = {}
     for slot in mesh_obj.material_slots:
@@ -548,7 +950,7 @@ def build_materials_for_mesh(mesh_obj: bpy.types.Object, lib: TextureLibrary) ->
         if mat.name in seen:
             logs.append(seen[mat.name])
             continue
-        rec = build_material(mat, mat.name, lib)
+        rec = build_material(mat, mat.name, lib, skin_v2=skin_v2, skin_tex_dir=skin_tex_dir, skin_params=skin_params)
         seen[mat.name] = rec
         logs.append(rec)
     return logs
