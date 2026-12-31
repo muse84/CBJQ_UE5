@@ -29,3 +29,5 @@
 | `lookdev/round03b/report.md` | Round 03b「服装和装备」皮革 Roughness 0.52→0.38 实验报告（弱正向不保留，追加 0.20 对照） | 本轮 |
 | `lookdev/round03b/review_full_AB.jpg`、`review_half_AB.jpg` | 皮革粗糙度 A/B 对照（full/half，含皮革区与织物控制区 2× 放大） | Evidence/quality/2026-12-31-round03b-leather/ |
 | `lookdev/round03b/metrics.json`、`log_check.json` | Round 03b 指标、日志核对 | 同上 |
+| `lookdev/round03b/review_020_full_AB.jpg`、`review_020_half_AB.jpg` | 皮革 Roughness 0.52→0.20 对照（full/half，含 2× 放大） | Evidence/quality/2026-12-31-round03b-leather-020/ |
+| `lookdev/round03b/metrics_020.json`、`log_check_020.json` | Round 03b-2 指标、日志核对 | 同上 |

@@ -1,4 +1,5 @@
 """Lookdev round 03b (leather vs cloth): metrics + compressed A|B review boards (evidence dir only, no docs/)."""
+import argparse
 import json
 import math
 import os
@@ -7,11 +8,21 @@ import numpy as np
 from PIL import Image, ImageChops, ImageDraw, ImageFont, ImageStat
 
 ROOT = r'G:\CBJQ_UE5'
-RAW = os.path.join(ROOT, 'Evidence', 'quality', '2026-12-31-round03b-leather')
+
+
+def parse_args():
+    ap = argparse.ArgumentParser()
+    ap.add_argument('--out-dir', default=r'Evidence\quality\2026-12-31-round03b-leather')
+    ap.add_argument('--b-roughness', default='0.38')
+    return ap.parse_args()
+
+
+ARGS = parse_args()
+RAW = ARGS.out_dir if os.path.isabs(ARGS.out_dir) else os.path.join(ROOT, ARGS.out_dir)
 PRESETS = ['full', 'half']
 LABELS = {
     'A': 'A  baseline (leather Roughness 0.52)',
-    'B': 'B  -CBJQMainOutfitLeatherRoughness=0.38 (leather MID Roughness)',
+    'B': f'B  -CBJQMainOutfitLeatherRoughness={ARGS.b_roughness} (leather MID Roughness)',
     'A2': 'A2  restored (no leather switch)',
 }
 # Cloth control boxes (x0, y0, x1, y1) in 1920x1080 pixels, chosen from the gridded A frames:

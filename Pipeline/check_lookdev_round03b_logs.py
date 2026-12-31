@@ -1,5 +1,6 @@
 """Round 03b log invariant check: A/B/A2 (full/half) must match on lights/PPV/scene/camera/materials/role/outfit/freeze;
 only the CBJQ_MAIN lookdev_outfit lines (leather Roughness switch; weapon remains off) may differ between A/A2 and B."""
+import argparse
 import io
 import json
 import os
@@ -7,7 +8,18 @@ import re
 import hashlib
 
 ROOT = r'G:\CBJQ_UE5'
-EVID = os.path.join(ROOT, 'Evidence', 'quality', '2026-12-31-round03b-leather')
+
+
+def parse_args():
+    ap = argparse.ArgumentParser()
+    ap.add_argument('--out-dir', default=r'Evidence\quality\2026-12-31-round03b-leather')
+    ap.add_argument('--roughness', default='0.38')
+    return ap.parse_args()
+
+
+ARGS = parse_args()
+EVID = ARGS.out_dir if os.path.isabs(ARGS.out_dir) else os.path.join(ROOT, ARGS.out_dir)
+ROUGHNESS_S = f'{float(ARGS.roughness):.3f}'
 PRESETS = ['full', 'half']
 PHASES = ['A', 'B', 'A2']
 
@@ -115,9 +127,9 @@ def main():
                      and not any('param=Roughness' in l for l in oa),
             'A2_off': any('arg=0.000 target=leather_param_roughness on=0 applied=0' in l for l in oa2)
                       and not any('param=Roughness' in l for l in oa2),
-            'B_slot1': any('slot=girl001_part01_inst mi=MI_UpgradePBR_girl001_part01_inst param=Roughness before=0.520 after=0.380 runtime=mid applied=1' in l for l in ob),
-            'B_slot2': any('slot=girl001_part01_inst_2 mi=MI_UpgradePBR_girl001_part01_inst_2 param=Roughness before=0.520 after=0.380 runtime=mid applied=1' in l for l in ob),
-            'B_summary': any('arg=0.380 target=leather_param_roughness on=1 applied=2' in l for l in ob),
+            'B_slot1': any(f'slot=girl001_part01_inst mi=MI_UpgradePBR_girl001_part01_inst param=Roughness before=0.520 after={ROUGHNESS_S} runtime=mid applied=1' in l for l in ob),
+            'B_slot2': any(f'slot=girl001_part01_inst_2 mi=MI_UpgradePBR_girl001_part01_inst_2 param=Roughness before=0.520 after={ROUGHNESS_S} runtime=mid applied=1' in l for l in ob),
+            'B_summary': any(f'arg={ROUGHNESS_S} target=leather_param_roughness on=1 applied=2' in l for l in ob),
             'B_no_failure': not any('applied=0' in l for l in leather_b) and len(leather_b) == 3,
             'A_leather_line_count': len(leather_a), 'A2_leather_line_count': len(leather_a2),
             'B_line_count': len(ob), 'A_line_count': len(oa), 'A2_line_count': len(oa2),
