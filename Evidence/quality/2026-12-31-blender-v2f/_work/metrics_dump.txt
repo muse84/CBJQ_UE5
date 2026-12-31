@@ -1,0 +1,59 @@
+SHOT face A bytes 3198032 B bytes 3211069 full_diff {"mae": 6.3046, "psnr_db": 28.193, "changed_gt4_pct": 43.5579, "changed_gt20_pct": 4.7608, "max_abs_channel": 66}
+  full A luma 97.663 std 81.218 p05 25.034 p95 221.357 sat 0.41077 ge250 0.2255 | B luma 91.366 std 75.177 p05 24.175 p95 210.357 sat 0.41788 ge250 0.0464 | delta {"mean_luma": -6.297, "luma_std": -6.041, "mean_sat": 0.00711, "luma_ge250_pct": -0.1791}
+  ROI face_skin: box [640, 940, 1180, 1280]
+    A luma 182.816 std 35.84 p05 108.25 p95 208.316 sat 0.12859 ge250 0.0 rgb [197.421, 179.107, 176.589]
+    B luma 166.667 std 36.064 p05 87.033 p95 194.737 sat 0.15599 ge250 0.0 rgb [183.437, 162.414, 159.419]
+    delta {"mean_luma": -16.149, "luma_std": 0.224, "luma_p05": -21.217, "luma_p95": -13.579, "luma_ge250_pct": 0.0, "mean_sat": 0.0274, "hp_rms": 0.0076, "lap_rms": -0.0795, "grad_mean": 0.0761}
+    hf A {"lap_rms": 7.8465, "hp_rms_sigma2": 4.839, "grad_mean": 1.5077} B {"lap_rms": 7.767, "hp_rms_sigma2": 4.8466, "grad_mean": 1.5838} ratio {"hp_rms_sigma2": 1.0016, "lap_rms": 0.9899, "grad_mean": 1.0505}
+    diff {"mae": 15.9461, "psnr_db": 23.862, "changed_gt4_pct": 98.823, "changed_gt20_pct": 10.3012, "max_abs_channel": 36}
+  ROI face_wide: box [560, 820, 1260, 1320]
+    A luma 151.767 std 63.871 p05 9.647 p95 206.747 sat 0.17548 ge250 0.0 rgb [163.649, 148.668, 147.465]
+    B luma 136.276 std 61.256 p05 5.787 p95 192.81 sat 0.19877 ge250 0.0 rgb [149.234, 132.881, 131.579]
+    delta {"mean_luma": -15.491, "luma_std": -2.615, "luma_p05": -3.86, "luma_p95": -13.937, "luma_ge250_pct": 0.0, "mean_sat": 0.02329, "hp_rms": -0.4292, "lap_rms": -0.8395, "grad_mean": -0.0418}
+    hf A {"lap_rms": 10.979, "hp_rms_sigma2": 6.4061, "grad_mean": 2.011} B {"lap_rms": 10.1395, "hp_rms_sigma2": 5.9769, "grad_mean": 1.9692} ratio {"hp_rms_sigma2": 0.933, "lap_rms": 0.9235, "grad_mean": 0.9792}
+    diff {"mae": 15.3491, "psnr_db": 23.929, "changed_gt4_pct": 94.272, "changed_gt20_pct": 14.5677, "max_abs_channel": 36}
+  ROI background: box [2050, 80, 2500, 520]
+    A luma 39.928 std 1.453 p05 37.907 p95 42.052 sat 0.65033 ge250 0.0 rgb [22.01, 42.935, 62.902]
+    B luma 39.929 std 1.454 p05 37.907 p95 42.052 sat 0.65032 ge250 0.0 rgb [22.011, 42.936, 62.902]
+    delta {"mean_luma": 0.001, "luma_std": 0.001, "luma_p05": 0.0, "luma_p95": 0.0, "luma_ge250_pct": 0.0, "mean_sat": -1e-05, "hp_rms": 0.0, "lap_rms": -0.0002, "grad_mean": -0.0001}
+    hf A {"lap_rms": 1.807, "hp_rms_sigma2": 0.8066, "grad_mean": 0.3925} B {"lap_rms": 1.8068, "hp_rms_sigma2": 0.8066, "grad_mean": 0.3924} ratio {"hp_rms_sigma2": 1.0, "lap_rms": 0.9999, "grad_mean": 0.9997}
+    diff {"mae": 0.0015, "psnr_db": 76.375, "changed_gt4_pct": 0.0, "changed_gt20_pct": 0.0, "max_abs_channel": 1}
+SHOT bust A bytes 3631058 B bytes 3595731 full_diff {"mae": 6.1844, "psnr_db": 28.064, "changed_gt4_pct": 39.8906, "changed_gt20_pct": 8.5048, "max_abs_channel": 61}
+  full A luma 64.433 std 54.189 p05 25.034 p95 198.714 sat 0.48025 ge250 0.1158 | B luma 58.318 std 48.846 p05 21.932 p95 183.786 sat 0.49437 ge250 0.0666 | delta {"mean_luma": -6.115, "luma_std": -5.343, "mean_sat": 0.01412, "luma_ge250_pct": -0.0492}
+  ROI face_skin: box [800, 250, 1080, 435]
+    A luma 156.665 std 61.516 p05 10.635 p95 207.172 sat 0.1641 ge250 0.0 rgb [167.439, 153.727, 154.038]
+    B luma 141.21 std 59.224 p05 6.293 p95 193.525 sat 0.18802 ge250 0.0 rgb [153.544, 137.894, 137.732]
+    delta {"mean_luma": -15.455, "luma_std": -2.292, "luma_p05": -4.342, "luma_p95": -13.647, "luma_ge250_pct": 0.0, "mean_sat": 0.02392, "hp_rms": -0.8289, "lap_rms": -1.5707, "grad_mean": -0.1015}
+    hf A {"lap_rms": 12.1051, "hp_rms_sigma2": 7.025, "grad_mean": 2.543} B {"lap_rms": 10.5344, "hp_rms_sigma2": 6.1961, "grad_mean": 2.4415} ratio {"hp_rms_sigma2": 0.882, "lap_rms": 0.8702, "grad_mean": 0.9601}
+    diff {"mae": 15.3462, "psnr_db": 23.905, "changed_gt4_pct": 93.3514, "changed_gt20_pct": 17.1255, "max_abs_channel": 28}
+  ROI background: box [2120, 80, 2500, 520]
+    A luma 42.419 std 3.052 p05 38.192 p95 47.626 sat 0.63589 ge250 0.0 rgb [24.107, 45.479, 66.028]
+    B luma 42.42 std 3.052 p05 38.192 p95 47.626 sat 0.63588 ge250 0.0 rgb [24.108, 45.48, 66.029]
+    delta {"mean_luma": 0.001, "luma_std": 0.0, "luma_p05": 0.0, "luma_p95": 0.0, "luma_ge250_pct": 0.0, "mean_sat": -1e-05, "hp_rms": 0.0002, "lap_rms": 0.0002, "grad_mean": 0.0001}
+    hf A {"lap_rms": 1.8072, "hp_rms_sigma2": 0.8192, "grad_mean": 0.3916} B {"lap_rms": 1.8074, "hp_rms_sigma2": 0.8194, "grad_mean": 0.3917} ratio {"hp_rms_sigma2": 1.0002, "lap_rms": 1.0001, "grad_mean": 1.0003}
+    diff {"mae": 0.0016, "psnr_db": 76.012, "changed_gt4_pct": 0.0, "changed_gt20_pct": 0.0, "max_abs_channel": 1}
+SHOT hero A bytes 3132963 B bytes 3111738 full_diff {"mae": 7.4567, "psnr_db": 26.972, "changed_gt4_pct": 43.9444, "changed_gt20_pct": 12.1707, "max_abs_channel": 68}
+  full A luma 65.543 std 43.533 p05 26.822 p95 147.517 sat 0.4853 ge250 0.0257 | B luma 58.164 std 36.311 p05 26.107 p95 126.377 sat 0.505 ge250 0.0144 | delta {"mean_luma": -7.379, "luma_std": -7.222, "mean_sat": 0.0197, "luma_ge250_pct": -0.0113}
+  ROI face_skin: box [1120, 220, 1260, 340]
+    A luma 131.355 std 76.0 p05 7.509 p95 209.357 sat 0.18726 ge250 0.0 rgb [135.343, 129.918, 133.835]
+    B luma 118.139 std 71.924 p05 4.425 p95 196.29 sat 0.20309 ge250 0.0 rgb [122.471, 116.615, 120.481]
+    delta {"mean_luma": -13.216, "luma_std": -4.076, "luma_p05": -3.084, "luma_p95": -13.067, "luma_ge250_pct": 0.0, "mean_sat": 0.01583, "hp_rms": -1.3914, "lap_rms": -2.705, "grad_mean": -0.381}
+    hf A {"lap_rms": 32.3275, "hp_rms_sigma2": 18.1118, "grad_mean": 7.6912} B {"lap_rms": 29.6225, "hp_rms_sigma2": 16.7204, "grad_mean": 7.3102} ratio {"hp_rms_sigma2": 0.9232, "lap_rms": 0.9163, "grad_mean": 0.9505}
+    diff {"mae": 13.1805, "psnr_db": 24.85, "changed_gt4_pct": 87.8929, "changed_gt20_pct": 11.494, "max_abs_channel": 35}
+  ROI thigh_skin: box [1165, 840, 1235, 995]
+    A luma 169.191 std 47.795 p05 55.464 p95 199.018 sat 0.19179 ge250 0.0 rgb [184.82, 165.271, 162.0]
+    B luma 153.724 std 45.535 p05 46.676 p95 183.869 sat 0.22685 ge250 0.0 rgb [171.92, 149.213, 144.824]
+    delta {"mean_luma": -15.467, "luma_std": -2.26, "luma_p05": -8.788, "luma_p95": -15.149, "luma_ge250_pct": 0.0, "mean_sat": 0.03506, "hp_rms": -0.7474, "lap_rms": -1.3354, "grad_mean": 0.0155}
+    hf A {"lap_rms": 11.4743, "hp_rms_sigma2": 7.1496, "grad_mean": 1.8079} B {"lap_rms": 10.1389, "hp_rms_sigma2": 6.4022, "grad_mean": 1.8234} ratio {"hp_rms_sigma2": 0.8955, "lap_rms": 0.8836, "grad_mean": 1.0086}
+    diff {"mae": 15.3777, "psnr_db": 24.173, "changed_gt4_pct": 99.8341, "changed_gt20_pct": 1.0046, "max_abs_channel": 23}
+  ROI background: box [1800, 80, 2450, 420]
+    A luma 38.864 std 1.279 p05 37.12 p95 41.052 sat 0.65589 ge250 0.0 rgb [21.154, 41.849, 61.446]
+    B luma 38.865 std 1.279 p05 37.12 p95 41.052 sat 0.65587 ge250 0.0 rgb [21.156, 41.85, 61.448]
+    delta {"mean_luma": 0.001, "luma_std": 0.0, "luma_p05": 0.0, "luma_p95": 0.0, "luma_ge250_pct": 0.0, "mean_sat": -2e-05, "hp_rms": 0.0, "lap_rms": 0.0007, "grad_mean": 0.0002}
+    hf A {"lap_rms": 1.8187, "hp_rms_sigma2": 0.8064, "grad_mean": 0.4018} B {"lap_rms": 1.8194, "hp_rms_sigma2": 0.8064, "grad_mean": 0.402} ratio {"hp_rms_sigma2": 1.0, "lap_rms": 1.0004, "grad_mean": 1.0005}
+    diff {"mae": 0.0017, "psnr_db": 75.785, "changed_gt4_pct": 0.0, "changed_gt20_pct": 0.0, "max_abs_channel": 1}
+REF {"face": {"ref": "Evidence/quality/2026-12-31-blender-skin-v2/B/closeup_face_2k.png", "A_vs_skin_v2_ref": {"mae": 0.0004, "psnr_db": 74.908, "changed_gt4_pct": 0.0014, "changed_gt20_pct": 0.0, "max_abs_channel": 21}, "B_vs_skin_v2_ref": {"mae": 6.3047, "psnr_db": 28.192, "changed_gt4_pct": 43.5582, "changed_gt20_pct": 4.7614, "max_abs_channel": 66}}, "bust": {"ref": "Evidence/quality/2026-12-31-blender-skin-v2/B/closeup_bust_2k.png", "A_vs_skin_v2_ref": {"mae": 0.0003, "psnr_db": 78.957, "changed_gt4_pct": 0.0005, "changed_gt20_pct": 0.0, "max_abs_channel": 20}, "B_vs_skin_v2_ref": {"mae": 6.1843, "psnr_db": 28.065, "changed_gt4_pct": 39.891, "changed_gt20_pct": 8.5041, "max_abs_channel": 61}}, "hero": {"ref": "Evidence/quality/2026-12-31-blender-skin-v2/B/hero_girl001_2k.png", "A_vs_skin_v2_ref": {"mae": 0.0001, "psnr_db": 88.222, "changed_gt4_pct": 0.0, "changed_gt20_pct": 0.0, "max_abs_channel": 5}, "B_vs_skin_v2_ref": {"mae": 7.4567, "psnr_db": 26.972, "changed_gt4_pct": 43.9444, "changed_gt20_pct": 12.1707, "max_abs_channel": 68}}}
+BOARDS {"face": {"file": "review_face_AB.jpg", "size": [3656, 2376], "bytes": 888138}, "bust": {"file": "review_bust_AB.jpg", "size": [3128, 1916], "bytes": 721314}, "hero": {"file": "review_hero_AB.jpg", "size": [3128, 3906], "bytes": 1157270}}
+COND {"A_lights": {"Key": 420.0, "Fill": 150.0, "Rim": 520.0, "Top": 160.0}, "B_lights": {"Key": 294.0, "Fill": 105.0, "Rim": 364.0, "Top": 112.0}, "light_ratio_B_over_A": {"Key": 0.7, "Fill": 0.7, "Rim": 0.7, "Top": 0.7}, "A_world_strength": 0.550000011920929, "B_world_strength": 0.550000011920929, "A_view_settings": {"view_transform": "AgX", "look": "AgX - Medium High Contrast", "exposure": 0.0, "gamma": 1.0}, "B_view_settings": {"view_transform": "AgX", "look": "AgX - Medium High Contrast", "exposure": 0.0, "gamma": 1.0}, "same_cameras": true, "same_bbox": true, "same_material_nodes": true, "A_skin_v2_enabled": true, "B_skin_v2_enabled": true, "A_device": "GPU", "B_device": "GPU"}
+LOG A sec {'face': 16.59, 'bust': 14.43, 'hero': 11.93} total 43.92 outputs {"face": [3198032, [2560, 1440], 128, 60, 16.59], "bust": [3631058, [2560, 1440], 128, 60, 14.43], "hero": [3132963, [2560, 1440], 128, 60, 11.93]}
+LOG B sec {'face': 16.51, 'bust': 14.26, 'hero': 11.8} total 43.54 outputs {"face": [3211069, [2560, 1440], 128, 60, 16.51], "bust": [3595731, [2560, 1440], 128, 60, 14.26], "hero": [3111738, [2560, 1440], 128, 60, 11.8]}

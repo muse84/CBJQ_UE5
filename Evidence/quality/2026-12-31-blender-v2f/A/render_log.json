@@ -1,0 +1,889 @@
+{
+  "variant": "A",
+  "skin_v2_enabled": true,
+  "light_scale": 1.0,
+  "args": {
+    "variant": "A",
+    "outdir": "G:\\CBJQ_UE5\\Evidence\\quality\\2026-12-31-blender-v2f\\A",
+    "light_scale": null,
+    "tex_dir": "G:\\CBJQ_UE5\\Evidence\\quality\\2026-12-31-blender-skin-v2\\textures",
+    "device": "HIP",
+    "samples": 128,
+    "res": "2560x1440",
+    "frame": 60,
+    "only": "face,bust,hero"
+  },
+  "blender": {
+    "version": "5.2.6 LTS",
+    "build_hash": "7ff2de0bb2c1",
+    "python": "3.13.13"
+  },
+  "render_seconds": {
+    "face": 16.59,
+    "bust": 14.43,
+    "hero": 11.93
+  },
+  "outputs": {
+    "face": {
+      "file": "closeup_face_2k.png",
+      "resolution": [
+        2560,
+        1440
+      ],
+      "samples": 128,
+      "frame": 60,
+      "render_seconds": 16.59,
+      "bytes": 3198032
+    },
+    "bust": {
+      "file": "closeup_bust_2k.png",
+      "resolution": [
+        2560,
+        1440
+      ],
+      "samples": 128,
+      "frame": 60,
+      "render_seconds": 14.43,
+      "bytes": 3631058
+    },
+    "hero": {
+      "file": "hero_girl001_2k.png",
+      "resolution": [
+        2560,
+        1440
+      ],
+      "samples": 128,
+      "frame": 60,
+      "render_seconds": 11.93,
+      "bytes": 3132963
+    }
+  },
+  "materials": {
+    "body": [
+      {
+        "slot": "girl001_body02_inst",
+        "material": "girl001_body02_inst",
+        "props_file": "girl001_body02_inst.props.txt",
+        "parent": "character_main_mat",
+        "textures_used": {
+          "DiffuseColor": "girl001_body01_d.png",
+          "NormalMap": "girl001_body01_n.png",
+          "MaterialMap": "girl001_body01_r.png"
+        },
+        "missing_textures": [],
+        "roughness_scale": 1.0,
+        "emissive_level": 1.0,
+        "alpha_linked": false,
+        "normal_linked": true,
+        "material_map_linked": true
+      },
+      {
+        "slot": "girl001_part01_inst_2",
+        "material": "girl001_part01_inst_2",
+        "props_file": "girl001_part01_inst_2.props.txt",
+        "parent": "character_main_mat",
+        "textures_used": {
+          "DiffuseColor": "girl001_part01_d.png",
+          "NormalMap": "girl001_part01_n.png",
+          "MaterialMap": "girl001_part01_r.png"
+        },
+        "missing_textures": [],
+        "roughness_scale": 0.15,
+        "emissive_level": 1.0,
+        "alpha_linked": true,
+        "normal_linked": true,
+        "material_map_linked": true
+      },
+      {
+        "slot": "girl001_body01_inst",
+        "material": "girl001_body01_inst",
+        "props_file": "girl001_body01_inst.props.txt",
+        "parent": "character_main_mat",
+        "textures_used": {
+          "DiffuseColor": "girl001_body01_d.png",
+          "NormalMap": "girl001_body01_n.png",
+          "MaterialMap": "girl001_body01_r.png"
+        },
+        "missing_textures": [],
+        "roughness_scale": 1.0,
+        "emissive_level": 2.0,
+        "alpha_linked": false,
+        "normal_linked": true,
+        "material_map_linked": true
+      },
+      {
+        "slot": "girl001_body00_inst",
+        "material": "girl001_body00_inst",
+        "props_file": "girl001_body00_inst.props.txt",
+        "parent": "character_skin_mat",
+        "skin_v2": true,
+        "part": "body",
+        "tex_dir": "G:\\CBJQ_UE5\\Evidence\\quality\\2026-12-31-blender-skin-v2\\textures",
+        "textures_used": {
+          "DiffuseTex": "body00_d.png",
+          "BloodMaskTex": "body_blood_r.png",
+          "DetailAlbedoTex": "face_detail_d.png",
+          "RoughnessTex": "body_roughc_weak_r.png",
+          "OilMaskTex": "oilmask_r.png",
+          "NormalTex": "body00_n.png",
+          "PoreNormalTex": "body_pore_n.png",
+          "FinePoreNormalTex": "body_porefine_n.png"
+        },
+        "missing_textures": [],
+        "textures_missing": [],
+        "roughness_scale": 1.0,
+        "emissive_level": null,
+        "alpha_linked": false,
+        "normal_linked": true,
+        "material_map_linked": false,
+        "params": {
+          "tint": [
+            1.0,
+            1.0,
+            1.0
+          ],
+          "warm_tint": [
+            0.93,
+            0.72,
+            0.66
+          ],
+          "blood_strength": 0.05,
+          "detail_strength": 0.16,
+          "roughness_scale": 1.0,
+          "rough_clamp": [
+            0.18,
+            0.75
+          ],
+          "oil_mix_scale": 0.75,
+          "oil_mix_max": 0.6,
+          "oil_rough_target": 0.22,
+          "normal_strength": 0.8,
+          "pore_tiling": 5.0,
+          "pore_strength": 0.4,
+          "fine_pore_tiling": 9.0,
+          "fine_pore_strength": 0.26,
+          "dx_flip_green": true,
+          "subsurface_method": "RANDOM_WALK_SKIN",
+          "subsurface_weight": 0.85,
+          "subsurface_radius": [
+            1.0,
+            0.35,
+            0.2
+          ],
+          "subsurface_scale": 0.0035,
+          "subsurface_ior": 1.4,
+          "subsurface_anisotropy": 0.8,
+          "ior": 1.4,
+          "specular_ior_level": 0.46,
+          "anisotropic": 0.0,
+          "coat_oil_scale": 0.32,
+          "coat_max": 0.22,
+          "coat_roughness": 0.14,
+          "coat_ior": 1.36
+        },
+        "subsurface_method": "RANDOM_WALK_SKIN",
+        "nodes": 78
+      },
+      {
+        "slot": "girl001_part01_inst",
+        "material": "girl001_part01_inst",
+        "props_file": "girl001_part01_inst.props.txt",
+        "parent": "character_main_mat",
+        "textures_used": {
+          "DiffuseColor": "girl001_part01_d.png",
+          "NormalMap": "girl001_part01_n.png",
+          "MaterialMap": "girl001_part01_r.png"
+        },
+        "missing_textures": [],
+        "roughness_scale": 0.15,
+        "emissive_level": 10.0,
+        "alpha_linked": true,
+        "normal_linked": true,
+        "material_map_linked": true
+      },
+      {
+        "slot": "girl001_hair01_inst",
+        "material": "girl001_hair01_inst",
+        "props_file": "girl001_hair01_inst.props.txt",
+        "parent": "character_hair_mat",
+        "textures_used": {
+          "DiffuseColor": "girl001_hair01_d.png",
+          "NormalMap": "baseTex_n.png"
+        },
+        "missing_textures": [],
+        "roughness_scale": null,
+        "emissive_level": null,
+        "alpha_linked": true,
+        "normal_linked": true,
+        "material_map_linked": false
+      },
+      {
+        "slot": "girl001_hair01_inst_2",
+        "material": "girl001_hair01_inst_2",
+        "props_file": "girl001_hair01_inst_2.props.txt",
+        "parent": "character_hair_mat",
+        "textures_used": {
+          "DiffuseColor": "girl001_hair01_d.png",
+          "NormalMap": "baseTex_n.png"
+        },
+        "missing_textures": [],
+        "roughness_scale": null,
+        "emissive_level": null,
+        "alpha_linked": true,
+        "normal_linked": true,
+        "material_map_linked": false
+      },
+      {
+        "slot": "girl001_hair01_shadow_inst",
+        "material": "girl001_hair01_shadow_inst",
+        "props_file": "girl001_hair01_shadow_inst.props.txt",
+        "parent": "character_hair_mat",
+        "textures_used": {},
+        "missing_textures": [],
+        "roughness_scale": null,
+        "emissive_level": null,
+        "alpha_linked": false,
+        "normal_linked": false,
+        "material_map_linked": false,
+        "hidden_as_shadow_layer": true
+      }
+    ],
+    "face": [
+      {
+        "slot": "girl001_face01_inst_2",
+        "material": "girl001_face01_inst_2",
+        "props_file": "girl001_face01_inst_2.props.txt",
+        "parent": "character_skin_mat",
+        "skin_v2": true,
+        "part": "face",
+        "tex_dir": "G:\\CBJQ_UE5\\Evidence\\quality\\2026-12-31-blender-skin-v2\\textures",
+        "textures_used": {
+          "DiffuseTex": "face01_d.png",
+          "BloodMaskTex": "face_blood_r.png",
+          "DetailAlbedoTex": "face_detail_d.png",
+          "RoughnessTex": "face_roughc_weak_r.png",
+          "OilMaskTex": "oilmask_r.png",
+          "NormalTex": "face_skin_n.png",
+          "PoreNormalTex": "face_pore_n.png",
+          "FinePoreNormalTex": "face_porefine_n.png"
+        },
+        "missing_textures": [],
+        "textures_missing": [],
+        "roughness_scale": 1.0,
+        "emissive_level": null,
+        "alpha_linked": false,
+        "normal_linked": true,
+        "material_map_linked": false,
+        "params": {
+          "tint": [
+            1.0,
+            1.0,
+            1.0
+          ],
+          "warm_tint": [
+            0.93,
+            0.72,
+            0.66
+          ],
+          "blood_strength": 0.14,
+          "detail_strength": 0.24,
+          "roughness_scale": 1.0,
+          "rough_clamp": [
+            0.18,
+            0.75
+          ],
+          "oil_mix_scale": 0.75,
+          "oil_mix_max": 0.6,
+          "oil_rough_target": 0.22,
+          "normal_strength": 0.8,
+          "pore_tiling": 5.0,
+          "pore_strength": 0.4,
+          "fine_pore_tiling": 9.0,
+          "fine_pore_strength": 0.26,
+          "dx_flip_green": true,
+          "subsurface_method": "RANDOM_WALK_SKIN",
+          "subsurface_weight": 0.9,
+          "subsurface_radius": [
+            1.0,
+            0.35,
+            0.2
+          ],
+          "subsurface_scale": 0.004,
+          "subsurface_ior": 1.4,
+          "subsurface_anisotropy": 0.8,
+          "ior": 1.4,
+          "specular_ior_level": 0.46,
+          "anisotropic": 0.0,
+          "coat_oil_scale": 0.32,
+          "coat_max": 0.22,
+          "coat_roughness": 0.14,
+          "coat_ior": 1.36
+        },
+        "subsurface_method": "RANDOM_WALK_SKIN",
+        "nodes": 78
+      },
+      {
+        "slot": "girl001_eye01_inst",
+        "material": "girl001_eye01_inst",
+        "props_file": "girl001_eye01_inst.props.txt",
+        "parent": "character_skin_mat",
+        "textures_used": {
+          "DiffuseColor": "girl001_eye01_d.png",
+          "NormalMap": "baseTex_n.png"
+        },
+        "missing_textures": [],
+        "roughness_scale": null,
+        "emissive_level": null,
+        "alpha_linked": false,
+        "normal_linked": true,
+        "material_map_linked": false
+      },
+      {
+        "slot": "girl001_eye01_shadow_inst",
+        "material": "girl001_eye01_shadow_inst",
+        "props_file": "girl001_eye01_shadow_inst.props.txt",
+        "parent": "character_main_mat",
+        "textures_used": {},
+        "missing_textures": [],
+        "roughness_scale": 1.0,
+        "emissive_level": 1.0,
+        "alpha_linked": false,
+        "normal_linked": false,
+        "material_map_linked": false,
+        "hidden_as_shadow_layer": true
+      },
+      {
+        "slot": "girl001_face01_inst",
+        "material": "girl001_face01_inst",
+        "props_file": "girl001_face01_inst.props.txt",
+        "parent": "character_skin_mat",
+        "skin_v2": true,
+        "part": "face",
+        "tex_dir": "G:\\CBJQ_UE5\\Evidence\\quality\\2026-12-31-blender-skin-v2\\textures",
+        "textures_used": {
+          "DiffuseTex": "face01_d.png",
+          "BloodMaskTex": "face_blood_r.png",
+          "DetailAlbedoTex": "face_detail_d.png",
+          "RoughnessTex": "face_roughc_weak_r.png",
+          "OilMaskTex": "oilmask_r.png",
+          "NormalTex": "face_skin_n.png",
+          "PoreNormalTex": "face_pore_n.png",
+          "FinePoreNormalTex": "face_porefine_n.png"
+        },
+        "missing_textures": [],
+        "textures_missing": [],
+        "roughness_scale": 1.0,
+        "emissive_level": null,
+        "alpha_linked": false,
+        "normal_linked": true,
+        "material_map_linked": false,
+        "params": {
+          "tint": [
+            1.0,
+            1.0,
+            1.0
+          ],
+          "warm_tint": [
+            0.93,
+            0.72,
+            0.66
+          ],
+          "blood_strength": 0.14,
+          "detail_strength": 0.24,
+          "roughness_scale": 1.0,
+          "rough_clamp": [
+            0.18,
+            0.75
+          ],
+          "oil_mix_scale": 0.75,
+          "oil_mix_max": 0.6,
+          "oil_rough_target": 0.22,
+          "normal_strength": 0.8,
+          "pore_tiling": 5.0,
+          "pore_strength": 0.4,
+          "fine_pore_tiling": 9.0,
+          "fine_pore_strength": 0.26,
+          "dx_flip_green": true,
+          "subsurface_method": "RANDOM_WALK_SKIN",
+          "subsurface_weight": 0.9,
+          "subsurface_radius": [
+            1.0,
+            0.35,
+            0.2
+          ],
+          "subsurface_scale": 0.004,
+          "subsurface_ior": 1.4,
+          "subsurface_anisotropy": 0.8,
+          "ior": 1.4,
+          "specular_ior_level": 0.46,
+          "anisotropic": 0.0,
+          "coat_oil_scale": 0.32,
+          "coat_max": 0.22,
+          "coat_roughness": 0.14,
+          "coat_ior": 1.36
+        },
+        "subsurface_method": "RANDOM_WALK_SKIN",
+        "nodes": 78
+      }
+    ]
+  },
+  "animation": {
+    "file": "rep_girl001__girl001_ui_login01.psa",
+    "seconds": 0.091,
+    "actions": [
+      "girl001_ui_login01"
+    ],
+    "assigned": true,
+    "frames": 166,
+    "frame_range": [
+      0.0,
+      166.0
+    ],
+    "fcurves": 2000,
+    "animated_bones": 200,
+    "fps": 30.181
+  },
+  "device": {
+    "device_requested": "HIP",
+    "device_used": "GPU",
+    "compute_device_type": "HIP",
+    "devices": [
+      {
+        "name": "AMD Ryzen 7 7800X3D 8-Core Processor",
+        "type": "CPU",
+        "use": false
+      },
+      {
+        "name": "AMD Radeon RX 9070 XT",
+        "type": "HIP",
+        "use": true
+      }
+    ]
+  },
+  "bbox_min": [
+    -0.2585,
+    -0.3456,
+    -0.0135
+  ],
+  "bbox_max": [
+    0.3147,
+    0.3409,
+    1.5769
+  ],
+  "world": {
+    "name": "PilotWorld",
+    "background_strength_before": 0.550000011920929,
+    "background_strength_after": 0.550000011920929
+  },
+  "view_settings": {
+    "view_transform": "AgX",
+    "look": "AgX - Medium High Contrast",
+    "exposure": 0.0,
+    "gamma": 1.0
+  },
+  "lights": {
+    "Key": {
+      "key": "key",
+      "object": "Key",
+      "data_name": "Key",
+      "type": "AREA",
+      "energy_before": 420.0,
+      "energy_after": 420.0,
+      "scale": 1.0,
+      "size": 2.200000047683716,
+      "color": [
+        1.0,
+        0.95,
+        0.88
+      ]
+    },
+    "Fill": {
+      "key": "fill",
+      "object": "Fill",
+      "data_name": "Fill",
+      "type": "AREA",
+      "energy_before": 150.0,
+      "energy_after": 150.0,
+      "scale": 1.0,
+      "size": 3.0,
+      "color": [
+        0.72,
+        0.84,
+        1.0
+      ]
+    },
+    "Rim": {
+      "key": "rim",
+      "object": "Rim",
+      "data_name": "Rim",
+      "type": "AREA",
+      "energy_before": 520.0,
+      "energy_after": 520.0,
+      "scale": 1.0,
+      "size": 1.399999976158142,
+      "color": [
+        1.0,
+        0.8,
+        0.9
+      ]
+    },
+    "Top": {
+      "key": "top",
+      "object": "Top",
+      "data_name": "Top",
+      "type": "AREA",
+      "energy_before": 160.0,
+      "energy_after": 160.0,
+      "scale": 1.0,
+      "size": 1.600000023841858,
+      "color": [
+        0.9,
+        0.95,
+        1.0
+      ]
+    }
+  },
+  "all_light_objects": {
+    "Fill": {
+      "type": "AREA",
+      "energy": 150.0
+    },
+    "Key": {
+      "type": "AREA",
+      "energy": 420.0
+    },
+    "Rim": {
+      "type": "AREA",
+      "energy": 520.0
+    },
+    "Top": {
+      "type": "AREA",
+      "energy": 160.0
+    }
+  },
+  "material_nodes": {
+    "girl001_body00_inst": {
+      "nodes": 78,
+      "subsurface_method": "RANDOM_WALK_SKIN"
+    },
+    "girl001_body01_inst": {
+      "nodes": 13,
+      "subsurface_method": "RANDOM_WALK"
+    },
+    "girl001_body02_inst": {
+      "nodes": 13,
+      "subsurface_method": "RANDOM_WALK"
+    },
+    "girl001_eye01_inst": {
+      "nodes": 8,
+      "subsurface_method": "RANDOM_WALK"
+    },
+    "girl001_eye01_shadow_inst": {
+      "nodes": 2,
+      "subsurface_method": null
+    },
+    "girl001_face01_inst": {
+      "nodes": 78,
+      "subsurface_method": "RANDOM_WALK_SKIN"
+    },
+    "girl001_face01_inst_2": {
+      "nodes": 78,
+      "subsurface_method": "RANDOM_WALK_SKIN"
+    },
+    "girl001_hair01_inst": {
+      "nodes": 8,
+      "subsurface_method": "RANDOM_WALK"
+    },
+    "girl001_hair01_inst_2": {
+      "nodes": 8,
+      "subsurface_method": "RANDOM_WALK"
+    },
+    "girl001_hair01_shadow_inst": {
+      "nodes": 2,
+      "subsurface_method": null
+    },
+    "girl001_part01_inst": {
+      "nodes": 13,
+      "subsurface_method": "RANDOM_WALK"
+    },
+    "girl001_part01_inst_2": {
+      "nodes": 13,
+      "subsurface_method": "RANDOM_WALK"
+    },
+    "PilotGroundMat": {
+      "nodes": 2,
+      "subsurface_method": "RANDOM_WALK"
+    }
+  },
+  "cameras": {
+    "face": {
+      "lens": 85.0,
+      "distance": 1.25,
+      "az_deg": 14.0,
+      "el_deg": 1.0,
+      "center": [
+        0.0281,
+        -0.0023,
+        1.4219
+      ],
+      "z_frac_from_top": 0.09746
+    },
+    "bust": {
+      "lens": 50.0,
+      "distance": 1.25,
+      "az_deg": 18.0,
+      "el_deg": 2.0,
+      "center": [
+        0.0281,
+        -0.0023,
+        1.2369
+      ],
+      "z_frac_from_top": 0.21378
+    },
+    "hero": {
+      "lens": 55.0,
+      "distance": 5.0228,
+      "az_deg": 28.0,
+      "el_deg": 5.0,
+      "target": [
+        0.0281,
+        -0.0023,
+        0.8135
+      ],
+      "fill": 0.86
+    }
+  },
+  "images": [
+    {
+      "name": "baseTex_n.png",
+      "filepath": "G:\\CBJQ_UE5\\Evidence\\m6\\blender_pilot\\src\\psk\\Game\\Materials\\Character\\Texture\\baseTex_n.png",
+      "size": [
+        128,
+        128
+      ],
+      "colorspace": "Non-Color",
+      "loaded": true
+    },
+    {
+      "name": "body00_d.png",
+      "filepath": "G:\\CBJQ_UE5\\Evidence\\quality\\2026-12-31-blender-skin-v2\\textures\\body00_d.png",
+      "size": [
+        1024,
+        1024
+      ],
+      "colorspace": "sRGB",
+      "loaded": true
+    },
+    {
+      "name": "body00_n.png",
+      "filepath": "G:\\CBJQ_UE5\\Evidence\\quality\\2026-12-31-blender-skin-v2\\textures\\body00_n.png",
+      "size": [
+        1024,
+        1024
+      ],
+      "colorspace": "Non-Color",
+      "loaded": true
+    },
+    {
+      "name": "body_blood_r.png",
+      "filepath": "G:\\CBJQ_UE5\\Evidence\\quality\\2026-12-31-blender-skin-v2\\textures\\body_blood_r.png",
+      "size": [
+        512,
+        512
+      ],
+      "colorspace": "Non-Color",
+      "loaded": true
+    },
+    {
+      "name": "body_pore_n.png",
+      "filepath": "G:\\CBJQ_UE5\\Evidence\\quality\\2026-12-31-blender-skin-v2\\textures\\body_pore_n.png",
+      "size": [
+        512,
+        512
+      ],
+      "colorspace": "Non-Color",
+      "loaded": true
+    },
+    {
+      "name": "body_porefine_n.png",
+      "filepath": "G:\\CBJQ_UE5\\Evidence\\quality\\2026-12-31-blender-skin-v2\\textures\\body_porefine_n.png",
+      "size": [
+        512,
+        512
+      ],
+      "colorspace": "Non-Color",
+      "loaded": true
+    },
+    {
+      "name": "body_roughc_weak_r.png",
+      "filepath": "G:\\CBJQ_UE5\\Evidence\\quality\\2026-12-31-blender-skin-v2\\textures\\body_roughc_weak_r.png",
+      "size": [
+        512,
+        512
+      ],
+      "colorspace": "Non-Color",
+      "loaded": true
+    },
+    {
+      "name": "face01_d.png",
+      "filepath": "G:\\CBJQ_UE5\\Evidence\\quality\\2026-12-31-blender-skin-v2\\textures\\face01_d.png",
+      "size": [
+        1024,
+        1024
+      ],
+      "colorspace": "sRGB",
+      "loaded": true
+    },
+    {
+      "name": "face_blood_r.png",
+      "filepath": "G:\\CBJQ_UE5\\Evidence\\quality\\2026-12-31-blender-skin-v2\\textures\\face_blood_r.png",
+      "size": [
+        1024,
+        1024
+      ],
+      "colorspace": "Non-Color",
+      "loaded": true
+    },
+    {
+      "name": "face_detail_d.png",
+      "filepath": "G:\\CBJQ_UE5\\Evidence\\quality\\2026-12-31-blender-skin-v2\\textures\\face_detail_d.png",
+      "size": [
+        1024,
+        1024
+      ],
+      "colorspace": "Non-Color",
+      "loaded": true
+    },
+    {
+      "name": "face_pore_n.png",
+      "filepath": "G:\\CBJQ_UE5\\Evidence\\quality\\2026-12-31-blender-skin-v2\\textures\\face_pore_n.png",
+      "size": [
+        512,
+        512
+      ],
+      "colorspace": "Non-Color",
+      "loaded": true
+    },
+    {
+      "name": "face_porefine_n.png",
+      "filepath": "G:\\CBJQ_UE5\\Evidence\\quality\\2026-12-31-blender-skin-v2\\textures\\face_porefine_n.png",
+      "size": [
+        512,
+        512
+      ],
+      "colorspace": "Non-Color",
+      "loaded": true
+    },
+    {
+      "name": "face_roughc_weak_r.png",
+      "filepath": "G:\\CBJQ_UE5\\Evidence\\quality\\2026-12-31-blender-skin-v2\\textures\\face_roughc_weak_r.png",
+      "size": [
+        1024,
+        1024
+      ],
+      "colorspace": "Non-Color",
+      "loaded": true
+    },
+    {
+      "name": "face_skin_n.png",
+      "filepath": "G:\\CBJQ_UE5\\Evidence\\quality\\2026-12-31-blender-skin-v2\\textures\\face_skin_n.png",
+      "size": [
+        1024,
+        1024
+      ],
+      "colorspace": "Non-Color",
+      "loaded": true
+    },
+    {
+      "name": "girl001_body01_d.png",
+      "filepath": "G:\\CBJQ_UE5\\Evidence\\m6\\blender_pilot\\src\\psk\\girl001_body01_skm\\Game\\Characters\\Girl\\girl001\\girl001_body01_d.png",
+      "size": [
+        2048,
+        2048
+      ],
+      "colorspace": "sRGB",
+      "loaded": true
+    },
+    {
+      "name": "girl001_body01_n.png",
+      "filepath": "G:\\CBJQ_UE5\\Evidence\\m6\\blender_pilot\\src\\psk\\girl001_body01_skm\\Game\\Characters\\Girl\\girl001\\girl001_body01_n.png",
+      "size": [
+        2048,
+        2048
+      ],
+      "colorspace": "Non-Color",
+      "loaded": true
+    },
+    {
+      "name": "girl001_body01_r.png",
+      "filepath": "G:\\CBJQ_UE5\\Evidence\\m6\\blender_pilot\\src\\psk\\girl001_body01_skm\\Game\\Characters\\Girl\\girl001\\girl001_body01_r.png",
+      "size": [
+        2048,
+        2048
+      ],
+      "colorspace": "Non-Color",
+      "loaded": true
+    },
+    {
+      "name": "girl001_eye01_d.png",
+      "filepath": "G:\\CBJQ_UE5\\Evidence\\m6\\blender_pilot\\src\\psk\\Game\\Characters\\Girl\\girl001\\girl001_eye01_d.png",
+      "size": [
+        512,
+        512
+      ],
+      "colorspace": "sRGB",
+      "loaded": true
+    },
+    {
+      "name": "girl001_hair01_d.png",
+      "filepath": "G:\\CBJQ_UE5\\Evidence\\m6\\blender_pilot\\src\\psk\\girl001_01_body01_skm\\Game\\Characters\\Girl\\girl001\\girl001_hair01_d.png",
+      "size": [
+        1024,
+        1024
+      ],
+      "colorspace": "sRGB",
+      "loaded": true
+    },
+    {
+      "name": "girl001_part01_d.png",
+      "filepath": "G:\\CBJQ_UE5\\Evidence\\m6\\blender_pilot\\src\\psk\\girl001_body01_skm\\Game\\Characters\\Girl\\girl001\\girl001_part01_d.png",
+      "size": [
+        1024,
+        1024
+      ],
+      "colorspace": "sRGB",
+      "loaded": true
+    },
+    {
+      "name": "girl001_part01_n.png",
+      "filepath": "G:\\CBJQ_UE5\\Evidence\\m6\\blender_pilot\\src\\psk\\girl001_body01_skm\\Game\\Characters\\Girl\\girl001\\girl001_part01_n.png",
+      "size": [
+        1024,
+        1024
+      ],
+      "colorspace": "Non-Color",
+      "loaded": true
+    },
+    {
+      "name": "girl001_part01_r.png",
+      "filepath": "G:\\CBJQ_UE5\\Evidence\\m6\\blender_pilot\\src\\psk\\girl001_body01_skm\\Game\\Characters\\Girl\\girl001\\girl001_part01_r.png",
+      "size": [
+        1024,
+        1024
+      ],
+      "colorspace": "Non-Color",
+      "loaded": true
+    },
+    {
+      "name": "oilmask_r.png",
+      "filepath": "G:\\CBJQ_UE5\\Evidence\\quality\\2026-12-31-blender-skin-v2\\textures\\oilmask_r.png",
+      "size": [
+        1024,
+        1024
+      ],
+      "colorspace": "Non-Color",
+      "loaded": true
+    }
+  ],
+  "total_seconds": 43.92
+}

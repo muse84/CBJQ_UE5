@@ -82,3 +82,6 @@
 | `lookdev/blender-ai-upscale-2/report.md` | Blender 皮肤 v2 + 全部 14 张皮肤贴图 AI 4× 放大对照报告（第 2 轮：法线/粗糙度/Pore/FinePore/Detail/Blood/OilMask + 第 1 轮 albedo；仍不可见 → AI 贴图放大方向停止、不保留候选） | 本轮 |
 | `lookdev/blender-ai-upscale-2/review_face_AB.jpg`、`review_bust_AB.jpg`、`review_hero_AB.jpg` | 全皮肤贴图 AI 4× A/B 对照（A\|B\|B−A×4，2×/3× 脸部/大腿裁切，2560×1440 128spp HIP） | Evidence/quality/2026-12-31-blender-ai-upscale-2/ |
 | `lookdev/blender-ai-upscale-2/metrics.json`、`investigation.md` | 全皮肤贴图 AI 4× 指标（含法线归一化统计）、调查 | 同上 |
+| `lookdev/blender-v2f/report.md` | Blender skin_v2 + 灯光 ×0.7（UE v2f 等效）A/B 对照报告（B 角色压暗 15–16 luma、肤色更暖红饱和、高光更柔、背景不变、质感保留 → 总控审图 PASS，展示对照） | 本轮 |
+| `lookdev/blender-v2f/review_face_AB.jpg`、`review_bust_AB.jpg`、`review_hero_AB.jpg` | Blender 灯光 ×0.7 A/B 对照（A\|B\|B−A×4，2×/3× 脸部/大腿裁切，2560×1440 128spp HIP） | Evidence/quality/2026-12-31-blender-v2f/ |
+| `lookdev/blender-v2f/metrics.json` | Blender 灯光 ×0.7 指标（luma/std/分位/饱和度/高频/背景 ROI） | 同上 |
