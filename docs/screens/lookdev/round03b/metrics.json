@@ -1,0 +1,696 @@
+{
+  "source": "G:\\CBJQ_UE5\\Evidence\\quality\\2026-12-31-round03b-leather",
+  "presets": {
+    "full": {
+      "A_vs_B": {
+        "size": [
+          1920,
+          1080
+        ],
+        "mae": 0.3568,
+        "psnr_db": 50.0,
+        "changed_gt4_pct": 0.197,
+        "changed_gt20_pct": 0.005,
+        "diff_bbox": [
+          0,
+          0,
+          1920,
+          1080
+        ],
+        "mean_luma_a": 199.197,
+        "mean_luma_b": 199.196,
+        "mean_luma_delta": -0.001,
+        "diff_bbox_area_px": 2073600,
+        "structured_bbox_thr25_leather": null,
+        "thr25_stats": {
+          "pixels_ge_thr": 47,
+          "qualifying_rows": 0,
+          "qualifying_cols": 1
+        },
+        "pixels_ge_8": 1541,
+        "pixels_ge_12": 610,
+        "pixels_ge_20": 115,
+        "pixels_ge_25": 47,
+        "coherent_leather_bbox": [
+          792,
+          432,
+          864,
+          528
+        ],
+        "coherent_leather_info": {
+          "method": "24px block-mean signed gray diff |B-A|>=0.6 with |A2-A|<0.35 noise gate, largest connected component, +16px pad",
+          "block": 24,
+          "thr": 0.6,
+          "noise_thr": 0.35,
+          "qualifying_blocks": 10,
+          "components": 2,
+          "main_component_blocks": 8,
+          "other_component_blocks": 2,
+          "main_bbox_blocks_px": [
+            792,
+            432,
+            864,
+            528
+          ],
+          "peak_block_xy": [
+            816,
+            456
+          ],
+          "peak_mean_signed_gray_diff": -2.047,
+          "main_block_list": [
+            [
+              792,
+              432,
+              -1.09
+            ],
+            [
+              816,
+              432,
+              -1.432
+            ],
+            [
+              816,
+              456,
+              -2.047
+            ],
+            [
+              840,
+              456,
+              -1.054
+            ],
+            [
+              816,
+              480,
+              -1.554
+            ],
+            [
+              840,
+              480,
+              -1.245
+            ],
+            [
+              816,
+              504,
+              -0.793
+            ],
+            [
+              840,
+              504,
+              -1.661
+            ]
+          ],
+          "other_block_list": [
+            [
+              600,
+              576,
+              0.646
+            ],
+            [
+              600,
+              600,
+              0.828
+            ]
+          ]
+        }
+      },
+      "A_vs_A2": {
+        "size": [
+          1920,
+          1080
+        ],
+        "mae": 0.3372,
+        "psnr_db": 51.39,
+        "changed_gt4_pct": 0.053,
+        "changed_gt20_pct": 0.001,
+        "diff_bbox": [
+          0,
+          0,
+          1920,
+          1080
+        ],
+        "mean_luma_a": 199.197,
+        "mean_luma_b": 199.197,
+        "mean_luma_delta": 0.0,
+        "diff_bbox_area_px": 2073600,
+        "structured_bbox_thr25": null,
+        "thr25_stats": {
+          "pixels_ge_thr": 9,
+          "qualifying_rows": 0,
+          "qualifying_cols": 0
+        },
+        "pixels_ge_8": 380,
+        "pixels_ge_12": 148,
+        "pixels_ge_20": 22,
+        "pixels_ge_25": 9
+      },
+      "B_vs_A2": {
+        "size": [
+          1920,
+          1080
+        ],
+        "mae": 0.3354,
+        "psnr_db": 50.49,
+        "changed_gt4_pct": 0.168,
+        "changed_gt20_pct": 0.004,
+        "diff_bbox": [
+          0,
+          0,
+          1920,
+          1080
+        ],
+        "mean_luma_a": 199.196,
+        "mean_luma_b": 199.197,
+        "mean_luma_delta": 0.001,
+        "diff_bbox_area_px": 2073600
+      },
+      "leather_region": {
+        "box_basis": "coherent diff box: 24px blocks with |mean gray(B-A)|>=0.6 and |mean gray(A2-A)|<0.35 (TSR noise gate), main connected component, +16px pad",
+        "box_px": [
+          776,
+          416,
+          880,
+          544
+        ],
+        "note": "leather change region localized automatically from the B-A difference (no garment-part guessing); strict |gray|>=25 structured bbox was empty because the sheen change is diffuse (see thr25_stats)",
+        "A": {
+          "box": [
+            776,
+            416,
+            880,
+            544
+          ],
+          "mean_luma": 129.663,
+          "mean_rgb": [
+            134.45,
+            121.319,
+            160.068
+          ]
+        },
+        "B": {
+          "box": [
+            776,
+            416,
+            880,
+            544
+          ],
+          "mean_luma": 129.14,
+          "mean_rgb": [
+            133.906,
+            120.805,
+            159.594
+          ]
+        },
+        "A2": {
+          "box": [
+            776,
+            416,
+            880,
+            544
+          ],
+          "mean_luma": 129.675,
+          "mean_rgb": [
+            134.463,
+            121.334,
+            160.082
+          ]
+        },
+        "delta_luma_B_minus_A": -0.523,
+        "delta_luma_A2_minus_A": 0.012,
+        "delta_luma_B_minus_A2": -0.535,
+        "diff_A_vs_B": {
+          "mae": 1.0457,
+          "mean_signed_gray": -0.524,
+          "max_abs_gray": 48,
+          "changed_gt4_pct": 3.193,
+          "changed_gt20_pct": 0.038,
+          "changed_ge25_pct": 0.008
+        },
+        "diff_A_vs_A2": {
+          "mae": 0.5088,
+          "mean_signed_gray": 0.012,
+          "max_abs_gray": 27,
+          "changed_gt4_pct": 0.503,
+          "changed_gt20_pct": 0.008,
+          "changed_ge25_pct": 0.008
+        },
+        "diff_B_vs_A2": {
+          "mae": 0.9583,
+          "mean_signed_gray": 0.536,
+          "max_abs_gray": 23,
+          "changed_gt4_pct": 2.787,
+          "changed_gt20_pct": 0.023,
+          "changed_ge25_pct": 0.0
+        }
+      },
+      "cloth_control_region": {
+        "note": "cloth control region = torso cloth panels (body01/body02 slots: jacket hem / overskirt, chosen from the gridded A frames), clear of the leather change region; the leather switch must not change it",
+        "A": {
+          "box": [
+            625,
+            405,
+            715,
+            465
+          ],
+          "mean_luma": 156.943,
+          "mean_rgb": [
+            163.167,
+            149.301,
+            179.884
+          ]
+        },
+        "B": {
+          "box": [
+            625,
+            405,
+            715,
+            465
+          ],
+          "mean_luma": 156.975,
+          "mean_rgb": [
+            163.194,
+            149.331,
+            179.914
+          ]
+        },
+        "A2": {
+          "box": [
+            625,
+            405,
+            715,
+            465
+          ],
+          "mean_luma": 156.936,
+          "mean_rgb": [
+            163.16,
+            149.299,
+            179.886
+          ]
+        },
+        "delta_luma_B_minus_A": 0.032,
+        "delta_luma_A2_minus_A": -0.007,
+        "delta_luma_B_minus_A2": 0.039,
+        "diff_A_vs_B": {
+          "mae": 0.493,
+          "mean_signed_gray": 0.031,
+          "max_abs_gray": 18,
+          "changed_gt4_pct": 0.963,
+          "changed_gt20_pct": 0.0,
+          "changed_ge25_pct": 0.0
+        },
+        "diff_A_vs_A2": {
+          "mae": 0.3833,
+          "mean_signed_gray": -0.007,
+          "max_abs_gray": 12,
+          "changed_gt4_pct": 0.167,
+          "changed_gt20_pct": 0.0,
+          "changed_ge25_pct": 0.0
+        },
+        "diff_B_vs_A2": {
+          "mae": 0.437,
+          "mean_signed_gray": -0.038,
+          "max_abs_gray": 18,
+          "changed_gt4_pct": 0.778,
+          "changed_gt20_pct": 0.0,
+          "changed_ge25_pct": 0.0
+        }
+      }
+    },
+    "half": {
+      "A_vs_B": {
+        "size": [
+          1920,
+          1080
+        ],
+        "mae": 0.3597,
+        "psnr_db": 50.08,
+        "changed_gt4_pct": 0.202,
+        "changed_gt20_pct": 0.003,
+        "diff_bbox": [
+          0,
+          0,
+          1920,
+          1080
+        ],
+        "mean_luma_a": 198.584,
+        "mean_luma_b": 198.568,
+        "mean_luma_delta": -0.016,
+        "diff_bbox_area_px": 2073600,
+        "structured_bbox_thr25_leather": null,
+        "thr25_stats": {
+          "pixels_ge_thr": 19,
+          "qualifying_rows": 0,
+          "qualifying_cols": 0
+        },
+        "pixels_ge_8": 1391,
+        "pixels_ge_12": 436,
+        "pixels_ge_20": 74,
+        "pixels_ge_25": 19,
+        "coherent_leather_bbox": [
+          1056,
+          600,
+          1128,
+          744
+        ],
+        "coherent_leather_info": {
+          "method": "24px block-mean signed gray diff |B-A|>=0.6 with |A2-A|<0.35 noise gate, largest connected component, +16px pad",
+          "block": 24,
+          "thr": 0.6,
+          "noise_thr": 0.35,
+          "qualifying_blocks": 14,
+          "components": 1,
+          "main_component_blocks": 14,
+          "other_component_blocks": 0,
+          "main_bbox_blocks_px": [
+            1056,
+            600,
+            1128,
+            744
+          ],
+          "peak_block_xy": [
+            1104,
+            696
+          ],
+          "peak_mean_signed_gray_diff": -2.719,
+          "main_block_list": [
+            [
+              1056,
+              600,
+              -1.347
+            ],
+            [
+              1080,
+              600,
+              -1.108
+            ],
+            [
+              1056,
+              624,
+              -2.083
+            ],
+            [
+              1080,
+              624,
+              -1.811
+            ],
+            [
+              1104,
+              624,
+              -0.969
+            ],
+            [
+              1056,
+              648,
+              -1.408
+            ],
+            [
+              1080,
+              648,
+              -1.988
+            ],
+            [
+              1104,
+              648,
+              -1.733
+            ],
+            [
+              1080,
+              672,
+              -1.776
+            ],
+            [
+              1104,
+              672,
+              -1.08
+            ],
+            [
+              1080,
+              696,
+              -1.637
+            ],
+            [
+              1104,
+              696,
+              -2.719
+            ],
+            [
+              1080,
+              720,
+              -0.842
+            ],
+            [
+              1104,
+              720,
+              -1.906
+            ]
+          ],
+          "other_block_list": []
+        }
+      },
+      "A_vs_A2": {
+        "size": [
+          1920,
+          1080
+        ],
+        "mae": 0.3887,
+        "psnr_db": 48.99,
+        "changed_gt4_pct": 0.264,
+        "changed_gt20_pct": 0.009,
+        "diff_bbox": [
+          0,
+          0,
+          1920,
+          1080
+        ],
+        "mean_luma_a": 198.584,
+        "mean_luma_b": 198.567,
+        "mean_luma_delta": -0.017,
+        "diff_bbox_area_px": 2073600,
+        "structured_bbox_thr25": null,
+        "thr25_stats": {
+          "pixels_ge_thr": 104,
+          "qualifying_rows": 1,
+          "qualifying_cols": 0
+        },
+        "pixels_ge_8": 2007,
+        "pixels_ge_12": 778,
+        "pixels_ge_20": 205,
+        "pixels_ge_25": 104
+      },
+      "B_vs_A2": {
+        "size": [
+          1920,
+          1080
+        ],
+        "mae": 0.3609,
+        "psnr_db": 49.84,
+        "changed_gt4_pct": 0.221,
+        "changed_gt20_pct": 0.005,
+        "diff_bbox": [
+          0,
+          0,
+          1920,
+          1080
+        ],
+        "mean_luma_a": 198.568,
+        "mean_luma_b": 198.567,
+        "mean_luma_delta": -0.001,
+        "diff_bbox_area_px": 2073600
+      },
+      "leather_region": {
+        "box_basis": "coherent diff box: 24px blocks with |mean gray(B-A)|>=0.6 and |mean gray(A2-A)|<0.35 (TSR noise gate), main connected component, +16px pad",
+        "box_px": [
+          1040,
+          584,
+          1144,
+          760
+        ],
+        "note": "leather change region localized automatically from the B-A difference (no garment-part guessing); strict |gray|>=25 structured bbox was empty because the sheen change is diffuse (see thr25_stats)",
+        "A": {
+          "box": [
+            1040,
+            584,
+            1144,
+            760
+          ],
+          "mean_luma": 125.541,
+          "mean_rgb": [
+            131.075,
+            117.072,
+            154.589
+          ]
+        },
+        "B": {
+          "box": [
+            1040,
+            584,
+            1144,
+            760
+          ],
+          "mean_luma": 124.721,
+          "mean_rgb": [
+            130.23,
+            116.248,
+            153.853
+          ]
+        },
+        "A2": {
+          "box": [
+            1040,
+            584,
+            1144,
+            760
+          ],
+          "mean_luma": 125.484,
+          "mean_rgb": [
+            131.02,
+            117.015,
+            154.519
+          ]
+        },
+        "delta_luma_B_minus_A": -0.82,
+        "delta_luma_A2_minus_A": -0.057,
+        "delta_luma_B_minus_A2": -0.763,
+        "diff_A_vs_B": {
+          "mae": 1.1753,
+          "mean_signed_gray": -0.82,
+          "max_abs_gray": 24,
+          "changed_gt4_pct": 3.589,
+          "changed_gt20_pct": 0.016,
+          "changed_ge25_pct": 0.0
+        },
+        "diff_A_vs_A2": {
+          "mae": 0.6688,
+          "mean_signed_gray": -0.057,
+          "max_abs_gray": 36,
+          "changed_gt4_pct": 1.3,
+          "changed_gt20_pct": 0.027,
+          "changed_ge25_pct": 0.016
+        },
+        "diff_B_vs_A2": {
+          "mae": 1.1307,
+          "mean_signed_gray": 0.763,
+          "max_abs_gray": 26,
+          "changed_gt4_pct": 3.256,
+          "changed_gt20_pct": 0.016,
+          "changed_ge25_pct": 0.016
+        }
+      },
+      "cloth_control_region": {
+        "note": "cloth control region = torso cloth panels (body01/body02 slots: jacket hem / overskirt, chosen from the gridded A frames), clear of the leather change region; the leather switch must not change it",
+        "A": {
+          "box": [
+            965,
+            505,
+            1035,
+            615
+          ],
+          "mean_luma": 62.088,
+          "mean_rgb": [
+            61.838,
+            62.464,
+            61.007
+          ]
+        },
+        "B": {
+          "box": [
+            965,
+            505,
+            1035,
+            615
+          ],
+          "mean_luma": 62.024,
+          "mean_rgb": [
+            61.77,
+            62.399,
+            61.021
+          ]
+        },
+        "A2": {
+          "box": [
+            965,
+            505,
+            1035,
+            615
+          ],
+          "mean_luma": 61.977,
+          "mean_rgb": [
+            61.701,
+            62.336,
+            61.025
+          ]
+        },
+        "delta_luma_B_minus_A": -0.064,
+        "delta_luma_A2_minus_A": -0.111,
+        "delta_luma_B_minus_A2": 0.047,
+        "diff_A_vs_B": {
+          "mae": 0.4872,
+          "mean_signed_gray": -0.064,
+          "max_abs_gray": 19,
+          "changed_gt4_pct": 1.506,
+          "changed_gt20_pct": 0.0,
+          "changed_ge25_pct": 0.0
+        },
+        "diff_A_vs_A2": {
+          "mae": 0.5717,
+          "mean_signed_gray": -0.111,
+          "max_abs_gray": 53,
+          "changed_gt4_pct": 1.753,
+          "changed_gt20_pct": 0.195,
+          "changed_ge25_pct": 0.13
+        },
+        "diff_B_vs_A2": {
+          "mae": 0.4752,
+          "mean_signed_gray": -0.047,
+          "max_abs_gray": 41,
+          "changed_gt4_pct": 1.688,
+          "changed_gt20_pct": 0.065,
+          "changed_ge25_pct": 0.026
+        }
+      }
+    }
+  },
+  "boards": {
+    "full": {
+      "path": "G:\\CBJQ_UE5\\Evidence\\quality\\2026-12-31-round03b-leather\\review_full_AB.jpg",
+      "size": [
+        2896,
+        1064
+      ],
+      "bytes": 234693,
+      "leather_zoom_box": [
+        776,
+        416,
+        880,
+        544
+      ],
+      "leather_zoom_basis": "coherent diff box: 24px blocks with |mean gray(B-A)|>=0.6 and |mean gray(A2-A)|<0.35 (TSR noise gate), main connected component, +16px pad",
+      "cloth_zoom_box": [
+        625,
+        405,
+        715,
+        465
+      ]
+    },
+    "half": {
+      "path": "G:\\CBJQ_UE5\\Evidence\\quality\\2026-12-31-round03b-leather\\review_half_AB.jpg",
+      "size": [
+        2896,
+        1260
+      ],
+      "bytes": 259184,
+      "leather_zoom_box": [
+        1040,
+        584,
+        1144,
+        760
+      ],
+      "leather_zoom_basis": "coherent diff box: 24px blocks with |mean gray(B-A)|>=0.6 and |mean gray(A2-A)|<0.35 (TSR noise gate), main connected component, +16px pad",
+      "cloth_zoom_box": [
+        965,
+        505,
+        1035,
+        615
+      ]
+    }
+  }
+}
