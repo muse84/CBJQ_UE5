@@ -1,0 +1,1062 @@
+{
+  "generated_by": "Pipeline/make_blender_skin_v2_board.py",
+  "evidence_dir": "G:\\CBJQ_UE5\\Evidence\\quality\\2026-12-31-blender-skin-v2",
+  "resolution": [
+    2560,
+    1440
+  ],
+  "samples": 128,
+  "device": "HIP",
+  "rois": {
+    "face": {
+      "face_skin": [
+        640,
+        940,
+        1180,
+        1280
+      ],
+      "face_wide": [
+        560,
+        820,
+        1260,
+        1320
+      ]
+    },
+    "bust": {
+      "face_skin": [
+        800,
+        250,
+        1080,
+        435
+      ]
+    },
+    "hero": {
+      "face_skin": [
+        1120,
+        220,
+        1260,
+        340
+      ],
+      "thigh_skin": [
+        1165,
+        840,
+        1235,
+        995
+      ]
+    }
+  },
+  "board_crops": {
+    "face": [
+      {
+        "title": "face 2x",
+        "box": [
+          620,
+          900,
+          1200,
+          1280
+        ],
+        "zoom": 2
+      }
+    ],
+    "bust": [
+      {
+        "title": "face 2x",
+        "box": [
+          770,
+          190,
+          1170,
+          470
+        ],
+        "zoom": 2
+      }
+    ],
+    "hero": [
+      {
+        "title": "face 2x",
+        "box": [
+          1090,
+          190,
+          1290,
+          365
+        ],
+        "zoom": 2
+      },
+      {
+        "title": "thigh skin 2x",
+        "box": [
+          1120,
+          800,
+          1420,
+          1160
+        ],
+        "zoom": 2
+      }
+    ]
+  },
+  "shots": {
+    "face": {
+      "file": "closeup_face_2k.png",
+      "label": "face closeup (85mm)",
+      "A": {
+        "path": "Evidence/quality/2026-12-31-blender-skin-v2/A/closeup_face_2k.png",
+        "size": [
+          2560,
+          1440
+        ],
+        "bytes": 3151700
+      },
+      "B": {
+        "path": "Evidence/quality/2026-12-31-blender-skin-v2/B/closeup_face_2k.png",
+        "size": [
+          2560,
+          1440
+        ],
+        "bytes": 3198311
+      },
+      "full": {
+        "A": {
+          "mean_rgb": [
+            87.834,
+            99.016,
+            108.525
+          ],
+          "mean_luma": 97.559,
+          "luma_std": 81.142,
+          "luma_p05": 25.034,
+          "luma_p95": 221.357,
+          "luma_ge250_pct": 0.2255,
+          "luma_ge250_px": 8312,
+          "mean_sat": 0.40955
+        },
+        "B": {
+          "mean_rgb": [
+            88.057,
+            99.077,
+            108.561
+          ],
+          "mean_luma": 97.663,
+          "luma_std": 81.217,
+          "luma_p05": 25.034,
+          "luma_p95": 221.357,
+          "luma_ge250_pct": 0.2255,
+          "luma_ge250_px": 8312,
+          "mean_sat": 0.41077
+        },
+        "delta": {
+          "mean_luma": 0.104,
+          "luma_std": 0.075,
+          "mean_sat": 0.00122,
+          "luma_ge250_pct": 0.0
+        },
+        "diff": {
+          "mae": 0.3107,
+          "psnr_db": 43.972,
+          "changed_gt4_pct": 2.369,
+          "changed_gt20_pct": 0.0549,
+          "max_abs_channel": 88
+        }
+      },
+      "rois": {
+        "face_skin": {
+          "box": [
+            640,
+            940,
+            1180,
+            1280
+          ],
+          "A": {
+            "mean_rgb": [
+              193.811,
+              178.354,
+              176.62
+            ],
+            "mean_luma": 181.509,
+            "luma_std": 36.289,
+            "luma_p05": 106.965,
+            "luma_p95": 209.9,
+            "luma_ge250_pct": 0.0,
+            "luma_ge250_px": 0,
+            "mean_sat": 0.1144
+          },
+          "B": {
+            "mean_rgb": [
+              197.421,
+              179.107,
+              176.589
+            ],
+            "mean_luma": 182.816,
+            "luma_std": 35.84,
+            "luma_p05": 108.25,
+            "luma_p95": 208.316,
+            "luma_ge250_pct": 0.0,
+            "luma_ge250_px": 0,
+            "mean_sat": 0.12859
+          },
+          "delta": {
+            "mean_luma": 1.307,
+            "luma_std": -0.449,
+            "luma_p05": 1.285,
+            "luma_p95": -1.584,
+            "luma_ge250_pct": 0.0,
+            "mean_sat": 0.01419
+          },
+          "diff": {
+            "mae": 3.2459,
+            "psnr_db": 34.829,
+            "changed_gt4_pct": 24.86,
+            "changed_gt20_pct": 0.1852,
+            "max_abs_channel": 88
+          }
+        },
+        "face_wide": {
+          "box": [
+            560,
+            820,
+            1260,
+            1320
+          ],
+          "A": {
+            "mean_rgb": [
+              161.151,
+              148.072,
+              147.434
+            ],
+            "mean_luma": 150.808,
+            "luma_std": 63.591,
+            "luma_p05": 9.147,
+            "luma_p95": 206.751,
+            "luma_ge250_pct": 0.0,
+            "luma_ge250_px": 0,
+            "mean_sat": 0.16521
+          },
+          "B": {
+            "mean_rgb": [
+              163.649,
+              148.668,
+              147.465
+            ],
+            "mean_luma": 151.767,
+            "luma_std": 63.871,
+            "luma_p05": 9.647,
+            "luma_p95": 206.747,
+            "luma_ge250_pct": 0.0,
+            "luma_ge250_px": 0,
+            "mean_sat": 0.17548
+          },
+          "delta": {
+            "mean_luma": 0.959,
+            "luma_std": 0.28,
+            "luma_p05": 0.5,
+            "luma_p95": -0.004,
+            "luma_ge250_pct": 0.0,
+            "mean_sat": 0.01027
+          },
+          "diff": {
+            "mae": 2.8111,
+            "psnr_db": 34.322,
+            "changed_gt4_pct": 21.8714,
+            "changed_gt20_pct": 0.518,
+            "max_abs_channel": 88
+          }
+        }
+      }
+    },
+    "bust": {
+      "file": "closeup_bust_2k.png",
+      "label": "bust closeup (50mm)",
+      "A": {
+        "path": "Evidence/quality/2026-12-31-blender-skin-v2/A/closeup_bust_2k.png",
+        "size": [
+          2560,
+          1440
+        ],
+        "bytes": 3607957
+      },
+      "B": {
+        "path": "Evidence/quality/2026-12-31-blender-skin-v2/B/closeup_bust_2k.png",
+        "size": [
+          2560,
+          1440
+        ],
+        "bytes": 3631532
+      },
+      "full": {
+        "A": {
+          "mean_rgb": [
+            54.26,
+            65.941,
+            83.516
+          ],
+          "mean_luma": 64.393,
+          "luma_std": 54.132,
+          "luma_p05": 25.034,
+          "luma_p95": 198.714,
+          "luma_ge250_pct": 0.1159,
+          "luma_ge250_px": 4271,
+          "mean_sat": 0.4798
+        },
+        "B": {
+          "mean_rgb": [
+            54.362,
+            65.965,
+            83.514
+          ],
+          "mean_luma": 64.433,
+          "luma_std": 54.189,
+          "luma_p05": 25.034,
+          "luma_p95": 198.714,
+          "luma_ge250_pct": 0.1158,
+          "luma_ge250_px": 4270,
+          "mean_sat": 0.48025
+        },
+        "delta": {
+          "mean_luma": 0.04,
+          "luma_std": 0.057,
+          "mean_sat": 0.00045,
+          "luma_ge250_pct": -0.0001
+        },
+        "diff": {
+          "mae": 0.1351,
+          "psnr_db": 48.118,
+          "changed_gt4_pct": 0.9871,
+          "changed_gt20_pct": 0.0175,
+          "max_abs_channel": 73
+        }
+      },
+      "rois": {
+        "face_skin": {
+          "box": [
+            800,
+            250,
+            1080,
+            435
+          ],
+          "A": {
+            "mean_rgb": [
+              163.681,
+              152.053,
+              153.095
+            ],
+            "mean_luma": 154.601,
+            "luma_std": 61.319,
+            "luma_p05": 10.572,
+            "luma_p95": 206.968,
+            "luma_ge250_pct": 0.0,
+            "luma_ge250_px": 0,
+            "mean_sat": 0.15427
+          },
+          "B": {
+            "mean_rgb": [
+              167.439,
+              153.727,
+              154.038
+            ],
+            "mean_luma": 156.665,
+            "luma_std": 61.516,
+            "luma_p05": 10.499,
+            "luma_p95": 207.172,
+            "luma_ge250_pct": 0.0,
+            "luma_ge250_px": 0,
+            "mean_sat": 0.16409
+          },
+          "delta": {
+            "mean_luma": 2.064,
+            "luma_std": 0.197,
+            "luma_p05": -0.073,
+            "luma_p95": 0.204,
+            "luma_ge250_pct": 0.0,
+            "mean_sat": 0.00982
+          },
+          "diff": {
+            "mae": 3.1489,
+            "psnr_db": 34.459,
+            "changed_gt4_pct": 23.9151,
+            "changed_gt20_pct": 0.2799,
+            "max_abs_channel": 65
+          }
+        }
+      }
+    },
+    "hero": {
+      "file": "hero_girl001_2k.png",
+      "label": "hero 2K (55mm)",
+      "A": {
+        "path": "Evidence/quality/2026-12-31-blender-skin-v2/A/hero_girl001_2k.png",
+        "size": [
+          2560,
+          1440
+        ],
+        "bytes": 3116086
+      },
+      "B": {
+        "path": "Evidence/quality/2026-12-31-blender-skin-v2/B/hero_girl001_2k.png",
+        "size": [
+          2560,
+          1440
+        ],
+        "bytes": 3133014
+      },
+      "full": {
+        "A": {
+          "mean_rgb": [
+            52.902,
+            67.593,
+            85.087
+          ],
+          "mean_luma": 65.53,
+          "luma_std": 43.505,
+          "luma_p05": 26.822,
+          "luma_p95": 147.517,
+          "luma_ge250_pct": 0.0257,
+          "luma_ge250_px": 947,
+          "mean_sat": 0.48522
+        },
+        "B": {
+          "mean_rgb": [
+            52.926,
+            67.604,
+            85.085
+          ],
+          "mean_luma": 65.543,
+          "luma_std": 43.533,
+          "luma_p05": 26.822,
+          "luma_p95": 147.517,
+          "luma_ge250_pct": 0.0257,
+          "luma_ge250_px": 947,
+          "mean_sat": 0.4853
+        },
+        "delta": {
+          "mean_luma": 0.013,
+          "luma_std": 0.028,
+          "mean_sat": 8e-05,
+          "luma_ge250_pct": 0.0
+        },
+        "diff": {
+          "mae": 0.0616,
+          "psnr_db": 52.865,
+          "changed_gt4_pct": 0.3419,
+          "changed_gt20_pct": 0.0027,
+          "max_abs_channel": 52
+        }
+      },
+      "rois": {
+        "face_skin": {
+          "box": [
+            1120,
+            220,
+            1260,
+            340
+          ],
+          "A": {
+            "mean_rgb": [
+              134.228,
+              129.598,
+              133.78
+            ],
+            "mean_luma": 130.884,
+            "luma_std": 75.904,
+            "luma_p05": 7.642,
+            "luma_p95": 209.57,
+            "luma_ge250_pct": 0.0,
+            "luma_ge250_px": 0,
+            "mean_sat": 0.18236
+          },
+          "B": {
+            "mean_rgb": [
+              135.345,
+              129.92,
+              133.837
+            ],
+            "mean_luma": 131.357,
+            "luma_std": 75.998,
+            "luma_p05": 7.509,
+            "luma_p95": 209.357,
+            "luma_ge250_pct": 0.0,
+            "luma_ge250_px": 0,
+            "mean_sat": 0.18725
+          },
+          "delta": {
+            "mean_luma": 0.473,
+            "luma_std": 0.094,
+            "luma_p05": -0.133,
+            "luma_p95": -0.213,
+            "luma_ge250_pct": 0.0,
+            "mean_sat": 0.00489
+          },
+          "diff": {
+            "mae": 1.4452,
+            "psnr_db": 37.569,
+            "changed_gt4_pct": 11.1071,
+            "changed_gt20_pct": 0.1845,
+            "max_abs_channel": 52
+          }
+        },
+        "thigh_skin": {
+          "box": [
+            1165,
+            840,
+            1235,
+            995
+          ],
+          "A": {
+            "mean_rgb": [
+              183.346,
+              164.295,
+              161.558
+            ],
+            "mean_luma": 168.147,
+            "luma_std": 48.008,
+            "luma_p05": 54.748,
+            "luma_p95": 199.022,
+            "luma_ge250_pct": 0.0,
+            "luma_ge250_px": 0,
+            "mean_sat": 0.18816
+          },
+          "B": {
+            "mean_rgb": [
+              184.82,
+              165.271,
+              162.0
+            ],
+            "mean_luma": 169.191,
+            "luma_std": 47.795,
+            "luma_p05": 55.464,
+            "luma_p95": 199.018,
+            "luma_ge250_pct": 0.0,
+            "luma_ge250_px": 0,
+            "mean_sat": 0.19179
+          },
+          "delta": {
+            "mean_luma": 1.044,
+            "luma_std": -0.213,
+            "luma_p05": 0.716,
+            "luma_p95": -0.004,
+            "luma_ge250_pct": 0.0,
+            "mean_sat": 0.00363
+          },
+          "diff": {
+            "mae": 2.2116,
+            "psnr_db": 37.295,
+            "changed_gt4_pct": 13.0599,
+            "changed_gt20_pct": 0.0829,
+            "max_abs_channel": 31
+          }
+        }
+      }
+    }
+  },
+  "render_logs": {
+    "A": {
+      "variant": "A",
+      "skin_v2_enabled": false,
+      "device": {
+        "device_requested": "HIP",
+        "device_used": "GPU",
+        "compute_device_type": "HIP",
+        "devices": [
+          {
+            "name": "AMD Ryzen 7 7800X3D 8-Core Processor",
+            "type": "CPU",
+            "use": false
+          },
+          {
+            "name": "AMD Radeon RX 9070 XT",
+            "type": "HIP",
+            "use": true
+          }
+        ]
+      },
+      "render_seconds": {
+        "face": 14.63,
+        "bust": 13.54,
+        "hero": 11.45
+      },
+      "outputs": {
+        "face": {
+          "file": "closeup_face_2k.png",
+          "resolution": [
+            2560,
+            1440
+          ],
+          "samples": 128,
+          "frame": 60,
+          "render_seconds": 14.63,
+          "bytes": 3151700
+        },
+        "bust": {
+          "file": "closeup_bust_2k.png",
+          "resolution": [
+            2560,
+            1440
+          ],
+          "samples": 128,
+          "frame": 60,
+          "render_seconds": 13.54,
+          "bytes": 3607957
+        },
+        "hero": {
+          "file": "hero_girl001_2k.png",
+          "resolution": [
+            2560,
+            1440
+          ],
+          "samples": 128,
+          "frame": 60,
+          "render_seconds": 11.45,
+          "bytes": 3116086
+        }
+      },
+      "total_seconds": 40.48,
+      "blender": {
+        "version": "5.2.6 LTS",
+        "build_hash": "7ff2de0bb2c1",
+        "python": "3.13.13"
+      },
+      "material_nodes": {
+        "girl001_body00_inst": {
+          "nodes": 8,
+          "subsurface_method": "RANDOM_WALK"
+        },
+        "girl001_body01_inst": {
+          "nodes": 13,
+          "subsurface_method": "RANDOM_WALK"
+        },
+        "girl001_body02_inst": {
+          "nodes": 13,
+          "subsurface_method": "RANDOM_WALK"
+        },
+        "girl001_eye01_inst": {
+          "nodes": 8,
+          "subsurface_method": "RANDOM_WALK"
+        },
+        "girl001_eye01_shadow_inst": {
+          "nodes": 2,
+          "subsurface_method": null
+        },
+        "girl001_face01_inst": {
+          "nodes": 8,
+          "subsurface_method": "RANDOM_WALK"
+        },
+        "girl001_face01_inst_2": {
+          "nodes": 8,
+          "subsurface_method": "RANDOM_WALK"
+        },
+        "girl001_hair01_inst": {
+          "nodes": 8,
+          "subsurface_method": "RANDOM_WALK"
+        },
+        "girl001_hair01_inst_2": {
+          "nodes": 8,
+          "subsurface_method": "RANDOM_WALK"
+        },
+        "girl001_hair01_shadow_inst": {
+          "nodes": 2,
+          "subsurface_method": null
+        },
+        "girl001_part01_inst": {
+          "nodes": 13,
+          "subsurface_method": "RANDOM_WALK"
+        },
+        "girl001_part01_inst_2": {
+          "nodes": 13,
+          "subsurface_method": "RANDOM_WALK"
+        },
+        "PilotGroundMat": {
+          "nodes": 2,
+          "subsurface_method": "RANDOM_WALK"
+        }
+      },
+      "cameras": {
+        "face": {
+          "lens": 85.0,
+          "distance": 1.25,
+          "az_deg": 14.0,
+          "el_deg": 1.0,
+          "center": [
+            0.0281,
+            -0.0023,
+            1.4219
+          ],
+          "z_frac_from_top": 0.09746
+        },
+        "bust": {
+          "lens": 50.0,
+          "distance": 1.25,
+          "az_deg": 18.0,
+          "el_deg": 2.0,
+          "center": [
+            0.0281,
+            -0.0023,
+            1.2369
+          ],
+          "z_frac_from_top": 0.21378
+        },
+        "hero": {
+          "lens": 55.0,
+          "distance": 5.0228,
+          "az_deg": 28.0,
+          "el_deg": 5.0,
+          "target": [
+            0.0281,
+            -0.0023,
+            0.8135
+          ],
+          "fill": 0.86
+        }
+      }
+    },
+    "B": {
+      "variant": "B",
+      "skin_v2_enabled": true,
+      "device": {
+        "device_requested": "HIP",
+        "device_used": "GPU",
+        "compute_device_type": "HIP",
+        "devices": [
+          {
+            "name": "AMD Ryzen 7 7800X3D 8-Core Processor",
+            "type": "CPU",
+            "use": false
+          },
+          {
+            "name": "AMD Radeon RX 9070 XT",
+            "type": "HIP",
+            "use": true
+          }
+        ]
+      },
+      "render_seconds": {
+        "face": 16.56,
+        "bust": 14.39,
+        "hero": 11.91
+      },
+      "outputs": {
+        "face": {
+          "file": "closeup_face_2k.png",
+          "resolution": [
+            2560,
+            1440
+          ],
+          "samples": 128,
+          "frame": 60,
+          "render_seconds": 16.56,
+          "bytes": 3198311
+        },
+        "bust": {
+          "file": "closeup_bust_2k.png",
+          "resolution": [
+            2560,
+            1440
+          ],
+          "samples": 128,
+          "frame": 60,
+          "render_seconds": 14.39,
+          "bytes": 3631532
+        },
+        "hero": {
+          "file": "hero_girl001_2k.png",
+          "resolution": [
+            2560,
+            1440
+          ],
+          "samples": 128,
+          "frame": 60,
+          "render_seconds": 11.91,
+          "bytes": 3133014
+        }
+      },
+      "total_seconds": 43.83,
+      "blender": {
+        "version": "5.2.6 LTS",
+        "build_hash": "7ff2de0bb2c1",
+        "python": "3.13.13"
+      },
+      "material_nodes": {
+        "girl001_body00_inst": {
+          "nodes": 78,
+          "subsurface_method": "RANDOM_WALK_SKIN"
+        },
+        "girl001_body01_inst": {
+          "nodes": 13,
+          "subsurface_method": "RANDOM_WALK"
+        },
+        "girl001_body02_inst": {
+          "nodes": 13,
+          "subsurface_method": "RANDOM_WALK"
+        },
+        "girl001_eye01_inst": {
+          "nodes": 8,
+          "subsurface_method": "RANDOM_WALK"
+        },
+        "girl001_eye01_shadow_inst": {
+          "nodes": 2,
+          "subsurface_method": null
+        },
+        "girl001_face01_inst": {
+          "nodes": 78,
+          "subsurface_method": "RANDOM_WALK_SKIN"
+        },
+        "girl001_face01_inst_2": {
+          "nodes": 78,
+          "subsurface_method": "RANDOM_WALK_SKIN"
+        },
+        "girl001_hair01_inst": {
+          "nodes": 8,
+          "subsurface_method": "RANDOM_WALK"
+        },
+        "girl001_hair01_inst_2": {
+          "nodes": 8,
+          "subsurface_method": "RANDOM_WALK"
+        },
+        "girl001_hair01_shadow_inst": {
+          "nodes": 2,
+          "subsurface_method": null
+        },
+        "girl001_part01_inst": {
+          "nodes": 13,
+          "subsurface_method": "RANDOM_WALK"
+        },
+        "girl001_part01_inst_2": {
+          "nodes": 13,
+          "subsurface_method": "RANDOM_WALK"
+        },
+        "PilotGroundMat": {
+          "nodes": 2,
+          "subsurface_method": "RANDOM_WALK"
+        }
+      },
+      "cameras": {
+        "face": {
+          "lens": 85.0,
+          "distance": 1.25,
+          "az_deg": 14.0,
+          "el_deg": 1.0,
+          "center": [
+            0.0281,
+            -0.0023,
+            1.4219
+          ],
+          "z_frac_from_top": 0.09746
+        },
+        "bust": {
+          "lens": 50.0,
+          "distance": 1.25,
+          "az_deg": 18.0,
+          "el_deg": 2.0,
+          "center": [
+            0.0281,
+            -0.0023,
+            1.2369
+          ],
+          "z_frac_from_top": 0.21378
+        },
+        "hero": {
+          "lens": 55.0,
+          "distance": 5.0228,
+          "az_deg": 28.0,
+          "el_deg": 5.0,
+          "target": [
+            0.0281,
+            -0.0023,
+            0.8135
+          ],
+          "fill": 0.86
+        }
+      }
+    }
+  },
+  "reference_check": {
+    "face": {
+      "ref": "Evidence/quality/2026-12-31-blender-look/closeup_face_2k.png",
+      "A_vs_ref": {
+        "mae": 0.0001,
+        "psnr_db": 88.13,
+        "changed_gt4_pct": 0.0,
+        "changed_gt20_pct": 0.0,
+        "max_abs_channel": 2
+      },
+      "B_vs_ref": {
+        "mae": 0.3107,
+        "psnr_db": 43.972,
+        "changed_gt4_pct": 2.3694,
+        "changed_gt20_pct": 0.0549,
+        "max_abs_channel": 88
+      }
+    },
+    "bust": {
+      "ref": "Evidence/quality/2026-12-31-blender-look/closeup_bust_2k.png",
+      "A_vs_ref": {
+        "mae": 0.0001,
+        "psnr_db": 90.446,
+        "changed_gt4_pct": 0.0,
+        "changed_gt20_pct": 0.0,
+        "max_abs_channel": 1
+      },
+      "B_vs_ref": {
+        "mae": 0.1351,
+        "psnr_db": 48.118,
+        "changed_gt4_pct": 0.987,
+        "changed_gt20_pct": 0.0175,
+        "max_abs_channel": 73
+      }
+    },
+    "hero": {
+      "ref": "Evidence/quality/2026-12-31-blender-look/hero_girl001_2k.png",
+      "A_vs_ref": {
+        "mae": 0.0001,
+        "psnr_db": 89.441,
+        "changed_gt4_pct": 0.0,
+        "changed_gt20_pct": 0.0,
+        "max_abs_channel": 5
+      },
+      "B_vs_ref": {
+        "mae": 0.0616,
+        "psnr_db": 52.864,
+        "changed_gt4_pct": 0.3419,
+        "changed_gt20_pct": 0.0027,
+        "max_abs_channel": 52
+      }
+    }
+  },
+  "boards": {
+    "face": {
+      "file": "review_face_AB.jpg",
+      "size": [
+        3536,
+        1498
+      ],
+      "bytes": 601259
+    },
+    "bust": {
+      "file": "review_bust_AB.jpg",
+      "size": [
+        3128,
+        1298
+      ],
+      "bytes": 497577
+    },
+    "hero": {
+      "file": "review_hero_AB.jpg",
+      "size": [
+        3128,
+        1856
+      ],
+      "bytes": 464515
+    }
+  },
+  "condition_check": {
+    "same_bbox": true,
+    "A_skin_v2_enabled": false,
+    "B_skin_v2_enabled": true,
+    "A_device": "GPU",
+    "B_device": "GPU",
+    "A_material_nodes": {
+      "girl001_body00_inst": {
+        "nodes": 8,
+        "subsurface_method": "RANDOM_WALK"
+      },
+      "girl001_body01_inst": {
+        "nodes": 13,
+        "subsurface_method": "RANDOM_WALK"
+      },
+      "girl001_body02_inst": {
+        "nodes": 13,
+        "subsurface_method": "RANDOM_WALK"
+      },
+      "girl001_eye01_inst": {
+        "nodes": 8,
+        "subsurface_method": "RANDOM_WALK"
+      },
+      "girl001_eye01_shadow_inst": {
+        "nodes": 2,
+        "subsurface_method": null
+      },
+      "girl001_face01_inst": {
+        "nodes": 8,
+        "subsurface_method": "RANDOM_WALK"
+      },
+      "girl001_face01_inst_2": {
+        "nodes": 8,
+        "subsurface_method": "RANDOM_WALK"
+      },
+      "girl001_hair01_inst": {
+        "nodes": 8,
+        "subsurface_method": "RANDOM_WALK"
+      },
+      "girl001_hair01_inst_2": {
+        "nodes": 8,
+        "subsurface_method": "RANDOM_WALK"
+      },
+      "girl001_hair01_shadow_inst": {
+        "nodes": 2,
+        "subsurface_method": null
+      },
+      "girl001_part01_inst": {
+        "nodes": 13,
+        "subsurface_method": "RANDOM_WALK"
+      },
+      "girl001_part01_inst_2": {
+        "nodes": 13,
+        "subsurface_method": "RANDOM_WALK"
+      },
+      "PilotGroundMat": {
+        "nodes": 2,
+        "subsurface_method": "RANDOM_WALK"
+      }
+    },
+    "B_material_nodes": {
+      "girl001_body00_inst": {
+        "nodes": 78,
+        "subsurface_method": "RANDOM_WALK_SKIN"
+      },
+      "girl001_body01_inst": {
+        "nodes": 13,
+        "subsurface_method": "RANDOM_WALK"
+      },
+      "girl001_body02_inst": {
+        "nodes": 13,
+        "subsurface_method": "RANDOM_WALK"
+      },
+      "girl001_eye01_inst": {
+        "nodes": 8,
+        "subsurface_method": "RANDOM_WALK"
+      },
+      "girl001_eye01_shadow_inst": {
+        "nodes": 2,
+        "subsurface_method": null
+      },
+      "girl001_face01_inst": {
+        "nodes": 78,
+        "subsurface_method": "RANDOM_WALK_SKIN"
+      },
+      "girl001_face01_inst_2": {
+        "nodes": 78,
+        "subsurface_method": "RANDOM_WALK_SKIN"
+      },
+      "girl001_hair01_inst": {
+        "nodes": 8,
+        "subsurface_method": "RANDOM_WALK"
+      },
+      "girl001_hair01_inst_2": {
+        "nodes": 8,
+        "subsurface_method": "RANDOM_WALK"
+      },
+      "girl001_hair01_shadow_inst": {
+        "nodes": 2,
+        "subsurface_method": null
+      },
+      "girl001_part01_inst": {
+        "nodes": 13,
+        "subsurface_method": "RANDOM_WALK"
+      },
+      "girl001_part01_inst_2": {
+        "nodes": 13,
+        "subsurface_method": "RANDOM_WALK"
+      },
+      "PilotGroundMat": {
+        "nodes": 2,
+        "subsurface_method": "RANDOM_WALK"
+      }
+    }
+  }
+}

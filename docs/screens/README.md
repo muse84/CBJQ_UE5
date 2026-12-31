@@ -52,3 +52,6 @@
 | `lookdev/round07/review_full_AB.jpg`、`review_half_AB.jpg`、`review_face_AB.jpg` | 环境光 1x A/B 对照（full/half/face，含 B−A×4 与局部放大） | Evidence/quality/2026-12-31-round07-envlight/ |
 | `lookdev/round07/review_4x_full_AB.jpg`、`review_4x_half_AB.jpg`、`review_4x_face_AB.jpg` | 环境光 4x A/B 对照（full/half/face，含 B−A×4 与局部放大） | Evidence/quality/2026-12-31-round07-envlight-4x/ |
 | `lookdev/round07/metrics.json`、`log_check.json`、`investigation.md`、`metrics_4x.json`、`log_check_4x.json`、`investigation_4x.md` | Round 07/07-2 指标、日志核对、基线调查 | 同上 |
+| `lookdev/blender-skin-v2/report.md` | Blender girl001 皮肤材质 v2（分层皮肤）A/B 对照报告（总控审图 PASS，保留 Blender 候选，下一步接回 UE） | 本轮 |
+| `lookdev/blender-skin-v2/review_face_AB.jpg`、`review_bust_AB.jpg`、`review_hero_AB.jpg` | Blender 皮肤 v2 A/B 对照（A\|B\|B−A×4，2× 脸/大腿裁切，2560×1440 128spp HIP） | Evidence/quality/2026-12-31-blender-skin-v2/ |
+| `lookdev/blender-skin-v2/metrics.json`、`investigation.md` | Blender 皮肤 v2 指标、贴图/节点调查 | 同上 |
