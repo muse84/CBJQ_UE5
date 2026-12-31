@@ -15,3 +15,7 @@
 | `sprite_uv_compare.jpg` | PaperSprite 精确 UV 切图 vs 旧连通域切图 | Evidence/m6/mainmenu/v8/sprite_uv_compare.jpg |
 | `skin_d.jpg` | 皮肤 R1-D 试点对比（默认关） | Evidence/m6/materials/after_skin_d.png |
 | `ref_mainui.jpg` | 原版主界面参考截图（TapTap 社区图） | Evidence/m6/mainmenu/ref/ref_taptap_cover.jpg |
+| `lookdev/round01/board_AB.jpg` | 半写实首轮补光对照总览（full/half/face × A/B，1920×1080 原生） | Evidence/quality/2026-12-31-round01/ |
+| `lookdev/round01/full_AB.jpg`、`half_AB.jpg`、`face_AB.jpg` | 三机位 A/B 并排对照（压缩审图用） | 同上 |
+| `lookdev/round01/detail_*.jpg` | 角色区 1:1 裁切 + B−A ×4 差值面板 | 同上 |
+| `lookdev/round01/report.md` | 首轮实验报告（条件、唯一变量、结果、判断） | 本轮 |
