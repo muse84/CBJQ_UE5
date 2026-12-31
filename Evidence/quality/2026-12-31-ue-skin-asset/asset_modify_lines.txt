@@ -1,0 +1,5 @@
+T_Char_girl001_FaceRoughC_weak_r before=True after_set=False after_save=False saved=True via=save_loaded
+T_Char_girl001_BodyRoughC_weak_r before=True after_set=False after_save=False saved=True via=save_loaded
+T_Char_girl001_FaceBlood_r before=True after_set=False after_save=False saved=True via=save_loaded
+T_Char_girl001_BodyBlood_r before=True after_set=False after_save=False saved=True via=save_loaded
+T_Char_girl001_OilMask_r before=True after_set=False after_save=False saved=True via=save_loaded

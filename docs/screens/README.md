@@ -61,3 +61,6 @@
 | `lookdev/ue-skin-v2b/report.md` | UE 实景皮肤 v2b：补偿预设（RoughnessScale+BloodStrength+OilStrength）A/B 对照（无新增可见收益，方向停止） | 本轮 |
 | `lookdev/ue-skin-v2b/review_full_AB.jpg`、`review_half_AB.jpg`、`review_face_AB.jpg` | UE 皮肤 v2b 补偿预设 A/B 对照（full/half/face，含 3×/6× 放大） | Evidence/quality/2026-12-31-ue-skin-v2b/ |
 | `lookdev/ue-skin-v2b/metrics.json`、`log_check.json` | UE 皮肤 v2b 指标、日志核对 | 同上 |
+| `lookdev/ue-skin-asset/report.md` | UE 皮肤资产级 sRGB 修正（5 张蒙版贴图 sRGB=False）A/B/A2 对照报告（去塑料高光/消除下巴触白，验证通过，资产已恢复原状） | 本轮 |
+| `lookdev/ue-skin-asset/review_full_AB.jpg`、`review_half_AB.jpg`、`review_face_AB.jpg` | sRGB 修正 A/B 对照（full/half/face，含 3×/6× 放大） | Evidence/quality/2026-12-31-ue-skin-asset/ |
+| `lookdev/ue-skin-asset/metrics.json`、`log_check.json` | UE 皮肤资产修正指标、日志核对 | 同上 |

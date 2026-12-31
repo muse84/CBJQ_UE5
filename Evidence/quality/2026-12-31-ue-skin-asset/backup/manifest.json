@@ -1,0 +1,51 @@
+﻿{
+    "created":  "2026-12-31T14:50:24",
+    "files":  [
+                  {
+                      "repo_path":  "CBJQ\\Content\\CBJQ\\Characters\\girl001\\Derived\\RealismC\\T_Char_girl001_BodyRoughC_weak_r.uasset",
+                      "backup_path":  "backup\\CBJQ\\Content\\CBJQ\\Characters\\girl001\\Derived\\RealismC\\T_Char_girl001_BodyRoughC_weak_r.uasset",
+                      "size":  103252,
+                      "sha256":  "d76ab403a2b8727ad91e9c11c75a60104cf646a034536b2f9d2a5ca2650dc418",
+                      "srgb_before":  "True",
+                      "backup_sha256":  "d76ab403a2b8727ad91e9c11c75a60104cf646a034536b2f9d2a5ca2650dc418",
+                      "note":  "originals backed up before modification"
+                  },
+                  {
+                      "repo_path":  "CBJQ\\Content\\CBJQ\\Characters\\girl001\\Derived\\RealismC\\T_Char_girl001_FaceRoughC_weak_r.uasset",
+                      "backup_path":  "backup\\CBJQ\\Content\\CBJQ\\Characters\\girl001\\Derived\\RealismC\\T_Char_girl001_FaceRoughC_weak_r.uasset",
+                      "size":  441607,
+                      "sha256":  "fafb6123e06a42da4be5ac0207f18c0ebb479ad833e43dd53de6ef859f5ab968",
+                      "srgb_before":  "True",
+                      "backup_sha256":  "fafb6123e06a42da4be5ac0207f18c0ebb479ad833e43dd53de6ef859f5ab968",
+                      "note":  "originals backed up before modification"
+                  },
+                  {
+                      "repo_path":  "CBJQ\\Content\\CBJQ\\Characters\\girl001\\Derived\\T_Char_girl001_BodyBlood_r.uasset",
+                      "backup_path":  "backup\\CBJQ\\Content\\CBJQ\\Characters\\girl001\\Derived\\T_Char_girl001_BodyBlood_r.uasset",
+                      "size":  69448,
+                      "sha256":  "c350e074cf80629f765ae1196761c17f742949719cd8bc09179a38e15119d567",
+                      "srgb_before":  "True",
+                      "backup_sha256":  "c350e074cf80629f765ae1196761c17f742949719cd8bc09179a38e15119d567",
+                      "note":  "originals backed up before modification"
+                  },
+                  {
+                      "repo_path":  "CBJQ\\Content\\CBJQ\\Characters\\girl001\\Derived\\T_Char_girl001_FaceBlood_r.uasset",
+                      "backup_path":  "backup\\CBJQ\\Content\\CBJQ\\Characters\\girl001\\Derived\\T_Char_girl001_FaceBlood_r.uasset",
+                      "size":  176163,
+                      "sha256":  "72fa8f564f2c5f841dba8c1903a571b970a432a5c8df6109eadfd7cd12e7b19a",
+                      "srgb_before":  "True",
+                      "backup_sha256":  "72fa8f564f2c5f841dba8c1903a571b970a432a5c8df6109eadfd7cd12e7b19a",
+                      "note":  "originals backed up before modification"
+                  },
+                  {
+                      "repo_path":  "CBJQ\\Content\\CBJQ\\Characters\\girl001\\Derived\\T_Char_girl001_OilMask_r.uasset",
+                      "backup_path":  "backup\\CBJQ\\Content\\CBJQ\\Characters\\girl001\\Derived\\T_Char_girl001_OilMask_r.uasset",
+                      "size":  111313,
+                      "sha256":  "8f3a07caea6cee0847fd3a064f57a30b88b12bf04e0b29ffff35313d3b8f6754",
+                      "srgb_before":  "True",
+                      "backup_sha256":  "8f3a07caea6cee0847fd3a064f57a30b88b12bf04e0b29ffff35313d3b8f6754",
+                      "note":  "originals backed up before modification"
+                  }
+              ],
+    "source_probe":  "texture_probe_before.json"
+}
