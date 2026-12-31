@@ -222,6 +222,12 @@ void ACBJQMainMenuGameMode::BeginPlay()
 	// Lookdev round 05b switch (skin): skin-slot Specular pilot, default off (0 = no override at all).
 	FParse::Value(FCommandLine::Get(), TEXT("CBJQMainSkinSpecular="), OutfitSkinSpecular);
 	OutfitSkinSpecular = FMath::Clamp(OutfitSkinSpecular, 0.f, 1.f);
+	// UE skin v2 switch (skin): skin-slot RoughnessScale compensation, default off (0 = no override at all, max 4.0).
+	FParse::Value(FCommandLine::Get(), TEXT("CBJQMainSkinRoughnessScale="), OutfitSkinRoughnessScale);
+	OutfitSkinRoughnessScale = FMath::Clamp(OutfitSkinRoughnessScale, 0.f, 4.f);
+	// UE skin v2b switch (skin): skin v2 compensation preset (RoughnessScale+BloodStrength+OilStrength), default off (0 = nothing applied).
+	FParse::Value(FCommandLine::Get(), TEXT("CBJQMainSkinV2="), OutfitSkinV2);
+	OutfitSkinV2 = FMath::Clamp(OutfitSkinV2, 0.f, 1.f);
 	// Lookdev round 06 switch (performance): optional frame-time sampling + log, default off (no overhead when off).
 	bPerfLog = FParse::Param(FCommandLine::Get(), TEXT("CBJQMainPerfLog"));
 	// Lookdev round 07 switch (environment light): runtime-only Movable SkyLight, default off (0 = nothing spawned).
@@ -619,6 +625,133 @@ void ACBJQMainMenuGameMode::ApplyLobbyMaterials()
 	}
 	UE_LOG(LogTemp, Display, TEXT("CBJQ_MAIN lookdev_skin arg=%.3f target=skin_param_specular on=%d applied=%d unit=%s outfit=%s"),
 		OutfitSkinSpecular, OutfitSkinSpecular > 0.f ? 1 : 0, OutfitSkinSpecularApplied,
+		FCBJQCharacterUnit::AllUnits()[UnitIndex].UnitId, FCBJQCharacterUnit::Outfits()[OutfitIndex].SkinId);
+
+	// UE skin v2 (investigation Evidence/quality/2026-12-31-ue-skin-v2/investigation.md), single variable, runtime-only,
+	// default off: the SkinC/weak mask textures (RoughC_weak/OilMask/BloodMask) are imported sRGB=True (TC_DEFAULT) but
+	// sampled as linear MASKS (SAMPLERTYPE_MASKS), so RoughC_weak is gamma-decoded (face mean 0.722 sRGB -> 0.484 linear)
+	// and the skin renders glossier than the Blender v2 reference material (which uses the raw linear 0.722).
+	// Override ONLY RoughnessScale on MIDs of the three lobby skin slots (same slot-name rule); RoughnessScale 1.0 -> 1.5
+	// restores the effective face mean to ~0.727. 0 leaves the lobby exactly as before (A/A2, no MID created, no SetMaterial).
+	int32 OutfitSkinRoughnessScaleApplied = 0;
+	OutfitSkinRoughnessScaleMIDs.Reset();
+	if (OutfitSkinRoughnessScale > 0.f)
+	{
+		TArray<USkeletalMeshComponent*> SkinRoughComps;
+		if (USkeletalMeshComponent* BodyComp = BoardChar ? BoardChar->GetMesh() : nullptr) SkinRoughComps.Add(BodyComp);
+		if (BoardChar && BoardChar->FaceMesh) SkinRoughComps.Add(BoardChar->FaceMesh);
+		for (USkeletalMeshComponent* Comp : SkinRoughComps)
+		{
+			const TArray<FName> SlotNames = Comp->GetMaterialSlotNames();
+			const TArray<UMaterialInterface*> Mats = Comp->GetMaterials();
+			for (int32 i = 0; i < Mats.Num(); ++i)
+			{
+				UMaterialInterface* Cur = Mats[i];
+				if (!Cur) continue;
+				if (!SlotNames.IsValidIndex(i)) continue;
+				const FString SlotName = SlotNames[i].ToString();
+				const bool bSkinSlot = (SlotName.Contains(TEXT("face01_inst")) || SlotName.Contains(TEXT("body00_inst"))) && !SlotName.Contains(TEXT("shadow"));
+				if (!bSkinSlot) continue;
+				const FString CurName = Cur->GetName();
+				float Before = -1.f;
+				Cur->GetScalarParameterValue(FHashedMaterialParameterInfo(TEXT("RoughnessScale")), Before);
+				if (UMaterialInstanceDynamic* MID = UMaterialInstanceDynamic::Create(Cur, this))
+				{
+					MID->SetScalarParameterValue(TEXT("RoughnessScale"), OutfitSkinRoughnessScale);
+					Comp->SetMaterial(i, MID);
+					OutfitSkinRoughnessScaleMIDs.Add(MID);
+					float After = -1.f;
+					MID->GetScalarParameterValue(FHashedMaterialParameterInfo(TEXT("RoughnessScale")), After);
+					++OutfitSkinRoughnessScaleApplied;
+					UE_LOG(LogTemp, Display, TEXT("CBJQ_MAIN lookdev_skin slot=%s mi=%s param=RoughnessScale before=%.3f after=%.3f runtime=mid applied=1 unit=%s outfit=%s"),
+						*SlotName, *CurName, Before, After,
+						FCBJQCharacterUnit::AllUnits()[UnitIndex].UnitId, FCBJQCharacterUnit::Outfits()[OutfitIndex].SkinId);
+				}
+				else
+				{
+					UE_LOG(LogTemp, Warning, TEXT("CBJQ_MAIN lookdev_skin slot=%s mi=%s param=RoughnessScale before=%.3f after=%.3f runtime=mid applied=0 reason=mid_failed"),
+						*SlotName, *CurName, Before, Before);
+				}
+			}
+		}
+	}
+	UE_LOG(LogTemp, Display, TEXT("CBJQ_MAIN lookdev_skin arg=%.3f target=skin_param_roughnessscale on=%d applied=%d unit=%s outfit=%s"),
+		OutfitSkinRoughnessScale, OutfitSkinRoughnessScale > 0.f ? 1 : 0, OutfitSkinRoughnessScaleApplied,
+		FCBJQCharacterUnit::AllUnits()[UnitIndex].UnitId, FCBJQCharacterUnit::Outfits()[OutfitIndex].SkinId);
+
+	// UE skin v2b (Evidence/quality/2026-12-31-ue-skin-v2b/report.md), preset switch, runtime-only, default off:
+	// compensates the sRGB-decoded mask textures (RoughC_weak / Blood / OilMask imported sRGB=True but sampled as linear
+	// SAMPLERTYPE_MASKS) on the three lobby skin slots. Compensation constants from measured mask means (raw 8-bit vs
+	// sRGB-decoded linear): RoughC_weak face ratio 0.6712 (1/ratio 1.490), body 0.6365 (1.571) -> use 1.49 for all slots;
+	// Blood face ratio 0.2990 -> 0.160/0.2990=0.535; body ratio 0.5613 -> 0.140/0.5613=0.249;
+	// OilMask ratio 0.3889 -> face 0.200/0.3889=0.514, body 0.120/0.3889=0.309.
+	// Only these three scalars are changed; Specular / SubsurfaceStrong / OilSpecBoost stay untouched.
+	// 0 leaves the lobby exactly as before (A/A2, no MID created, no SetMaterial).
+	int32 OutfitSkinV2Applied = 0;
+	OutfitSkinV2MIDs.Reset();
+	if (OutfitSkinV2 > 0.f)
+	{
+		const float V2RoughnessScale = 1.49f;
+		const float V2BloodFace = 0.535f;
+		const float V2BloodBody = 0.249f;
+		const float V2OilFace = 0.514f;
+		const float V2OilBody = 0.309f;
+		TArray<USkeletalMeshComponent*> SkinV2Comps;
+		if (USkeletalMeshComponent* BodyComp = BoardChar ? BoardChar->GetMesh() : nullptr) SkinV2Comps.Add(BodyComp);
+		if (BoardChar && BoardChar->FaceMesh) SkinV2Comps.Add(BoardChar->FaceMesh);
+		for (USkeletalMeshComponent* Comp : SkinV2Comps)
+		{
+			const TArray<FName> SlotNames = Comp->GetMaterialSlotNames();
+			const TArray<UMaterialInterface*> Mats = Comp->GetMaterials();
+			for (int32 i = 0; i < Mats.Num(); ++i)
+			{
+				UMaterialInterface* Cur = Mats[i];
+				if (!Cur) continue;
+				if (!SlotNames.IsValidIndex(i)) continue;
+				const FString SlotName = SlotNames[i].ToString();
+				const bool bFaceSlot = SlotName.Contains(TEXT("face01_inst"));
+				const bool bBodySlot = SlotName.Contains(TEXT("body00_inst"));
+				const bool bSkinSlot = (bFaceSlot || bBodySlot) && !SlotName.Contains(TEXT("shadow"));
+				if (!bSkinSlot) continue;
+				const FString CurName = Cur->GetName();
+				const TCHAR* Targets[3] = { TEXT("RoughnessScale"), TEXT("BloodStrength"), TEXT("OilStrength") };
+				const float TargetVals[3] = { V2RoughnessScale, bFaceSlot ? V2BloodFace : V2BloodBody, bFaceSlot ? V2OilFace : V2OilBody };
+				float BeforeVals[3] = { -1.f, -1.f, -1.f };
+				for (int32 t = 0; t < 3; ++t)
+				{
+					Cur->GetScalarParameterValue(FHashedMaterialParameterInfo(Targets[t]), BeforeVals[t]);
+				}
+				if (UMaterialInstanceDynamic* MID = UMaterialInstanceDynamic::Create(Cur, this))
+				{
+					for (int32 t = 0; t < 3; ++t)
+					{
+						MID->SetScalarParameterValue(Targets[t], TargetVals[t]);
+					}
+					Comp->SetMaterial(i, MID);
+					OutfitSkinV2MIDs.Add(MID);
+					++OutfitSkinV2Applied;
+					for (int32 t = 0; t < 3; ++t)
+					{
+						float After = -1.f;
+						MID->GetScalarParameterValue(FHashedMaterialParameterInfo(Targets[t]), After);
+						UE_LOG(LogTemp, Display, TEXT("CBJQ_MAIN lookdev_skin slot=%s mi=%s param=%s before=%.3f after=%.3f runtime=mid applied=1 unit=%s outfit=%s"),
+							*SlotName, *CurName, Targets[t], BeforeVals[t], After,
+							FCBJQCharacterUnit::AllUnits()[UnitIndex].UnitId, FCBJQCharacterUnit::Outfits()[OutfitIndex].SkinId);
+					}
+				}
+				else
+				{
+					for (int32 t = 0; t < 3; ++t)
+					{
+						UE_LOG(LogTemp, Warning, TEXT("CBJQ_MAIN lookdev_skin slot=%s mi=%s param=%s before=%.3f after=%.3f runtime=mid applied=0 reason=mid_failed"),
+							*SlotName, *CurName, Targets[t], BeforeVals[t], BeforeVals[t]);
+					}
+				}
+			}
+		}
+	}
+	UE_LOG(LogTemp, Display, TEXT("CBJQ_MAIN lookdev_skin arg=%.3f target=skin_v2_comp on=%d applied=%d unit=%s outfit=%s"),
+		OutfitSkinV2, OutfitSkinV2 > 0.f ? 1 : 0, OutfitSkinV2Applied,
 		FCBJQCharacterUnit::AllUnits()[UnitIndex].UnitId, FCBJQCharacterUnit::Outfits()[OutfitIndex].SkinId);
 }
 

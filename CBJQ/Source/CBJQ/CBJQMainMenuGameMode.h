@@ -141,6 +141,12 @@ protected:
 	// Round 05b: skin slot Specular scalar override (0 = off, runtime-only MIDs; nothing saved).
 	float OutfitSkinSpecular = 0.f;
 	UPROPERTY() TArray<TObjectPtr<UMaterialInstanceDynamic>> OutfitSkinSpecularMIDs;
+	// UE skin v2: skin slot RoughnessScale compensation for sRGB-decoded RoughC_weak masks (0 = off, runtime-only MIDs; nothing saved).
+	float OutfitSkinRoughnessScale = 0.f;
+	UPROPERTY() TArray<TObjectPtr<UMaterialInstanceDynamic>> OutfitSkinRoughnessScaleMIDs;
+	// UE skin v2b: skin v2 compensation preset (RoughnessScale + BloodStrength + OilStrength for sRGB-decoded masks; 0 = off, runtime-only MIDs; nothing saved).
+	float OutfitSkinV2 = 0.f;
+	UPROPERTY() TArray<TObjectPtr<UMaterialInstanceDynamic>> OutfitSkinV2MIDs;
 	// Round 06: optional frame-time logging (-CBJQMainPerfLog, default off; zero sampling when off).
 	bool bPerfLog = false;
 	double PerfLastSample = 0.0;

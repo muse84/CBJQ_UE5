@@ -1,0 +1,162 @@
+{
+ "ok": true,
+ "errors": [],
+ "started": "2026-12-31 14:28:57",
+ "consts": {
+  "MaterialExpressionConstant_2": {
+   "class": "MaterialExpressionConstant",
+   "r": "2.0"
+  },
+  "MaterialExpressionConstant_3": {
+   "class": "MaterialExpressionConstant",
+   "r": "0.0"
+  },
+  "MaterialExpressionTextureCoordinate_2": {
+   "class": "MaterialExpressionTextureCoordinate",
+   "coordinate_index": "0",
+   "u_tiling": "1.0",
+   "v_tiling": "1.0"
+  },
+  "MaterialExpressionTextureCoordinate_3": {
+   "class": "MaterialExpressionTextureCoordinate",
+   "coordinate_index": "0",
+   "u_tiling": "1.0",
+   "v_tiling": "1.0"
+  },
+  "MaterialExpressionFresnel_1": {
+   "class": "MaterialExpressionFresnel",
+   "exponent": "5.0",
+   "base_reflect_fraction": "0.03999999910593033"
+  }
+ },
+ "textures": {
+  "T_girl001_face01_d": {
+   "loaded": true,
+   "class": "Texture2D",
+   "srgb": "True",
+   "compression_settings": "<TextureCompressionSettings.TC_DEFAULT: 0>",
+   "lod_group": "<TextureGroup.TEXTUREGROUP_WORLD: 0>",
+   "filter": "<TextureFilter.TF_DEFAULT: 3>",
+   "mip_gen_settings": "<TextureMipGenSettings.TMGS_FROM_TEXTURE_GROUP: 0>",
+   "lod_bias": "0",
+   "never_stream": "False",
+   "virtual_texture_streaming": "False",
+   "size": [
+    1024,
+    1024
+   ]
+  },
+  "T_Char_girl001_FaceBlood_r": {
+   "loaded": true,
+   "class": "Texture2D",
+   "srgb": "True",
+   "compression_settings": "<TextureCompressionSettings.TC_DEFAULT: 0>",
+   "lod_group": "<TextureGroup.TEXTUREGROUP_WORLD: 0>",
+   "filter": "<TextureFilter.TF_DEFAULT: 3>",
+   "mip_gen_settings": "<TextureMipGenSettings.TMGS_FROM_TEXTURE_GROUP: 0>",
+   "lod_bias": "0",
+   "never_stream": "False",
+   "virtual_texture_streaming": "False",
+   "size": [
+    1024,
+    1024
+   ]
+  },
+  "T_Char_girl001_FaceDetail_d": {
+   "loaded": true,
+   "class": "Texture2D",
+   "srgb": "True",
+   "compression_settings": "<TextureCompressionSettings.TC_DEFAULT: 0>",
+   "lod_group": "<TextureGroup.TEXTUREGROUP_WORLD: 0>",
+   "filter": "<TextureFilter.TF_DEFAULT: 3>",
+   "mip_gen_settings": "<TextureMipGenSettings.TMGS_FROM_TEXTURE_GROUP: 0>",
+   "lod_bias": "0",
+   "never_stream": "False",
+   "virtual_texture_streaming": "False",
+   "size": [
+    1024,
+    1024
+   ]
+  },
+  "T_Char_girl001_FaceRoughC_weak_r": {
+   "loaded": true,
+   "class": "Texture2D",
+   "srgb": "True",
+   "compression_settings": "<TextureCompressionSettings.TC_DEFAULT: 0>",
+   "lod_group": "<TextureGroup.TEXTUREGROUP_WORLD: 0>",
+   "filter": "<TextureFilter.TF_DEFAULT: 3>",
+   "mip_gen_settings": "<TextureMipGenSettings.TMGS_FROM_TEXTURE_GROUP: 0>",
+   "lod_bias": "0",
+   "never_stream": "False",
+   "virtual_texture_streaming": "False",
+   "size": [
+    1024,
+    1024
+   ]
+  },
+  "T_Char_girl001_OilMask_r": {
+   "loaded": true,
+   "class": "Texture2D",
+   "srgb": "True",
+   "compression_settings": "<TextureCompressionSettings.TC_DEFAULT: 0>",
+   "lod_group": "<TextureGroup.TEXTUREGROUP_WORLD: 0>",
+   "filter": "<TextureFilter.TF_DEFAULT: 3>",
+   "mip_gen_settings": "<TextureMipGenSettings.TMGS_FROM_TEXTURE_GROUP: 0>",
+   "lod_bias": "0",
+   "never_stream": "False",
+   "virtual_texture_streaming": "False",
+   "size": [
+    1024,
+    1024
+   ]
+  },
+  "T_girl001_face01_skin_n": {
+   "loaded": true,
+   "class": "Texture2D",
+   "srgb": "False",
+   "compression_settings": "<TextureCompressionSettings.TC_NORMALMAP: 1>",
+   "lod_group": "<TextureGroup.TEXTUREGROUP_CHARACTER: 3>",
+   "filter": "<TextureFilter.TF_DEFAULT: 3>",
+   "mip_gen_settings": "<TextureMipGenSettings.TMGS_FROM_TEXTURE_GROUP: 0>",
+   "lod_bias": "0",
+   "never_stream": "False",
+   "virtual_texture_streaming": "False",
+   "size": [
+    1024,
+    1024
+   ]
+  },
+  "T_Char_girl001_Pore_n": {
+   "loaded": true,
+   "class": "Texture2D",
+   "srgb": "False",
+   "compression_settings": "<TextureCompressionSettings.TC_NORMALMAP: 1>",
+   "lod_group": "<TextureGroup.TEXTUREGROUP_WORLD_NORMAL_MAP: 1>",
+   "filter": "<TextureFilter.TF_DEFAULT: 3>",
+   "mip_gen_settings": "<TextureMipGenSettings.TMGS_FROM_TEXTURE_GROUP: 0>",
+   "lod_bias": "0",
+   "never_stream": "False",
+   "virtual_texture_streaming": "False",
+   "size": [
+    512,
+    512
+   ]
+  },
+  "T_Char_girl001_PoreFine_n": {
+   "loaded": true,
+   "class": "Texture2D",
+   "srgb": "False",
+   "compression_settings": "<TextureCompressionSettings.TC_NORMALMAP: 1>",
+   "lod_group": "<TextureGroup.TEXTUREGROUP_WORLD_NORMAL_MAP: 1>",
+   "filter": "<TextureFilter.TF_DEFAULT: 3>",
+   "mip_gen_settings": "<TextureMipGenSettings.TMGS_FROM_TEXTURE_GROUP: 0>",
+   "lod_bias": "0",
+   "never_stream": "False",
+   "virtual_texture_streaming": "False",
+   "size": [
+    512,
+    512
+   ]
+  }
+ }
+}

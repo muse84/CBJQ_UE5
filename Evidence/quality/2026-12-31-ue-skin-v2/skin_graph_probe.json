@@ -1,0 +1,2982 @@
+{
+ "ok": true,
+ "started": "2026-12-31 14:25:03",
+ "errors": [],
+ "material_loaded": true,
+ "material_class": "Material",
+ "material_props": {
+  "shading_model": "<MaterialShadingModel.MSM_SUBSURFACE_PROFILE: 5>",
+  "blend_mode": "<BlendMode.BLEND_OPAQUE: 0>",
+  "two_sided": "False",
+  "subsurface_profile": "/Game/CBJQ/RealismPilot/SkinC/SP_Char_Skin_CWeak.SP_Char_Skin_CWeak",
+  "material_domain": "<MaterialDomain.MD_SURFACE: 0>",
+  "use_material_attributes": "False",
+  "translucency_lighting_mode": "<TranslucencyLightingMode.TLM_VOLUMETRIC_NON_DIRECTIONAL: 0>",
+  "fully_rough": "False",
+  "is_thin_surface": "False",
+  "opacity_mask_clip_value": "0.33329999446868896",
+  "dithered_lod_transition": "False",
+  "allow_negative_emissive_color": "False",
+  "refraction_method": "<RefractionMode.RM_NONE: 3>",
+  "used_with_skeletal_mesh": "True"
+ },
+ "statistics_err": "RuntimeError(\"MaterialEditingLibrary: Cannot compile material '/Game/CBJQ/RealismPilot/SkinC/M_Char_Skin_CWeak.M_Char_Skin_CWeak': this editor has no renderer, so materials can't be compiled. Run without -nullrhi, or pass -AllowCommandletRendering to a commandlet.\")",
+ "error_expressions_err": "RuntimeError(\"MaterialEditingLibrary: Cannot compile material '/Game/CBJQ/RealismPilot/SkinC/M_Char_Skin_CWeak.M_Char_Skin_CWeak': this editor has no renderer, so materials can't be compiled. Run without -nullrhi, or pass -AllowCommandletRendering to a commandlet.\")",
+ "material_used_textures": [],
+ "num_expressions": 52,
+ "expressions": [
+  {
+   "class": "MaterialExpressionTextureSampleParameter2D",
+   "name": "MaterialExpressionTextureSampleParameter2D_8",
+   "parameter_name": "DiffuseTex",
+   "sampler_type": "<MaterialSamplerType.SAMPLERTYPE_COLOR: 0>",
+   "texture": "/Game/CBJQ/Generated/Materials/Defaults/T_CBJQ_White_sRGB.T_CBJQ_White_sRGB",
+   "desc": "",
+   "group": "None",
+   "sort_priority": 32,
+   "position": "-1300,-420",
+   "id": 0
+  },
+  {
+   "class": "MaterialExpressionVectorParameter",
+   "name": "MaterialExpressionVectorParameter_4",
+   "parameter_name": "WarmTint",
+   "default_value": [
+    0.93,
+    0.72,
+    0.66
+   ],
+   "desc": "",
+   "group": "None",
+   "sort_priority": 32,
+   "position": "-1300,-200",
+   "id": 1
+  },
+  {
+   "class": "MaterialExpressionTextureSampleParameter2D",
+   "name": "MaterialExpressionTextureSampleParameter2D_9",
+   "parameter_name": "BloodMaskTex",
+   "sampler_type": "<MaterialSamplerType.SAMPLERTYPE_MASKS: 4>",
+   "texture": "/Game/CBJQ/Generated/Materials/Defaults/T_CBJQ_Black_Linear.T_CBJQ_Black_Linear",
+   "desc": "",
+   "group": "None",
+   "sort_priority": 32,
+   "position": "-1300,20",
+   "id": 2
+  },
+  {
+   "class": "MaterialExpressionScalarParameter",
+   "name": "MaterialExpressionScalarParameter_12",
+   "parameter_name": "BloodStrength",
+   "default_value": 0.1599999964237213,
+   "desc": "",
+   "group": "None",
+   "sort_priority": 32,
+   "position": "-1300,220",
+   "id": 3
+  },
+  {
+   "class": "MaterialExpressionMultiply",
+   "name": "MaterialExpressionMultiply_16",
+   "const_a": 0.0,
+   "const_b": 1.0,
+   "desc": "",
+   "position": "-900,40",
+   "id": 4
+  },
+  {
+   "class": "MaterialExpressionMultiply",
+   "name": "MaterialExpressionMultiply_17",
+   "const_a": 0.0,
+   "const_b": 1.0,
+   "desc": "",
+   "position": "-900,-220",
+   "id": 5
+  },
+  {
+   "class": "MaterialExpressionLinearInterpolate",
+   "name": "MaterialExpressionLinearInterpolate_3",
+   "const_a": 0.0,
+   "const_b": 1.0,
+   "desc": "",
+   "position": "-600,-280",
+   "id": 6
+  },
+  {
+   "class": "MaterialExpressionVectorParameter",
+   "name": "MaterialExpressionVectorParameter_5",
+   "parameter_name": "Tint",
+   "default_value": [
+    1.0,
+    0.965,
+    0.935
+   ],
+   "desc": "",
+   "group": "None",
+   "sort_priority": 32,
+   "position": "-900,-500",
+   "id": 7
+  },
+  {
+   "class": "MaterialExpressionMultiply",
+   "name": "MaterialExpressionMultiply_18",
+   "const_a": 0.0,
+   "const_b": 1.0,
+   "desc": "",
+   "position": "-320,-340",
+   "id": 8
+  },
+  {
+   "class": "MaterialExpressionTextureSampleParameter2D",
+   "name": "MaterialExpressionTextureSampleParameter2D_10",
+   "parameter_name": "DetailAlbedoTex",
+   "sampler_type": "<MaterialSamplerType.SAMPLERTYPE_COLOR: 0>",
+   "texture": "/Game/CBJQ/Generated/Materials/Defaults/T_CBJQ_White_sRGB.T_CBJQ_White_sRGB",
+   "desc": "",
+   "group": "None",
+   "sort_priority": 32,
+   "position": "-1300,-760",
+   "id": 9
+  },
+  {
+   "class": "MaterialExpressionConstant",
+   "name": "MaterialExpressionConstant_2",
+   "desc": "",
+   "position": "-1300,-580",
+   "id": 10
+  },
+  {
+   "class": "MaterialExpressionScalarParameter",
+   "name": "MaterialExpressionScalarParameter_13",
+   "parameter_name": "DetailStrength",
+   "default_value": 0.4000000059604645,
+   "desc": "",
+   "group": "None",
+   "sort_priority": 32,
+   "position": "-1300,-1060",
+   "id": 11
+  },
+  {
+   "class": "MaterialExpressionMultiply",
+   "name": "MaterialExpressionMultiply_19",
+   "const_a": 0.0,
+   "const_b": 1.0,
+   "desc": "",
+   "position": "-1050,-780",
+   "id": 12
+  },
+  {
+   "class": "MaterialExpressionMultiply",
+   "name": "MaterialExpressionMultiply_20",
+   "const_a": 0.0,
+   "const_b": 1.0,
+   "desc": "",
+   "position": "-850,-620",
+   "id": 13
+  },
+  {
+   "class": "MaterialExpressionLinearInterpolate",
+   "name": "MaterialExpressionLinearInterpolate_4",
+   "const_a": 0.0,
+   "const_b": 1.0,
+   "desc": "",
+   "position": "-120,-520",
+   "id": 14
+  },
+  {
+   "class": "MaterialExpressionTextureSampleParameter2D",
+   "name": "MaterialExpressionTextureSampleParameter2D_11",
+   "parameter_name": "RoughnessTex",
+   "sampler_type": "<MaterialSamplerType.SAMPLERTYPE_MASKS: 4>",
+   "texture": "/Game/CBJQ/Generated/Materials/Defaults/T_CBJQ_White_Linear.T_CBJQ_White_Linear",
+   "desc": "",
+   "group": "None",
+   "sort_priority": 32,
+   "position": "-1300,460",
+   "id": 15
+  },
+  {
+   "class": "MaterialExpressionScalarParameter",
+   "name": "MaterialExpressionScalarParameter_14",
+   "parameter_name": "RoughnessScale",
+   "default_value": 1.0,
+   "desc": "",
+   "group": "None",
+   "sort_priority": 32,
+   "position": "-1300,680",
+   "id": 16
+  },
+  {
+   "class": "MaterialExpressionMultiply",
+   "name": "MaterialExpressionMultiply_21",
+   "const_a": 0.0,
+   "const_b": 1.0,
+   "desc": "",
+   "position": "-980,480",
+   "id": 17
+  },
+  {
+   "class": "MaterialExpressionTextureSampleParameter2D",
+   "name": "MaterialExpressionTextureSampleParameter2D_12",
+   "parameter_name": "OilMaskTex",
+   "sampler_type": "<MaterialSamplerType.SAMPLERTYPE_MASKS: 4>",
+   "texture": "/Game/CBJQ/Generated/Materials/Defaults/T_CBJQ_Black_Linear.T_CBJQ_Black_Linear",
+   "desc": "",
+   "group": "None",
+   "sort_priority": 32,
+   "position": "-1300,860",
+   "id": 18
+  },
+  {
+   "class": "MaterialExpressionScalarParameter",
+   "name": "MaterialExpressionScalarParameter_15",
+   "parameter_name": "OilStrength",
+   "default_value": 0.14000000059604645,
+   "desc": "",
+   "group": "None",
+   "sort_priority": 32,
+   "position": "-1300,1060",
+   "id": 19
+  },
+  {
+   "class": "MaterialExpressionMultiply",
+   "name": "MaterialExpressionMultiply_22",
+   "const_a": 0.0,
+   "const_b": 1.0,
+   "desc": "",
+   "position": "-1000,880",
+   "id": 20
+  },
+  {
+   "class": "MaterialExpressionConstant",
+   "name": "MaterialExpressionConstant_3",
+   "desc": "",
+   "position": "-900,980",
+   "id": 21
+  },
+  {
+   "class": "MaterialExpressionLinearInterpolate",
+   "name": "MaterialExpressionLinearInterpolate_5",
+   "const_a": 0.0,
+   "const_b": 1.0,
+   "desc": "",
+   "position": "-640,560",
+   "id": 22
+  },
+  {
+   "class": "MaterialExpressionScalarParameter",
+   "name": "MaterialExpressionScalarParameter_16",
+   "parameter_name": "Specular",
+   "default_value": 0.41999998688697815,
+   "desc": "",
+   "group": "None",
+   "sort_priority": 32,
+   "position": "-900,1100",
+   "id": 23
+  },
+  {
+   "class": "MaterialExpressionScalarParameter",
+   "name": "MaterialExpressionScalarParameter_17",
+   "parameter_name": "OilSpecBoost",
+   "default_value": 0.10000000149011612,
+   "desc": "",
+   "group": "None",
+   "sort_priority": 32,
+   "position": "-1300,1220",
+   "id": 24
+  },
+  {
+   "class": "MaterialExpressionMultiply",
+   "name": "MaterialExpressionMultiply_23",
+   "const_a": 0.0,
+   "const_b": 1.0,
+   "desc": "",
+   "position": "-1050,1240",
+   "id": 25
+  },
+  {
+   "class": "MaterialExpressionAdd",
+   "name": "MaterialExpressionAdd_3",
+   "const_a": 0.0,
+   "const_b": 1.0,
+   "desc": "",
+   "position": "-600,1120",
+   "id": 26
+  },
+  {
+   "class": "MaterialExpressionTextureSampleParameter2D",
+   "name": "MaterialExpressionTextureSampleParameter2D_13",
+   "parameter_name": "NormalTex",
+   "sampler_type": "<MaterialSamplerType.SAMPLERTYPE_NORMAL: 3>",
+   "texture": "/Game/CBJQ/Generated/Materials/Defaults/T_CBJQ_FlatNormal.T_CBJQ_FlatNormal",
+   "desc": "",
+   "group": "None",
+   "sort_priority": 32,
+   "position": "-1700,1400",
+   "id": 27
+  },
+  {
+   "class": "MaterialExpressionTextureSampleParameter2D",
+   "name": "MaterialExpressionTextureSampleParameter2D_14",
+   "parameter_name": "PoreNormalTex",
+   "sampler_type": "<MaterialSamplerType.SAMPLERTYPE_NORMAL: 3>",
+   "texture": "/Game/CBJQ/Generated/Materials/Defaults/T_CBJQ_FlatNormal.T_CBJQ_FlatNormal",
+   "desc": "",
+   "group": "None",
+   "sort_priority": 32,
+   "position": "-1700,1660",
+   "id": 28
+  },
+  {
+   "class": "MaterialExpressionScalarParameter",
+   "name": "MaterialExpressionScalarParameter_18",
+   "parameter_name": "PoreTiling",
+   "default_value": 5.0,
+   "desc": "",
+   "group": "None",
+   "sort_priority": 32,
+   "position": "-2100,1760",
+   "id": 29
+  },
+  {
+   "class": "MaterialExpressionTextureCoordinate",
+   "name": "MaterialExpressionTextureCoordinate_2",
+   "coordinate_index": 0,
+   "desc": "",
+   "position": "-2150,1600",
+   "id": 30
+  },
+  {
+   "class": "MaterialExpressionMultiply",
+   "name": "MaterialExpressionMultiply_24",
+   "const_a": 0.0,
+   "const_b": 1.0,
+   "desc": "",
+   "position": "-1970,1680",
+   "id": 31
+  },
+  {
+   "class": "MaterialExpressionScalarParameter",
+   "name": "MaterialExpressionScalarParameter_19",
+   "parameter_name": "PoreStrength",
+   "default_value": 0.699999988079071,
+   "desc": "",
+   "group": "None",
+   "sort_priority": 32,
+   "position": "-1300,1960",
+   "id": 32
+  },
+  {
+   "class": "MaterialExpressionMultiply",
+   "name": "MaterialExpressionMultiply_25",
+   "const_a": 0.0,
+   "const_b": 1.0,
+   "desc": "",
+   "position": "-1100,1700",
+   "id": 33
+  },
+  {
+   "class": "MaterialExpressionTextureSampleParameter2D",
+   "name": "MaterialExpressionTextureSampleParameter2D_15",
+   "parameter_name": "FinePoreNormalTex",
+   "sampler_type": "<MaterialSamplerType.SAMPLERTYPE_NORMAL: 3>",
+   "texture": "/Game/CBJQ/Generated/Materials/Defaults/T_CBJQ_FlatNormal.T_CBJQ_FlatNormal",
+   "desc": "",
+   "group": "None",
+   "sort_priority": 32,
+   "position": "-1700,2220",
+   "id": 34
+  },
+  {
+   "class": "MaterialExpressionScalarParameter",
+   "name": "MaterialExpressionScalarParameter_20",
+   "parameter_name": "FinePoreStrength",
+   "default_value": 0.44999998807907104,
+   "desc": "",
+   "group": "None",
+   "sort_priority": 32,
+   "position": "-1300,2440",
+   "id": 35
+  },
+  {
+   "class": "MaterialExpressionScalarParameter",
+   "name": "MaterialExpressionScalarParameter_21",
+   "parameter_name": "FinePoreTiling",
+   "default_value": 9.0,
+   "desc": "",
+   "group": "None",
+   "sort_priority": 32,
+   "position": "-2100,2360",
+   "id": 36
+  },
+  {
+   "class": "MaterialExpressionTextureCoordinate",
+   "name": "MaterialExpressionTextureCoordinate_3",
+   "coordinate_index": 0,
+   "desc": "",
+   "position": "-2150,2160",
+   "id": 37
+  },
+  {
+   "class": "MaterialExpressionMultiply",
+   "name": "MaterialExpressionMultiply_26",
+   "const_a": 0.0,
+   "const_b": 1.0,
+   "desc": "",
+   "position": "-1970,2240",
+   "id": 38
+  },
+  {
+   "class": "MaterialExpressionMultiply",
+   "name": "MaterialExpressionMultiply_27",
+   "const_a": 0.0,
+   "const_b": 1.0,
+   "desc": "",
+   "position": "-1100,2270",
+   "id": 39
+  },
+  {
+   "class": "MaterialExpressionAdd",
+   "name": "MaterialExpressionAdd_4",
+   "const_a": 0.0,
+   "const_b": 1.0,
+   "desc": "",
+   "position": "-860,1580",
+   "id": 40
+  },
+  {
+   "class": "MaterialExpressionAdd",
+   "name": "MaterialExpressionAdd_5",
+   "const_a": 0.0,
+   "const_b": 1.0,
+   "desc": "",
+   "position": "-620,1740",
+   "id": 41
+  },
+  {
+   "class": "MaterialExpressionNormalize",
+   "name": "MaterialExpressionNormalize_1",
+   "desc": "",
+   "position": "-420,1700",
+   "id": 42
+  },
+  {
+   "class": "MaterialExpressionVectorParameter",
+   "name": "MaterialExpressionVectorParameter_6",
+   "parameter_name": "SubsurfaceTint",
+   "default_value": [
+    0.72,
+    0.36,
+    0.28
+   ],
+   "desc": "",
+   "group": "None",
+   "sort_priority": 32,
+   "position": "-1300,2700",
+   "id": 43
+  },
+  {
+   "class": "MaterialExpressionScalarParameter",
+   "name": "MaterialExpressionScalarParameter_22",
+   "parameter_name": "SubsurfaceStrength",
+   "default_value": 0.44999998807907104,
+   "desc": "",
+   "group": "None",
+   "sort_priority": 32,
+   "position": "-1300,2900",
+   "id": 44
+  },
+  {
+   "class": "MaterialExpressionMultiply",
+   "name": "MaterialExpressionMultiply_28",
+   "const_a": 0.0,
+   "const_b": 1.0,
+   "desc": "",
+   "position": "-1050,2720",
+   "id": 45
+  },
+  {
+   "class": "MaterialExpressionMultiply",
+   "name": "MaterialExpressionMultiply_29",
+   "const_a": 0.0,
+   "const_b": 1.0,
+   "desc": "",
+   "position": "-820,2740",
+   "id": 46
+  },
+  {
+   "class": "MaterialExpressionFresnel",
+   "name": "MaterialExpressionFresnel_1",
+   "desc": "",
+   "position": "-1100,3100",
+   "id": 47
+  },
+  {
+   "class": "MaterialExpressionScalarParameter",
+   "name": "MaterialExpressionScalarParameter_23",
+   "parameter_name": "RimStrength",
+   "default_value": 0.019999999552965164,
+   "desc": "",
+   "group": "None",
+   "sort_priority": 32,
+   "position": "-900,3220",
+   "id": 48
+  },
+  {
+   "class": "MaterialExpressionVectorParameter",
+   "name": "MaterialExpressionVectorParameter_7",
+   "parameter_name": "RimTint",
+   "default_value": [
+    1.0,
+    0.58,
+    0.42
+   ],
+   "desc": "",
+   "group": "None",
+   "sort_priority": 32,
+   "position": "-900,3320",
+   "id": 49
+  },
+  {
+   "class": "MaterialExpressionMultiply",
+   "name": "MaterialExpressionMultiply_30",
+   "const_a": 0.0,
+   "const_b": 1.0,
+   "desc": "",
+   "position": "-640,3160",
+   "id": 50
+  },
+  {
+   "class": "MaterialExpressionMultiply",
+   "name": "MaterialExpressionMultiply_31",
+   "const_a": 0.0,
+   "const_b": 1.0,
+   "desc": "",
+   "position": "-400,3200",
+   "id": 51
+  }
+ ],
+ "property_roots": {
+  "BASE_COLOR": {
+   "name": "MaterialExpressionLinearInterpolate_4",
+   "class": "MaterialExpressionLinearInterpolate",
+   "output_name": "",
+   "desc": {
+    "class": "MaterialExpressionLinearInterpolate",
+    "name": "MaterialExpressionLinearInterpolate_4",
+    "const_a": 0.0,
+    "const_b": 1.0,
+    "desc": "",
+    "position": "-120,-520"
+   }
+  },
+  "ROUGHNESS": {
+   "name": "MaterialExpressionLinearInterpolate_5",
+   "class": "MaterialExpressionLinearInterpolate",
+   "output_name": "",
+   "desc": {
+    "class": "MaterialExpressionLinearInterpolate",
+    "name": "MaterialExpressionLinearInterpolate_5",
+    "const_a": 0.0,
+    "const_b": 1.0,
+    "desc": "",
+    "position": "-640,560"
+   }
+  },
+  "NORMAL": {
+   "name": "MaterialExpressionNormalize_1",
+   "class": "MaterialExpressionNormalize",
+   "output_name": "",
+   "desc": {
+    "class": "MaterialExpressionNormalize",
+    "name": "MaterialExpressionNormalize_1",
+    "desc": "",
+    "position": "-420,1700"
+   }
+  },
+  "SUBSURFACE_COLOR": {
+   "name": "MaterialExpressionMultiply_29",
+   "class": "MaterialExpressionMultiply",
+   "output_name": "",
+   "desc": {
+    "class": "MaterialExpressionMultiply",
+    "name": "MaterialExpressionMultiply_29",
+    "const_a": 0.0,
+    "const_b": 1.0,
+    "desc": "",
+    "position": "-820,2740"
+   }
+  },
+  "SPECULAR": {
+   "name": "MaterialExpressionAdd_3",
+   "class": "MaterialExpressionAdd",
+   "output_name": "",
+   "desc": {
+    "class": "MaterialExpressionAdd",
+    "name": "MaterialExpressionAdd_3",
+    "const_a": 0.0,
+    "const_b": 1.0,
+    "desc": "",
+    "position": "-600,1120"
+   }
+  },
+  "METALLIC": null,
+  "EMISSIVE_COLOR": {
+   "name": "MaterialExpressionMultiply_31",
+   "class": "MaterialExpressionMultiply",
+   "output_name": "",
+   "desc": {
+    "class": "MaterialExpressionMultiply",
+    "name": "MaterialExpressionMultiply_31",
+    "const_a": 0.0,
+    "const_b": 1.0,
+    "desc": "",
+    "position": "-400,3200"
+   }
+  },
+  "OPACITY": null,
+  "OPACITY_MASK": null,
+  "AMBIENT_OCCLUSION": null
+ },
+ "nodes": {
+  "MaterialExpressionTextureSampleParameter2D_8": {
+   "class": "MaterialExpressionTextureSampleParameter2D",
+   "desc": {
+    "class": "MaterialExpressionTextureSampleParameter2D",
+    "name": "MaterialExpressionTextureSampleParameter2D_8",
+    "parameter_name": "DiffuseTex",
+    "sampler_type": "<MaterialSamplerType.SAMPLERTYPE_COLOR: 0>",
+    "texture": "/Game/CBJQ/Generated/Materials/Defaults/T_CBJQ_White_sRGB.T_CBJQ_White_sRGB",
+    "desc": "",
+    "group": "None",
+    "sort_priority": 32,
+    "position": "-1300,-420"
+   },
+   "inputs": {
+    "UVs": [],
+    "Apply View MipBias": []
+   },
+   "input_names": [
+    "UVs",
+    "Apply View MipBias"
+   ]
+  },
+  "MaterialExpressionVectorParameter_4": {
+   "class": "MaterialExpressionVectorParameter",
+   "desc": {
+    "class": "MaterialExpressionVectorParameter",
+    "name": "MaterialExpressionVectorParameter_4",
+    "parameter_name": "WarmTint",
+    "default_value": [
+     0.93,
+     0.72,
+     0.66
+    ],
+    "desc": "",
+    "group": "None",
+    "sort_priority": 32,
+    "position": "-1300,-200"
+   },
+   "inputs": {},
+   "input_names": []
+  },
+  "MaterialExpressionTextureSampleParameter2D_9": {
+   "class": "MaterialExpressionTextureSampleParameter2D",
+   "desc": {
+    "class": "MaterialExpressionTextureSampleParameter2D",
+    "name": "MaterialExpressionTextureSampleParameter2D_9",
+    "parameter_name": "BloodMaskTex",
+    "sampler_type": "<MaterialSamplerType.SAMPLERTYPE_MASKS: 4>",
+    "texture": "/Game/CBJQ/Generated/Materials/Defaults/T_CBJQ_Black_Linear.T_CBJQ_Black_Linear",
+    "desc": "",
+    "group": "None",
+    "sort_priority": 32,
+    "position": "-1300,20"
+   },
+   "inputs": {
+    "UVs": [],
+    "Apply View MipBias": []
+   },
+   "input_names": [
+    "UVs",
+    "Apply View MipBias"
+   ]
+  },
+  "MaterialExpressionScalarParameter_12": {
+   "class": "MaterialExpressionScalarParameter",
+   "desc": {
+    "class": "MaterialExpressionScalarParameter",
+    "name": "MaterialExpressionScalarParameter_12",
+    "parameter_name": "BloodStrength",
+    "default_value": 0.1599999964237213,
+    "desc": "",
+    "group": "None",
+    "sort_priority": 32,
+    "position": "-1300,220"
+   },
+   "inputs": {},
+   "input_names": []
+  },
+  "MaterialExpressionMultiply_16": {
+   "class": "MaterialExpressionMultiply",
+   "desc": {
+    "class": "MaterialExpressionMultiply",
+    "name": "MaterialExpressionMultiply_16",
+    "const_a": 0.0,
+    "const_b": 1.0,
+    "desc": "",
+    "position": "-900,40"
+   },
+   "inputs": {
+    "A": [
+     {
+      "name": "MaterialExpressionTextureSampleParameter2D_9",
+      "class": "MaterialExpressionTextureSampleParameter2D"
+     },
+     {
+      "name": "MaterialExpressionScalarParameter_12",
+      "class": "MaterialExpressionScalarParameter"
+     }
+    ],
+    "B": [
+     {
+      "name": "MaterialExpressionTextureSampleParameter2D_9",
+      "class": "MaterialExpressionTextureSampleParameter2D"
+     },
+     {
+      "name": "MaterialExpressionScalarParameter_12",
+      "class": "MaterialExpressionScalarParameter"
+     }
+    ]
+   },
+   "input_names": [
+    "A",
+    "B"
+   ]
+  },
+  "MaterialExpressionMultiply_17": {
+   "class": "MaterialExpressionMultiply",
+   "desc": {
+    "class": "MaterialExpressionMultiply",
+    "name": "MaterialExpressionMultiply_17",
+    "const_a": 0.0,
+    "const_b": 1.0,
+    "desc": "",
+    "position": "-900,-220"
+   },
+   "inputs": {
+    "A": [
+     {
+      "name": "MaterialExpressionTextureSampleParameter2D_8",
+      "class": "MaterialExpressionTextureSampleParameter2D"
+     },
+     {
+      "name": "MaterialExpressionVectorParameter_4",
+      "class": "MaterialExpressionVectorParameter"
+     }
+    ],
+    "B": [
+     {
+      "name": "MaterialExpressionTextureSampleParameter2D_8",
+      "class": "MaterialExpressionTextureSampleParameter2D"
+     },
+     {
+      "name": "MaterialExpressionVectorParameter_4",
+      "class": "MaterialExpressionVectorParameter"
+     }
+    ]
+   },
+   "input_names": [
+    "A",
+    "B"
+   ]
+  },
+  "MaterialExpressionLinearInterpolate_3": {
+   "class": "MaterialExpressionLinearInterpolate",
+   "desc": {
+    "class": "MaterialExpressionLinearInterpolate",
+    "name": "MaterialExpressionLinearInterpolate_3",
+    "const_a": 0.0,
+    "const_b": 1.0,
+    "desc": "",
+    "position": "-600,-280"
+   },
+   "inputs": {
+    "A": [
+     {
+      "name": "MaterialExpressionTextureSampleParameter2D_8",
+      "class": "MaterialExpressionTextureSampleParameter2D"
+     },
+     {
+      "name": "MaterialExpressionMultiply_17",
+      "class": "MaterialExpressionMultiply"
+     },
+     {
+      "name": "MaterialExpressionMultiply_16",
+      "class": "MaterialExpressionMultiply"
+     }
+    ],
+    "B": [
+     {
+      "name": "MaterialExpressionTextureSampleParameter2D_8",
+      "class": "MaterialExpressionTextureSampleParameter2D"
+     },
+     {
+      "name": "MaterialExpressionMultiply_17",
+      "class": "MaterialExpressionMultiply"
+     },
+     {
+      "name": "MaterialExpressionMultiply_16",
+      "class": "MaterialExpressionMultiply"
+     }
+    ],
+    "Alpha": [
+     {
+      "name": "MaterialExpressionTextureSampleParameter2D_8",
+      "class": "MaterialExpressionTextureSampleParameter2D"
+     },
+     {
+      "name": "MaterialExpressionMultiply_17",
+      "class": "MaterialExpressionMultiply"
+     },
+     {
+      "name": "MaterialExpressionMultiply_16",
+      "class": "MaterialExpressionMultiply"
+     }
+    ]
+   },
+   "input_names": [
+    "A",
+    "B",
+    "Alpha"
+   ]
+  },
+  "MaterialExpressionVectorParameter_5": {
+   "class": "MaterialExpressionVectorParameter",
+   "desc": {
+    "class": "MaterialExpressionVectorParameter",
+    "name": "MaterialExpressionVectorParameter_5",
+    "parameter_name": "Tint",
+    "default_value": [
+     1.0,
+     0.965,
+     0.935
+    ],
+    "desc": "",
+    "group": "None",
+    "sort_priority": 32,
+    "position": "-900,-500"
+   },
+   "inputs": {},
+   "input_names": []
+  },
+  "MaterialExpressionMultiply_18": {
+   "class": "MaterialExpressionMultiply",
+   "desc": {
+    "class": "MaterialExpressionMultiply",
+    "name": "MaterialExpressionMultiply_18",
+    "const_a": 0.0,
+    "const_b": 1.0,
+    "desc": "",
+    "position": "-320,-340"
+   },
+   "inputs": {
+    "A": [
+     {
+      "name": "MaterialExpressionLinearInterpolate_3",
+      "class": "MaterialExpressionLinearInterpolate"
+     },
+     {
+      "name": "MaterialExpressionVectorParameter_5",
+      "class": "MaterialExpressionVectorParameter"
+     }
+    ],
+    "B": [
+     {
+      "name": "MaterialExpressionLinearInterpolate_3",
+      "class": "MaterialExpressionLinearInterpolate"
+     },
+     {
+      "name": "MaterialExpressionVectorParameter_5",
+      "class": "MaterialExpressionVectorParameter"
+     }
+    ]
+   },
+   "input_names": [
+    "A",
+    "B"
+   ]
+  },
+  "MaterialExpressionTextureSampleParameter2D_10": {
+   "class": "MaterialExpressionTextureSampleParameter2D",
+   "desc": {
+    "class": "MaterialExpressionTextureSampleParameter2D",
+    "name": "MaterialExpressionTextureSampleParameter2D_10",
+    "parameter_name": "DetailAlbedoTex",
+    "sampler_type": "<MaterialSamplerType.SAMPLERTYPE_COLOR: 0>",
+    "texture": "/Game/CBJQ/Generated/Materials/Defaults/T_CBJQ_White_sRGB.T_CBJQ_White_sRGB",
+    "desc": "",
+    "group": "None",
+    "sort_priority": 32,
+    "position": "-1300,-760"
+   },
+   "inputs": {
+    "UVs": [],
+    "Apply View MipBias": []
+   },
+   "input_names": [
+    "UVs",
+    "Apply View MipBias"
+   ]
+  },
+  "MaterialExpressionConstant_2": {
+   "class": "MaterialExpressionConstant",
+   "desc": {
+    "class": "MaterialExpressionConstant",
+    "name": "MaterialExpressionConstant_2",
+    "desc": "",
+    "position": "-1300,-580"
+   },
+   "inputs": {},
+   "input_names": []
+  },
+  "MaterialExpressionScalarParameter_13": {
+   "class": "MaterialExpressionScalarParameter",
+   "desc": {
+    "class": "MaterialExpressionScalarParameter",
+    "name": "MaterialExpressionScalarParameter_13",
+    "parameter_name": "DetailStrength",
+    "default_value": 0.4000000059604645,
+    "desc": "",
+    "group": "None",
+    "sort_priority": 32,
+    "position": "-1300,-1060"
+   },
+   "inputs": {},
+   "input_names": []
+  },
+  "MaterialExpressionMultiply_19": {
+   "class": "MaterialExpressionMultiply",
+   "desc": {
+    "class": "MaterialExpressionMultiply",
+    "name": "MaterialExpressionMultiply_19",
+    "const_a": 0.0,
+    "const_b": 1.0,
+    "desc": "",
+    "position": "-1050,-780"
+   },
+   "inputs": {
+    "A": [
+     {
+      "name": "MaterialExpressionTextureSampleParameter2D_10",
+      "class": "MaterialExpressionTextureSampleParameter2D"
+     },
+     {
+      "name": "MaterialExpressionConstant_2",
+      "class": "MaterialExpressionConstant"
+     }
+    ],
+    "B": [
+     {
+      "name": "MaterialExpressionTextureSampleParameter2D_10",
+      "class": "MaterialExpressionTextureSampleParameter2D"
+     },
+     {
+      "name": "MaterialExpressionConstant_2",
+      "class": "MaterialExpressionConstant"
+     }
+    ]
+   },
+   "input_names": [
+    "A",
+    "B"
+   ]
+  },
+  "MaterialExpressionMultiply_20": {
+   "class": "MaterialExpressionMultiply",
+   "desc": {
+    "class": "MaterialExpressionMultiply",
+    "name": "MaterialExpressionMultiply_20",
+    "const_a": 0.0,
+    "const_b": 1.0,
+    "desc": "",
+    "position": "-850,-620"
+   },
+   "inputs": {
+    "A": [
+     {
+      "name": "MaterialExpressionMultiply_18",
+      "class": "MaterialExpressionMultiply"
+     },
+     {
+      "name": "MaterialExpressionMultiply_19",
+      "class": "MaterialExpressionMultiply"
+     }
+    ],
+    "B": [
+     {
+      "name": "MaterialExpressionMultiply_18",
+      "class": "MaterialExpressionMultiply"
+     },
+     {
+      "name": "MaterialExpressionMultiply_19",
+      "class": "MaterialExpressionMultiply"
+     }
+    ]
+   },
+   "input_names": [
+    "A",
+    "B"
+   ]
+  },
+  "MaterialExpressionLinearInterpolate_4": {
+   "class": "MaterialExpressionLinearInterpolate",
+   "desc": {
+    "class": "MaterialExpressionLinearInterpolate",
+    "name": "MaterialExpressionLinearInterpolate_4",
+    "const_a": 0.0,
+    "const_b": 1.0,
+    "desc": "",
+    "position": "-120,-520"
+   },
+   "inputs": {
+    "A": [
+     {
+      "name": "MaterialExpressionMultiply_18",
+      "class": "MaterialExpressionMultiply"
+     },
+     {
+      "name": "MaterialExpressionMultiply_20",
+      "class": "MaterialExpressionMultiply"
+     },
+     {
+      "name": "MaterialExpressionScalarParameter_13",
+      "class": "MaterialExpressionScalarParameter"
+     }
+    ],
+    "B": [
+     {
+      "name": "MaterialExpressionMultiply_18",
+      "class": "MaterialExpressionMultiply"
+     },
+     {
+      "name": "MaterialExpressionMultiply_20",
+      "class": "MaterialExpressionMultiply"
+     },
+     {
+      "name": "MaterialExpressionScalarParameter_13",
+      "class": "MaterialExpressionScalarParameter"
+     }
+    ],
+    "Alpha": [
+     {
+      "name": "MaterialExpressionMultiply_18",
+      "class": "MaterialExpressionMultiply"
+     },
+     {
+      "name": "MaterialExpressionMultiply_20",
+      "class": "MaterialExpressionMultiply"
+     },
+     {
+      "name": "MaterialExpressionScalarParameter_13",
+      "class": "MaterialExpressionScalarParameter"
+     }
+    ]
+   },
+   "input_names": [
+    "A",
+    "B",
+    "Alpha"
+   ]
+  },
+  "MaterialExpressionTextureSampleParameter2D_11": {
+   "class": "MaterialExpressionTextureSampleParameter2D",
+   "desc": {
+    "class": "MaterialExpressionTextureSampleParameter2D",
+    "name": "MaterialExpressionTextureSampleParameter2D_11",
+    "parameter_name": "RoughnessTex",
+    "sampler_type": "<MaterialSamplerType.SAMPLERTYPE_MASKS: 4>",
+    "texture": "/Game/CBJQ/Generated/Materials/Defaults/T_CBJQ_White_Linear.T_CBJQ_White_Linear",
+    "desc": "",
+    "group": "None",
+    "sort_priority": 32,
+    "position": "-1300,460"
+   },
+   "inputs": {
+    "UVs": [],
+    "Apply View MipBias": []
+   },
+   "input_names": [
+    "UVs",
+    "Apply View MipBias"
+   ]
+  },
+  "MaterialExpressionScalarParameter_14": {
+   "class": "MaterialExpressionScalarParameter",
+   "desc": {
+    "class": "MaterialExpressionScalarParameter",
+    "name": "MaterialExpressionScalarParameter_14",
+    "parameter_name": "RoughnessScale",
+    "default_value": 1.0,
+    "desc": "",
+    "group": "None",
+    "sort_priority": 32,
+    "position": "-1300,680"
+   },
+   "inputs": {},
+   "input_names": []
+  },
+  "MaterialExpressionMultiply_21": {
+   "class": "MaterialExpressionMultiply",
+   "desc": {
+    "class": "MaterialExpressionMultiply",
+    "name": "MaterialExpressionMultiply_21",
+    "const_a": 0.0,
+    "const_b": 1.0,
+    "desc": "",
+    "position": "-980,480"
+   },
+   "inputs": {
+    "A": [
+     {
+      "name": "MaterialExpressionTextureSampleParameter2D_11",
+      "class": "MaterialExpressionTextureSampleParameter2D"
+     },
+     {
+      "name": "MaterialExpressionScalarParameter_14",
+      "class": "MaterialExpressionScalarParameter"
+     }
+    ],
+    "B": [
+     {
+      "name": "MaterialExpressionTextureSampleParameter2D_11",
+      "class": "MaterialExpressionTextureSampleParameter2D"
+     },
+     {
+      "name": "MaterialExpressionScalarParameter_14",
+      "class": "MaterialExpressionScalarParameter"
+     }
+    ]
+   },
+   "input_names": [
+    "A",
+    "B"
+   ]
+  },
+  "MaterialExpressionTextureSampleParameter2D_12": {
+   "class": "MaterialExpressionTextureSampleParameter2D",
+   "desc": {
+    "class": "MaterialExpressionTextureSampleParameter2D",
+    "name": "MaterialExpressionTextureSampleParameter2D_12",
+    "parameter_name": "OilMaskTex",
+    "sampler_type": "<MaterialSamplerType.SAMPLERTYPE_MASKS: 4>",
+    "texture": "/Game/CBJQ/Generated/Materials/Defaults/T_CBJQ_Black_Linear.T_CBJQ_Black_Linear",
+    "desc": "",
+    "group": "None",
+    "sort_priority": 32,
+    "position": "-1300,860"
+   },
+   "inputs": {
+    "UVs": [],
+    "Apply View MipBias": []
+   },
+   "input_names": [
+    "UVs",
+    "Apply View MipBias"
+   ]
+  },
+  "MaterialExpressionScalarParameter_15": {
+   "class": "MaterialExpressionScalarParameter",
+   "desc": {
+    "class": "MaterialExpressionScalarParameter",
+    "name": "MaterialExpressionScalarParameter_15",
+    "parameter_name": "OilStrength",
+    "default_value": 0.14000000059604645,
+    "desc": "",
+    "group": "None",
+    "sort_priority": 32,
+    "position": "-1300,1060"
+   },
+   "inputs": {},
+   "input_names": []
+  },
+  "MaterialExpressionMultiply_22": {
+   "class": "MaterialExpressionMultiply",
+   "desc": {
+    "class": "MaterialExpressionMultiply",
+    "name": "MaterialExpressionMultiply_22",
+    "const_a": 0.0,
+    "const_b": 1.0,
+    "desc": "",
+    "position": "-1000,880"
+   },
+   "inputs": {
+    "A": [
+     {
+      "name": "MaterialExpressionTextureSampleParameter2D_12",
+      "class": "MaterialExpressionTextureSampleParameter2D"
+     },
+     {
+      "name": "MaterialExpressionScalarParameter_15",
+      "class": "MaterialExpressionScalarParameter"
+     }
+    ],
+    "B": [
+     {
+      "name": "MaterialExpressionTextureSampleParameter2D_12",
+      "class": "MaterialExpressionTextureSampleParameter2D"
+     },
+     {
+      "name": "MaterialExpressionScalarParameter_15",
+      "class": "MaterialExpressionScalarParameter"
+     }
+    ]
+   },
+   "input_names": [
+    "A",
+    "B"
+   ]
+  },
+  "MaterialExpressionConstant_3": {
+   "class": "MaterialExpressionConstant",
+   "desc": {
+    "class": "MaterialExpressionConstant",
+    "name": "MaterialExpressionConstant_3",
+    "desc": "",
+    "position": "-900,980"
+   },
+   "inputs": {},
+   "input_names": []
+  },
+  "MaterialExpressionLinearInterpolate_5": {
+   "class": "MaterialExpressionLinearInterpolate",
+   "desc": {
+    "class": "MaterialExpressionLinearInterpolate",
+    "name": "MaterialExpressionLinearInterpolate_5",
+    "const_a": 0.0,
+    "const_b": 1.0,
+    "desc": "",
+    "position": "-640,560"
+   },
+   "inputs": {
+    "A": [
+     {
+      "name": "MaterialExpressionMultiply_21",
+      "class": "MaterialExpressionMultiply"
+     },
+     {
+      "name": "MaterialExpressionConstant_3",
+      "class": "MaterialExpressionConstant"
+     },
+     {
+      "name": "MaterialExpressionMultiply_22",
+      "class": "MaterialExpressionMultiply"
+     }
+    ],
+    "B": [
+     {
+      "name": "MaterialExpressionMultiply_21",
+      "class": "MaterialExpressionMultiply"
+     },
+     {
+      "name": "MaterialExpressionConstant_3",
+      "class": "MaterialExpressionConstant"
+     },
+     {
+      "name": "MaterialExpressionMultiply_22",
+      "class": "MaterialExpressionMultiply"
+     }
+    ],
+    "Alpha": [
+     {
+      "name": "MaterialExpressionMultiply_21",
+      "class": "MaterialExpressionMultiply"
+     },
+     {
+      "name": "MaterialExpressionConstant_3",
+      "class": "MaterialExpressionConstant"
+     },
+     {
+      "name": "MaterialExpressionMultiply_22",
+      "class": "MaterialExpressionMultiply"
+     }
+    ]
+   },
+   "input_names": [
+    "A",
+    "B",
+    "Alpha"
+   ]
+  },
+  "MaterialExpressionScalarParameter_16": {
+   "class": "MaterialExpressionScalarParameter",
+   "desc": {
+    "class": "MaterialExpressionScalarParameter",
+    "name": "MaterialExpressionScalarParameter_16",
+    "parameter_name": "Specular",
+    "default_value": 0.41999998688697815,
+    "desc": "",
+    "group": "None",
+    "sort_priority": 32,
+    "position": "-900,1100"
+   },
+   "inputs": {},
+   "input_names": []
+  },
+  "MaterialExpressionScalarParameter_17": {
+   "class": "MaterialExpressionScalarParameter",
+   "desc": {
+    "class": "MaterialExpressionScalarParameter",
+    "name": "MaterialExpressionScalarParameter_17",
+    "parameter_name": "OilSpecBoost",
+    "default_value": 0.10000000149011612,
+    "desc": "",
+    "group": "None",
+    "sort_priority": 32,
+    "position": "-1300,1220"
+   },
+   "inputs": {},
+   "input_names": []
+  },
+  "MaterialExpressionMultiply_23": {
+   "class": "MaterialExpressionMultiply",
+   "desc": {
+    "class": "MaterialExpressionMultiply",
+    "name": "MaterialExpressionMultiply_23",
+    "const_a": 0.0,
+    "const_b": 1.0,
+    "desc": "",
+    "position": "-1050,1240"
+   },
+   "inputs": {
+    "A": [
+     {
+      "name": "MaterialExpressionTextureSampleParameter2D_12",
+      "class": "MaterialExpressionTextureSampleParameter2D"
+     },
+     {
+      "name": "MaterialExpressionScalarParameter_17",
+      "class": "MaterialExpressionScalarParameter"
+     }
+    ],
+    "B": [
+     {
+      "name": "MaterialExpressionTextureSampleParameter2D_12",
+      "class": "MaterialExpressionTextureSampleParameter2D"
+     },
+     {
+      "name": "MaterialExpressionScalarParameter_17",
+      "class": "MaterialExpressionScalarParameter"
+     }
+    ]
+   },
+   "input_names": [
+    "A",
+    "B"
+   ]
+  },
+  "MaterialExpressionAdd_3": {
+   "class": "MaterialExpressionAdd",
+   "desc": {
+    "class": "MaterialExpressionAdd",
+    "name": "MaterialExpressionAdd_3",
+    "const_a": 0.0,
+    "const_b": 1.0,
+    "desc": "",
+    "position": "-600,1120"
+   },
+   "inputs": {
+    "A": [
+     {
+      "name": "MaterialExpressionScalarParameter_16",
+      "class": "MaterialExpressionScalarParameter"
+     },
+     {
+      "name": "MaterialExpressionMultiply_23",
+      "class": "MaterialExpressionMultiply"
+     }
+    ],
+    "B": [
+     {
+      "name": "MaterialExpressionScalarParameter_16",
+      "class": "MaterialExpressionScalarParameter"
+     },
+     {
+      "name": "MaterialExpressionMultiply_23",
+      "class": "MaterialExpressionMultiply"
+     }
+    ]
+   },
+   "input_names": [
+    "A",
+    "B"
+   ]
+  },
+  "MaterialExpressionTextureSampleParameter2D_13": {
+   "class": "MaterialExpressionTextureSampleParameter2D",
+   "desc": {
+    "class": "MaterialExpressionTextureSampleParameter2D",
+    "name": "MaterialExpressionTextureSampleParameter2D_13",
+    "parameter_name": "NormalTex",
+    "sampler_type": "<MaterialSamplerType.SAMPLERTYPE_NORMAL: 3>",
+    "texture": "/Game/CBJQ/Generated/Materials/Defaults/T_CBJQ_FlatNormal.T_CBJQ_FlatNormal",
+    "desc": "",
+    "group": "None",
+    "sort_priority": 32,
+    "position": "-1700,1400"
+   },
+   "inputs": {
+    "UVs": [],
+    "Apply View MipBias": []
+   },
+   "input_names": [
+    "UVs",
+    "Apply View MipBias"
+   ]
+  },
+  "MaterialExpressionTextureSampleParameter2D_14": {
+   "class": "MaterialExpressionTextureSampleParameter2D",
+   "desc": {
+    "class": "MaterialExpressionTextureSampleParameter2D",
+    "name": "MaterialExpressionTextureSampleParameter2D_14",
+    "parameter_name": "PoreNormalTex",
+    "sampler_type": "<MaterialSamplerType.SAMPLERTYPE_NORMAL: 3>",
+    "texture": "/Game/CBJQ/Generated/Materials/Defaults/T_CBJQ_FlatNormal.T_CBJQ_FlatNormal",
+    "desc": "",
+    "group": "None",
+    "sort_priority": 32,
+    "position": "-1700,1660"
+   },
+   "inputs": {
+    "UVs": [
+     {
+      "name": "MaterialExpressionMultiply_24",
+      "class": "MaterialExpressionMultiply"
+     }
+    ],
+    "Apply View MipBias": [
+     {
+      "name": "MaterialExpressionMultiply_24",
+      "class": "MaterialExpressionMultiply"
+     }
+    ]
+   },
+   "input_names": [
+    "UVs",
+    "Apply View MipBias"
+   ]
+  },
+  "MaterialExpressionScalarParameter_18": {
+   "class": "MaterialExpressionScalarParameter",
+   "desc": {
+    "class": "MaterialExpressionScalarParameter",
+    "name": "MaterialExpressionScalarParameter_18",
+    "parameter_name": "PoreTiling",
+    "default_value": 5.0,
+    "desc": "",
+    "group": "None",
+    "sort_priority": 32,
+    "position": "-2100,1760"
+   },
+   "inputs": {},
+   "input_names": []
+  },
+  "MaterialExpressionTextureCoordinate_2": {
+   "class": "MaterialExpressionTextureCoordinate",
+   "desc": {
+    "class": "MaterialExpressionTextureCoordinate",
+    "name": "MaterialExpressionTextureCoordinate_2",
+    "coordinate_index": 0,
+    "desc": "",
+    "position": "-2150,1600"
+   },
+   "inputs": {},
+   "input_names": []
+  },
+  "MaterialExpressionMultiply_24": {
+   "class": "MaterialExpressionMultiply",
+   "desc": {
+    "class": "MaterialExpressionMultiply",
+    "name": "MaterialExpressionMultiply_24",
+    "const_a": 0.0,
+    "const_b": 1.0,
+    "desc": "",
+    "position": "-1970,1680"
+   },
+   "inputs": {
+    "A": [
+     {
+      "name": "MaterialExpressionTextureCoordinate_2",
+      "class": "MaterialExpressionTextureCoordinate"
+     },
+     {
+      "name": "MaterialExpressionScalarParameter_18",
+      "class": "MaterialExpressionScalarParameter"
+     }
+    ],
+    "B": [
+     {
+      "name": "MaterialExpressionTextureCoordinate_2",
+      "class": "MaterialExpressionTextureCoordinate"
+     },
+     {
+      "name": "MaterialExpressionScalarParameter_18",
+      "class": "MaterialExpressionScalarParameter"
+     }
+    ]
+   },
+   "input_names": [
+    "A",
+    "B"
+   ]
+  },
+  "MaterialExpressionScalarParameter_19": {
+   "class": "MaterialExpressionScalarParameter",
+   "desc": {
+    "class": "MaterialExpressionScalarParameter",
+    "name": "MaterialExpressionScalarParameter_19",
+    "parameter_name": "PoreStrength",
+    "default_value": 0.699999988079071,
+    "desc": "",
+    "group": "None",
+    "sort_priority": 32,
+    "position": "-1300,1960"
+   },
+   "inputs": {},
+   "input_names": []
+  },
+  "MaterialExpressionMultiply_25": {
+   "class": "MaterialExpressionMultiply",
+   "desc": {
+    "class": "MaterialExpressionMultiply",
+    "name": "MaterialExpressionMultiply_25",
+    "const_a": 0.0,
+    "const_b": 1.0,
+    "desc": "",
+    "position": "-1100,1700"
+   },
+   "inputs": {
+    "A": [
+     {
+      "name": "MaterialExpressionTextureSampleParameter2D_14",
+      "class": "MaterialExpressionTextureSampleParameter2D"
+     },
+     {
+      "name": "MaterialExpressionScalarParameter_19",
+      "class": "MaterialExpressionScalarParameter"
+     }
+    ],
+    "B": [
+     {
+      "name": "MaterialExpressionTextureSampleParameter2D_14",
+      "class": "MaterialExpressionTextureSampleParameter2D"
+     },
+     {
+      "name": "MaterialExpressionScalarParameter_19",
+      "class": "MaterialExpressionScalarParameter"
+     }
+    ]
+   },
+   "input_names": [
+    "A",
+    "B"
+   ]
+  },
+  "MaterialExpressionTextureSampleParameter2D_15": {
+   "class": "MaterialExpressionTextureSampleParameter2D",
+   "desc": {
+    "class": "MaterialExpressionTextureSampleParameter2D",
+    "name": "MaterialExpressionTextureSampleParameter2D_15",
+    "parameter_name": "FinePoreNormalTex",
+    "sampler_type": "<MaterialSamplerType.SAMPLERTYPE_NORMAL: 3>",
+    "texture": "/Game/CBJQ/Generated/Materials/Defaults/T_CBJQ_FlatNormal.T_CBJQ_FlatNormal",
+    "desc": "",
+    "group": "None",
+    "sort_priority": 32,
+    "position": "-1700,2220"
+   },
+   "inputs": {
+    "UVs": [
+     {
+      "name": "MaterialExpressionMultiply_26",
+      "class": "MaterialExpressionMultiply"
+     }
+    ],
+    "Apply View MipBias": [
+     {
+      "name": "MaterialExpressionMultiply_26",
+      "class": "MaterialExpressionMultiply"
+     }
+    ]
+   },
+   "input_names": [
+    "UVs",
+    "Apply View MipBias"
+   ]
+  },
+  "MaterialExpressionScalarParameter_20": {
+   "class": "MaterialExpressionScalarParameter",
+   "desc": {
+    "class": "MaterialExpressionScalarParameter",
+    "name": "MaterialExpressionScalarParameter_20",
+    "parameter_name": "FinePoreStrength",
+    "default_value": 0.44999998807907104,
+    "desc": "",
+    "group": "None",
+    "sort_priority": 32,
+    "position": "-1300,2440"
+   },
+   "inputs": {},
+   "input_names": []
+  },
+  "MaterialExpressionScalarParameter_21": {
+   "class": "MaterialExpressionScalarParameter",
+   "desc": {
+    "class": "MaterialExpressionScalarParameter",
+    "name": "MaterialExpressionScalarParameter_21",
+    "parameter_name": "FinePoreTiling",
+    "default_value": 9.0,
+    "desc": "",
+    "group": "None",
+    "sort_priority": 32,
+    "position": "-2100,2360"
+   },
+   "inputs": {},
+   "input_names": []
+  },
+  "MaterialExpressionTextureCoordinate_3": {
+   "class": "MaterialExpressionTextureCoordinate",
+   "desc": {
+    "class": "MaterialExpressionTextureCoordinate",
+    "name": "MaterialExpressionTextureCoordinate_3",
+    "coordinate_index": 0,
+    "desc": "",
+    "position": "-2150,2160"
+   },
+   "inputs": {},
+   "input_names": []
+  },
+  "MaterialExpressionMultiply_26": {
+   "class": "MaterialExpressionMultiply",
+   "desc": {
+    "class": "MaterialExpressionMultiply",
+    "name": "MaterialExpressionMultiply_26",
+    "const_a": 0.0,
+    "const_b": 1.0,
+    "desc": "",
+    "position": "-1970,2240"
+   },
+   "inputs": {
+    "A": [
+     {
+      "name": "MaterialExpressionTextureCoordinate_3",
+      "class": "MaterialExpressionTextureCoordinate"
+     },
+     {
+      "name": "MaterialExpressionScalarParameter_21",
+      "class": "MaterialExpressionScalarParameter"
+     }
+    ],
+    "B": [
+     {
+      "name": "MaterialExpressionTextureCoordinate_3",
+      "class": "MaterialExpressionTextureCoordinate"
+     },
+     {
+      "name": "MaterialExpressionScalarParameter_21",
+      "class": "MaterialExpressionScalarParameter"
+     }
+    ]
+   },
+   "input_names": [
+    "A",
+    "B"
+   ]
+  },
+  "MaterialExpressionMultiply_27": {
+   "class": "MaterialExpressionMultiply",
+   "desc": {
+    "class": "MaterialExpressionMultiply",
+    "name": "MaterialExpressionMultiply_27",
+    "const_a": 0.0,
+    "const_b": 1.0,
+    "desc": "",
+    "position": "-1100,2270"
+   },
+   "inputs": {
+    "A": [
+     {
+      "name": "MaterialExpressionTextureSampleParameter2D_15",
+      "class": "MaterialExpressionTextureSampleParameter2D"
+     },
+     {
+      "name": "MaterialExpressionScalarParameter_20",
+      "class": "MaterialExpressionScalarParameter"
+     }
+    ],
+    "B": [
+     {
+      "name": "MaterialExpressionTextureSampleParameter2D_15",
+      "class": "MaterialExpressionTextureSampleParameter2D"
+     },
+     {
+      "name": "MaterialExpressionScalarParameter_20",
+      "class": "MaterialExpressionScalarParameter"
+     }
+    ]
+   },
+   "input_names": [
+    "A",
+    "B"
+   ]
+  },
+  "MaterialExpressionAdd_4": {
+   "class": "MaterialExpressionAdd",
+   "desc": {
+    "class": "MaterialExpressionAdd",
+    "name": "MaterialExpressionAdd_4",
+    "const_a": 0.0,
+    "const_b": 1.0,
+    "desc": "",
+    "position": "-860,1580"
+   },
+   "inputs": {
+    "A": [
+     {
+      "name": "MaterialExpressionTextureSampleParameter2D_13",
+      "class": "MaterialExpressionTextureSampleParameter2D"
+     },
+     {
+      "name": "MaterialExpressionMultiply_25",
+      "class": "MaterialExpressionMultiply"
+     }
+    ],
+    "B": [
+     {
+      "name": "MaterialExpressionTextureSampleParameter2D_13",
+      "class": "MaterialExpressionTextureSampleParameter2D"
+     },
+     {
+      "name": "MaterialExpressionMultiply_25",
+      "class": "MaterialExpressionMultiply"
+     }
+    ]
+   },
+   "input_names": [
+    "A",
+    "B"
+   ]
+  },
+  "MaterialExpressionAdd_5": {
+   "class": "MaterialExpressionAdd",
+   "desc": {
+    "class": "MaterialExpressionAdd",
+    "name": "MaterialExpressionAdd_5",
+    "const_a": 0.0,
+    "const_b": 1.0,
+    "desc": "",
+    "position": "-620,1740"
+   },
+   "inputs": {
+    "A": [
+     {
+      "name": "MaterialExpressionAdd_4",
+      "class": "MaterialExpressionAdd"
+     },
+     {
+      "name": "MaterialExpressionMultiply_27",
+      "class": "MaterialExpressionMultiply"
+     }
+    ],
+    "B": [
+     {
+      "name": "MaterialExpressionAdd_4",
+      "class": "MaterialExpressionAdd"
+     },
+     {
+      "name": "MaterialExpressionMultiply_27",
+      "class": "MaterialExpressionMultiply"
+     }
+    ]
+   },
+   "input_names": [
+    "A",
+    "B"
+   ]
+  },
+  "MaterialExpressionNormalize_1": {
+   "class": "MaterialExpressionNormalize",
+   "desc": {
+    "class": "MaterialExpressionNormalize",
+    "name": "MaterialExpressionNormalize_1",
+    "desc": "",
+    "position": "-420,1700"
+   },
+   "inputs": {
+    "VectorInput": [
+     {
+      "name": "MaterialExpressionAdd_5",
+      "class": "MaterialExpressionAdd"
+     }
+    ]
+   },
+   "input_names": [
+    "VectorInput"
+   ]
+  },
+  "MaterialExpressionVectorParameter_6": {
+   "class": "MaterialExpressionVectorParameter",
+   "desc": {
+    "class": "MaterialExpressionVectorParameter",
+    "name": "MaterialExpressionVectorParameter_6",
+    "parameter_name": "SubsurfaceTint",
+    "default_value": [
+     0.72,
+     0.36,
+     0.28
+    ],
+    "desc": "",
+    "group": "None",
+    "sort_priority": 32,
+    "position": "-1300,2700"
+   },
+   "inputs": {},
+   "input_names": []
+  },
+  "MaterialExpressionScalarParameter_22": {
+   "class": "MaterialExpressionScalarParameter",
+   "desc": {
+    "class": "MaterialExpressionScalarParameter",
+    "name": "MaterialExpressionScalarParameter_22",
+    "parameter_name": "SubsurfaceStrength",
+    "default_value": 0.44999998807907104,
+    "desc": "",
+    "group": "None",
+    "sort_priority": 32,
+    "position": "-1300,2900"
+   },
+   "inputs": {},
+   "input_names": []
+  },
+  "MaterialExpressionMultiply_28": {
+   "class": "MaterialExpressionMultiply",
+   "desc": {
+    "class": "MaterialExpressionMultiply",
+    "name": "MaterialExpressionMultiply_28",
+    "const_a": 0.0,
+    "const_b": 1.0,
+    "desc": "",
+    "position": "-1050,2720"
+   },
+   "inputs": {
+    "A": [
+     {
+      "name": "MaterialExpressionTextureSampleParameter2D_8",
+      "class": "MaterialExpressionTextureSampleParameter2D"
+     },
+     {
+      "name": "MaterialExpressionVectorParameter_6",
+      "class": "MaterialExpressionVectorParameter"
+     }
+    ],
+    "B": [
+     {
+      "name": "MaterialExpressionTextureSampleParameter2D_8",
+      "class": "MaterialExpressionTextureSampleParameter2D"
+     },
+     {
+      "name": "MaterialExpressionVectorParameter_6",
+      "class": "MaterialExpressionVectorParameter"
+     }
+    ]
+   },
+   "input_names": [
+    "A",
+    "B"
+   ]
+  },
+  "MaterialExpressionMultiply_29": {
+   "class": "MaterialExpressionMultiply",
+   "desc": {
+    "class": "MaterialExpressionMultiply",
+    "name": "MaterialExpressionMultiply_29",
+    "const_a": 0.0,
+    "const_b": 1.0,
+    "desc": "",
+    "position": "-820,2740"
+   },
+   "inputs": {
+    "A": [
+     {
+      "name": "MaterialExpressionMultiply_28",
+      "class": "MaterialExpressionMultiply"
+     },
+     {
+      "name": "MaterialExpressionScalarParameter_22",
+      "class": "MaterialExpressionScalarParameter"
+     }
+    ],
+    "B": [
+     {
+      "name": "MaterialExpressionMultiply_28",
+      "class": "MaterialExpressionMultiply"
+     },
+     {
+      "name": "MaterialExpressionScalarParameter_22",
+      "class": "MaterialExpressionScalarParameter"
+     }
+    ]
+   },
+   "input_names": [
+    "A",
+    "B"
+   ]
+  },
+  "MaterialExpressionFresnel_1": {
+   "class": "MaterialExpressionFresnel",
+   "desc": {
+    "class": "MaterialExpressionFresnel",
+    "name": "MaterialExpressionFresnel_1",
+    "desc": "",
+    "position": "-1100,3100"
+   },
+   "inputs": {
+    "ExponentIn": [],
+    "BaseReflectFractionIn": [],
+    "Normal": []
+   },
+   "input_names": [
+    "ExponentIn",
+    "BaseReflectFractionIn",
+    "Normal"
+   ]
+  },
+  "MaterialExpressionScalarParameter_23": {
+   "class": "MaterialExpressionScalarParameter",
+   "desc": {
+    "class": "MaterialExpressionScalarParameter",
+    "name": "MaterialExpressionScalarParameter_23",
+    "parameter_name": "RimStrength",
+    "default_value": 0.019999999552965164,
+    "desc": "",
+    "group": "None",
+    "sort_priority": 32,
+    "position": "-900,3220"
+   },
+   "inputs": {},
+   "input_names": []
+  },
+  "MaterialExpressionVectorParameter_7": {
+   "class": "MaterialExpressionVectorParameter",
+   "desc": {
+    "class": "MaterialExpressionVectorParameter",
+    "name": "MaterialExpressionVectorParameter_7",
+    "parameter_name": "RimTint",
+    "default_value": [
+     1.0,
+     0.58,
+     0.42
+    ],
+    "desc": "",
+    "group": "None",
+    "sort_priority": 32,
+    "position": "-900,3320"
+   },
+   "inputs": {},
+   "input_names": []
+  },
+  "MaterialExpressionMultiply_30": {
+   "class": "MaterialExpressionMultiply",
+   "desc": {
+    "class": "MaterialExpressionMultiply",
+    "name": "MaterialExpressionMultiply_30",
+    "const_a": 0.0,
+    "const_b": 1.0,
+    "desc": "",
+    "position": "-640,3160"
+   },
+   "inputs": {
+    "A": [
+     {
+      "name": "MaterialExpressionFresnel_1",
+      "class": "MaterialExpressionFresnel"
+     },
+     {
+      "name": "MaterialExpressionScalarParameter_23",
+      "class": "MaterialExpressionScalarParameter"
+     }
+    ],
+    "B": [
+     {
+      "name": "MaterialExpressionFresnel_1",
+      "class": "MaterialExpressionFresnel"
+     },
+     {
+      "name": "MaterialExpressionScalarParameter_23",
+      "class": "MaterialExpressionScalarParameter"
+     }
+    ]
+   },
+   "input_names": [
+    "A",
+    "B"
+   ]
+  },
+  "MaterialExpressionMultiply_31": {
+   "class": "MaterialExpressionMultiply",
+   "desc": {
+    "class": "MaterialExpressionMultiply",
+    "name": "MaterialExpressionMultiply_31",
+    "const_a": 0.0,
+    "const_b": 1.0,
+    "desc": "",
+    "position": "-400,3200"
+   },
+   "inputs": {
+    "A": [
+     {
+      "name": "MaterialExpressionMultiply_30",
+      "class": "MaterialExpressionMultiply"
+     },
+     {
+      "name": "MaterialExpressionVectorParameter_7",
+      "class": "MaterialExpressionVectorParameter"
+     }
+    ],
+    "B": [
+     {
+      "name": "MaterialExpressionMultiply_30",
+      "class": "MaterialExpressionMultiply"
+     },
+     {
+      "name": "MaterialExpressionVectorParameter_7",
+      "class": "MaterialExpressionVectorParameter"
+     }
+    ]
+   },
+   "input_names": [
+    "A",
+    "B"
+   ]
+  }
+ },
+ "parameter_nodes": [
+  {
+   "class": "MaterialExpressionTextureSampleParameter2D",
+   "name": "MaterialExpressionTextureSampleParameter2D_8",
+   "parameter_name": "DiffuseTex",
+   "sampler_type": "<MaterialSamplerType.SAMPLERTYPE_COLOR: 0>",
+   "texture": "/Game/CBJQ/Generated/Materials/Defaults/T_CBJQ_White_sRGB.T_CBJQ_White_sRGB",
+   "desc": "",
+   "group": "None",
+   "sort_priority": 32,
+   "position": "-1300,-420",
+   "id": "MaterialExpressionTextureSampleParameter2D_8"
+  },
+  {
+   "class": "MaterialExpressionVectorParameter",
+   "name": "MaterialExpressionVectorParameter_4",
+   "parameter_name": "WarmTint",
+   "default_value": [
+    0.93,
+    0.72,
+    0.66
+   ],
+   "desc": "",
+   "group": "None",
+   "sort_priority": 32,
+   "position": "-1300,-200",
+   "id": "MaterialExpressionVectorParameter_4"
+  },
+  {
+   "class": "MaterialExpressionTextureSampleParameter2D",
+   "name": "MaterialExpressionTextureSampleParameter2D_9",
+   "parameter_name": "BloodMaskTex",
+   "sampler_type": "<MaterialSamplerType.SAMPLERTYPE_MASKS: 4>",
+   "texture": "/Game/CBJQ/Generated/Materials/Defaults/T_CBJQ_Black_Linear.T_CBJQ_Black_Linear",
+   "desc": "",
+   "group": "None",
+   "sort_priority": 32,
+   "position": "-1300,20",
+   "id": "MaterialExpressionTextureSampleParameter2D_9"
+  },
+  {
+   "class": "MaterialExpressionScalarParameter",
+   "name": "MaterialExpressionScalarParameter_12",
+   "parameter_name": "BloodStrength",
+   "default_value": 0.1599999964237213,
+   "desc": "",
+   "group": "None",
+   "sort_priority": 32,
+   "position": "-1300,220",
+   "id": "MaterialExpressionScalarParameter_12"
+  },
+  {
+   "class": "MaterialExpressionVectorParameter",
+   "name": "MaterialExpressionVectorParameter_5",
+   "parameter_name": "Tint",
+   "default_value": [
+    1.0,
+    0.965,
+    0.935
+   ],
+   "desc": "",
+   "group": "None",
+   "sort_priority": 32,
+   "position": "-900,-500",
+   "id": "MaterialExpressionVectorParameter_5"
+  },
+  {
+   "class": "MaterialExpressionTextureSampleParameter2D",
+   "name": "MaterialExpressionTextureSampleParameter2D_10",
+   "parameter_name": "DetailAlbedoTex",
+   "sampler_type": "<MaterialSamplerType.SAMPLERTYPE_COLOR: 0>",
+   "texture": "/Game/CBJQ/Generated/Materials/Defaults/T_CBJQ_White_sRGB.T_CBJQ_White_sRGB",
+   "desc": "",
+   "group": "None",
+   "sort_priority": 32,
+   "position": "-1300,-760",
+   "id": "MaterialExpressionTextureSampleParameter2D_10"
+  },
+  {
+   "class": "MaterialExpressionScalarParameter",
+   "name": "MaterialExpressionScalarParameter_13",
+   "parameter_name": "DetailStrength",
+   "default_value": 0.4000000059604645,
+   "desc": "",
+   "group": "None",
+   "sort_priority": 32,
+   "position": "-1300,-1060",
+   "id": "MaterialExpressionScalarParameter_13"
+  },
+  {
+   "class": "MaterialExpressionTextureSampleParameter2D",
+   "name": "MaterialExpressionTextureSampleParameter2D_11",
+   "parameter_name": "RoughnessTex",
+   "sampler_type": "<MaterialSamplerType.SAMPLERTYPE_MASKS: 4>",
+   "texture": "/Game/CBJQ/Generated/Materials/Defaults/T_CBJQ_White_Linear.T_CBJQ_White_Linear",
+   "desc": "",
+   "group": "None",
+   "sort_priority": 32,
+   "position": "-1300,460",
+   "id": "MaterialExpressionTextureSampleParameter2D_11"
+  },
+  {
+   "class": "MaterialExpressionScalarParameter",
+   "name": "MaterialExpressionScalarParameter_14",
+   "parameter_name": "RoughnessScale",
+   "default_value": 1.0,
+   "desc": "",
+   "group": "None",
+   "sort_priority": 32,
+   "position": "-1300,680",
+   "id": "MaterialExpressionScalarParameter_14"
+  },
+  {
+   "class": "MaterialExpressionTextureSampleParameter2D",
+   "name": "MaterialExpressionTextureSampleParameter2D_12",
+   "parameter_name": "OilMaskTex",
+   "sampler_type": "<MaterialSamplerType.SAMPLERTYPE_MASKS: 4>",
+   "texture": "/Game/CBJQ/Generated/Materials/Defaults/T_CBJQ_Black_Linear.T_CBJQ_Black_Linear",
+   "desc": "",
+   "group": "None",
+   "sort_priority": 32,
+   "position": "-1300,860",
+   "id": "MaterialExpressionTextureSampleParameter2D_12"
+  },
+  {
+   "class": "MaterialExpressionScalarParameter",
+   "name": "MaterialExpressionScalarParameter_15",
+   "parameter_name": "OilStrength",
+   "default_value": 0.14000000059604645,
+   "desc": "",
+   "group": "None",
+   "sort_priority": 32,
+   "position": "-1300,1060",
+   "id": "MaterialExpressionScalarParameter_15"
+  },
+  {
+   "class": "MaterialExpressionScalarParameter",
+   "name": "MaterialExpressionScalarParameter_16",
+   "parameter_name": "Specular",
+   "default_value": 0.41999998688697815,
+   "desc": "",
+   "group": "None",
+   "sort_priority": 32,
+   "position": "-900,1100",
+   "id": "MaterialExpressionScalarParameter_16"
+  },
+  {
+   "class": "MaterialExpressionScalarParameter",
+   "name": "MaterialExpressionScalarParameter_17",
+   "parameter_name": "OilSpecBoost",
+   "default_value": 0.10000000149011612,
+   "desc": "",
+   "group": "None",
+   "sort_priority": 32,
+   "position": "-1300,1220",
+   "id": "MaterialExpressionScalarParameter_17"
+  },
+  {
+   "class": "MaterialExpressionTextureSampleParameter2D",
+   "name": "MaterialExpressionTextureSampleParameter2D_13",
+   "parameter_name": "NormalTex",
+   "sampler_type": "<MaterialSamplerType.SAMPLERTYPE_NORMAL: 3>",
+   "texture": "/Game/CBJQ/Generated/Materials/Defaults/T_CBJQ_FlatNormal.T_CBJQ_FlatNormal",
+   "desc": "",
+   "group": "None",
+   "sort_priority": 32,
+   "position": "-1700,1400",
+   "id": "MaterialExpressionTextureSampleParameter2D_13"
+  },
+  {
+   "class": "MaterialExpressionTextureSampleParameter2D",
+   "name": "MaterialExpressionTextureSampleParameter2D_14",
+   "parameter_name": "PoreNormalTex",
+   "sampler_type": "<MaterialSamplerType.SAMPLERTYPE_NORMAL: 3>",
+   "texture": "/Game/CBJQ/Generated/Materials/Defaults/T_CBJQ_FlatNormal.T_CBJQ_FlatNormal",
+   "desc": "",
+   "group": "None",
+   "sort_priority": 32,
+   "position": "-1700,1660",
+   "id": "MaterialExpressionTextureSampleParameter2D_14"
+  },
+  {
+   "class": "MaterialExpressionScalarParameter",
+   "name": "MaterialExpressionScalarParameter_18",
+   "parameter_name": "PoreTiling",
+   "default_value": 5.0,
+   "desc": "",
+   "group": "None",
+   "sort_priority": 32,
+   "position": "-2100,1760",
+   "id": "MaterialExpressionScalarParameter_18"
+  },
+  {
+   "class": "MaterialExpressionScalarParameter",
+   "name": "MaterialExpressionScalarParameter_19",
+   "parameter_name": "PoreStrength",
+   "default_value": 0.699999988079071,
+   "desc": "",
+   "group": "None",
+   "sort_priority": 32,
+   "position": "-1300,1960",
+   "id": "MaterialExpressionScalarParameter_19"
+  },
+  {
+   "class": "MaterialExpressionTextureSampleParameter2D",
+   "name": "MaterialExpressionTextureSampleParameter2D_15",
+   "parameter_name": "FinePoreNormalTex",
+   "sampler_type": "<MaterialSamplerType.SAMPLERTYPE_NORMAL: 3>",
+   "texture": "/Game/CBJQ/Generated/Materials/Defaults/T_CBJQ_FlatNormal.T_CBJQ_FlatNormal",
+   "desc": "",
+   "group": "None",
+   "sort_priority": 32,
+   "position": "-1700,2220",
+   "id": "MaterialExpressionTextureSampleParameter2D_15"
+  },
+  {
+   "class": "MaterialExpressionScalarParameter",
+   "name": "MaterialExpressionScalarParameter_20",
+   "parameter_name": "FinePoreStrength",
+   "default_value": 0.44999998807907104,
+   "desc": "",
+   "group": "None",
+   "sort_priority": 32,
+   "position": "-1300,2440",
+   "id": "MaterialExpressionScalarParameter_20"
+  },
+  {
+   "class": "MaterialExpressionScalarParameter",
+   "name": "MaterialExpressionScalarParameter_21",
+   "parameter_name": "FinePoreTiling",
+   "default_value": 9.0,
+   "desc": "",
+   "group": "None",
+   "sort_priority": 32,
+   "position": "-2100,2360",
+   "id": "MaterialExpressionScalarParameter_21"
+  },
+  {
+   "class": "MaterialExpressionVectorParameter",
+   "name": "MaterialExpressionVectorParameter_6",
+   "parameter_name": "SubsurfaceTint",
+   "default_value": [
+    0.72,
+    0.36,
+    0.28
+   ],
+   "desc": "",
+   "group": "None",
+   "sort_priority": 32,
+   "position": "-1300,2700",
+   "id": "MaterialExpressionVectorParameter_6"
+  },
+  {
+   "class": "MaterialExpressionScalarParameter",
+   "name": "MaterialExpressionScalarParameter_22",
+   "parameter_name": "SubsurfaceStrength",
+   "default_value": 0.44999998807907104,
+   "desc": "",
+   "group": "None",
+   "sort_priority": 32,
+   "position": "-1300,2900",
+   "id": "MaterialExpressionScalarParameter_22"
+  },
+  {
+   "class": "MaterialExpressionScalarParameter",
+   "name": "MaterialExpressionScalarParameter_23",
+   "parameter_name": "RimStrength",
+   "default_value": 0.019999999552965164,
+   "desc": "",
+   "group": "None",
+   "sort_priority": 32,
+   "position": "-900,3220",
+   "id": "MaterialExpressionScalarParameter_23"
+  },
+  {
+   "class": "MaterialExpressionVectorParameter",
+   "name": "MaterialExpressionVectorParameter_7",
+   "parameter_name": "RimTint",
+   "default_value": [
+    1.0,
+    0.58,
+    0.42
+   ],
+   "desc": "",
+   "group": "None",
+   "sort_priority": 32,
+   "position": "-900,3320",
+   "id": "MaterialExpressionVectorParameter_7"
+  }
+ ],
+ "params_not_used_as_input": [],
+ "params_detail": [
+  {
+   "expr": "MaterialExpressionTextureSampleParameter2D_8",
+   "class": "MaterialExpressionTextureSampleParameter2D",
+   "param": "DiffuseTex",
+   "default": null,
+   "texture": "/Game/CBJQ/Generated/Materials/Defaults/T_CBJQ_White_sRGB.T_CBJQ_White_sRGB",
+   "associated": null
+  },
+  {
+   "expr": "MaterialExpressionVectorParameter_4",
+   "class": "MaterialExpressionVectorParameter",
+   "param": "WarmTint",
+   "default": [
+    0.93,
+    0.72,
+    0.66
+   ],
+   "texture": null,
+   "associated": null
+  },
+  {
+   "expr": "MaterialExpressionTextureSampleParameter2D_9",
+   "class": "MaterialExpressionTextureSampleParameter2D",
+   "param": "BloodMaskTex",
+   "default": null,
+   "texture": "/Game/CBJQ/Generated/Materials/Defaults/T_CBJQ_Black_Linear.T_CBJQ_Black_Linear",
+   "associated": null
+  },
+  {
+   "expr": "MaterialExpressionScalarParameter_12",
+   "class": "MaterialExpressionScalarParameter",
+   "param": "BloodStrength",
+   "default": 0.1599999964237213,
+   "texture": null,
+   "associated": null
+  },
+  {
+   "expr": "MaterialExpressionVectorParameter_5",
+   "class": "MaterialExpressionVectorParameter",
+   "param": "Tint",
+   "default": [
+    1.0,
+    0.965,
+    0.935
+   ],
+   "texture": null,
+   "associated": null
+  },
+  {
+   "expr": "MaterialExpressionTextureSampleParameter2D_10",
+   "class": "MaterialExpressionTextureSampleParameter2D",
+   "param": "DetailAlbedoTex",
+   "default": null,
+   "texture": "/Game/CBJQ/Generated/Materials/Defaults/T_CBJQ_White_sRGB.T_CBJQ_White_sRGB",
+   "associated": null
+  },
+  {
+   "expr": "MaterialExpressionScalarParameter_13",
+   "class": "MaterialExpressionScalarParameter",
+   "param": "DetailStrength",
+   "default": 0.4000000059604645,
+   "texture": null,
+   "associated": null
+  },
+  {
+   "expr": "MaterialExpressionTextureSampleParameter2D_11",
+   "class": "MaterialExpressionTextureSampleParameter2D",
+   "param": "RoughnessTex",
+   "default": null,
+   "texture": "/Game/CBJQ/Generated/Materials/Defaults/T_CBJQ_White_Linear.T_CBJQ_White_Linear",
+   "associated": null
+  },
+  {
+   "expr": "MaterialExpressionScalarParameter_14",
+   "class": "MaterialExpressionScalarParameter",
+   "param": "RoughnessScale",
+   "default": 1.0,
+   "texture": null,
+   "associated": null
+  },
+  {
+   "expr": "MaterialExpressionTextureSampleParameter2D_12",
+   "class": "MaterialExpressionTextureSampleParameter2D",
+   "param": "OilMaskTex",
+   "default": null,
+   "texture": "/Game/CBJQ/Generated/Materials/Defaults/T_CBJQ_Black_Linear.T_CBJQ_Black_Linear",
+   "associated": null
+  },
+  {
+   "expr": "MaterialExpressionScalarParameter_15",
+   "class": "MaterialExpressionScalarParameter",
+   "param": "OilStrength",
+   "default": 0.14000000059604645,
+   "texture": null,
+   "associated": null
+  },
+  {
+   "expr": "MaterialExpressionScalarParameter_16",
+   "class": "MaterialExpressionScalarParameter",
+   "param": "Specular",
+   "default": 0.41999998688697815,
+   "texture": null,
+   "associated": null
+  },
+  {
+   "expr": "MaterialExpressionScalarParameter_17",
+   "class": "MaterialExpressionScalarParameter",
+   "param": "OilSpecBoost",
+   "default": 0.10000000149011612,
+   "texture": null,
+   "associated": null
+  },
+  {
+   "expr": "MaterialExpressionTextureSampleParameter2D_13",
+   "class": "MaterialExpressionTextureSampleParameter2D",
+   "param": "NormalTex",
+   "default": null,
+   "texture": "/Game/CBJQ/Generated/Materials/Defaults/T_CBJQ_FlatNormal.T_CBJQ_FlatNormal",
+   "associated": null
+  },
+  {
+   "expr": "MaterialExpressionTextureSampleParameter2D_14",
+   "class": "MaterialExpressionTextureSampleParameter2D",
+   "param": "PoreNormalTex",
+   "default": null,
+   "texture": "/Game/CBJQ/Generated/Materials/Defaults/T_CBJQ_FlatNormal.T_CBJQ_FlatNormal",
+   "associated": null
+  },
+  {
+   "expr": "MaterialExpressionScalarParameter_18",
+   "class": "MaterialExpressionScalarParameter",
+   "param": "PoreTiling",
+   "default": 5.0,
+   "texture": null,
+   "associated": null
+  },
+  {
+   "expr": "MaterialExpressionScalarParameter_19",
+   "class": "MaterialExpressionScalarParameter",
+   "param": "PoreStrength",
+   "default": 0.699999988079071,
+   "texture": null,
+   "associated": null
+  },
+  {
+   "expr": "MaterialExpressionTextureSampleParameter2D_15",
+   "class": "MaterialExpressionTextureSampleParameter2D",
+   "param": "FinePoreNormalTex",
+   "default": null,
+   "texture": "/Game/CBJQ/Generated/Materials/Defaults/T_CBJQ_FlatNormal.T_CBJQ_FlatNormal",
+   "associated": null
+  },
+  {
+   "expr": "MaterialExpressionScalarParameter_20",
+   "class": "MaterialExpressionScalarParameter",
+   "param": "FinePoreStrength",
+   "default": 0.44999998807907104,
+   "texture": null,
+   "associated": null
+  },
+  {
+   "expr": "MaterialExpressionScalarParameter_21",
+   "class": "MaterialExpressionScalarParameter",
+   "param": "FinePoreTiling",
+   "default": 9.0,
+   "texture": null,
+   "associated": null
+  },
+  {
+   "expr": "MaterialExpressionVectorParameter_6",
+   "class": "MaterialExpressionVectorParameter",
+   "param": "SubsurfaceTint",
+   "default": [
+    0.72,
+    0.36,
+    0.28
+   ],
+   "texture": null,
+   "associated": null
+  },
+  {
+   "expr": "MaterialExpressionScalarParameter_22",
+   "class": "MaterialExpressionScalarParameter",
+   "param": "SubsurfaceStrength",
+   "default": 0.44999998807907104,
+   "texture": null,
+   "associated": null
+  },
+  {
+   "expr": "MaterialExpressionScalarParameter_23",
+   "class": "MaterialExpressionScalarParameter",
+   "param": "RimStrength",
+   "default": 0.019999999552965164,
+   "texture": null,
+   "associated": null
+  },
+  {
+   "expr": "MaterialExpressionVectorParameter_7",
+   "class": "MaterialExpressionVectorParameter",
+   "param": "RimTint",
+   "default": [
+    1.0,
+    0.58,
+    0.42
+   ],
+   "texture": null,
+   "associated": null
+  }
+ ],
+ "reachable_from_outputs": [
+  "MaterialExpressionAdd_3",
+  "MaterialExpressionAdd_4",
+  "MaterialExpressionAdd_5",
+  "MaterialExpressionConstant_2",
+  "MaterialExpressionConstant_3",
+  "MaterialExpressionFresnel_1",
+  "MaterialExpressionLinearInterpolate_3",
+  "MaterialExpressionLinearInterpolate_4",
+  "MaterialExpressionLinearInterpolate_5",
+  "MaterialExpressionMultiply_16",
+  "MaterialExpressionMultiply_17",
+  "MaterialExpressionMultiply_18",
+  "MaterialExpressionMultiply_19",
+  "MaterialExpressionMultiply_20",
+  "MaterialExpressionMultiply_21",
+  "MaterialExpressionMultiply_22",
+  "MaterialExpressionMultiply_23",
+  "MaterialExpressionMultiply_24",
+  "MaterialExpressionMultiply_25",
+  "MaterialExpressionMultiply_26",
+  "MaterialExpressionMultiply_27",
+  "MaterialExpressionMultiply_28",
+  "MaterialExpressionMultiply_29",
+  "MaterialExpressionMultiply_30",
+  "MaterialExpressionMultiply_31",
+  "MaterialExpressionNormalize_1",
+  "MaterialExpressionScalarParameter_12",
+  "MaterialExpressionScalarParameter_13",
+  "MaterialExpressionScalarParameter_14",
+  "MaterialExpressionScalarParameter_15",
+  "MaterialExpressionScalarParameter_16",
+  "MaterialExpressionScalarParameter_17",
+  "MaterialExpressionScalarParameter_18",
+  "MaterialExpressionScalarParameter_19",
+  "MaterialExpressionScalarParameter_20",
+  "MaterialExpressionScalarParameter_21",
+  "MaterialExpressionScalarParameter_22",
+  "MaterialExpressionScalarParameter_23",
+  "MaterialExpressionTextureCoordinate_2",
+  "MaterialExpressionTextureCoordinate_3",
+  "MaterialExpressionTextureSampleParameter2D_10",
+  "MaterialExpressionTextureSampleParameter2D_11",
+  "MaterialExpressionTextureSampleParameter2D_12",
+  "MaterialExpressionTextureSampleParameter2D_13",
+  "MaterialExpressionTextureSampleParameter2D_14",
+  "MaterialExpressionTextureSampleParameter2D_15",
+  "MaterialExpressionTextureSampleParameter2D_8",
+  "MaterialExpressionTextureSampleParameter2D_9",
+  "MaterialExpressionVectorParameter_4",
+  "MaterialExpressionVectorParameter_5",
+  "MaterialExpressionVectorParameter_6",
+  "MaterialExpressionVectorParameter_7"
+ ],
+ "unreachable_nodes": [],
+ "subsurface_profiles": {
+  "/Game/CBJQ/RealismPilot/SkinC/SP_Char_Skin_CWeak": {
+   "path": "/Game/CBJQ/RealismPilot/SkinC/SP_Char_Skin_CWeak",
+   "loaded": true,
+   "class": "SubsurfaceProfile",
+   "settings": "<Struct 'SubsurfaceProfileStruct' (0x00000270E0C7E430) {surface_albedo: {r: 0.910580, g: 0.338275, b: 0.271800, a: 1.000000}, mean_free_path_color: {r: 1.000000, g: 0.280000, b: 0.180000, a: 1.000000}, mean_free_path_distance: 1.600000, world_unit_scale: 0.100000, enable_burley: True, enable_mean_free_path: True, tint: {r: 1.000000, g: 1.000000, b: 1.000000, a: 1.000000}, boundary_color_bleed: {r: 1.000000, g: 1.000000, b: 1.000000, a: 1.000000}, implementation: SIH_AFIS, extinction_scale: 1.000000, normal_scale: 0.080000, distance_scale: 1.000000, scattering_distribution: 0.800000, ior: 1.550000, roughness0: 0.750000, roughness1: 1.300000, lobe_mix: 0.850000, transmission_tint_color: {r: 1.000000, g: 1.000000, b: 1.000000, a: 1.000000}}>",
+   "profile_id": "ERR:SubsurfaceProfile: Failed to find property 'profile_id' for attribute 'profile_id' on 'SubsurfaceProfile'",
+   "legacy_profile": "ERR:SubsurfaceProfile: Failed to find property 'legacy_profile' for attribute 'legacy_profile' on 'SubsurfaceProfile'",
+   "settings_fields": {
+    "mean_free_path_distance": 1.600000023841858,
+    "mean_free_path_color": [
+     1.0,
+     0.28,
+     0.18
+    ],
+    "world_unit_scale": 0.10000000149011612,
+    "scattering_distribution": 0.800000011920929,
+    "boundary_color_bleed": [
+     1.0,
+     1.0,
+     1.0
+    ]
+   },
+   "settings_scalars": {
+    "distance_scale": 1.0,
+    "enable_burley": true,
+    "enable_mean_free_path": true,
+    "extinction_scale": 1.0,
+    "falloff_color": [
+     1.0,
+     0.37,
+     0.3
+    ],
+    "ior": 1.5499999523162842,
+    "lobe_mix": 0.8500000238418579,
+    "normal_scale": 0.07999999821186066,
+    "roughness0": 0.75,
+    "roughness1": 1.2999999523162842,
+    "scatter_radius": 1.2000000476837158,
+    "subsurface_color": [
+     0.48,
+     0.41,
+     0.28
+    ],
+    "surface_albedo": [
+     0.9106,
+     0.3383,
+     0.2718
+    ],
+    "tint": [
+     1.0,
+     1.0,
+     1.0
+    ],
+    "transmission_tint_color": [
+     1.0,
+     1.0,
+     1.0
+    ]
+   }
+  },
+  "/Game/CBJQ/RealismPilot/SkinC/SP_Char_Skin_CStrong": {
+   "path": "/Game/CBJQ/RealismPilot/SkinC/SP_Char_Skin_CStrong",
+   "loaded": true,
+   "class": "SubsurfaceProfile",
+   "settings": "<Struct 'SubsurfaceProfileStruct' (0x00000270E0C71430) {surface_albedo: {r: 0.910580, g: 0.338275, b: 0.271800, a: 1.000000}, mean_free_path_color: {r: 1.000000, g: 0.250000, b: 0.160000, a: 1.000000}, mean_free_path_distance: 2.000000, world_unit_scale: 0.100000, enable_burley: True, enable_mean_free_path: True, tint: {r: 1.000000, g: 1.000000, b: 1.000000, a: 1.000000}, boundary_color_bleed: {r: 1.000000, g: 1.000000, b: 1.000000, a: 1.000000}, implementation: SIH_AFIS, extinction_scale: 1.000000, normal_scale: 0.080000, distance_scale: 1.000000, scattering_distribution: 0.850000, ior: 1.550000, roughness0: 0.750000, roughness1: 1.300000, lobe_mix: 0.850000, transmission_tint_color: {r: 1.000000, g: 1.000000, b: 1.000000, a: 1.000000}}>",
+   "profile_id": "ERR:SubsurfaceProfile: Failed to find property 'profile_id' for attribute 'profile_id' on 'SubsurfaceProfile'",
+   "legacy_profile": "ERR:SubsurfaceProfile: Failed to find property 'legacy_profile' for attribute 'legacy_profile' on 'SubsurfaceProfile'",
+   "settings_fields": {
+    "mean_free_path_distance": 2.0,
+    "mean_free_path_color": [
+     1.0,
+     0.25,
+     0.16
+    ],
+    "world_unit_scale": 0.10000000149011612,
+    "scattering_distribution": 0.8500000238418579,
+    "boundary_color_bleed": [
+     1.0,
+     1.0,
+     1.0
+    ]
+   },
+   "settings_scalars": {
+    "distance_scale": 1.0,
+    "enable_burley": true,
+    "enable_mean_free_path": true,
+    "extinction_scale": 1.0,
+    "falloff_color": [
+     1.0,
+     0.37,
+     0.3
+    ],
+    "ior": 1.5499999523162842,
+    "lobe_mix": 0.8500000238418579,
+    "normal_scale": 0.07999999821186066,
+    "roughness0": 0.75,
+    "roughness1": 1.2999999523162842,
+    "scatter_radius": 1.2000000476837158,
+    "subsurface_color": [
+     0.48,
+     0.41,
+     0.28
+    ],
+    "surface_albedo": [
+     0.9106,
+     0.3383,
+     0.2718
+    ],
+    "tint": [
+     1.0,
+     1.0,
+     1.0
+    ],
+    "transmission_tint_color": [
+     1.0,
+     1.0,
+     1.0
+    ]
+   }
+  },
+  "/Game/CBJQ/Characters/Materials/SP_Char_Skin": {
+   "path": "/Game/CBJQ/Characters/Materials/SP_Char_Skin",
+   "loaded": true,
+   "class": "SubsurfaceProfile",
+   "settings": "<Struct 'SubsurfaceProfileStruct' (0x00000270E0C70130) {surface_albedo: {r: 0.910580, g: 0.338275, b: 0.271800, a: 1.000000}, mean_free_path_color: {r: 1.000000, g: 0.300000, b: 0.200000, a: 1.000000}, mean_free_path_distance: 1.200000, world_unit_scale: 0.100000, enable_burley: True, enable_mean_free_path: True, tint: {r: 1.000000, g: 1.000000, b: 1.000000, a: 1.000000}, boundary_color_bleed: {r: 1.000000, g: 1.000000, b: 1.000000, a: 1.000000}, implementation: SIH_AFIS, extinction_scale: 1.000000, normal_scale: 0.080000, distance_scale: 1.000000, scattering_distribution: 0.750000, ior: 1.550000, roughness0: 0.750000, roughness1: 1.300000, lobe_mix: 0.850000, transmission_tint_color: {r: 1.000000, g: 1.000000, b: 1.000000, a: 1.000000}}>",
+   "profile_id": "ERR:SubsurfaceProfile: Failed to find property 'profile_id' for attribute 'profile_id' on 'SubsurfaceProfile'",
+   "legacy_profile": "ERR:SubsurfaceProfile: Failed to find property 'legacy_profile' for attribute 'legacy_profile' on 'SubsurfaceProfile'",
+   "settings_fields": {
+    "mean_free_path_distance": 1.2000000476837158,
+    "mean_free_path_color": [
+     1.0,
+     0.3,
+     0.2
+    ],
+    "world_unit_scale": 0.10000000149011612,
+    "scattering_distribution": 0.75,
+    "boundary_color_bleed": [
+     1.0,
+     1.0,
+     1.0
+    ]
+   },
+   "settings_scalars": {
+    "distance_scale": 1.0,
+    "enable_burley": true,
+    "enable_mean_free_path": true,
+    "extinction_scale": 1.0,
+    "falloff_color": [
+     1.0,
+     0.37,
+     0.3
+    ],
+    "ior": 1.5499999523162842,
+    "lobe_mix": 0.8500000238418579,
+    "normal_scale": 0.07999999821186066,
+    "roughness0": 0.75,
+    "roughness1": 1.2999999523162842,
+    "scatter_radius": 1.2000000476837158,
+    "subsurface_color": [
+     0.48,
+     0.41,
+     0.28
+    ],
+    "surface_albedo": [
+     0.9106,
+     0.3383,
+     0.2718
+    ],
+    "tint": [
+     1.0,
+     1.0,
+     1.0
+    ],
+    "transmission_tint_color": [
+     1.0,
+     1.0,
+     1.0
+    ]
+   }
+  }
+ },
+ "mis": {
+  "MI_UpgradeFace_girl001_face01_inst": {
+   "path": "/Game/CBJQ/RealismPilot/SkinC/weak/MI_UpgradeFace_girl001_face01_inst",
+   "loaded": true,
+   "parent": "/Game/CBJQ/RealismPilot/SkinC/M_Char_Skin_CWeak.M_Char_Skin_CWeak",
+   "scalars": {
+    "BloodStrength": 0.16,
+    "DetailStrength": 0.42,
+    "RoughnessScale": 1.0,
+    "OilStrength": 0.2,
+    "Specular": 0.46,
+    "OilSpecBoost": 0.14,
+    "PoreTiling": 12.0,
+    "PoreStrength": 1.2,
+    "FinePoreStrength": 0.8,
+    "FinePoreTiling": 14.0,
+    "SubsurfaceStrength": 0.7,
+    "RimStrength": 0.02
+   },
+   "textures": {
+    "DiffuseTex": "/Game/Girl001/ColorLookdev/Textures/T_girl001_face01_d.T_girl001_face01_d",
+    "BloodMaskTex": "/Game/CBJQ/Characters/girl001/Derived/T_Char_girl001_FaceBlood_r.T_Char_girl001_FaceBlood_r",
+    "DetailAlbedoTex": "/Game/CBJQ/Characters/girl001/Derived/T_Char_girl001_FaceDetail_d.T_Char_girl001_FaceDetail_d",
+    "RoughnessTex": "/Game/CBJQ/Characters/girl001/Derived/RealismC/T_Char_girl001_FaceRoughC_weak_r.T_Char_girl001_FaceRoughC_weak_r",
+    "OilMaskTex": "/Game/CBJQ/Characters/girl001/Derived/T_Char_girl001_OilMask_r.T_Char_girl001_OilMask_r",
+    "NormalTex": "/Game/Girl001/ColorLookdev/Textures/T_girl001_face01_skin_n.T_girl001_face01_skin_n",
+    "PoreNormalTex": "/Game/CBJQ/Characters/girl001/Derived/T_Char_girl001_Pore_n.T_Char_girl001_Pore_n",
+    "FinePoreNormalTex": "/Game/CBJQ/Characters/girl001/Derived/T_Char_girl001_PoreFine_n.T_Char_girl001_PoreFine_n"
+   },
+   "scalar_overrides": [
+    "Roughness",
+    "RoughnessScale",
+    "NormalStrength",
+    "Metallic",
+    "Specular",
+    "SubsurfaceStrength",
+    "RimStrength",
+    "PoreStrength",
+    "PoreTiling",
+    "BloodStrength",
+    "DetailStrength",
+    "OilStrength",
+    "OilSpecBoost",
+    "FinePoreStrength",
+    "FinePoreTiling"
+   ],
+   "parent_scalars": {
+    "BloodStrength": 0.16,
+    "DetailStrength": 0.4,
+    "RoughnessScale": 1.0,
+    "OilStrength": 0.14,
+    "Specular": 0.42,
+    "OilSpecBoost": 0.1,
+    "PoreTiling": 5.0,
+    "PoreStrength": 0.7,
+    "FinePoreStrength": 0.45,
+    "FinePoreTiling": 9.0,
+    "SubsurfaceStrength": 0.45,
+    "RimStrength": 0.02
+   }
+  },
+  "MI_UpgradeFace_girl001_face01_inst_2": {
+   "path": "/Game/CBJQ/RealismPilot/SkinC/weak/MI_UpgradeFace_girl001_face01_inst_2",
+   "loaded": true,
+   "parent": "/Game/CBJQ/RealismPilot/SkinC/M_Char_Skin_CWeak.M_Char_Skin_CWeak",
+   "scalars": {
+    "BloodStrength": 0.16,
+    "DetailStrength": 0.42,
+    "RoughnessScale": 1.0,
+    "OilStrength": 0.2,
+    "Specular": 0.46,
+    "OilSpecBoost": 0.14,
+    "PoreTiling": 12.0,
+    "PoreStrength": 1.2,
+    "FinePoreStrength": 0.8,
+    "FinePoreTiling": 14.0,
+    "SubsurfaceStrength": 0.7,
+    "RimStrength": 0.02
+   },
+   "textures": {
+    "DiffuseTex": "/Game/Girl001/ColorLookdev/Textures/T_girl001_face01_d.T_girl001_face01_d",
+    "BloodMaskTex": "/Game/CBJQ/Characters/girl001/Derived/T_Char_girl001_FaceBlood_r.T_Char_girl001_FaceBlood_r",
+    "DetailAlbedoTex": "/Game/CBJQ/Characters/girl001/Derived/T_Char_girl001_FaceDetail_d.T_Char_girl001_FaceDetail_d",
+    "RoughnessTex": "/Game/CBJQ/Characters/girl001/Derived/RealismC/T_Char_girl001_FaceRoughC_weak_r.T_Char_girl001_FaceRoughC_weak_r",
+    "OilMaskTex": "/Game/CBJQ/Characters/girl001/Derived/T_Char_girl001_OilMask_r.T_Char_girl001_OilMask_r",
+    "NormalTex": "/Game/Girl001/ColorLookdev/Textures/T_girl001_face01_skin_n.T_girl001_face01_skin_n",
+    "PoreNormalTex": "/Game/CBJQ/Characters/girl001/Derived/T_Char_girl001_Pore_n.T_Char_girl001_Pore_n",
+    "FinePoreNormalTex": "/Game/CBJQ/Characters/girl001/Derived/T_Char_girl001_PoreFine_n.T_Char_girl001_PoreFine_n"
+   },
+   "scalar_overrides": [
+    "Roughness",
+    "RoughnessScale",
+    "NormalStrength",
+    "Metallic",
+    "Specular",
+    "SubsurfaceStrength",
+    "RimStrength",
+    "PoreStrength",
+    "PoreTiling",
+    "BloodStrength",
+    "DetailStrength",
+    "OilStrength",
+    "OilSpecBoost",
+    "FinePoreStrength",
+    "FinePoreTiling"
+   ],
+   "parent_scalars": {
+    "BloodStrength": 0.16,
+    "DetailStrength": 0.4,
+    "RoughnessScale": 1.0,
+    "OilStrength": 0.14,
+    "Specular": 0.42,
+    "OilSpecBoost": 0.1,
+    "PoreTiling": 5.0,
+    "PoreStrength": 0.7,
+    "FinePoreStrength": 0.45,
+    "FinePoreTiling": 9.0,
+    "SubsurfaceStrength": 0.45,
+    "RimStrength": 0.02
+   }
+  },
+  "MI_UpgradePBR_girl001_body00_inst": {
+   "path": "/Game/CBJQ/RealismPilot/SkinC/weak/MI_UpgradePBR_girl001_body00_inst",
+   "loaded": true,
+   "parent": "/Game/CBJQ/RealismPilot/SkinC/M_Char_Skin_CWeak.M_Char_Skin_CWeak",
+   "scalars": {
+    "BloodStrength": 0.14,
+    "DetailStrength": 0.231,
+    "RoughnessScale": 1.0,
+    "OilStrength": 0.12,
+    "Specular": 0.46,
+    "OilSpecBoost": 0.08,
+    "PoreTiling": 14.0,
+    "PoreStrength": 1.2,
+    "FinePoreStrength": 0.75,
+    "FinePoreTiling": 16.0,
+    "SubsurfaceStrength": 0.7,
+    "RimStrength": 0.015
+   },
+   "textures": {
+    "DiffuseTex": "/Game/Girl001/ColorLookdev/Textures/T_girl001_body00_d.T_girl001_body00_d",
+    "BloodMaskTex": "/Game/CBJQ/Characters/girl001/Derived/T_Char_girl001_BodyBlood_r.T_Char_girl001_BodyBlood_r",
+    "DetailAlbedoTex": "/Game/CBJQ/Characters/girl001/Derived/T_Char_girl001_FaceDetail_d.T_Char_girl001_FaceDetail_d",
+    "RoughnessTex": "/Game/CBJQ/Characters/girl001/Derived/RealismC/T_Char_girl001_BodyRoughC_weak_r.T_Char_girl001_BodyRoughC_weak_r",
+    "OilMaskTex": "/Game/CBJQ/Characters/girl001/Derived/T_Char_girl001_OilMask_r.T_Char_girl001_OilMask_r",
+    "NormalTex": "/Game/Girl001/ColorLookdev/Textures/T_girl001_body00_n.T_girl001_body00_n",
+    "PoreNormalTex": "/Game/CBJQ/Characters/girl001/Derived/T_Char_girl001_BodyPore_n.T_Char_girl001_BodyPore_n",
+    "FinePoreNormalTex": "/Game/CBJQ/Characters/girl001/Derived/T_Char_girl001_BodyPoreFine_n.T_Char_girl001_BodyPoreFine_n"
+   },
+   "scalar_overrides": [
+    "Roughness",
+    "RoughnessScale",
+    "Specular",
+    "PoreStrength",
+    "PoreTiling",
+    "BloodStrength",
+    "SubsurfaceStrength",
+    "RimStrength",
+    "DetailStrength",
+    "OilStrength",
+    "OilSpecBoost",
+    "FinePoreStrength",
+    "FinePoreTiling"
+   ],
+   "parent_scalars": {
+    "BloodStrength": 0.16,
+    "DetailStrength": 0.4,
+    "RoughnessScale": 1.0,
+    "OilStrength": 0.14,
+    "Specular": 0.42,
+    "OilSpecBoost": 0.1,
+    "PoreTiling": 5.0,
+    "PoreStrength": 0.7,
+    "FinePoreStrength": 0.45,
+    "FinePoreTiling": 9.0,
+    "SubsurfaceStrength": 0.45,
+    "RimStrength": 0.02
+   }
+  }
+ },
+ "finished": "2026-12-31 14:25:03"
+}
