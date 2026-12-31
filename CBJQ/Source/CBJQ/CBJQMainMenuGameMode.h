@@ -159,6 +159,12 @@ protected:
 	bool bLookdevPpvOverrideApplied = false;
 	int32 LookdevPpvOverrideApplied = 0;
 	void ApplyLookdevPpvExposure();
+	// UE skin v2f: directional light intensity scale (runtime-only, default off = no light change; parsed from -CBJQMainLightScale=<float>).
+	float LightScale = 1.f;
+	bool bLightScaleSet = false;
+	bool bLookdevLightScaleApplied = false;
+	int32 LookdevLightScaleApplied = 0;
+	void ApplyLookdevLightScale();
 	// Round 06: optional frame-time logging (-CBJQMainPerfLog, default off; zero sampling when off).
 	bool bPerfLog = false;
 	double PerfLastSample = 0.0;

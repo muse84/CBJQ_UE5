@@ -240,6 +240,12 @@ void ACBJQMainMenuGameMode::BeginPlay()
 		PpvExposureBiasOverride = FMath::Clamp(PpvExposureBiasOverride, -4.f, 4.f);
 		bPpvExposureBiasSet = true;
 	}
+	// UE skin v2f switch (light intensity): runtime-only directional light scale (all ADirectionalLights), default off (not passed = no change).
+	if (FParse::Value(FCommandLine::Get(), TEXT("CBJQMainLightScale="), LightScale))
+	{
+		LightScale = FMath::Clamp(LightScale, 0.05f, 4.f);
+		bLightScaleSet = true;
+	}
 	// Lookdev round 06 switch (performance): optional frame-time sampling + log, default off (no overhead when off).
 	bPerfLog = FParse::Param(FCommandLine::Get(), TEXT("CBJQMainPerfLog"));
 	// Lookdev round 07 switch (environment light): runtime-only Movable SkyLight, default off (0 = nothing spawned).
@@ -1100,6 +1106,30 @@ void ACBJQMainMenuGameMode::ApplyLookdevPpvExposure()
 		PpvExposureBiasOverride, Applied, FCBJQCharacterUnit::AllUnits()[UnitIndex].UnitId, FCBJQCharacterUnit::Outfits()[OutfitIndex].SkinId);
 }
 
+void ACBJQMainMenuGameMode::ApplyLookdevLightScale()
+{
+	UWorld* W = GetWorld();
+	if (!W) return;
+	int32 Applied = 0;
+	for (TActorIterator<ADirectionalLight> It(W); It; ++It)
+	{
+		ADirectionalLight* L = *It;
+		UDirectionalLightComponent* C = L ? Cast<UDirectionalLightComponent>(L->GetLightComponent()) : nullptr;
+		if (!C) continue;
+		const float Before = C->Intensity;
+		const float Target = Before * LightScale;
+		C->SetIntensity(Target);
+		C->MarkRenderStateDirty();
+		const float After = C->Intensity;
+		++Applied;
+		UE_LOG(LogTemp, Display, TEXT("CBJQ_MAIN lookdev_lightscale name=%s before=%.4f scale=%.3f after=%.4f runtime=%.4f"),
+			*L->GetName(), Before, LightScale, After, After);
+	}
+	LookdevLightScaleApplied = Applied;
+	UE_LOG(LogTemp, Display, TEXT("CBJQ_MAIN lookdev_lightscale_summary arg=%.3f target=light_scale on=1 applied=%d unit=%s outfit=%s"),
+		LightScale, Applied, FCBJQCharacterUnit::AllUnits()[UnitIndex].UnitId, FCBJQCharacterUnit::Outfits()[OutfitIndex].SkinId);
+}
+
 void ACBJQMainMenuGameMode::ApplyLookdevEnv()
 {
 	UWorld* W = GetWorld();
@@ -1455,6 +1485,20 @@ void ACBJQMainMenuGameMode::Tick(float DeltaSeconds)
 				FCBJQCharacterUnit::AllUnits()[UnitIndex].UnitId, FCBJQCharacterUnit::Outfits()[OutfitIndex].SkinId);
 		}
 	}
+	// UE skin v2f: directional light intensity scale, applied once at 1.5s (same timing slot as space/env/ppv) so lights are loaded.
+	if (!bLookdevLightScaleApplied && Now >= 1.5)
+	{
+		bLookdevLightScaleApplied = true;
+		if (bLightScaleSet)
+		{
+			ApplyLookdevLightScale();
+		}
+		else
+		{
+			UE_LOG(LogTemp, Display, TEXT("CBJQ_MAIN lookdev_lightscale_summary arg=0.000 target=light_scale on=0 applied=0 unit=%s outfit=%s"),
+				FCBJQCharacterUnit::AllUnits()[UnitIndex].UnitId, FCBJQCharacterUnit::Outfits()[OutfitIndex].SkinId);
+		}
+	}
 	// Idle life: subtle breathing bob + slow body sway on the board character mesh (no extra assets).
 	if (BoardChar)
 	{
@@ -1530,6 +1574,17 @@ void ACBJQMainMenuGameMode::Tick(float DeltaSeconds)
 					APostProcessVolume* P = *It;
 					if (P) UE_LOG(LogTemp, Display, TEXT("CBJQ_MAIN lookdev_ppv_after name=%s exp_bias=%.3f override=%d arg=%.3f"),
 						*P->GetName(), P->Settings.AutoExposureBias, P->Settings.bOverride_AutoExposureBias ? 1 : 0, PpvExposureBiasOverride);
+				}
+			}
+			if (bLightScaleSet)
+			{
+				// UE skin v2f: log the live directional light intensities right before the screenshot (after scale applied at 1.5s).
+				for (TActorIterator<ADirectionalLight> It(GetWorld()); It; ++It)
+				{
+					ADirectionalLight* L = *It;
+					UDirectionalLightComponent* C = L ? Cast<UDirectionalLightComponent>(L->GetLightComponent()) : nullptr;
+					if (C) UE_LOG(LogTemp, Display, TEXT("CBJQ_MAIN lookdev_light_after name=%s intensity=%.4f scale=%.3f target=%.4f"),
+						*L->GetName(), C->Intensity, LightScale, C->Intensity);
 				}
 			}
 			UE_LOG(LogTemp, Display, TEXT("CBJQ_MAIN lookdev_shot preset=%s unit=%s outfit=%s bg=%s cam=%s rot=%s fov=%.1f viewport=%dx%d screenpct=%.1f fill_scale=%.3f fill_matched=%d freeze=%.3f noui=%d contact_arg=%.3f contact_on=%d env_arg=%.3f env_on=%d env_cubemap_valid=%d shot=%s"),
