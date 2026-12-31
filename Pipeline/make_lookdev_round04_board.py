@@ -1,0 +1,310 @@
+"""Lookdev round 04 (hair & eyes): metrics + compressed A|B review boards (evidence dir only, no docs/)."""
+import argparse
+import json
+import math
+import os
+from collections import deque
+import numpy as np
+from PIL import Image, ImageChops, ImageDraw, ImageFont, ImageStat
+
+ROOT = r'G:\CBJQ_UE5'
+
+
+def parse_args():
+    ap = argparse.ArgumentParser()
+    ap.add_argument('--out-dir', default=r'Evidence\quality\2026-12-31-round04-hair-eye')
+    ap.add_argument('--b-roughness', default='0.52')
+    return ap.parse_args()
+
+
+ARGS = parse_args()
+RAW = ARGS.out_dir if os.path.isabs(ARGS.out_dir) else os.path.join(ROOT, ARGS.out_dir)
+PRESETS = ['full', 'half', 'face']
+LABELS = {
+    'A': 'A  baseline (hair Roughness 0.36)',
+    'B': f'B  -CBJQMainOutfitHairRoughness={ARGS.b_roughness} (hair MID Roughness)',
+    'A2': 'A2  restored (no hair switch)',
+}
+# ROI boxes (x0, y0, x1, y1) in 1920x1080 pixels, chosen from the gridded A frames (Evidence .../tmp/grid_*.jpg):
+# hair = top/side hair mass + bangs; eyes = both eyes (face clip dlg_stand01, open); skin = skin-only control
+# region untouched by the hair slots (thigh in full/half, cheek/chin in face).
+PRESET_CFG = {
+    'full': {'hair_box': [680, 120, 800, 214], 'eye_box': [710, 216, 764, 242], 'skin_box': [630, 620, 740, 760]},
+    'half': {'hair_box': [875, 170, 1060, 285], 'eye_box': [905, 285, 1020, 325], 'skin_box': [900, 940, 1000, 1060]},
+    'face': {'hair_box': [745, 300, 1195, 555], 'eye_box': [870, 560, 1075, 625], 'skin_box': [880, 640, 1030, 730]},
+}
+
+
+def metrics(p, q):
+    a = Image.open(p).convert('RGB')
+    b = Image.open(q).convert('RGB')
+    if a.size != b.size:
+        return {'error': f'size mismatch {a.size} vs {b.size}'}
+    diff = ImageChops.difference(a, b)
+    st = ImageStat.Stat(diff)
+    mae = sum(st.mean) / 3.0
+    mse = sum(r * r for r in st.rms) / 3.0
+    psnr = (10.0 * math.log10(255.0 * 255.0 / mse)) if mse > 1e-9 else 999.0
+    gray = diff.convert('L')
+    hist = gray.histogram()
+    total = a.size[0] * a.size[1]
+    changed = sum(hist[5:])
+    changed20 = sum(hist[21:])
+    bbox = diff.getbbox()
+    sa = ImageStat.Stat(a.convert('L')).mean[0]
+    sb = ImageStat.Stat(b.convert('L')).mean[0]
+    out = {
+        'size': list(a.size), 'mae': round(mae, 4), 'psnr_db': round(psnr, 2),
+        'changed_gt4_pct': round(100.0 * changed / total, 3),
+        'changed_gt20_pct': round(100.0 * changed20 / total, 3),
+        'diff_bbox': list(bbox) if bbox else None,
+        'mean_luma_a': round(sa, 3), 'mean_luma_b': round(sb, 3), 'mean_luma_delta': round(sb - sa, 3),
+    }
+    if bbox:
+        out['diff_bbox_area_px'] = (bbox[2] - bbox[0]) * (bbox[3] - bbox[1])
+    return out
+
+
+def structured_bbox(p, q, thr=25, min_count=8):
+    a = np.asarray(Image.open(p).convert('L'), dtype=np.int16)
+    b = np.asarray(Image.open(q).convert('L'), dtype=np.int16)
+    mask = np.abs(a - b) >= thr
+    rows = mask.sum(axis=1)
+    cols = mask.sum(axis=0)
+    r = np.where(rows >= min_count)[0]
+    c = np.where(cols >= min_count)[0]
+    if len(r) < 12 or len(c) < 12:
+        return None, {'pixels_ge_thr': int(mask.sum()), 'qualifying_rows': int(len(r)), 'qualifying_cols': int(len(c))}
+    return ([int(c[0]), int(r[0]), int(c[-1]) + 1, int(r[-1]) + 1],
+            {'pixels_ge_thr': int(mask.sum()), 'qualifying_rows': int(len(r)), 'qualifying_cols': int(len(c))})
+
+
+def coherent_hair_bbox(p, q, q_noise, block=24, thr=1.0, noise_thr=0.5):
+    """Noise-aware localization: 24px block-mean signed gray diff (B-A) magnitude >= thr while the
+    A-vs-A2 noise control block mean stays < noise_thr. Largest connected component of qualifying blocks."""
+    a = np.asarray(Image.open(p).convert('L'), dtype=np.float32)
+    b = np.asarray(Image.open(q).convert('L'), dtype=np.float32)
+    n = np.asarray(Image.open(q_noise).convert('L'), dtype=np.float32)
+    H, W = a.shape
+    bh, bw = H // block, W // block
+    mb = (b - a)[:bh * block, :bw * block].reshape(bh, block, bw, block).mean(axis=(1, 3))
+    m0 = (n - a)[:bh * block, :bw * block].reshape(bh, block, bw, block).mean(axis=(1, 3))
+    mask = (np.abs(mb) >= thr) & (np.abs(m0) < noise_thr)
+    seen = np.zeros_like(mask, dtype=bool)
+    comps = []
+    for by in range(bh):
+        for bx in range(bw):
+            if not mask[by, bx] or seen[by, bx]:
+                continue
+            dq = deque([(by, bx)])
+            seen[by, bx] = True
+            cells = []
+            while dq:
+                cy, cx = dq.popleft()
+                cells.append((cy, cx))
+                for dy in (-1, 0, 1):
+                    for dx in (-1, 0, 1):
+                        ny, nx = cy + dy, cx + dx
+                        if 0 <= ny < bh and 0 <= nx < bw and mask[ny, nx] and not seen[ny, nx]:
+                            seen[ny, nx] = True
+                            dq.append((ny, nx))
+            comps.append(cells)
+    if not comps:
+        return None, {'method': 'block-mean signed gray diff', 'block': block, 'thr': thr, 'noise_thr': noise_thr,
+                      'qualifying_blocks': 0, 'components': 0}
+    comps.sort(key=lambda cs: -sum(abs(float(mb[cy, cx])) for cy, cx in cs))
+    main = comps[0]
+    extra = [c for cs in comps[1:] for c in cs]
+    ys = [c[0] for c in main]
+    xs = [c[1] for c in main]
+    x0, y0, x1, y1 = min(xs) * block, min(ys) * block, (max(xs) + 1) * block, (max(ys) + 1) * block
+    peak = max(main, key=lambda c: abs(float(mb[c[0], c[1]])))
+    info = {
+        'method': f'24px block-mean signed gray diff |B-A|>={thr} with |A2-A|<{noise_thr} noise gate, largest connected component, +16px pad',
+        'block': block, 'thr': thr, 'noise_thr': noise_thr,
+        'qualifying_blocks': int(mask.sum()), 'components': len(comps),
+        'main_component_blocks': len(main), 'other_component_blocks': len(extra),
+        'main_bbox_blocks_px': [int(x0), int(y0), int(x1), int(y1)],
+        'peak_block_xy': [int(peak[1]) * block, int(peak[0]) * block],
+        'peak_mean_signed_gray_diff': round(float(mb[peak[0], peak[1]]), 3),
+        'main_block_list': sorted([[int(cx) * block, int(cy) * block, round(float(mb[cy, cx]), 3)] for cy, cx in main],
+                                  key=lambda t: (t[1], t[0])),
+        'other_block_list': sorted([[int(cx) * block, int(cy) * block, round(float(mb[cy, cx]), 3)] for cy, cx in extra],
+                                   key=lambda t: (t[1], t[0])),
+    }
+    return [int(x0), int(y0), int(x1), int(y1)], info
+
+
+def diff_counts(p, q, thr):
+    a = np.asarray(Image.open(p).convert('L'), dtype=np.int16)
+    b = np.asarray(Image.open(q).convert('L'), dtype=np.int16)
+    return int((np.abs(a - b) >= thr).sum())
+
+
+def region_stats(p, box):
+    im = Image.open(p).convert('RGB').crop(box)
+    st = ImageStat.Stat(im)
+    l = ImageStat.Stat(im.convert('L')).mean[0]
+    return {'box': [int(v) for v in box], 'mean_luma': round(l, 3),
+            'mean_rgb': [round(v, 3) for v in st.mean]}
+
+
+def region_diff_stats(p, q, box):
+    a = Image.open(p).convert('RGB').crop(box)
+    b = Image.open(q).convert('RGB').crop(box)
+    diff = ImageChops.difference(a, b)
+    st = ImageStat.Stat(diff)
+    gray = np.asarray(diff.convert('L'), dtype=np.int16)
+    total = gray.size
+    return {
+        'mae': round(sum(st.mean) / 3.0, 4),
+        'mean_signed_gray': round(float(np.asarray(b.convert('L'), dtype=np.float32).mean()
+                                         - np.asarray(a.convert('L'), dtype=np.float32).mean()), 3),
+        'max_abs_gray': int(gray.max()),
+        'changed_gt4_pct': round(100.0 * int((gray > 4).sum()) / total, 3),
+        'changed_gt20_pct': round(100.0 * int((gray > 20).sum()) / total, 3),
+        'changed_ge25_pct': round(100.0 * int((gray >= 25).sum()) / total, 3),
+    }
+
+
+def font(size):
+    for f in (r'C:\Windows\Fonts\arialbd.ttf', r'C:\Windows\Fonts\arial.ttf'):
+        if os.path.exists(f):
+            try:
+                return ImageFont.truetype(f, size)
+            except Exception:
+                pass
+    return ImageFont.load_default()
+
+
+def panel_img(im, width, label, sub):
+    h = round(im.size[1] * width / im.size[0])
+    im = im.resize((width, h), Image.LANCZOS)
+    bar = 44
+    out = Image.new('RGB', (width, h + bar), (18, 18, 20))
+    out.paste(im, (0, bar))
+    d = ImageDraw.Draw(out)
+    d.text((10, 4), label, fill=(240, 240, 240), font=font(20))
+    d.text((10, 25), sub, fill=(170, 170, 170), font=font(13))
+    return out
+
+
+def crop_panel(im, box, scale, max_w, label, sub):
+    """Integer zoom crop (LANCZOS upscale), width capped at max_w, with a title bar above."""
+    c = im.crop(box)
+    s = min(scale, max_w / max(1, c.size[0]))
+    c = c.resize((max(1, round(c.size[0] * s)), max(1, round(c.size[1] * s))), Image.LANCZOS)
+    bar = 44
+    out = Image.new('RGB', (c.size[0] + 8, c.size[1] + bar), (18, 18, 20))
+    out.paste(c, (4, bar))
+    d = ImageDraw.Draw(out)
+    d.text((8, 4), label, fill=(240, 240, 240), font=font(19))
+    d.text((8, 25), sub, fill=(170, 170, 170), font=font(13))
+    return out
+
+
+def hcat(panels, gap=8):
+    w = sum(p.size[0] for p in panels) + gap * (len(panels) - 1)
+    h = max(p.size[1] for p in panels)
+    out = Image.new('RGB', (w, h), (18, 18, 20))
+    x = 0
+    for p in panels:
+        out.paste(p, (x, 0))
+        x += p.size[0] + gap
+    return out
+
+
+def make_board(preset, m, cfg, hair_box, eye_box, skin_box):
+    a_path = os.path.join(RAW, f'A_{preset}.png')
+    b_path = os.path.join(RAW, f'B_{preset}.png')
+    a = Image.open(a_path).convert('RGB')
+    b = Image.open(b_path).convert('RGB')
+    ab = m['A_vs_B']
+    diff = ImageChops.difference(a, b)
+    diff4 = Image.eval(diff, lambda v: min(255, v * 4))
+    sub_cam = '1920x1080 | TSR 100% | pose t=0.8s | face clip dlg_stand01 | no UI'
+    width = 960
+    pa = panel_img(a, width, LABELS['A'], f'{preset} | {sub_cam}')
+    pb = panel_img(b, width, LABELS['B'], f'{preset} | same camera / pose / exposure')
+    pd = panel_img(diff4, width, 'B - A  x4 (abs diff)',
+                   f'MAE {ab.get("mae")} | changed>4: {ab.get("changed_gt4_pct")}% | changed>20: {ab.get("changed_gt20_pct")}% | bbox {ab.get("diff_bbox")}')
+    rows = [hcat([pa, pb, pd])]
+
+    def zoom_row(name, box, zscale, title):
+        return hcat([
+            crop_panel(a, box, zscale, 1000, f'A {zscale:g}x {title}', f'box {box}'),
+            crop_panel(b, box, zscale, 1000, f'B {zscale:g}x {title}', 'same crop'),
+            crop_panel(diff4, box, zscale, 1000, f'B - A x4 {zscale:g}x {title}', 'diff x4'),
+        ])
+
+    rows.append(zoom_row('hair', hair_box, 2.0, 'hair'))
+    rows.append(zoom_row('eye', eye_box, 4.0 if preset != 'face' else 2.0, 'eyes'))
+    rows.append(zoom_row('skin', skin_box, 2.0, 'skin ctrl'))
+
+    W = max(r.size[0] for r in rows)
+    H = sum(r.size[1] for r in rows) + 8 * (len(rows) - 1)
+    out = Image.new('RGB', (W, H), (18, 18, 20))
+    y = 0
+    for r in rows:
+        out.paste(r, (0, y))
+        y += r.size[1] + 8
+    out_path = os.path.join(RAW, f'review_{preset}_AB.jpg')
+    out.save(out_path, quality=78, optimize=True)
+    return {'path': out_path, 'size': list(out.size), 'bytes': os.path.getsize(out_path),
+            'hair_zoom_box': list(hair_box), 'eye_zoom_box': list(eye_box), 'skin_zoom_box': list(skin_box)}
+
+
+def main():
+    result = {'source': RAW, 'presets': {}, 'boards': {}}
+    for p in PRESETS:
+        cfg = PRESET_CFG[p]
+        a = os.path.join(RAW, f'A_{p}.png')
+        b = os.path.join(RAW, f'B_{p}.png')
+        a2 = os.path.join(RAW, f'A2_{p}.png')
+        m = {
+            'A_vs_B': metrics(a, b),
+            'A_vs_A2': metrics(a, a2),
+            'B_vs_A2': metrics(b, a2),
+        }
+        thr25_box, thr25_info = structured_bbox(a, b, thr=25)
+        thr25_noise_box, thr25_noise_info = structured_bbox(a, a2, thr=25)
+        m['A_vs_B']['structured_bbox_thr25_hair'] = thr25_box
+        m['A_vs_B']['thr25_stats'] = thr25_info
+        m['A_vs_A2']['structured_bbox_thr25'] = thr25_noise_box
+        m['A_vs_A2']['thr25_stats'] = thr25_noise_info
+        for t in (8, 12, 20, 25):
+            m['A_vs_B'][f'pixels_ge_{t}'] = diff_counts(a, b, t)
+            m['A_vs_A2'][f'pixels_ge_{t}'] = diff_counts(a, a2, t)
+        coal_box, coal_info = coherent_hair_bbox(a, b, a2)
+        m['A_vs_B']['coherent_hair_bbox'] = coal_box
+        m['A_vs_B']['coherent_hair_info'] = coal_info
+        hbox, ebox, sbox = tuple(cfg['hair_box']), tuple(cfg['eye_box']), tuple(cfg['skin_box'])
+        for rname, box, basis in (
+            ('hair_region', hbox, 'hair = top/side hair mass + bangs, chosen from gridded A frame (target slots hair01 x3)'),
+            ('eye_region', ebox, 'eyes = both eyes with open-eye face clip dlg_stand01 (eye slot = Eye V4 default, not targeted this round)'),
+            ('skin_control_region', sbox, 'skin = visible skin-only control region (thigh in full/half, cheek/chin in face), untouched by hair slots'),
+        ):
+            ra, rb, ra2 = region_stats(a, box), region_stats(b, box), region_stats(a2, box)
+            m[rname] = {
+                'box_basis': basis,
+                'A': ra, 'B': rb, 'A2': ra2,
+                'delta_luma_B_minus_A': round(rb['mean_luma'] - ra['mean_luma'], 3),
+                'delta_luma_A2_minus_A': round(ra2['mean_luma'] - ra['mean_luma'], 3),
+                'delta_luma_B_minus_A2': round(rb['mean_luma'] - ra2['mean_luma'], 3),
+                'diff_A_vs_B': region_diff_stats(a, b, box),
+                'diff_A_vs_A2': region_diff_stats(a, a2, box),
+                'diff_B_vs_A2': region_diff_stats(b, a2, box),
+            }
+        m['coherent_hair_localization'] = {
+            'box_px': coal_box, 'basis': '24px block-mean signed gray diff |B-A|>=1.0 with |A2-A|<0.5 noise gate, main component +16px pad',
+        }
+        result['presets'][p] = m
+        result['boards'][p] = make_board(p, m, cfg, hbox, ebox, sbox)
+
+    with open(os.path.join(RAW, 'metrics.json'), 'w', encoding='utf-8') as f:
+        json.dump(result, f, ensure_ascii=False, indent=2)
+    print(json.dumps(result, ensure_ascii=False, indent=2))
+
+
+if __name__ == '__main__':
+    main()

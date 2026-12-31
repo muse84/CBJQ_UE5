@@ -31,6 +31,8 @@ class UMaterialInstanceDynamic;
  * the lobby weapon slot overriding scalar Metallic of MI_wp04a_a001a_inst; nothing is saved back to assets).
  * Lookdev round 03b (leather vs cloth): -CBJQMainOutfitLeatherRoughness=<0..1> (0=off default, runtime-only MIDs on
  * the two leather slots MI_UpgradePBR_girl001_part01_inst / _inst_2 overriding scalar Roughness only; nothing saved).
+ * Lookdev round 04 (hair & eyes): -CBJQMainOutfitHairRoughness=<0..1> (0=off default, runtime-only MIDs on the three
+ * hair slots girl001_hair01_inst / _inst_2 / _shadow_inst overriding scalar Roughness only; nothing saved).
  */
 UCLASS()
 class CBJQ_API ACBJQMainMenuGameMode : public AGameModeBase
@@ -120,6 +122,9 @@ protected:
 	// Round 03b: leather slot Roughness scalar override (0 = off, runtime-only MIDs; nothing saved).
 	float OutfitLeatherRoughness = 0.f;
 	UPROPERTY() TArray<TObjectPtr<UMaterialInstanceDynamic>> OutfitLeatherMIDs;
+	// Round 04: hair slot Roughness scalar override (0 = off, runtime-only MIDs; nothing saved).
+	float OutfitHairRoughness = 0.f;
+	UPROPERTY() TArray<TObjectPtr<UMaterialInstanceDynamic>> OutfitHairMIDs;
 	void ApplyLookdevFill();
 	void ApplyLookdevCamera();
 	void FreezeLookdevPose();
