@@ -210,6 +210,9 @@ void ACBJQMainMenuGameMode::BeginPlay()
 	// Lookdev round 03 switch (outfit & equipment): weapon-metal pilot, default off (0 = no override at all).
 	FParse::Value(FCommandLine::Get(), TEXT("CBJQMainOutfitWeaponMetallic="), OutfitWeaponMetallic);
 	OutfitWeaponMetallic = FMath::Clamp(OutfitWeaponMetallic, 0.f, 1.f);
+	// Lookdev round 03b switch (leather vs cloth): leather-slot Roughness pilot, default off (0 = no override at all).
+	FParse::Value(FCommandLine::Get(), TEXT("CBJQMainOutfitLeatherRoughness="), OutfitLeatherRoughness);
+	OutfitLeatherRoughness = FMath::Clamp(OutfitLeatherRoughness, 0.f, 1.f);
 
 	// Original UI fonts (FontFace assets imported from recon export/fonts/UI/Font).
 	FontBody = LoadObject<UObject>(nullptr, TEXT("/Game/CBJQ/MainUI/Fonts/F_MainBody.F_MainBody"));
@@ -401,6 +404,53 @@ void ACBJQMainMenuGameMode::ApplyLobbyMaterials()
 	}
 	UE_LOG(LogTemp, Display, TEXT("CBJQ_MAIN lookdev_outfit arg=%.3f target=weapon_param_metallic on=%d applied=%d unit=%s outfit=%s"),
 		OutfitWeaponMetallic, OutfitWeaponMetallic > 0.f ? 1 : 0, OutfitWeaponApplied,
+		FCBJQCharacterUnit::AllUnits()[UnitIndex].UnitId, FCBJQCharacterUnit::Outfits()[OutfitIndex].SkinId);
+
+	// Lookdev round 03b (leather vs cloth), single variable, runtime-only, default off:
+	// evidence (Evidence/quality/2026-12-31-round03-outfit/investigation.md) shows the girl001 outfit leather
+	// slots (body01/body02 are cloth M_Char_Outfit_Cloth Roughness 0.58; part01/part01_inst_2 are leather
+	// M_Char_Outfit_V2 Roughness 0.52). Override ONLY Roughness on MIDs of the leather slots, matched by
+	// material name; 0 leaves the lobby exactly as before (A/A2, no MID created, no SetMaterial).
+	int32 OutfitLeatherApplied = 0;
+	OutfitLeatherMIDs.Reset();
+	if (OutfitLeatherRoughness > 0.f)
+	{
+		USkeletalMeshComponent* BodyComp = BoardChar ? BoardChar->GetMesh() : nullptr;
+		if (BodyComp)
+		{
+			const TArray<FName> SlotNames = BodyComp->GetMaterialSlotNames();
+			const TArray<UMaterialInterface*> Mats = BodyComp->GetMaterials();
+			for (int32 i = 0; i < Mats.Num(); ++i)
+			{
+				UMaterialInterface* Cur = Mats[i];
+				if (!Cur) continue;
+				const FString CurName = Cur->GetName();
+				if (!CurName.Contains(TEXT("part01_inst"))) continue;
+				const FString SlotName = SlotNames.IsValidIndex(i) ? SlotNames[i].ToString() : FString(TEXT("?"));
+				float Before = -1.f;
+				Cur->GetScalarParameterValue(FHashedMaterialParameterInfo(TEXT("Roughness")), Before);
+				if (UMaterialInstanceDynamic* MID = UMaterialInstanceDynamic::Create(Cur, this))
+				{
+					MID->SetScalarParameterValue(TEXT("Roughness"), OutfitLeatherRoughness);
+					BodyComp->SetMaterial(i, MID);
+					OutfitLeatherMIDs.Add(MID);
+					float After = -1.f;
+					MID->GetScalarParameterValue(FHashedMaterialParameterInfo(TEXT("Roughness")), After);
+					++OutfitLeatherApplied;
+					UE_LOG(LogTemp, Display, TEXT("CBJQ_MAIN lookdev_outfit slot=%s mi=%s param=Roughness before=%.3f after=%.3f runtime=mid applied=1 unit=%s outfit=%s"),
+						*SlotName, *CurName, Before, After,
+						FCBJQCharacterUnit::AllUnits()[UnitIndex].UnitId, FCBJQCharacterUnit::Outfits()[OutfitIndex].SkinId);
+				}
+				else
+				{
+					UE_LOG(LogTemp, Warning, TEXT("CBJQ_MAIN lookdev_outfit slot=%s mi=%s param=Roughness before=%.3f after=%.3f runtime=mid applied=0 reason=mid_failed"),
+						*SlotName, *CurName, Before, Before);
+				}
+			}
+		}
+	}
+	UE_LOG(LogTemp, Display, TEXT("CBJQ_MAIN lookdev_outfit arg=%.3f target=leather_param_roughness on=%d applied=%d unit=%s outfit=%s"),
+		OutfitLeatherRoughness, OutfitLeatherRoughness > 0.f ? 1 : 0, OutfitLeatherApplied,
 		FCBJQCharacterUnit::AllUnits()[UnitIndex].UnitId, FCBJQCharacterUnit::Outfits()[OutfitIndex].SkinId);
 }
 
