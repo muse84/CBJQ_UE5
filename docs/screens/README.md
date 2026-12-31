@@ -55,3 +55,9 @@
 | `lookdev/blender-skin-v2/report.md` | Blender girl001 皮肤材质 v2（分层皮肤）A/B 对照报告（总控审图 PASS，保留 Blender 候选，下一步接回 UE） | 本轮 |
 | `lookdev/blender-skin-v2/review_face_AB.jpg`、`review_bust_AB.jpg`、`review_hero_AB.jpg` | Blender 皮肤 v2 A/B 对照（A\|B\|B−A×4，2× 脸/大腿裁切，2560×1440 128spp HIP） | Evidence/quality/2026-12-31-blender-skin-v2/ |
 | `lookdev/blender-skin-v2/metrics.json`、`investigation.md` | Blender 皮肤 v2 指标、贴图/节点调查 | 同上 |
+| `lookdev/ue-skin-v2/report.md` | UE 实景皮肤 v2：sRGB 误采样/SSS 惰性调查 + RoughnessScale 1.5 A/B 对照（可测但克制，不保留） | 本轮 |
+| `lookdev/ue-skin-v2/review_full_AB.jpg`、`review_half_AB.jpg`、`review_face_AB.jpg` | UE 皮肤 RoughnessScale A/B 对照（full/half/face，含 3×/6× 放大） | Evidence/quality/2026-12-31-ue-skin-v2/ |
+| `lookdev/ue-skin-v2/metrics.json`、`log_check.json`、`investigation.md` | UE 皮肤 v2 指标、日志核对、调查 | 同上 |
+| `lookdev/ue-skin-v2b/report.md` | UE 实景皮肤 v2b：补偿预设（RoughnessScale+BloodStrength+OilStrength）A/B 对照（无新增可见收益，方向停止） | 本轮 |
+| `lookdev/ue-skin-v2b/review_full_AB.jpg`、`review_half_AB.jpg`、`review_face_AB.jpg` | UE 皮肤 v2b 补偿预设 A/B 对照（full/half/face，含 3×/6× 放大） | Evidence/quality/2026-12-31-ue-skin-v2b/ |
+| `lookdev/ue-skin-v2b/metrics.json`、`log_check.json` | UE 皮肤 v2b 指标、日志核对 | 同上 |
