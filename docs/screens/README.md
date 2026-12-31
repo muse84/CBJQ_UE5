@@ -42,3 +42,6 @@
 | `lookdev/round05b/report.md` | Round 05b「皮肤」Specular 0.46→0.62 实验报告（弱正向不可见，暂不保留，追加 0.80 对照） | 本轮 |
 | `lookdev/round05b/review_full_AB.jpg`、`review_half_AB.jpg`、`review_face_AB.jpg` | 皮肤 Specular A/B 对照（full/half/face，含脸部/大腿/服装 3×/6× 放大） | Evidence/quality/2026-12-31-round05b-skin-specular/ |
 | `lookdev/round05b/metrics.json`、`log_check.json` | Round 05b 指标、日志核对 | 同上 |
+| `lookdev/round05c/report.md` | Round 05c「皮肤」Specular 0.46→0.80 实验报告（普通距离不可见且脸部高光触白，停止皮肤方向） | 本轮 |
+| `lookdev/round05c/review_full_AB.jpg`、`review_half_AB.jpg`、`review_face_AB.jpg` | 皮肤 Specular 0.80 A/B 对照（full/half/face，含脸部/大腿/服装放大） | Evidence/quality/2026-12-31-round05c-skin-specular-080/ |
+| `lookdev/round05c/metrics.json`、`log_check.json` | Round 05c 指标、日志核对 | 同上 |
