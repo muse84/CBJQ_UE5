@@ -2,8 +2,8 @@
 
 > 后续想法先记这里，不占当前轮范围。
 
-- 半写实后续顺序（docs/LOOKDEV.md）：空间与接触（Round 02 完成，保留 B 候选）→ 服装和装备（Round 03 武器金属保留 B 候选；Round 03b 皮革 0.38/0.20 均弱正向，方向已停止）→ 头发与眼睛（Round 04 头发 Roughness 0.52 弱正向不保留，追加 0.20 对照）→ 皮肤 → 性能与增强。
-- 头发/眼睛后续（Round 04）：Roughness 0.20 若仍无可见层次，候选方向为 Specular 0.6→0.4、BacklightStrength 0.06→0.15、Anisotropy 调整（需逐个单变量）；眼睛已是默认 V4 试点，若再测可试 ClearCoatRoughness/WetStrength，但需新增开关；`hair01_shadow` 槽对应部位待确认。
+- 半写实后续顺序（docs/LOOKDEV.md）：空间与接触（Round 02 完成，保留 B 候选）→ 服装和装备（Round 03 武器金属保留 B 候选；Round 03b 皮革 0.38/0.20 均弱正向，方向已停止）→ 头发与眼睛（Round 04 头发 Roughness 0.52/0.20 均弱正向不可见，方向已停止）→ 皮肤（进行中）→ 性能与增强。
+- 头发/眼睛后续（Round 04）：Roughness 方向已停；未测候选：Specular 0.6→0.4、BacklightStrength 0.06→0.15、Anisotropy 调整（需逐个单变量）；眼睛已是默认 V4 试点，若再测可试 ClearCoatRoughness/WetStrength，但需新增开关；`hair01_shadow` 槽对应部位待确认。
 - 皮革 vs 织物后续（Round 03b）：0.38/0.20 两轮均未达可见区分，已停止；开关保留默认关闭。如未来再试可考虑 DetailRoughStrength/Specular 联动（需单独变量）并换角色复查。武器金属偏暗后续候选：降 roughness（0.55→?）或加反射捕获/金属贴图，需美术决定。
 - 接触阴影后续候选（未排期）：opacity/尺寸/衰减多档、真实地面网格投影；半身机位脚底不在框内（接触感只由 full 判断）。
 - 光照方向候选（未排期）：测试主光 4.4 / 顶部 1.5 / 曝光偏置 0.25 对高调白发高光与面部层次的影响（Derived：补光 ×0.5 不足以改善）。

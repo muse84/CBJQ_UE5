@@ -34,3 +34,5 @@
 | `lookdev/round04/report.md` | Round 04「头发与眼睛」头发 Roughness 0.36→0.52 实验报告（弱正向不保留，追加 0.20 对照） | 本轮 |
 | `lookdev/round04/review_full_AB.jpg`、`review_half_AB.jpg`、`review_face_AB.jpg` | 头发粗糙度 A/B 对照（full/half/face，含头发/眼睛/皮肤 2×/4× 放大） | Evidence/quality/2026-12-31-round04-hair-eye/ |
 | `lookdev/round04/metrics.json`、`log_check.json`、`investigation.md` | Round 04 指标、日志核对、基线调查 | 同上 |
+| `lookdev/round04/review_020_full_AB.jpg`、`review_020_half_AB.jpg`、`review_020_face_AB.jpg` | 头发 Roughness 0.36→0.20 对照（full/half/face，含 2×/4× 放大） | Evidence/quality/2026-12-31-round04-hair-eye-020/ |
+| `lookdev/round04/metrics_020.json`、`log_check_020.json` | Round 04-2 指标、日志核对 | 同上 |

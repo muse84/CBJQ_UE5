@@ -106,3 +106,30 @@
 ## 安全 / 隐私
 
 仅使用项目既有素材（角色与现有材质实例；MID 仅运行时生成，不落盘）；无新增外部素材；无密钥、token、密码或个人信息；未改地图/默认预设。
+
+## 补充：Roughness 0.20 对照（Round 04-2）
+
+同一开关 `-CBJQMainOutfitHairRoughness=0.2`（Roughness 0.360→0.200，3 头发槽回读一致 applied=3），其余条件与首轮完全一致（1920×1080、TSR 100%、无 UI、freeze 0.8、`-CBJQMainFaceClip=dlg_stand01`、A/B/A2 × full/half/face）。
+
+- 运行与日志：9/9 exit=0，attempts=1，无重试，18.5–19.5 s；`log_check_020.json` ok=true（A/A2 `on=0 applied=0` 无 MID；B 3 槽 `before=0.360 after=0.200 runtime=mid applied=1`，汇总 `arg=0.200 target=hair_param_roughness on=1 applied=3`；除 `lookdev_hair` 外不变量 SHA1 三组一致；`Failed to compile`=0、`LogMaterial: Error`=0）。
+- 全图差异：A vs B MAE full 0.3497 / half 0.3837 / face 0.1874（A vs A2 噪声 0.2394 / 0.3488 / 0.3570）；changed>4 0.222% / 0.276% / 0.029%，changed>20 0.009% / 0.009% / 0.003%；严格强差异框（|gray|≥25）三个机位均为空。24px 噪声门控块：full `[720,192,816,240]`、half `[888,264,912,360]`、face `[1056,552,1224,720]`。
+- 头发 ROI（与首轮同框）：Δluma B−A full −0.180 / half −0.196 / face −0.161（首轮 0.52 为 +0.619 / +0.402 / +0.317，方向相反，幅度均 <0.3%）；头发 ROI MAE A−B 0.951 / 0.958 / 0.431 vs A−A2 0.575 / 0.561 / 0.450（full/half 约 1.7× 噪声，face 在噪声内）。眼睛/皮肤控制 ROI 与 A−A2 同量级。
+- 审图（`review_020_full_AB.jpg`、`review_020_half_AB.jpg`、`review_020_face_AB.jpg`）：full/half 正常距离不可辨；face 2× 头发 A/B 肉眼一致，仅 B−A×4 面板出现比 0.52 稍多但仍属边缘级的发丝细线，无成片高光/层次变化；无过亮、无塑料感；睁眼眼睛（V4 默认）与皮肤不变。
+- 判断：Roughness 0.52 与 0.20 两端均属可测不可见的弱变化，**头发 Roughness 方向连续两轮无可见收益 → 停止，不保留候选**（开关默认关闭保留）；下一步 Round 05「皮肤」。
+
+| 项 | 结果 | 说明 |
+|---|---|---|
+| 功能（编译 + 50 C++ 测试） | PASS（沿用首轮） | 本轮无代码改动，复用首轮构建结果 50/50 |
+| 资源完整 | PASS | 9/9 PNG 1920×1080 |
+| 正常退出 | PASS | 9/9 exit=0，无重试，18.5–19.5 s |
+| 唯一变量 | PASS | 仅 B 组 HairRoughness=0.2；不变量 SHA1 一致 |
+| 恢复默认 | PASS | A2 on=0 applied=0 无 MID |
+| 强差异框定位（|gray|≥25） | FAIL | 三机位均为空 |
+| 头发可见层次改善 | FAIL（弱正向不可见） | 头发 ROI Δ −0.16～−0.20（<0.3%），2× 无可见层次 → 停止方向 |
+| 换样本复查 | SKIP | 方向已停止 |
+
+QUALITY 一行记录（Round 04-2）：
+
+2026-12-31 / 2bbba25+本轮 / 1920×1080 原生 TSR 100% / 唯一变量：运行时 3 头发槽 Roughness 0.36→0.20（`-CBJQMainOutfitHairRoughness=0.2`） / A、B 原始图 `Evidence/quality/2026-12-31-round04-hair-eye-020/`（本地），对比图 `docs/screens/lookdev/round04/` / 帧时未测 / 退出 9/9 exit=0 / 弱正向不可见，头发 Roughness 方向停止。
+
+补充文件：`review_020_full_AB.jpg`、`review_020_half_AB.jpg`、`review_020_face_AB.jpg`、`metrics_020.json`、`log_check_020.json`；本地原始 `Evidence/quality/2026-12-31-round04-hair-eye-020/`（9 PNG + `.log`、`shots_run.json`、`metrics.json`、`log_check.json`、`investigation.md`、审图 JPG）。脚本复用首轮（已参数化 `-HairRoughness`/`--out-dir`/`--roughness`，默认 0.52 行为不变）。
