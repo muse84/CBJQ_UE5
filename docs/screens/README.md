@@ -23,3 +23,6 @@
 | `lookdev/round02/report.md` | Round 02「空间与接触」脚底接触阴影实验报告（含 girl002a/skin02202 复查） | 本轮 |
 | `lookdev/round02/review_full_AB.jpg`、`review_half_AB.jpg`、`recheck_full_AB.jpg` | 接触阴影 A/B 对照（full/half + 换装复查 full） | Evidence/quality/2026-12-31-round02-contact*/ |
 | `lookdev/round02/metrics.json`、`recheck_metrics.json`、`investigation.md` | Round 02 指标、复查指标、基线调查 | 同上 |
+| `lookdev/round03/report.md` | Round 03「服装和装备」武器金属度实验报告 | 本轮 |
+| `lookdev/round03/review_full_AB.jpg`、`review_half_AB.jpg` | 武器金属 A/B 对照（full/half，含武器与服装 2× 放大） | Evidence/quality/2026-12-31-round03-outfit/ |
+| `lookdev/round03/metrics.json`、`log_check.json`、`investigation.md` | Round 03 指标、日志核对、基线调查 | 同上 |
