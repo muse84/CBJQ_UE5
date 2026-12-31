@@ -701,11 +701,28 @@ void ACBJQOperativeCharacter::UpdateCharacterLife(double Now)
 	{
 		bPresetFrozen = GM->IsPresetShotMode();
 	}
+	// Lookdev round 01 (docs/LOOKDEV.md): -CBJQCharacterFreezePose=<t> freezes idle life/blink/saccade at t
+	// outside the mission preset mode too (runtime-only, default off).
+	float LookdevFreezeT = -1.f;
+	{
+		static float CachedLookdevFreezeT = -2.f;
+		if (CachedLookdevFreezeT < -1.5f)
+		{
+			CachedLookdevFreezeT = -1.f;
+			FString Value;
+			if (FParse::Value(FCommandLine::Get(), TEXT("CBJQCharacterFreezePose="), Value))
+			{
+				CachedLookdevFreezeT = FCString::Atof(*Value);
+			}
+		}
+		LookdevFreezeT = CachedLookdevFreezeT;
+	}
+	if (LookdevFreezeT >= 0.f) bPresetFrozen = true;
 	const bool bBlinkHold = CBJQCharacterLife::IsBlinkHoldForDebug();
 	UpdateFaceExpression(Now);
 	SyncSkillCastFromTeam(Now);
 	UpdateBodyAnimation(Now);
-	const float EffectiveTime = bPresetFrozen ? CBJQCharacterLife::GetFrozenIdleTime() : static_cast<float>(Now);
+	const float EffectiveTime = (LookdevFreezeT >= 0.f) ? LookdevFreezeT : (bPresetFrozen ? CBJQCharacterLife::GetFrozenIdleTime() : static_cast<float>(Now));
 	if (!bLifePresetLogged)
 	{
 		bLifePresetLogged = true;

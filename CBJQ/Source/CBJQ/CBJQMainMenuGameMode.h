@@ -21,6 +21,9 @@ class UMaterialInstanceDynamic;
  * Switches: -CBJQMainUnit=<unit|index>, -CBJQMainOutfit=<skin|index>, -CBJQMainBg=<001|002|G001..G014>,
  * -CBJQMainPreset=<rolepanel|setting>, -CBJQMainSim=<level|role|setting|touch|dorm|unit|outfit|bg>,
  * -CBJQMainSimDelay=<f>, -CBJQMainShot=<png> [-CBJQMainShotDelay=<f>].
+ * Lookdev round switches (docs/LOOKDEV.md; runtime-only, defaults keep existing behavior):
+ * -CBJQMainShotNoUI, -CBJQMainCamPreset=<full|half|face>, -CBJQMainFillScale=<f>,
+ * -CBJQMainFreezePose=<t> (anim + idle life frozen at t seconds).
  */
 UCLASS()
 class CBJQ_API ACBJQMainMenuGameMode : public AGameModeBase
@@ -91,6 +94,18 @@ protected:
 	FVector BaseMeshRelLocation = FVector::ZeroVector;
 	FRotator BaseMeshRelRotation = FRotator::ZeroRotator;
 	int32 LobbyMatApplied = 0;
+
+	// Lookdev round switches (docs/LOOKDEV.md): runtime-only overrides, nothing is saved back to assets.
+	bool bShotNoUI = false;
+	FString CamPreset = TEXT("full");
+	float FillScale = 1.f;
+	float FreezePoseTime = -1.f;
+	int32 LookdevFillMatched = 0;
+	bool bLookdevCamApplied = false;
+	void ApplyLookdevFill();
+	void ApplyLookdevCamera();
+	void FreezeLookdevPose();
+	void LogLookdevScene();
 
 	UPROPERTY() TObjectPtr<ACameraActor> MainCamera;
 	UPROPERTY() TArray<TObjectPtr<UTexture2D>> PortraitTextures;

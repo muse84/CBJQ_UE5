@@ -23,6 +23,16 @@
 #include "HAL/PlatformTime.h"
 #include "EngineUtils.h"
 #include "UnrealClient.h"
+#include "Engine/DirectionalLight.h"
+#include "Engine/SkyLight.h"
+#include "Engine/PointLight.h"
+#include "Engine/SpotLight.h"
+#include "Engine/RectLight.h"
+#include "Engine/PostProcessVolume.h"
+#include "Components/DirectionalLightComponent.h"
+#include "Components/SkyLightComponent.h"
+#include "Components/LightComponent.h"
+#include "Engine/Engine.h"
 
 namespace
 {
@@ -183,6 +193,16 @@ void ACBJQMainMenuGameMode::BeginPlay()
 	FParse::Value(FCommandLine::Get(), TEXT("CBJQMainSimDelay="), SimDelay);
 	SimDelay = FMath::Clamp(SimDelay, 0.1f, 30.f);
 
+	// Lookdev round 01 switches (docs/LOOKDEV.md): all default off, runtime-only.
+	bShotNoUI = FParse::Param(FCommandLine::Get(), TEXT("CBJQMainShotNoUI"));
+	FParse::Value(FCommandLine::Get(), TEXT("CBJQMainCamPreset="), CamPreset);
+	CamPreset = CamPreset.ToLower();
+	if (CamPreset != TEXT("half") && CamPreset != TEXT("face")) CamPreset = TEXT("full");
+	FParse::Value(FCommandLine::Get(), TEXT("CBJQMainFillScale="), FillScale);
+	FillScale = FMath::Clamp(FillScale, 0.f, 4.f);
+	FParse::Value(FCommandLine::Get(), TEXT("CBJQMainFreezePose="), FreezePoseTime);
+	if (FreezePoseTime < 0.f) FreezePoseTime = -1.f;
+
 	// Original UI fonts (FontFace assets imported from recon export/fonts/UI/Font).
 	FontBody = LoadObject<UObject>(nullptr, TEXT("/Game/CBJQ/MainUI/Fonts/F_MainBody.F_MainBody"));
 	FontTitle = LoadObject<UObject>(nullptr, TEXT("/Game/CBJQ/MainUI/Fonts/F_MainTitle.F_MainTitle"));
@@ -207,6 +227,8 @@ void ACBJQMainMenuGameMode::BeginPlay()
 	}
 
 	SpawnBoardCharacter();
+	LogLookdevScene();
+	if (FillScale != 1.f) ApplyLookdevFill();
 
 	if (Preset == TEXT("rolepanel")) bRolePanelOpen = true;
 	else if (Preset == TEXT("setting")) bSettingPanelOpen = true;
@@ -442,16 +464,179 @@ void ACBJQMainMenuGameMode::TouchRole()
 		TouchAnimIdx + 1, AnimSuffixes.Num(), *Suffix, *CBJQMain::FaceIdleSuffixFor(Girl));
 }
 
+void ACBJQMainMenuGameMode::LogLookdevScene()
+{
+	UWorld* W = GetWorld();
+	if (!W) return;
+	int32 DirCount = 0, SkyCount = 0, PtCount = 0, SpotCount = 0, RectCount = 0, PpvCount = 0;
+	for (TActorIterator<ADirectionalLight> It(W); It; ++It)
+	{
+		++DirCount;
+		ADirectionalLight* L = *It;
+		UDirectionalLightComponent* C = Cast<UDirectionalLightComponent>(L->GetLightComponent());
+		if (!C) continue;
+		const FLinearColor Col = C->GetLightColor();
+		UE_LOG(LogTemp, Display, TEXT("CBJQ_MAIN lookdev_light dir=%d name=%s loc=%s rot=%s intensity=%.4f color=(%.3f,%.3f,%.3f) priority=%d mobility=%d visible=%d casts_shadow=%d"),
+			DirCount, *L->GetName(), *L->GetActorLocation().ToString(), *L->GetActorRotation().ToString(), C->Intensity,
+			Col.R, Col.G, Col.B, C->ForwardShadingPriority, (int32)C->Mobility.GetValue(), C->IsVisible() ? 1 : 0, C->CastShadows ? 1 : 0);
+	}
+	for (TActorIterator<ASkyLight> It(W); It; ++It)
+	{
+		++SkyCount;
+		ASkyLight* L = *It;
+		USkyLightComponent* C = L->GetLightComponent();
+		UE_LOG(LogTemp, Display, TEXT("CBJQ_MAIN lookdev_skylight sky=%d name=%s loc=%s intensity=%.4f mobility=%d visible=%d"),
+			SkyCount, *L->GetName(), *L->GetActorLocation().ToString(), C ? C->Intensity : -1.f, (int32)L->GetRootComponent()->Mobility.GetValue(), C && C->IsVisible() ? 1 : 0);
+	}
+	for (TActorIterator<APointLight> It(W); It; ++It) ++PtCount;
+	for (TActorIterator<ASpotLight> It(W); It; ++It) ++SpotCount;
+	for (TActorIterator<ARectLight> It(W); It; ++It) ++RectCount;
+	for (TActorIterator<APostProcessVolume> It(W); It; ++It)
+	{
+		++PpvCount;
+		APostProcessVolume* P = *It;
+		const FPostProcessSettings& S = P->Settings;
+		UE_LOG(LogTemp, Display, TEXT("CBJQ_MAIN lookdev_ppv idx=%d name=%s unbound=%d priority=%.1f bloom=%.3f bloom_thr=%.3f vignette=%.3f exp_bias=%.3f exp_min=%.3f exp_max=%.3f sat=%.3f contrast=%.3f white_temp=%.1f indirect_int=%.3f"),
+			PpvCount, *P->GetName(), P->bUnbound ? 1 : 0, P->Priority, S.BloomIntensity, S.BloomThreshold, S.VignetteIntensity,
+			S.AutoExposureBias, S.AutoExposureMinBrightness, S.AutoExposureMaxBrightness, S.ColorSaturation.X, S.ColorContrast.X, S.WhiteTemp, S.IndirectLightingIntensity);
+	}
+	int32 VpW = 0, VpH = 0;
+	if (GEngine && GEngine->GameViewport && GEngine->GameViewport->Viewport)
+	{
+		const FIntPoint S = GEngine->GameViewport->Viewport->GetSizeXY();
+		VpW = S.X; VpH = S.Y;
+	}
+	IConsoleVariable* SP = IConsoleManager::Get().FindConsoleVariable(TEXT("r.ScreenPercentage"));
+	UE_LOG(LogTemp, Display, TEXT("CBJQ_MAIN lookdev_scene map=%s dir_lights=%d sky_lights=%d point=%d spot=%d rect=%d ppv=%d viewport=%dx%d screenpct=%.1f cam_preset=%s fill_scale=%.3f freeze=%.3f shot_noui=%d"),
+		*W->GetMapName(), DirCount, SkyCount, PtCount, SpotCount, RectCount, PpvCount, VpW, VpH, SP ? SP->GetFloat() : -1.f,
+		*CamPreset, FillScale, FreezePoseTime, bShotNoUI ? 1 : 0);
+}
+
+void ACBJQMainMenuGameMode::ApplyLookdevFill()
+{
+	UWorld* W = GetWorld();
+	if (!W) return;
+	// The two front fills are identified by the exact build-script actor locations (build_main_level.py +
+	// Evidence/m6/mainmenu/level_build.json); actor names are not trusted.
+	static const FVector FillLocs[2] = { FVector(360.f, 260.f, 180.f), FVector(380.f, -320.f, 160.f) };
+	LookdevFillMatched = 0;
+	for (TActorIterator<ADirectionalLight> It(W); It; ++It)
+	{
+		ADirectionalLight* L = *It;
+		UDirectionalLightComponent* C = Cast<UDirectionalLightComponent>(L->GetLightComponent());
+		if (!C) continue;
+		int32 Match = INDEX_NONE;
+		const FVector Loc = L->GetActorLocation();
+		for (int32 i = 0; i < 2; ++i)
+		{
+			if (FVector::Dist(Loc, FillLocs[i]) <= 5.f) { Match = i; break; }
+		}
+		if (Match == INDEX_NONE) continue;
+		const float Before = C->Intensity;
+		const float After = Before * FillScale;
+		C->SetIntensity(After);
+		C->MarkRenderStateDirty();
+		++LookdevFillMatched;
+		UE_LOG(LogTemp, Display, TEXT("CBJQ_MAIN lookdev_fill name=%s slot=%d loc=%s mobility=%d before=%.4f scale=%.3f after=%.4f runtime=%.4f"),
+			*L->GetName(), Match, *Loc.ToString(), (int32)C->Mobility.GetValue(), Before, FillScale, After, C->Intensity);
+	}
+	UE_LOG(LogTemp, Display, TEXT("CBJQ_MAIN lookdev_fill_summary scale=%.3f matched=%d"), FillScale, LookdevFillMatched);
+}
+
+void ACBJQMainMenuGameMode::ApplyLookdevCamera()
+{
+	if (!BoardChar || !MainCamera) return;
+	FVector CamLoc = GMainCamLoc;
+	FRotator CamRot = (GMainCamLookAt - GMainCamLoc).Rotation();
+	float Fov = 38.f;
+	FString Source = TEXT("default");
+	if (CamPreset == TEXT("half") || CamPreset == TEXT("face"))
+	{
+		FBoxSphereBounds Bounds(ForceInit);
+		FVector Center = FVector::ZeroVector;
+		float Height = 0.f;
+		float Frac = 0.5f;
+		const float FovH = 35.f;
+		bool bValid = false;
+		if (CamPreset == TEXT("face") && BoardChar->FaceMesh)
+		{
+			Bounds = BoardChar->FaceMesh->Bounds;
+			Center = Bounds.Origin;
+			Height = FMath::Max(0.04f, static_cast<float>(Bounds.BoxExtent.Z) * 2.f);
+			Frac = 0.48f;
+			bValid = true;
+			if (BoardChar->WeaponMesh) BoardChar->WeaponMesh->SetVisibility(false);
+		}
+		else if (USkeletalMeshComponent* Body = BoardChar->GetMesh())
+		{
+			Bounds = Body->Bounds;
+			const float BodyH = static_cast<float>(Bounds.BoxExtent.Z) * 2.f;
+			Center = Bounds.Origin + FVector(0.f, 0.f, BodyH * 0.18f);
+			Height = BodyH * 0.58f;
+			Frac = 0.72f;
+			bValid = true;
+		}
+		if (bValid)
+		{
+			int32 VpW = 1920, VpH = 1080;
+			if (GEngine && GEngine->GameViewport && GEngine->GameViewport->Viewport)
+			{
+				const FIntPoint S = GEngine->GameViewport->Viewport->GetSizeXY();
+				if (S.X > 0 && S.Y > 0) { VpW = S.X; VpH = S.Y; }
+			}
+			const float TargetPx = Frac * static_cast<float>(VpH);
+			const float TanH = FMath::Tan(FMath::DegreesToRadians(FovH * 0.5f));
+			const float TanV = TanH * (static_cast<float>(VpH) / static_cast<float>(FMath::Max(1, VpW)));
+			const float Dist = FMath::Clamp((Height * static_cast<float>(VpH)) / (2.f * TargetPx * FMath::Max(0.0001f, TanV)), 20.f, 3000.f);
+			const FVector Fwd = BoardChar->GetActorForwardVector();
+			CamLoc = Center + Fwd * Dist;
+			CamRot = (Center - CamLoc).Rotation();
+			Fov = FovH;
+			Source = CamPreset;
+			UE_LOG(LogTemp, Display, TEXT("CBJQ_MAIN lookdev_cam preset=%s center=%s height=%.4f frac=%.2f fov=%.1f dist=%.2f loc=%s rot=%s vp=%dx%d extent=%s"),
+				*CamPreset, *Center.ToString(), Height, Frac, Fov, Dist, *CamLoc.ToString(), *CamRot.ToString(), VpW, VpH, *Bounds.BoxExtent.ToString());
+		}
+	}
+	MainCamera->SetActorLocationAndRotation(CamLoc, CamRot);
+	if (UCameraComponent* Cam = MainCamera->GetCameraComponent()) Cam->SetFieldOfView(Fov);
+	if (APlayerController* PC = GetWorld() ? GetWorld()->GetFirstPlayerController() : nullptr) PC->SetViewTarget(MainCamera);
+	UE_LOG(LogTemp, Display, TEXT("CBJQ_MAIN lookdev_cam_applied source=%s loc=%s rot=%s fov=%.1f"), *Source, *CamLoc.ToString(), *CamRot.ToString(), Fov);
+}
+
+void ACBJQMainMenuGameMode::FreezeLookdevPose()
+{
+	if (FreezePoseTime < 0.f || !BoardChar) return;
+	const float T = FreezePoseTime;
+	if (USkeletalMeshComponent* Body = BoardChar->GetMesh())
+	{
+		Body->SetPlayRate(0.f);
+		Body->SetPosition(T, false);
+	}
+	if (USkeletalMeshComponent* Face = BoardChar->FaceMesh)
+	{
+		Face->SetPlayRate(0.f);
+		Face->SetPosition(T, false);
+	}
+}
+
 void ACBJQMainMenuGameMode::Tick(float DeltaSeconds)
 {
 	Super::Tick(DeltaSeconds);
 	const double Now = GetWallNow();
+	if (FreezePoseTime >= 0.f) FreezeLookdevPose();
+	// Lookdev close-up cameras are applied well before the shot so TSR/temporal history and motion blur settle
+	// on the final framing (teleporting the camera on the shot frame smears the capture).
+	if (CamPreset != TEXT("full") && !bLookdevCamApplied && Now >= 1.5)
+	{
+		bLookdevCamApplied = true;
+		ApplyLookdevCamera();
+	}
 	// Idle life: subtle breathing bob + slow body sway on the board character mesh (no extra assets).
 	if (BoardChar)
 	{
 		if (USkeletalMeshComponent* BodyComp = BoardChar->GetMesh())
 		{
-			const float T = static_cast<float>(Now);
+			const float T = FreezePoseTime >= 0.f ? FreezePoseTime : static_cast<float>(Now);
 			const float Breath = FMath::Sin(T * (2.f * PI / 4.2f));
 			BodyComp->SetRelativeLocation(BaseMeshRelLocation + FVector(0.f, 0.f, Breath * 1.2f));
 			BodyComp->SetRelativeRotation(BaseMeshRelRotation + FRotator(FMath::Sin(T * 0.62f) * 0.6f, FMath::Sin(T * 0.45f + 0.7f) * 1.3f, FMath::Sin(T * 1.2f + 0.3f) * 0.4f));
@@ -494,7 +679,27 @@ void ACBJQMainMenuGameMode::Tick(float DeltaSeconds)
 	if (!ShotPath.IsEmpty() && !bShotTaken && Now >= ShotDelay)
 	{
 		bShotTaken = true;
-		FScreenshotRequest::RequestScreenshot(ShotPath, true, false);
+		{
+			int32 VpW = 0, VpH = 0;
+			if (GEngine && GEngine->GameViewport && GEngine->GameViewport->Viewport)
+			{
+				const FIntPoint S = GEngine->GameViewport->Viewport->GetSizeXY();
+				VpW = S.X; VpH = S.Y;
+			}
+			IConsoleVariable* SP = IConsoleManager::Get().FindConsoleVariable(TEXT("r.ScreenPercentage"));
+			const FVector CamLoc = MainCamera ? MainCamera->GetActorLocation() : FVector::ZeroVector;
+			const FRotator CamRot = MainCamera ? MainCamera->GetActorRotation() : FRotator::ZeroRotator;
+			float Fov = 0.f;
+			if (MainCamera)
+			{
+				if (UCameraComponent* Cam = MainCamera->GetCameraComponent()) Fov = Cam->FieldOfView;
+			}
+			UE_LOG(LogTemp, Display, TEXT("CBJQ_MAIN lookdev_shot preset=%s unit=%s outfit=%s bg=%s cam=%s rot=%s fov=%.1f viewport=%dx%d screenpct=%.1f fill_scale=%.3f fill_matched=%d freeze=%.3f noui=%d shot=%s"),
+				*CamPreset, FCBJQCharacterUnit::AllUnits()[UnitIndex].UnitId, FCBJQCharacterUnit::Outfits()[OutfitIndex].SkinId, *BgKey,
+				*CamLoc.ToString(), *CamRot.ToString(), Fov, VpW, VpH, SP ? SP->GetFloat() : -1.f, FillScale, LookdevFillMatched, FreezePoseTime,
+				bShotNoUI ? 1 : 0, *ShotPath);
+		}
+		FScreenshotRequest::RequestScreenshot(ShotPath, !bShotNoUI, false);
 		UE_LOG(LogTemp, Display, TEXT("CBJQ_MAIN shot=%s unit=%s outfit=%s bg=%s rolepanel=%d setting=%d state=%s"), *ShotPath,
 			FCBJQCharacterUnit::AllUnits()[UnitIndex].UnitId, FCBJQCharacterUnit::Outfits()[OutfitIndex].SkinId, *BgKey,
 			bRolePanelOpen ? 1 : 0, bSettingPanelOpen ? 1 : 0, FCBJQCharacterUnit::AllUnits()[UnitIndex].UnitId);
