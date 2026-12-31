@@ -27,6 +27,8 @@ class UMaterialInstanceDynamic;
  * -CBJQMainFaceClip=<suffix> (runtime face anim suffix override; body idle unchanged).
  * Lookdev round 02 (space & contact): -CBJQMainContactShadow=<strength> (0=off default, runtime-only soft
  * radial contact-shadow plane under the character's feet; strength multiplies base opacity 0.55, clamped 0..1).
+ * Lookdev round 03 (outfit & equipment): -CBJQMainOutfitWeaponMetallic=<0..1> (0=off default, runtime-only MID on
+ * the lobby weapon slot overriding scalar Metallic of MI_wp04a_a001a_inst; nothing is saved back to assets).
  */
 UCLASS()
 class CBJQ_API ACBJQMainMenuGameMode : public AGameModeBase
@@ -110,6 +112,9 @@ protected:
 	float ContactShadowStrength = 0.f;
 	bool bLookdevSpaceApplied = false;
 	float ContactShadowOpacityApplied = 0.f;
+	// Round 03: weapon (equipment) Metallic scalar override (0 = off, runtime-only MID; nothing saved).
+	float OutfitWeaponMetallic = 0.f;
+	UPROPERTY() TObjectPtr<UMaterialInstanceDynamic> OutfitWeaponMID;
 	void ApplyLookdevFill();
 	void ApplyLookdevCamera();
 	void FreezeLookdevPose();

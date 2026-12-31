@@ -207,6 +207,9 @@ void ACBJQMainMenuGameMode::BeginPlay()
 	// Lookdev round 02 switch (docs/LOOKDEV.md): soft contact-shadow plane under the feet, default off.
 	FParse::Value(FCommandLine::Get(), TEXT("CBJQMainContactShadow="), ContactShadowStrength);
 	ContactShadowStrength = FMath::Clamp(ContactShadowStrength, 0.f, 2.f);
+	// Lookdev round 03 switch (outfit & equipment): weapon-metal pilot, default off (0 = no override at all).
+	FParse::Value(FCommandLine::Get(), TEXT("CBJQMainOutfitWeaponMetallic="), OutfitWeaponMetallic);
+	OutfitWeaponMetallic = FMath::Clamp(OutfitWeaponMetallic, 0.f, 1.f);
 
 	// Original UI fonts (FontFace assets imported from recon export/fonts/UI/Font).
 	FontBody = LoadObject<UObject>(nullptr, TEXT("/Game/CBJQ/MainUI/Fonts/F_MainBody.F_MainBody"));
@@ -355,6 +358,50 @@ void ACBJQMainMenuGameMode::ApplyLobbyMaterials()
 	}
 	UE_LOG(LogTemp, Display, TEXT("CBJQ_MAIN lobby_mat applied=%d unit=%s outfit=%s source=%s"), LobbyMatApplied,
 		FCBJQCharacterUnit::AllUnits()[UnitIndex].UnitId, FCBJQCharacterUnit::Outfits()[OutfitIndex].SkinId, SkinFolder);
+
+	// Lookdev round 03 (outfit & equipment), single variable, runtime-only, default off:
+	// evidence (Evidence/quality/2026-12-31-round03-outfit/investigation.md) shows the girl001 weapon MI
+	// MI_wp04a_a001a_inst is parented to M_CBJQ_Character with Metallic=0.0 and a default black MetallicMap
+	// (non-metal equipment); the Outfit V3 metal master only covers girl002/girl007 body01_metal slots.
+	// Override the Metallic scalar on a MID of the weapon slot; 0 leaves the lobby exactly as before (A/A2).
+	int32 OutfitWeaponApplied = 0;
+	if (OutfitWeaponMetallic > 0.f)
+	{
+		UStaticMeshComponent* WComp = BoardChar ? BoardChar->WeaponMesh : nullptr;
+		UMaterialInterface* Cur = WComp ? WComp->GetMaterial(0) : nullptr;
+		if (Cur)
+		{
+			float Before = -1.f;
+			Cur->GetScalarParameterValue(FHashedMaterialParameterInfo(TEXT("Metallic")), Before);
+			const FString CurName = Cur->GetName();
+			const TArray<FName> WSlots = WComp->GetMaterialSlotNames();
+			const FString SlotName = WSlots.Num() > 0 ? WSlots[0].ToString() : FString(TEXT("?"));
+			if (UMaterialInstanceDynamic* MID = UMaterialInstanceDynamic::Create(Cur, this))
+			{
+				MID->SetScalarParameterValue(TEXT("Metallic"), OutfitWeaponMetallic);
+				WComp->SetMaterial(0, MID);
+				OutfitWeaponMID = MID;
+				float After = -1.f;
+				MID->GetScalarParameterValue(FHashedMaterialParameterInfo(TEXT("Metallic")), After);
+				OutfitWeaponApplied = 1;
+				UE_LOG(LogTemp, Display, TEXT("CBJQ_MAIN lookdev_outfit slot=%s mi=%s param=Metallic before=%.3f after=%.3f runtime=mid applied=1 unit=%s outfit=%s"),
+					*SlotName, *CurName, Before, After,
+					FCBJQCharacterUnit::AllUnits()[UnitIndex].UnitId, FCBJQCharacterUnit::Outfits()[OutfitIndex].SkinId);
+			}
+			else
+			{
+				UE_LOG(LogTemp, Warning, TEXT("CBJQ_MAIN lookdev_outfit slot=%s mi=%s param=Metallic before=%.3f after=%.3f runtime=mid applied=0 reason=mid_failed"),
+					*SlotName, *CurName, Before, Before);
+			}
+		}
+		else
+		{
+			UE_LOG(LogTemp, Warning, TEXT("CBJQ_MAIN lookdev_outfit applied=0 reason=no_weapon_material weapon_mesh=%d"), WComp ? 1 : 0);
+		}
+	}
+	UE_LOG(LogTemp, Display, TEXT("CBJQ_MAIN lookdev_outfit arg=%.3f target=weapon_param_metallic on=%d applied=%d unit=%s outfit=%s"),
+		OutfitWeaponMetallic, OutfitWeaponMetallic > 0.f ? 1 : 0, OutfitWeaponApplied,
+		FCBJQCharacterUnit::AllUnits()[UnitIndex].UnitId, FCBJQCharacterUnit::Outfits()[OutfitIndex].SkinId);
 }
 
 void ACBJQMainMenuGameMode::SetToast(const FString& Text, float Sec)
