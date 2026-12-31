@@ -31,7 +31,7 @@
 - FSR 退出期偶发 `EXCEPTION_ACCESS_VIOLATION 0x3d8`（3 次中 1 次），默认后端 OpenSR 无此问题；DLSS-NR 外部实验暂停（附录 Z，引擎目录已清理）。
 
 ### 工程/资料
-- master plan 附录系列（L–AE）不在本仓库内（本地/会话记录）。
+- master plan 附录 L–AE 已收录在 `docs/MASTER_PLAN_APPENDIX_L-AE.md`；更早的附录 A–K 与正文不在本仓库内。
 - 二进制资产与截图不在 Git（见 `LOCAL_ENV.md`），克隆仓库不能直接运行。
 
 ## 候选下一步（按建议优先级）

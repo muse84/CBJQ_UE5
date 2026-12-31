@@ -42,6 +42,7 @@ PLAN_BRIEF.md             给外部 AI 规划用的一页式简报（2026-12-30 
 ROADMAP.md                路线图与缺口总表
 LOCAL_ENV.md              本机环境/路径/命令/未入库项
 docs/screens/             关键截图与对比板（压缩 JPG）
+docs/MASTER_PLAN_APPENDIX_L-AE.md  master plan 附录 L–AE（里程碑记录）
 ```
 
 ## 阅读顺序（给外部协作者 / AI）
@@ -49,7 +50,8 @@ docs/screens/             关键截图与对比板（压缩 JPG）
 1. 本 README + [`PLAN_BRIEF.md`](PLAN_BRIEF.md)（一页式现状与规则）
 2. [`ROADMAP.md`](ROADMAP.md)（已完成 / 缺口 / 候选方向）
 3. [`HANDOFF_NEXT_SESSION.md`](HANDOFF_NEXT_SESSION.md) 顶部 100 行（最新状态）
-4. [`Evidence/m6/README.md`](Evidence/m6/README.md) 对应章节（§40–§45：技能动画、登录、主界面）
+4. [`docs/MASTER_PLAN_APPENDIX_L-AE.md`](docs/MASTER_PLAN_APPENDIX_L-AE.md)（master plan 附录 L–AE：从时装导入到登录/主界面 v8 的全部里程碑记录）
+5. [`Evidence/m6/README.md`](Evidence/m6/README.md) 对应章节（§40–§45：技能动画、登录、主界面）
 5. 要动代码：`CBJQ/Source/CBJQ/`，测试在 `CBJQTests.cpp`（`ExpectedMinTests=50`）
 6. 要动资产/关卡：`Pipeline/ue/`、`Pipeline/v5_probe/`、`LOCAL_ENV.md`
 
