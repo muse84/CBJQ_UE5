@@ -10,6 +10,7 @@ class ACameraActor;
 class ACBJQOperativeCharacter;
 class UTexture2D;
 class UMaterialInstanceDynamic;
+class ASkyLight;
 
 /**
  * Offline main lobby map (/Game/Maps/L_Main) game mode (v2: original lobby look).
@@ -39,6 +40,9 @@ class UMaterialInstanceDynamic;
  * lobby skin slots overriding scalar Specular only; nothing saved).
  * Lookdev round 06 (performance): -CBJQMainPerfLog (default off; samples wall tick-to-tick frame intervals from
  * 3.0s until the shot and logs one CBJQ_MAIN perf line at shot time; no assets, no default changes).
+ * Lookdev round 07 (environment light): -CBJQMainEnvLight=<0..4> (0 = off default, nothing spawned; runtime-only
+ * Movable ASkyLight using SLS_CapturedScene, spawned at 1.5s at the viewer position, RecaptureSky() once;
+ * nothing saved back to the map or assets).
  */
 UCLASS()
 class CBJQ_API ACBJQMainMenuGameMode : public AGameModeBase
@@ -141,11 +145,17 @@ protected:
 	bool bPerfLog = false;
 	double PerfLastSample = 0.0;
 	TArray<double> PerfSamplesMs;
+	// Round 07: runtime-only environment light (Movable SkyLight, SLS_CapturedScene); 0 = off, nothing spawned.
+	float EnvLightIntensity = 0.f;
+	bool bLookdevEnvApplied = false;
+	UPROPERTY() TObjectPtr<ASkyLight> LookdevSkyLight;
 	void ApplyLookdevFill();
 	void ApplyLookdevCamera();
 	void FreezeLookdevPose();
-	void LogLookdevScene();
+	void LogLookdevScene(bool bSceneLineOnly = false);
+	void LogLookdevEnv(const TCHAR* Phase);
 	void ApplyLookdevSpace();
+	void ApplyLookdevEnv();
 
 	UPROPERTY() TObjectPtr<ACameraActor> MainCamera;
 	UPROPERTY() TArray<TObjectPtr<UTexture2D>> PortraitTextures;

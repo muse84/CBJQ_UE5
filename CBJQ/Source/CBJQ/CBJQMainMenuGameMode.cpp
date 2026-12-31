@@ -224,6 +224,9 @@ void ACBJQMainMenuGameMode::BeginPlay()
 	OutfitSkinSpecular = FMath::Clamp(OutfitSkinSpecular, 0.f, 1.f);
 	// Lookdev round 06 switch (performance): optional frame-time sampling + log, default off (no overhead when off).
 	bPerfLog = FParse::Param(FCommandLine::Get(), TEXT("CBJQMainPerfLog"));
+	// Lookdev round 07 switch (environment light): runtime-only Movable SkyLight, default off (0 = nothing spawned).
+	FParse::Value(FCommandLine::Get(), TEXT("CBJQMainEnvLight="), EnvLightIntensity);
+	EnvLightIntensity = FMath::Clamp(EnvLightIntensity, 0.f, 4.f);
 
 	// Original UI fonts (FontFace assets imported from recon export/fonts/UI/Font).
 	FontBody = LoadObject<UObject>(nullptr, TEXT("/Game/CBJQ/MainUI/Fonts/F_MainBody.F_MainBody"));
@@ -250,6 +253,7 @@ void ACBJQMainMenuGameMode::BeginPlay()
 
 	SpawnBoardCharacter();
 	LogLookdevScene();
+	if (EnvLightIntensity <= 0.f) LogLookdevEnv(TEXT("idle"));
 	if (FillScale != 1.f) ApplyLookdevFill();
 
 	if (Preset == TEXT("rolepanel")) bRolePanelOpen = true;
@@ -735,7 +739,7 @@ void ACBJQMainMenuGameMode::TouchRole()
 		TouchAnimIdx + 1, AnimSuffixes.Num(), *Suffix, *CBJQMain::FaceIdleSuffixFor(Girl));
 }
 
-void ACBJQMainMenuGameMode::LogLookdevScene()
+void ACBJQMainMenuGameMode::LogLookdevScene(bool bSceneLineOnly)
 {
 	UWorld* W = GetWorld();
 	if (!W) return;
@@ -743,6 +747,7 @@ void ACBJQMainMenuGameMode::LogLookdevScene()
 	for (TActorIterator<ADirectionalLight> It(W); It; ++It)
 	{
 		++DirCount;
+		if (bSceneLineOnly) continue;
 		ADirectionalLight* L = *It;
 		UDirectionalLightComponent* C = Cast<UDirectionalLightComponent>(L->GetLightComponent());
 		if (!C) continue;
@@ -754,6 +759,7 @@ void ACBJQMainMenuGameMode::LogLookdevScene()
 	for (TActorIterator<ASkyLight> It(W); It; ++It)
 	{
 		++SkyCount;
+		if (bSceneLineOnly) continue;
 		ASkyLight* L = *It;
 		USkyLightComponent* C = L->GetLightComponent();
 		UE_LOG(LogTemp, Display, TEXT("CBJQ_MAIN lookdev_skylight sky=%d name=%s loc=%s intensity=%.4f mobility=%d visible=%d"),
@@ -765,6 +771,7 @@ void ACBJQMainMenuGameMode::LogLookdevScene()
 	for (TActorIterator<APostProcessVolume> It(W); It; ++It)
 	{
 		++PpvCount;
+		if (bSceneLineOnly) continue;
 		APostProcessVolume* P = *It;
 		const FPostProcessSettings& S = P->Settings;
 		UE_LOG(LogTemp, Display, TEXT("CBJQ_MAIN lookdev_ppv idx=%d name=%s unbound=%d priority=%.1f bloom=%.3f bloom_thr=%.3f vignette=%.3f exp_bias=%.3f exp_min=%.3f exp_max=%.3f sat=%.3f contrast=%.3f white_temp=%.1f indirect_int=%.3f"),
@@ -781,6 +788,65 @@ void ACBJQMainMenuGameMode::LogLookdevScene()
 	UE_LOG(LogTemp, Display, TEXT("CBJQ_MAIN lookdev_scene map=%s dir_lights=%d sky_lights=%d point=%d spot=%d rect=%d ppv=%d viewport=%dx%d screenpct=%.1f cam_preset=%s fill_scale=%.3f freeze=%.3f shot_noui=%d"),
 		*W->GetMapName(), DirCount, SkyCount, PtCount, SpotCount, RectCount, PpvCount, VpW, VpH, SP ? SP->GetFloat() : -1.f,
 		*CamPreset, FillScale, FreezePoseTime, bShotNoUI ? 1 : 0);
+}
+
+void ACBJQMainMenuGameMode::LogLookdevEnv(const TCHAR* Phase)
+{
+	UWorld* W = GetWorld();
+	int32 SkyCount = 0;
+	if (W)
+	{
+		for (TActorIterator<ASkyLight> It(W); It; ++It) ++SkyCount;
+	}
+	USkyLightComponent* C = LookdevSkyLight ? LookdevSkyLight->GetLightComponent() : nullptr;
+	if (!C)
+	{
+		UE_LOG(LogTemp, Display, TEXT("CBJQ_MAIN lookdev_env arg=%.3f target=env_skylight on=%d applied=0 phase=%s skylight=none source_type=-1 realtime=0 intensity=0.000 cubemap_res=0 sky_distance=0.0 lower_hemi_black=0 capture_calls=0 cubemap_valid=0 irr_l0=0.00000 loc=%s mobility=-1 visible=0 scene_sky_lights=%d"),
+			EnvLightIntensity, EnvLightIntensity > 0.f ? 1 : 0, Phase, *FVector::ZeroVector.ToString(), SkyCount);
+		return;
+	}
+	const bool bCubeValid = C->GetProcessedSkyTexture() != nullptr;
+	const float IrrL0 = C->GetIrradianceEnvironmentMap().GetLuminance().V[0];
+	UE_LOG(LogTemp, Display, TEXT("CBJQ_MAIN lookdev_env arg=%.3f target=env_skylight on=1 applied=1 phase=%s skylight=%s source_type=%d realtime=%d intensity=%.3f cubemap_res=%d sky_distance=%.1f lower_hemi_black=%d capture_calls=1 cubemap_valid=%d irr_l0=%.5f loc=%s mobility=%d visible=%d scene_sky_lights=%d"),
+		EnvLightIntensity, Phase, *LookdevSkyLight->GetName(), (int32)C->SourceType.GetValue(), C->bRealTimeCapture ? 1 : 0, C->Intensity,
+		C->CubemapResolution, C->SkyDistanceThreshold, C->bLowerHemisphereIsBlack ? 1 : 0, bCubeValid ? 1 : 0, IrrL0,
+		*C->GetComponentLocation().ToString(), (int32)C->Mobility.GetValue(), C->IsVisible() ? 1 : 0, SkyCount);
+}
+
+void ACBJQMainMenuGameMode::ApplyLookdevEnv()
+{
+	UWorld* W = GetWorld();
+	if (!W) return;
+	// Round 07: runtime-only Movable SkyLight, SLS_CapturedScene. Recaptures the lobby from the viewer position
+	// (bright unlit bg plane + character + 6 dir lights) once; nothing is saved back to the map or assets.
+	const FVector Loc = GMainCamLoc;
+	FActorSpawnParameters P;
+	P.SpawnCollisionHandlingOverride = ESpawnActorCollisionHandlingMethod::AlwaysSpawn;
+	ASkyLight* L = W->SpawnActor<ASkyLight>(ASkyLight::StaticClass(), FTransform(Loc), P);
+	if (!L || !L->GetLightComponent())
+	{
+		UE_LOG(LogTemp, Warning, TEXT("CBJQ_MAIN lookdev_env arg=%.3f target=env_skylight on=1 applied=0 phase=apply skylight=none reason=spawn_failed"), EnvLightIntensity);
+		return;
+	}
+	LookdevSkyLight = L;
+	USkyLightComponent* C = L->GetLightComponent();
+	C->SetMobility(EComponentMobility::Movable);
+	C->SourceType = SLS_CapturedScene;
+	C->bRealTimeCapture = false;
+	C->bCaptureEmissiveOnly = false;
+	C->bLowerHemisphereIsBlack = false;
+	C->CubemapResolution = 128;
+	// SLS_CapturedScene uses SkyDistanceThreshold as the capture view's near plane (FMath::Max(threshold, 5)),
+	// so the default 150000 clips the whole lobby (bg plane ~760uu, character ~500uu) to black; 5 = capture all.
+	C->SkyDistanceThreshold = 5.f;
+	C->SetIntensity(EnvLightIntensity);
+	C->SetIndirectLightingIntensity(1.f);
+	C->SetLightColor(FLinearColor::White);
+	C->RecaptureSky();
+	C->MarkRenderStateDirty();
+	LogLookdevEnv(TEXT("apply"));
+	// Scene line only: lets lookdev_scene report the live sky_lights count without duplicating light/ppv lines.
+	LogLookdevScene(true);
 }
 
 void ACBJQMainMenuGameMode::ApplyLookdevFill()
@@ -1082,6 +1148,12 @@ void ACBJQMainMenuGameMode::Tick(float DeltaSeconds)
 		bLookdevSpaceApplied = true;
 		ApplyLookdevSpace();
 	}
+	// Round 07: environment light (Movable SkyLight, SLS_CapturedScene), applied at 1.5s once the scene/preset is set.
+	if (EnvLightIntensity > 0.f && !bLookdevEnvApplied && Now >= 1.5)
+	{
+		bLookdevEnvApplied = true;
+		ApplyLookdevEnv();
+	}
 	// Idle life: subtle breathing bob + slow body sway on the board character mesh (no extra assets).
 	if (BoardChar)
 	{
@@ -1145,10 +1217,14 @@ void ACBJQMainMenuGameMode::Tick(float DeltaSeconds)
 			{
 				if (UCameraComponent* Cam = MainCamera->GetCameraComponent()) Fov = Cam->FieldOfView;
 			}
-			UE_LOG(LogTemp, Display, TEXT("CBJQ_MAIN lookdev_shot preset=%s unit=%s outfit=%s bg=%s cam=%s rot=%s fov=%.1f viewport=%dx%d screenpct=%.1f fill_scale=%.3f fill_matched=%d freeze=%.3f noui=%d contact_arg=%.3f contact_on=%d shot=%s"),
+			USkyLightComponent* EnvC = LookdevSkyLight ? LookdevSkyLight->GetLightComponent() : nullptr;
+			const int32 EnvOn = (EnvLightIntensity > 0.f && EnvC) ? 1 : 0;
+			const int32 EnvCubeValid = (EnvC && EnvC->GetProcessedSkyTexture()) ? 1 : 0;
+			if (EnvLightIntensity > 0.f) LogLookdevEnv(TEXT("shot"));
+			UE_LOG(LogTemp, Display, TEXT("CBJQ_MAIN lookdev_shot preset=%s unit=%s outfit=%s bg=%s cam=%s rot=%s fov=%.1f viewport=%dx%d screenpct=%.1f fill_scale=%.3f fill_matched=%d freeze=%.3f noui=%d contact_arg=%.3f contact_on=%d env_arg=%.3f env_on=%d env_cubemap_valid=%d shot=%s"),
 				*CamPreset, FCBJQCharacterUnit::AllUnits()[UnitIndex].UnitId, FCBJQCharacterUnit::Outfits()[OutfitIndex].SkinId, *BgKey,
 				*CamLoc.ToString(), *CamRot.ToString(), Fov, VpW, VpH, SP ? SP->GetFloat() : -1.f, FillScale, LookdevFillMatched, FreezePoseTime,
-				bShotNoUI ? 1 : 0, ContactShadowStrength, ContactShadowActor ? 1 : 0, *ShotPath);
+				bShotNoUI ? 1 : 0, ContactShadowStrength, ContactShadowActor ? 1 : 0, EnvLightIntensity, EnvOn, EnvCubeValid, *ShotPath);
 			if (bPerfLog)
 			{
 				TArray<double> Sorted = PerfSamplesMs;
