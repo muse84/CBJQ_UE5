@@ -14,6 +14,7 @@
 #include "Engine/World.h"
 #include "Engine/Texture2D.h"
 #include "Engine/StaticMeshActor.h"
+#include "Engine/StaticMesh.h"
 #include "Components/StaticMeshComponent.h"
 #include "Components/SkeletalMeshComponent.h"
 #include "Materials/MaterialInstanceDynamic.h"
@@ -203,6 +204,9 @@ void ACBJQMainMenuGameMode::BeginPlay()
 	FParse::Value(FCommandLine::Get(), TEXT("CBJQMainFreezePose="), FreezePoseTime);
 	if (FreezePoseTime < 0.f) FreezePoseTime = -1.f;
 	FParse::Value(FCommandLine::Get(), TEXT("CBJQMainFaceClip="), FaceClip);
+	// Lookdev round 02 switch (docs/LOOKDEV.md): soft contact-shadow plane under the feet, default off.
+	FParse::Value(FCommandLine::Get(), TEXT("CBJQMainContactShadow="), ContactShadowStrength);
+	ContactShadowStrength = FMath::Clamp(ContactShadowStrength, 0.f, 2.f);
 
 	// Original UI fonts (FontFace assets imported from recon export/fonts/UI/Font).
 	FontBody = LoadObject<UObject>(nullptr, TEXT("/Game/CBJQ/MainUI/Fonts/F_MainBody.F_MainBody"));
@@ -609,6 +613,169 @@ void ACBJQMainMenuGameMode::ApplyLookdevCamera()
 	UE_LOG(LogTemp, Display, TEXT("CBJQ_MAIN lookdev_cam_applied source=%s loc=%s rot=%s fov=%.1f"), *Source, *CamLoc.ToString(), *CamRot.ToString(), Fov);
 }
 
+void ACBJQMainMenuGameMode::ApplyLookdevSpace()
+{
+	UWorld* W = GetWorld();
+	if (!W) return;
+
+	// Background plane (2D picture on a vertical plane): transform + bounds as actually present in L_Main.
+	AStaticMeshActor* Plane = Cast<AStaticMeshActor>(BgPlane.Get());
+	FVector BgLoc = FVector::ZeroVector, BgExt = FVector::ZeroVector, BgScale = FVector::ZeroVector;
+	FRotator BgRot = FRotator::ZeroRotator;
+	int32 BgFound = 0;
+	if (Plane)
+	{
+		BgFound = 1;
+		BgLoc = Plane->GetActorLocation();
+		BgRot = Plane->GetActorRotation();
+		BgScale = Plane->GetActorScale3D();
+		if (UStaticMeshComponent* BgComp = Plane->GetStaticMeshComponent()) BgExt = BgComp->Bounds.BoxExtent;
+	}
+	// Any other static mesh actor in the map = potential floor / shadow receiver (L_Main has none today).
+	int32 OtherStaticMeshes = 0;
+	for (TActorIterator<AStaticMeshActor> It(W); It; ++It)
+	{
+		if (*It != Plane && *It != ContactShadowActor.Get()) ++OtherStaticMeshes;
+	}
+
+	// Foot contact point from the board character's body bounds (runtime skeleton bounds, frozen pose).
+	int32 BoundsValid = 0;
+	FVector BoundOrigin = FVector::ZeroVector, BoundExtent = FVector::ZeroVector;
+	float FootZ = 0.f;
+	FVector FootXY = FVector::ZeroVector;
+	if (BoardChar)
+	{
+		if (USkeletalMeshComponent* Body = BoardChar->GetMesh())
+		{
+			const FBoxSphereBounds B = Body->Bounds;
+			BoundOrigin = B.Origin;
+			BoundExtent = B.BoxExtent;
+			FootZ = static_cast<float>(B.Origin.Z - B.BoxExtent.Z);
+			FootXY = FVector(B.Origin.X, B.Origin.Y, 0.f);
+			BoundsValid = 1;
+		}
+	}
+
+	const float Opacity = FMath::Clamp(0.55f * ContactShadowStrength, 0.f, 1.f);
+	int32 ContactOn = 0;
+	FString ContactErr;
+	if (ContactShadowStrength > 0.f && !ContactShadowActor)
+	{
+		// Primary plan: horizontal Engine plane + world-surface translucent/unlit material
+		// /Game/CBJQ/VFX/M_CBJQ_VFX_Smoke (Emissive = Color*Intensity*Tex.RGB, Opacity = Opacity*Tex.A;
+		// verified in Pipeline/ue/m5_build_assets.py). Color=black turns it into a soft dark blob.
+		UStaticMesh* PlaneMesh = LoadObject<UStaticMesh>(nullptr, TEXT("/Engine/BasicShapes/Plane.Plane"));
+		UMaterialInterface* BaseMat = LoadObject<UMaterialInterface>(nullptr, TEXT("/Game/CBJQ/VFX/M_CBJQ_VFX_Smoke.M_CBJQ_VFX_Smoke"));
+		UTexture2D* Tex = nullptr;
+		if (!BoundsValid) ContactErr = TEXT("no_body_bounds");
+		else if (!PlaneMesh) ContactErr = TEXT("no_plane_mesh");
+		else if (!BaseMat) ContactErr = TEXT("no_base_material");
+		else
+		{
+			// Runtime-only radial gradient (white RGB + smoothstep alpha falloff), never saved.
+			constexpr int32 N = 256;
+			Tex = UTexture2D::CreateTransient(N, N, PF_B8G8R8A8);
+			if (Tex)
+			{
+				Tex->SRGB = true;
+				Tex->Filter = TF_Bilinear;
+				Tex->AddressX = TA_Clamp;
+				Tex->AddressY = TA_Clamp;
+				Tex->NeverStream = true;
+				FTexture2DMipMap& Mip = Tex->GetPlatformData()->Mips[0];
+				uint8* D = static_cast<uint8*>(Mip.BulkData.Lock(LOCK_READ_WRITE));
+				if (D)
+				{
+					for (int32 Y = 0; Y < N; ++Y)
+					{
+						for (int32 X = 0; X < N; ++X)
+						{
+							const float DX = ((X + 0.5f) / N) * 2.f - 1.f;
+							const float DY = ((Y + 0.5f) / N) * 2.f - 1.f;
+							const float R = FMath::Clamp(1.f - FMath::Sqrt(DX * DX + DY * DY), 0.f, 1.f);
+							const float A = R * R * (3.f - 2.f * R);
+							uint8* P = D + (Y * N + X) * 4;
+							P[0] = 255; P[1] = 255; P[2] = 255;
+							P[3] = static_cast<uint8>(FMath::Clamp(FMath::RoundToInt(A * 255.f), 0, 255));
+						}
+					}
+					Mip.BulkData.Unlock();
+					Tex->UpdateResource();
+				}
+				else
+				{
+					ContactErr = TEXT("tex_lock_failed");
+				}
+			}
+			else
+			{
+				ContactErr = TEXT("tex_create_failed");
+			}
+		}
+		if (ContactErr.IsEmpty())
+		{
+			FActorSpawnParameters SP;
+			SP.SpawnCollisionHandlingOverride = ESpawnActorCollisionHandlingMethod::AlwaysSpawn;
+			const float Yaw = BoardChar ? static_cast<float>(BoardChar->GetActorRotation().Yaw) : 0.f;
+			const FVector Loc(FootXY.X, FootXY.Y, FootZ + 0.8f); // +0.8 over the sole plane avoids z-fighting
+			const FRotator Rot(0.f, Yaw, 0.f); // horizontal (+Z normal), long axis along character facing
+			const FVector Scale(1.2f, 0.95f, 1.f); // Engine Plane is 100x100cm -> 120 x 95 cm ellipse
+			AStaticMeshActor* ShadowActor = W->SpawnActor<AStaticMeshActor>(AStaticMeshActor::StaticClass(), FTransform(Rot, Loc), SP);
+			UMaterialInstanceDynamic* MID = nullptr;
+			if (ShadowActor)
+			{
+				if (UStaticMeshComponent* SC = ShadowActor->GetStaticMeshComponent())
+				{
+					SC->SetMobility(EComponentMobility::Movable);
+					SC->SetStaticMesh(PlaneMesh);
+					MID = UMaterialInstanceDynamic::Create(BaseMat, this);
+					if (MID)
+					{
+						MID->SetTextureParameterValue(TEXT("Tex"), Tex);
+						MID->SetVectorParameterValue(TEXT("Color"), FLinearColor(0.f, 0.f, 0.f, 1.f));
+						MID->SetScalarParameterValue(TEXT("Intensity"), 1.f);
+						MID->SetScalarParameterValue(TEXT("Opacity"), Opacity);
+						SC->SetMaterial(0, MID);
+						ContactShadowMID = MID;
+					}
+					SC->SetCollisionEnabled(ECollisionEnabled::NoCollision);
+					SC->SetCastShadow(false);
+					SC->SetReceivesDecals(false);
+					ShadowActor->SetActorScale3D(Scale);
+				}
+			}
+			if (ShadowActor && MID)
+			{
+				ContactShadowTex = Tex;
+				ContactShadowActor = ShadowActor;
+				ContactShadowOpacityApplied = Opacity;
+				ContactOn = 1;
+			}
+			else
+			{
+				ContactErr = TEXT("spawn_or_mid_failed");
+			}
+		}
+	}
+
+	UE_LOG(LogTemp, Display, TEXT("CBJQ_MAIN lookdev_space bg_plane=%d bg_loc=%s bg_rot=%s bg_scale=%s bg_extent=%s other_static_mesh=%d body_bounds=%d body_origin=%s body_extent=%s foot_z=%.2f foot_xy=(%.2f,%.2f) contact_arg=%.3f contact_on=%d contact_opacity=%.3f"),
+		BgFound, *BgLoc.ToString(), *BgRot.ToString(), *BgScale.ToString(), *BgExt.ToString(), OtherStaticMeshes,
+		BoundsValid, *BoundOrigin.ToString(), *BoundExtent.ToString(), FootZ, FootXY.X, FootXY.Y,
+		ContactShadowStrength, ContactOn, ContactOn ? ContactShadowOpacityApplied : 0.f);
+	if (ContactOn && ContactShadowActor)
+	{
+		const UStaticMeshComponent* SC = Cast<AStaticMeshActor>(ContactShadowActor)->GetStaticMeshComponent();
+		UE_LOG(LogTemp, Display, TEXT("CBJQ_MAIN lookdev_space contact actor=%s loc=%s rot=%s scale=%s extent=%s mesh=%s material=%s parent=%s tex=transient_radial_256 opacity=%.3f color=(0.000,0.000,0.000)"),
+			*ContactShadowActor->GetName(), *ContactShadowActor->GetActorLocation().ToString(), *ContactShadowActor->GetActorRotation().ToString(),
+			*ContactShadowActor->GetActorScale3D().ToString(), SC ? *SC->Bounds.BoxExtent.ToString() : TEXT("?"),
+			TEXT("/Engine/BasicShapes/Plane"), TEXT("/Game/CBJQ/VFX/M_CBJQ_VFX_Smoke"), TEXT("/Game/CBJQ/VFX/M_CBJQ_VFX_Smoke"), ContactShadowOpacityApplied);
+	}
+	else if (!ContactErr.IsEmpty())
+	{
+		UE_LOG(LogTemp, Warning, TEXT("CBJQ_MAIN lookdev_space contact_failed arg=%.3f reason=%s"), ContactShadowStrength, *ContactErr);
+	}
+}
+
 void ACBJQMainMenuGameMode::FreezeLookdevPose()
 {
 	if (FreezePoseTime < 0.f || !BoardChar) return;
@@ -636,6 +803,12 @@ void ACBJQMainMenuGameMode::Tick(float DeltaSeconds)
 	{
 		bLookdevCamApplied = true;
 		ApplyLookdevCamera();
+	}
+	// Round 02: contact shadow + scene/space diagnostics, placed at 1.5s once the frozen pose bounds are valid.
+	if (!bLookdevSpaceApplied && Now >= 1.5)
+	{
+		bLookdevSpaceApplied = true;
+		ApplyLookdevSpace();
 	}
 	// Idle life: subtle breathing bob + slow body sway on the board character mesh (no extra assets).
 	if (BoardChar)
@@ -700,10 +873,10 @@ void ACBJQMainMenuGameMode::Tick(float DeltaSeconds)
 			{
 				if (UCameraComponent* Cam = MainCamera->GetCameraComponent()) Fov = Cam->FieldOfView;
 			}
-			UE_LOG(LogTemp, Display, TEXT("CBJQ_MAIN lookdev_shot preset=%s unit=%s outfit=%s bg=%s cam=%s rot=%s fov=%.1f viewport=%dx%d screenpct=%.1f fill_scale=%.3f fill_matched=%d freeze=%.3f noui=%d shot=%s"),
+			UE_LOG(LogTemp, Display, TEXT("CBJQ_MAIN lookdev_shot preset=%s unit=%s outfit=%s bg=%s cam=%s rot=%s fov=%.1f viewport=%dx%d screenpct=%.1f fill_scale=%.3f fill_matched=%d freeze=%.3f noui=%d contact_arg=%.3f contact_on=%d shot=%s"),
 				*CamPreset, FCBJQCharacterUnit::AllUnits()[UnitIndex].UnitId, FCBJQCharacterUnit::Outfits()[OutfitIndex].SkinId, *BgKey,
 				*CamLoc.ToString(), *CamRot.ToString(), Fov, VpW, VpH, SP ? SP->GetFloat() : -1.f, FillScale, LookdevFillMatched, FreezePoseTime,
-				bShotNoUI ? 1 : 0, *ShotPath);
+				bShotNoUI ? 1 : 0, ContactShadowStrength, ContactShadowActor ? 1 : 0, *ShotPath);
 		}
 		FScreenshotRequest::RequestScreenshot(ShotPath, !bShotNoUI, false);
 		UE_LOG(LogTemp, Display, TEXT("CBJQ_MAIN shot=%s unit=%s outfit=%s bg=%s rolepanel=%d setting=%d state=%s"), *ShotPath,

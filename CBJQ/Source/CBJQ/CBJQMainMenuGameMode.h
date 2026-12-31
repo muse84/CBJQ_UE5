@@ -25,6 +25,8 @@ class UMaterialInstanceDynamic;
  * -CBJQMainShotNoUI, -CBJQMainCamPreset=<full|half|face>, -CBJQMainFillScale=<f>,
  * -CBJQMainFreezePose=<t> (anim + idle life frozen at t seconds),
  * -CBJQMainFaceClip=<suffix> (runtime face anim suffix override; body idle unchanged).
+ * Lookdev round 02 (space & contact): -CBJQMainContactShadow=<strength> (0=off default, runtime-only soft
+ * radial contact-shadow plane under the character's feet; strength multiplies base opacity 0.55, clamped 0..1).
  */
 UCLASS()
 class CBJQ_API ACBJQMainMenuGameMode : public AGameModeBase
@@ -104,10 +106,15 @@ protected:
 	FString FaceClip;
 	int32 LookdevFillMatched = 0;
 	bool bLookdevCamApplied = false;
+	// Round 02: contact shadow under the feet (0 = off, runtime-only spawned plane + MID + transient texture).
+	float ContactShadowStrength = 0.f;
+	bool bLookdevSpaceApplied = false;
+	float ContactShadowOpacityApplied = 0.f;
 	void ApplyLookdevFill();
 	void ApplyLookdevCamera();
 	void FreezeLookdevPose();
 	void LogLookdevScene();
+	void ApplyLookdevSpace();
 
 	UPROPERTY() TObjectPtr<ACameraActor> MainCamera;
 	UPROPERTY() TArray<TObjectPtr<UTexture2D>> PortraitTextures;
@@ -115,6 +122,9 @@ protected:
 	UPROPERTY() TMap<FString, TObjectPtr<UTexture2D>> IconCache;
 	UPROPERTY() TObjectPtr<UTexture2D> BgTexture;
 	UPROPERTY() TObjectPtr<UMaterialInstanceDynamic> BgMID;
+	UPROPERTY() TObjectPtr<AActor> ContactShadowActor;
+	UPROPERTY() TObjectPtr<UMaterialInstanceDynamic> ContactShadowMID;
+	UPROPERTY() TObjectPtr<UTexture2D> ContactShadowTex;
 	UPROPERTY() TObjectPtr<UObject> FontBody;
 	UPROPERTY() TObjectPtr<UObject> FontTitle;
 	TWeakObjectPtr<AActor> BgPlane;
