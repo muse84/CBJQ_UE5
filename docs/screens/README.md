@@ -48,3 +48,7 @@
 | `lookdev/round06/report.md` | Round 06「性能与增强」TSR 100→67 帧时与画质实验报告（保留 A 默认，TSR 67% 为性能候选） | 本轮 |
 | `lookdev/round06/review_full_AB.jpg`、`review_face_AB.jpg` | TSR 100 vs 67 A/B 对照（full/face，含 5× 头部、4× 眼部、2× 发丝等放大） | Evidence/quality/2026-12-31-round06-perf/ |
 | `lookdev/round06/metrics.json`、`log_check.json`、`investigation.md` | Round 06 指标（含帧时表）、日志核对、基线调查 | 同上 |
+| `lookdev/round07/report.md` | Round 07 环境光（SkyLight 1x/4x）实验报告（无可见收益，停止环境光方向，保留 A 基线） | 本轮 |
+| `lookdev/round07/review_full_AB.jpg`、`review_half_AB.jpg`、`review_face_AB.jpg` | 环境光 1x A/B 对照（full/half/face，含 B−A×4 与局部放大） | Evidence/quality/2026-12-31-round07-envlight/ |
+| `lookdev/round07/review_4x_full_AB.jpg`、`review_4x_half_AB.jpg`、`review_4x_face_AB.jpg` | 环境光 4x A/B 对照（full/half/face，含 B−A×4 与局部放大） | Evidence/quality/2026-12-31-round07-envlight-4x/ |
+| `lookdev/round07/metrics.json`、`log_check.json`、`investigation.md`、`metrics_4x.json`、`log_check_4x.json`、`investigation_4x.md` | Round 07/07-2 指标、日志核对、基线调查 | 同上 |

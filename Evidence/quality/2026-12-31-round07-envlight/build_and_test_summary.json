@@ -1,0 +1,16 @@
+﻿{
+    "startedAt":  "2026-12-31T13:32:22",
+    "buildLog":  "G:\\CBJQ_UE5\\Logs\\cpp_build_latest.log",
+    "buildOk":  true,
+    "tests":  {
+                  "filter":  "CBJQ",
+                  "exitCode":  0,
+                  "passedMatches":  50,
+                  "failedMatches":  0,
+                  "zeroFound":  false,
+                  "log":  "G:\\CBJQ_UE5\\Evidence\\automation\\automation_run.log",
+                  "ok":  true
+              },
+    "buildExitCode":  0,
+    "finishedAt":  "2026-12-31T13:32:43"
+}
