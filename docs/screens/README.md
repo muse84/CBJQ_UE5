@@ -20,3 +20,6 @@
 | `lookdev/round01/detail_*.jpg` | 角色区 1:1 裁切 + B−A ×4 差值面板 | 同上 |
 | `lookdev/round01/report.md` | 首轮实验报告（条件、唯一变量、结果、判断 + 睁眼复查补充） | 本轮 |
 | `lookdev/round01/openeye_face_AB.jpg`、`openeye_metrics.json` | 补光收尾：睁眼正脸（clip `dlg_stand01`）A/B 对照与指标 | Evidence/quality/2026-12-31-round01-openeye/ |
+| `lookdev/round02/report.md` | Round 02「空间与接触」脚底接触阴影实验报告（含 girl002a/skin02202 复查） | 本轮 |
+| `lookdev/round02/review_full_AB.jpg`、`review_half_AB.jpg`、`recheck_full_AB.jpg` | 接触阴影 A/B 对照（full/half + 换装复查 full） | Evidence/quality/2026-12-31-round02-contact*/ |
+| `lookdev/round02/metrics.json`、`recheck_metrics.json`、`investigation.md` | Round 02 指标、复查指标、基线调查 | 同上 |

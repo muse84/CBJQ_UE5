@@ -1,0 +1,149 @@
+{
+  "source": "G:\\CBJQ_UE5\\Evidence\\quality\\2026-12-31-round02-contact-recheck",
+  "sample": {
+    "unit": "girl002a",
+    "outfit": "skin02202"
+  },
+  "presets": {
+    "full": {
+      "A_vs_B": {
+        "size": [
+          1920,
+          1080
+        ],
+        "mae": 0.8228,
+        "psnr_db": 36.24,
+        "changed_gt4_pct": 2.124,
+        "changed_gt20_pct": 0.865,
+        "diff_bbox": [
+          0,
+          0,
+          1920,
+          1080
+        ],
+        "mean_luma_a": 198.534,
+        "mean_luma_b": 198.081,
+        "mean_luma_delta": -0.453,
+        "diff_bbox_area_px": 2073600,
+        "contact_bbox_thr12": [
+          576,
+          924,
+          876,
+          1041
+        ],
+        "contact_bbox_area_px": 35100,
+        "contact_bbox_method": "adaptive dense-blob bbox: |gray diff|>=12, rows/cols >= max(8, 10% of peak), largest contiguous row band (gap<=4)"
+      },
+      "A_vs_A2": {
+        "size": [
+          1920,
+          1080
+        ],
+        "mae": 0.3804,
+        "psnr_db": 49.11,
+        "changed_gt4_pct": 0.276,
+        "changed_gt20_pct": 0.008,
+        "diff_bbox": [
+          0,
+          0,
+          1920,
+          1080
+        ],
+        "mean_luma_a": 198.534,
+        "mean_luma_b": 198.537,
+        "mean_luma_delta": 0.003,
+        "diff_bbox_area_px": 2073600
+      },
+      "B_vs_A2": {
+        "size": [
+          1920,
+          1080
+        ],
+        "mae": 0.7884,
+        "psnr_db": 36.3,
+        "changed_gt4_pct": 1.991,
+        "changed_gt20_pct": 0.859,
+        "diff_bbox": [
+          0,
+          0,
+          1920,
+          1080
+        ],
+        "mean_luma_a": 198.081,
+        "mean_luma_b": 198.537,
+        "mean_luma_delta": 0.456,
+        "diff_bbox_area_px": 2073600
+      },
+      "contact_region": {
+        "note": "crop box = structured A-vs-B contact bbox (|gray diff|>=12, rows/cols with >=8 px) padded by 16 px",
+        "A": {
+          "box": [
+            560,
+            908,
+            892,
+            1057
+          ],
+          "mean_luma": 183.522,
+          "mean_rgb": [
+            176.453,
+            184.714,
+            195.908
+          ]
+        },
+        "B": {
+          "box": [
+            560,
+            908,
+            892,
+            1057
+          ],
+          "mean_luma": 165.439,
+          "mean_rgb": [
+            156.615,
+            166.985,
+            180.534
+          ]
+        },
+        "A2": {
+          "box": [
+            560,
+            908,
+            892,
+            1057
+          ],
+          "mean_luma": 183.525,
+          "mean_rgb": [
+            176.46,
+            184.715,
+            195.917
+          ]
+        },
+        "delta_luma_B_minus_A": -18.083,
+        "delta_luma_A2_minus_A": 0.003,
+        "delta_luma_B_minus_A2": -18.086
+      }
+    }
+  },
+  "boards": {
+    "full": {
+      "path": "G:\\CBJQ_UE5\\Evidence\\quality\\2026-12-31-round02-contact-recheck\\review_full_AB.jpg",
+      "size": [
+        2896,
+        1129
+      ],
+      "bytes": 272879,
+      "zoom_box": [
+        506,
+        854,
+        946,
+        1080
+      ],
+      "contact_bbox": [
+        576,
+        924,
+        876,
+        1041
+      ]
+    }
+  }
+}

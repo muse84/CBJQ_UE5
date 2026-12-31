@@ -1,0 +1,227 @@
+{
+  "source": "G:\\CBJQ_UE5\\Evidence\\quality\\2026-12-31-round02-contact",
+  "presets": {
+    "full": {
+      "A_vs_B": {
+        "size": [
+          1920,
+          1080
+        ],
+        "mae": 0.7997,
+        "psnr_db": 35.37,
+        "changed_gt4_pct": 1.974,
+        "changed_gt20_pct": 0.943,
+        "diff_bbox": [
+          0,
+          0,
+          1920,
+          1080
+        ],
+        "mean_luma_a": 199.2,
+        "mean_luma_b": 198.701,
+        "mean_luma_delta": -0.499,
+        "diff_bbox_area_px": 2073600,
+        "contact_bbox_thr12": [
+          583,
+          940,
+          914,
+          1061
+        ],
+        "contact_bbox_area_px": 40051
+      },
+      "A_vs_A2": {
+        "size": [
+          1920,
+          1080
+        ],
+        "mae": 0.2393,
+        "psnr_db": 51.64,
+        "changed_gt4_pct": 0.146,
+        "changed_gt20_pct": 0.002,
+        "diff_bbox": [
+          0,
+          0,
+          1920,
+          1080
+        ],
+        "mean_luma_a": 199.2,
+        "mean_luma_b": 199.206,
+        "mean_luma_delta": 0.006,
+        "diff_bbox_area_px": 2073600
+      },
+      "B_vs_A2": {
+        "size": [
+          1920,
+          1080
+        ],
+        "mae": 0.8273,
+        "psnr_db": 35.36,
+        "changed_gt4_pct": 1.971,
+        "changed_gt20_pct": 0.946,
+        "diff_bbox": [
+          0,
+          0,
+          1920,
+          1080
+        ],
+        "mean_luma_a": 198.701,
+        "mean_luma_b": 199.206,
+        "mean_luma_delta": 0.505,
+        "diff_bbox_area_px": 2073600
+      },
+      "contact_region": {
+        "note": "crop box = structured A-vs-B contact bbox (|gray diff|>=12, rows/cols with >=8 px) padded by 16 px",
+        "A": {
+          "box": [
+            567,
+            924,
+            930,
+            1077
+          ],
+          "mean_luma": 175.242,
+          "mean_rgb": [
+            166.694,
+            176.468,
+            191.384
+          ]
+        },
+        "B": {
+          "box": [
+            567,
+            924,
+            930,
+            1077
+          ],
+          "mean_luma": 156.743,
+          "mean_rgb": [
+            146.399,
+            158.279,
+            175.929
+          ]
+        },
+        "A2": {
+          "box": [
+            567,
+            924,
+            930,
+            1077
+          ],
+          "mean_luma": 175.251,
+          "mean_rgb": [
+            166.702,
+            176.479,
+            191.402
+          ]
+        },
+        "delta_luma_B_minus_A": -18.499,
+        "delta_luma_A2_minus_A": 0.009,
+        "delta_luma_B_minus_A2": -18.508
+      }
+    },
+    "half": {
+      "A_vs_B": {
+        "size": [
+          1920,
+          1080
+        ],
+        "mae": 0.3339,
+        "psnr_db": 50.51,
+        "changed_gt4_pct": 0.164,
+        "changed_gt20_pct": 0.004,
+        "diff_bbox": [
+          0,
+          0,
+          1920,
+          1080
+        ],
+        "mean_luma_a": 198.569,
+        "mean_luma_b": 198.569,
+        "mean_luma_delta": 0.0,
+        "diff_bbox_area_px": 2073600,
+        "contact_bbox_thr12": null,
+        "contact_bbox_area_px": 0
+      },
+      "A_vs_A2": {
+        "size": [
+          1920,
+          1080
+        ],
+        "mae": 0.3605,
+        "psnr_db": 49.83,
+        "changed_gt4_pct": 0.212,
+        "changed_gt20_pct": 0.006,
+        "diff_bbox": [
+          0,
+          0,
+          1920,
+          1080
+        ],
+        "mean_luma_a": 198.569,
+        "mean_luma_b": 198.567,
+        "mean_luma_delta": -0.002,
+        "diff_bbox_area_px": 2073600
+      },
+      "B_vs_A2": {
+        "size": [
+          1920,
+          1080
+        ],
+        "mae": 0.3548,
+        "psnr_db": 49.79,
+        "changed_gt4_pct": 0.222,
+        "changed_gt20_pct": 0.005,
+        "diff_bbox": [
+          0,
+          0,
+          1920,
+          1080
+        ],
+        "mean_luma_a": 198.569,
+        "mean_luma_b": 198.567,
+        "mean_luma_delta": -0.002,
+        "diff_bbox_area_px": 2073600
+      },
+      "contact_region": {
+        "note": "no structured A-vs-B diff (shadow out of frame or not rendered)",
+        "box": null
+      }
+    }
+  },
+  "boards": {
+    "full": {
+      "path": "G:\\CBJQ_UE5\\Evidence\\quality\\2026-12-31-round02-contact\\review_full_AB.jpg",
+      "size": [
+        2896,
+        1064
+      ],
+      "bytes": 255061,
+      "zoom_box": [
+        513,
+        870,
+        984,
+        1080
+      ],
+      "contact_bbox": [
+        583,
+        940,
+        914,
+        1061
+      ]
+    },
+    "half": {
+      "path": "G:\\CBJQ_UE5\\Evidence\\quality\\2026-12-31-round02-contact\\review_half_AB.jpg",
+      "size": [
+        2896,
+        879
+      ],
+      "bytes": 253102,
+      "zoom_box": [
+        0,
+        594,
+        1920,
+        1080
+      ],
+      "contact_bbox": null
+    }
+  }
+}
