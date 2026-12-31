@@ -228,6 +228,9 @@ void ACBJQMainMenuGameMode::BeginPlay()
 	// UE skin v2b switch (skin): skin v2 compensation preset (RoughnessScale+BloodStrength+OilStrength), default off (0 = nothing applied).
 	FParse::Value(FCommandLine::Get(), TEXT("CBJQMainSkinV2="), OutfitSkinV2);
 	OutfitSkinV2 = FMath::Clamp(OutfitSkinV2, 0.f, 1.f);
+	// UE skin v2c switch (skin): skin WarmTint vector override (blood warmth), default off (0 = nothing applied).
+	FParse::Value(FCommandLine::Get(), TEXT("CBJQMainSkinWarmTint="), OutfitSkinWarmTint);
+	OutfitSkinWarmTint = FMath::Clamp(OutfitSkinWarmTint, 0.f, 1.f);
 	// Lookdev round 06 switch (performance): optional frame-time sampling + log, default off (no overhead when off).
 	bPerfLog = FParse::Param(FCommandLine::Get(), TEXT("CBJQMainPerfLog"));
 	// Lookdev round 07 switch (environment light): runtime-only Movable SkyLight, default off (0 = nothing spawned).
@@ -752,6 +755,60 @@ void ACBJQMainMenuGameMode::ApplyLobbyMaterials()
 	}
 	UE_LOG(LogTemp, Display, TEXT("CBJQ_MAIN lookdev_skin arg=%.3f target=skin_v2_comp on=%d applied=%d unit=%s outfit=%s"),
 		OutfitSkinV2, OutfitSkinV2 > 0.f ? 1 : 0, OutfitSkinV2Applied,
+		FCBJQCharacterUnit::AllUnits()[UnitIndex].UnitId, FCBJQCharacterUnit::Outfits()[OutfitIndex].SkinId);
+
+	// UE skin v2c (Evidence/quality/2026-12-31-ue-skin-v2c/report.md), single vector variable, runtime-only, default off:
+	// after the permanent sRGB mask fix the blood blend weight is real (face mean 0.068*0.16=0.011, body 0.338*0.14=0.047),
+	// but the effective MI WarmTint before this round is (0.990,0.900,0.860) (R/G 1.100, override of the material default
+	// 0.93/0.72/0.66), far below the diffuse linear R/G (face 1.859, body 1.562), so blending toward it cools / does not
+	// redden the skin. New value (1.00,0.45,0.38) has R/G 2.222 (> both) and raises albedo R/G (face 1.861->1.867 mean,
+	// +1.85% at p95 blood mask; body 1.575->1.600 mean). Override ONLY the WarmTint vector on MIDs of the three lobby
+	// skin slots; 0 leaves the lobby exactly as before (A/A2, no MID created, no SetMaterial).
+	int32 OutfitSkinWarmTintApplied = 0;
+	OutfitSkinWarmTintMIDs.Reset();
+	if (OutfitSkinWarmTint > 0.f)
+	{
+		const FLinearColor WarmTintNew(1.0f, 0.45f, 0.38f, 1.0f);
+		TArray<USkeletalMeshComponent*> SkinWarmComps;
+		if (USkeletalMeshComponent* BodyComp = BoardChar ? BoardChar->GetMesh() : nullptr) SkinWarmComps.Add(BodyComp);
+		if (BoardChar && BoardChar->FaceMesh) SkinWarmComps.Add(BoardChar->FaceMesh);
+		for (USkeletalMeshComponent* Comp : SkinWarmComps)
+		{
+			const TArray<FName> SlotNames = Comp->GetMaterialSlotNames();
+			const TArray<UMaterialInterface*> Mats = Comp->GetMaterials();
+			for (int32 i = 0; i < Mats.Num(); ++i)
+			{
+				UMaterialInterface* Cur = Mats[i];
+				if (!Cur) continue;
+				if (!SlotNames.IsValidIndex(i)) continue;
+				const FString SlotName = SlotNames[i].ToString();
+				const bool bSkinSlot = (SlotName.Contains(TEXT("face01_inst")) || SlotName.Contains(TEXT("body00_inst"))) && !SlotName.Contains(TEXT("shadow"));
+				if (!bSkinSlot) continue;
+				const FString CurName = Cur->GetName();
+				FLinearColor Before(0.f, 0.f, 0.f, 0.f);
+				Cur->GetVectorParameterValue(FHashedMaterialParameterInfo(TEXT("WarmTint")), Before);
+				if (UMaterialInstanceDynamic* MID = UMaterialInstanceDynamic::Create(Cur, this))
+				{
+					MID->SetVectorParameterValue(TEXT("WarmTint"), WarmTintNew);
+					Comp->SetMaterial(i, MID);
+					OutfitSkinWarmTintMIDs.Add(MID);
+					FLinearColor After(0.f, 0.f, 0.f, 0.f);
+					MID->GetVectorParameterValue(FHashedMaterialParameterInfo(TEXT("WarmTint")), After);
+					++OutfitSkinWarmTintApplied;
+					UE_LOG(LogTemp, Display, TEXT("CBJQ_MAIN lookdev_skin slot=%s mi=%s param=WarmTint before=(%.3f,%.3f,%.3f) after=(%.3f,%.3f,%.3f) runtime=mid applied=1 unit=%s outfit=%s"),
+						*SlotName, *CurName, Before.R, Before.G, Before.B, After.R, After.G, After.B,
+						FCBJQCharacterUnit::AllUnits()[UnitIndex].UnitId, FCBJQCharacterUnit::Outfits()[OutfitIndex].SkinId);
+				}
+				else
+				{
+					UE_LOG(LogTemp, Warning, TEXT("CBJQ_MAIN lookdev_skin slot=%s mi=%s param=WarmTint before=(%.3f,%.3f,%.3f) after=(%.3f,%.3f,%.3f) runtime=mid applied=0 reason=mid_failed"),
+						*SlotName, *CurName, Before.R, Before.G, Before.B, Before.R, Before.G, Before.B);
+				}
+			}
+		}
+	}
+	UE_LOG(LogTemp, Display, TEXT("CBJQ_MAIN lookdev_skin arg=%.3f target=skin_warmtint on=%d applied=%d unit=%s outfit=%s"),
+		OutfitSkinWarmTint, OutfitSkinWarmTint > 0.f ? 1 : 0, OutfitSkinWarmTintApplied,
 		FCBJQCharacterUnit::AllUnits()[UnitIndex].UnitId, FCBJQCharacterUnit::Outfits()[OutfitIndex].SkinId);
 }
 

@@ -147,6 +147,9 @@ protected:
 	// UE skin v2b: skin v2 compensation preset (RoughnessScale + BloodStrength + OilStrength for sRGB-decoded masks; 0 = off, runtime-only MIDs; nothing saved).
 	float OutfitSkinV2 = 0.f;
 	UPROPERTY() TArray<TObjectPtr<UMaterialInstanceDynamic>> OutfitSkinV2MIDs;
+	// UE skin v2c: skin WarmTint vector override (blood warmth after permanent sRGB mask fix; 0 = off, runtime-only MIDs; nothing saved).
+	float OutfitSkinWarmTint = 0.f;
+	UPROPERTY() TArray<TObjectPtr<UMaterialInstanceDynamic>> OutfitSkinWarmTintMIDs;
 	// Round 06: optional frame-time logging (-CBJQMainPerfLog, default off; zero sampling when off).
 	bool bPerfLog = false;
 	double PerfLastSample = 0.0;

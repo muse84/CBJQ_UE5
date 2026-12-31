@@ -1,0 +1,53 @@
+{
+ "ok": true,
+ "started": "2026-12-31 15:03:16",
+ "errors": [],
+ "assets": {
+  "/Game/CBJQ/Characters/girl001/Derived/RealismC/T_Char_girl001_FaceRoughC_weak_r": {
+   "path": "/Game/CBJQ/Characters/girl001/Derived/RealismC/T_Char_girl001_FaceRoughC_weak_r",
+   "class": "Texture2D",
+   "srgb_before": "True",
+   "srgb_after_set": "False",
+   "save_via": "save_loaded",
+   "saved": true,
+   "srgb_after_save": "False"
+  },
+  "/Game/CBJQ/Characters/girl001/Derived/RealismC/T_Char_girl001_BodyRoughC_weak_r": {
+   "path": "/Game/CBJQ/Characters/girl001/Derived/RealismC/T_Char_girl001_BodyRoughC_weak_r",
+   "class": "Texture2D",
+   "srgb_before": "True",
+   "srgb_after_set": "False",
+   "save_via": "save_loaded",
+   "saved": true,
+   "srgb_after_save": "False"
+  },
+  "/Game/CBJQ/Characters/girl001/Derived/T_Char_girl001_FaceBlood_r": {
+   "path": "/Game/CBJQ/Characters/girl001/Derived/T_Char_girl001_FaceBlood_r",
+   "class": "Texture2D",
+   "srgb_before": "True",
+   "srgb_after_set": "False",
+   "save_via": "save_loaded",
+   "saved": true,
+   "srgb_after_save": "False"
+  },
+  "/Game/CBJQ/Characters/girl001/Derived/T_Char_girl001_BodyBlood_r": {
+   "path": "/Game/CBJQ/Characters/girl001/Derived/T_Char_girl001_BodyBlood_r",
+   "class": "Texture2D",
+   "srgb_before": "True",
+   "srgb_after_set": "False",
+   "save_via": "save_loaded",
+   "saved": true,
+   "srgb_after_save": "False"
+  },
+  "/Game/CBJQ/Characters/girl001/Derived/T_Char_girl001_OilMask_r": {
+   "path": "/Game/CBJQ/Characters/girl001/Derived/T_Char_girl001_OilMask_r",
+   "class": "Texture2D",
+   "srgb_before": "True",
+   "srgb_after_set": "False",
+   "save_via": "save_loaded",
+   "saved": true,
+   "srgb_after_save": "False"
+  }
+ },
+ "finished": "2026-12-31 15:03:16"
+}

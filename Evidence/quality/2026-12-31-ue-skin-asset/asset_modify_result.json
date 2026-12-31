@@ -1,6 +1,6 @@
 {
  "ok": true,
- "started": "2026-12-31 14:51:39",
+ "started": "2026-12-31 15:03:16",
  "errors": [],
  "assets": {
   "/Game/CBJQ/Characters/girl001/Derived/RealismC/T_Char_girl001_FaceRoughC_weak_r": {
@@ -49,5 +49,5 @@
    "srgb_after_save": "False"
   }
  },
- "finished": "2026-12-31 14:51:39"
+ "finished": "2026-12-31 15:03:16"
 }
