@@ -67,3 +67,6 @@
 | `lookdev/ue-skin-v2c/report.md` | UE 皮肤 v2c：sRGB 修正永久保留 + `WarmTint` 血色向量（(0.990,0.900,0.860)→(1.000,0.450,0.380)）A/B/A2 报告（Δ(R−G) +1.4~+2.3，保留 B 候选，默认关闭） | 本轮 |
 | `lookdev/ue-skin-v2c/review_full_AB.jpg`、`review_half_AB.jpg`、`review_face_AB.jpg` | WarmTint A/B 对照（full/half/face，含 3×/6× 脸部/大腿放大） | Evidence/quality/2026-12-31-ue-skin-v2c/ |
 | `lookdev/ue-skin-v2c/metrics.json`、`log_check.json`、`texture_probe_srgb_fixed.json` | WarmTint 指标、日志核对、sRGB 永久应用探测 | 同上 |
+| `lookdev/ue-skin-v2d/report.md` | UE 皮肤 v2d：毛孔贴图频率减半（`PoreTiling`/`FinePoreTiling` ×0.5）A/B/A2 报告（变量生效但 1080p 无可见毛孔改善，不保留、方向停止） | 本轮 |
+| `lookdev/ue-skin-v2d/review_full_AB.jpg`、`review_half_AB.jpg`、`review_face_AB.jpg` | PoreTiling 减半 A/B 对照（full/half/face，含 3×/6× 脸部/大腿放大） | Evidence/quality/2026-12-31-ue-skin-v2d/ |
+| `lookdev/ue-skin-v2d/metrics.json`、`log_check.json` | PoreTiling 指标（含高频/梯度）、日志核对 | 同上 |
