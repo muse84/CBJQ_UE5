@@ -36,3 +36,6 @@
 | `lookdev/round04/metrics.json`、`log_check.json`、`investigation.md` | Round 04 指标、日志核对、基线调查 | 同上 |
 | `lookdev/round04/review_020_full_AB.jpg`、`review_020_half_AB.jpg`、`review_020_face_AB.jpg` | 头发 Roughness 0.36→0.20 对照（full/half/face，含 2×/4× 放大） | Evidence/quality/2026-12-31-round04-hair-eye-020/ |
 | `lookdev/round04/metrics_020.json`、`log_check_020.json` | Round 04-2 指标、日志核对 | 同上 |
+| `lookdev/round05/report.md` | Round 05「皮肤」SubsurfaceStrength 0.70→0.82 实验报告（惰性无效果，不保留） | 本轮 |
+| `lookdev/round05/review_full_AB.jpg`、`review_half_AB.jpg`、`review_face_AB.jpg` | 皮肤 SubsurfaceStrength A/B 对照（full/half/face，含脸部/大腿/服装放大） | Evidence/quality/2026-12-31-round05-skin/ |
+| `lookdev/round05/metrics.json`、`log_check.json`、`investigation.md` | Round 05 指标、日志核对、基线调查 | 同上 |
