@@ -31,3 +31,6 @@
 | `lookdev/round03b/metrics.json`、`log_check.json` | Round 03b 指标、日志核对 | 同上 |
 | `lookdev/round03b/review_020_full_AB.jpg`、`review_020_half_AB.jpg` | 皮革 Roughness 0.52→0.20 对照（full/half，含 2× 放大） | Evidence/quality/2026-12-31-round03b-leather-020/ |
 | `lookdev/round03b/metrics_020.json`、`log_check_020.json` | Round 03b-2 指标、日志核对 | 同上 |
+| `lookdev/round04/report.md` | Round 04「头发与眼睛」头发 Roughness 0.36→0.52 实验报告（弱正向不保留，追加 0.20 对照） | 本轮 |
+| `lookdev/round04/review_full_AB.jpg`、`review_half_AB.jpg`、`review_face_AB.jpg` | 头发粗糙度 A/B 对照（full/half/face，含头发/眼睛/皮肤 2×/4× 放大） | Evidence/quality/2026-12-31-round04-hair-eye/ |
+| `lookdev/round04/metrics.json`、`log_check.json`、`investigation.md` | Round 04 指标、日志核对、基线调查 | 同上 |
