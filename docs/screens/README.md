@@ -39,3 +39,6 @@
 | `lookdev/round05/report.md` | Round 05「皮肤」SubsurfaceStrength 0.70→0.82 实验报告（惰性无效果，不保留） | 本轮 |
 | `lookdev/round05/review_full_AB.jpg`、`review_half_AB.jpg`、`review_face_AB.jpg` | 皮肤 SubsurfaceStrength A/B 对照（full/half/face，含脸部/大腿/服装放大） | Evidence/quality/2026-12-31-round05-skin/ |
 | `lookdev/round05/metrics.json`、`log_check.json`、`investigation.md` | Round 05 指标、日志核对、基线调查 | 同上 |
+| `lookdev/round05b/report.md` | Round 05b「皮肤」Specular 0.46→0.62 实验报告（弱正向不可见，暂不保留，追加 0.80 对照） | 本轮 |
+| `lookdev/round05b/review_full_AB.jpg`、`review_half_AB.jpg`、`review_face_AB.jpg` | 皮肤 Specular A/B 对照（full/half/face，含脸部/大腿/服装 3×/6× 放大） | Evidence/quality/2026-12-31-round05b-skin-specular/ |
+| `lookdev/round05b/metrics.json`、`log_check.json` | Round 05b 指标、日志核对 | 同上 |

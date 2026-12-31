@@ -33,6 +33,10 @@ class UMaterialInstanceDynamic;
  * the two leather slots MI_UpgradePBR_girl001_part01_inst / _inst_2 overriding scalar Roughness only; nothing saved).
  * Lookdev round 04 (hair & eyes): -CBJQMainOutfitHairRoughness=<0..1> (0=off default, runtime-only MIDs on the three
  * hair slots girl001_hair01_inst / _inst_2 / _shadow_inst overriding scalar Roughness only; nothing saved).
+ * Lookdev round 05 (skin): -CBJQMainSkinSubsurface=<0..1> (0=off default, runtime-only MIDs on the three lobby skin
+ * slots face01_inst / face01_inst_2 / body00_inst overriding scalar SubsurfaceStrength only; nothing saved).
+ * Lookdev round 05b (skin specular): -CBJQMainSkinSpecular=<0..1> (0=off default, runtime-only MIDs on the same three
+ * lobby skin slots overriding scalar Specular only; nothing saved).
  */
 UCLASS()
 class CBJQ_API ACBJQMainMenuGameMode : public AGameModeBase
@@ -125,6 +129,12 @@ protected:
 	// Round 04: hair slot Roughness scalar override (0 = off, runtime-only MIDs; nothing saved).
 	float OutfitHairRoughness = 0.f;
 	UPROPERTY() TArray<TObjectPtr<UMaterialInstanceDynamic>> OutfitHairMIDs;
+	// Round 05: skin slot SubsurfaceStrength scalar override (0 = off, runtime-only MIDs; nothing saved).
+	float OutfitSkinSubsurface = 0.f;
+	UPROPERTY() TArray<TObjectPtr<UMaterialInstanceDynamic>> OutfitSkinMIDs;
+	// Round 05b: skin slot Specular scalar override (0 = off, runtime-only MIDs; nothing saved).
+	float OutfitSkinSpecular = 0.f;
+	UPROPERTY() TArray<TObjectPtr<UMaterialInstanceDynamic>> OutfitSkinSpecularMIDs;
 	void ApplyLookdevFill();
 	void ApplyLookdevCamera();
 	void FreezeLookdevPose();

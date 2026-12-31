@@ -216,6 +216,12 @@ void ACBJQMainMenuGameMode::BeginPlay()
 	// Lookdev round 04 switch (hair & eyes): hair-slot Roughness pilot, default off (0 = no override at all).
 	FParse::Value(FCommandLine::Get(), TEXT("CBJQMainOutfitHairRoughness="), OutfitHairRoughness);
 	OutfitHairRoughness = FMath::Clamp(OutfitHairRoughness, 0.f, 1.f);
+	// Lookdev round 05 switch (skin): skin-slot SubsurfaceStrength pilot, default off (0 = no override at all).
+	FParse::Value(FCommandLine::Get(), TEXT("CBJQMainSkinSubsurface="), OutfitSkinSubsurface);
+	OutfitSkinSubsurface = FMath::Clamp(OutfitSkinSubsurface, 0.f, 1.f);
+	// Lookdev round 05b switch (skin): skin-slot Specular pilot, default off (0 = no override at all).
+	FParse::Value(FCommandLine::Get(), TEXT("CBJQMainSkinSpecular="), OutfitSkinSpecular);
+	OutfitSkinSpecular = FMath::Clamp(OutfitSkinSpecular, 0.f, 1.f);
 
 	// Original UI fonts (FontFace assets imported from recon export/fonts/UI/Font).
 	FontBody = LoadObject<UObject>(nullptr, TEXT("/Game/CBJQ/MainUI/Fonts/F_MainBody.F_MainBody"));
@@ -502,6 +508,111 @@ void ACBJQMainMenuGameMode::ApplyLobbyMaterials()
 	}
 	UE_LOG(LogTemp, Display, TEXT("CBJQ_MAIN lookdev_hair arg=%.3f target=hair_param_roughness on=%d applied=%d unit=%s outfit=%s"),
 		OutfitHairRoughness, OutfitHairRoughness > 0.f ? 1 : 0, OutfitHairApplied,
+		FCBJQCharacterUnit::AllUnits()[UnitIndex].UnitId, FCBJQCharacterUnit::Outfits()[OutfitIndex].SkinId);
+
+	// Lookdev round 05 (skin), single variable, runtime-only, default off:
+	// evidence (Evidence/quality/2026-12-31-round05-skin/investigation.md) shows the three lobby skin slots
+	// (SkinC/weak MIs MI_UpgradeFace_girl001_face01_inst / _inst_2 / MI_UpgradePBR_girl001_body00_inst, parent
+	// M_Char_Skin_CWeak, MSM_SUBSURFACE_PROFILE) carry SubsurfaceStrength 0.70; SkinD/weak raises it to 0.82
+	// (plus Specular 0.46->0.62 / body OilSpecBoost 0.08->0.12). Override ONLY SubsurfaceStrength on MIDs of the
+	// skin slots, matched by the same slot-name rule as the lobby skin replacement; 0 leaves the lobby exactly
+	// as before (A/A2, no MID created, no SetMaterial).
+	int32 OutfitSkinApplied = 0;
+	OutfitSkinMIDs.Reset();
+	if (OutfitSkinSubsurface > 0.f)
+	{
+		TArray<USkeletalMeshComponent*> SkinComps;
+		if (USkeletalMeshComponent* BodyComp = BoardChar ? BoardChar->GetMesh() : nullptr) SkinComps.Add(BodyComp);
+		if (BoardChar && BoardChar->FaceMesh) SkinComps.Add(BoardChar->FaceMesh);
+		for (USkeletalMeshComponent* Comp : SkinComps)
+		{
+			const TArray<FName> SlotNames = Comp->GetMaterialSlotNames();
+			const TArray<UMaterialInterface*> Mats = Comp->GetMaterials();
+			for (int32 i = 0; i < Mats.Num(); ++i)
+			{
+				UMaterialInterface* Cur = Mats[i];
+				if (!Cur) continue;
+				if (!SlotNames.IsValidIndex(i)) continue;
+				const FString SlotName = SlotNames[i].ToString();
+				const bool bSkinSlot = (SlotName.Contains(TEXT("face01_inst")) || SlotName.Contains(TEXT("body00_inst"))) && !SlotName.Contains(TEXT("shadow"));
+				if (!bSkinSlot) continue;
+				const FString CurName = Cur->GetName();
+				float Before = -1.f;
+				Cur->GetScalarParameterValue(FHashedMaterialParameterInfo(TEXT("SubsurfaceStrength")), Before);
+				if (UMaterialInstanceDynamic* MID = UMaterialInstanceDynamic::Create(Cur, this))
+				{
+					MID->SetScalarParameterValue(TEXT("SubsurfaceStrength"), OutfitSkinSubsurface);
+					Comp->SetMaterial(i, MID);
+					OutfitSkinMIDs.Add(MID);
+					float After = -1.f;
+					MID->GetScalarParameterValue(FHashedMaterialParameterInfo(TEXT("SubsurfaceStrength")), After);
+					++OutfitSkinApplied;
+					UE_LOG(LogTemp, Display, TEXT("CBJQ_MAIN lookdev_skin slot=%s mi=%s param=SubsurfaceStrength before=%.3f after=%.3f runtime=mid applied=1 unit=%s outfit=%s"),
+						*SlotName, *CurName, Before, After,
+						FCBJQCharacterUnit::AllUnits()[UnitIndex].UnitId, FCBJQCharacterUnit::Outfits()[OutfitIndex].SkinId);
+				}
+				else
+				{
+					UE_LOG(LogTemp, Warning, TEXT("CBJQ_MAIN lookdev_skin slot=%s mi=%s param=SubsurfaceStrength before=%.3f after=%.3f runtime=mid applied=0 reason=mid_failed"),
+						*SlotName, *CurName, Before, Before);
+				}
+			}
+		}
+	}
+	UE_LOG(LogTemp, Display, TEXT("CBJQ_MAIN lookdev_skin arg=%.3f target=skin_param_subsurfacestrength on=%d applied=%d unit=%s outfit=%s"),
+		OutfitSkinSubsurface, OutfitSkinSubsurface > 0.f ? 1 : 0, OutfitSkinApplied,
+		FCBJQCharacterUnit::AllUnits()[UnitIndex].UnitId, FCBJQCharacterUnit::Outfits()[OutfitIndex].SkinId);
+
+	// Lookdev round 05b (skin, specular), single variable, runtime-only, default off:
+	// evidence (Evidence/quality/2026-12-31-round05-skin/investigation.md) showed SubsurfaceStrength alone is inert
+	// on M_Char_Skin_CWeak and SkinD/weak vs SkinC/weak differs on three scalars; Specular 0.46->0.62 applies to all
+	// three lobby skin slots (SkinC/weak MIs MI_UpgradeFace_girl001_face01_inst / _inst_2 / MI_UpgradePBR_girl001_body00_inst).
+	// Override ONLY Specular on MIDs of the skin slots, matched by the same slot-name rule as the lobby skin
+	// replacement; 0 leaves the lobby exactly as before (A/A2, no MID created, no SetMaterial).
+	int32 OutfitSkinSpecularApplied = 0;
+	OutfitSkinSpecularMIDs.Reset();
+	if (OutfitSkinSpecular > 0.f)
+	{
+		TArray<USkeletalMeshComponent*> SkinSpecComps;
+		if (USkeletalMeshComponent* BodyComp = BoardChar ? BoardChar->GetMesh() : nullptr) SkinSpecComps.Add(BodyComp);
+		if (BoardChar && BoardChar->FaceMesh) SkinSpecComps.Add(BoardChar->FaceMesh);
+		for (USkeletalMeshComponent* Comp : SkinSpecComps)
+		{
+			const TArray<FName> SlotNames = Comp->GetMaterialSlotNames();
+			const TArray<UMaterialInterface*> Mats = Comp->GetMaterials();
+			for (int32 i = 0; i < Mats.Num(); ++i)
+			{
+				UMaterialInterface* Cur = Mats[i];
+				if (!Cur) continue;
+				if (!SlotNames.IsValidIndex(i)) continue;
+				const FString SlotName = SlotNames[i].ToString();
+				const bool bSkinSlot = (SlotName.Contains(TEXT("face01_inst")) || SlotName.Contains(TEXT("body00_inst"))) && !SlotName.Contains(TEXT("shadow"));
+				if (!bSkinSlot) continue;
+				const FString CurName = Cur->GetName();
+				float Before = -1.f;
+				Cur->GetScalarParameterValue(FHashedMaterialParameterInfo(TEXT("Specular")), Before);
+				if (UMaterialInstanceDynamic* MID = UMaterialInstanceDynamic::Create(Cur, this))
+				{
+					MID->SetScalarParameterValue(TEXT("Specular"), OutfitSkinSpecular);
+					Comp->SetMaterial(i, MID);
+					OutfitSkinSpecularMIDs.Add(MID);
+					float After = -1.f;
+					MID->GetScalarParameterValue(FHashedMaterialParameterInfo(TEXT("Specular")), After);
+					++OutfitSkinSpecularApplied;
+					UE_LOG(LogTemp, Display, TEXT("CBJQ_MAIN lookdev_skin slot=%s mi=%s param=Specular before=%.3f after=%.3f runtime=mid applied=1 unit=%s outfit=%s"),
+						*SlotName, *CurName, Before, After,
+						FCBJQCharacterUnit::AllUnits()[UnitIndex].UnitId, FCBJQCharacterUnit::Outfits()[OutfitIndex].SkinId);
+				}
+				else
+				{
+					UE_LOG(LogTemp, Warning, TEXT("CBJQ_MAIN lookdev_skin slot=%s mi=%s param=Specular before=%.3f after=%.3f runtime=mid applied=0 reason=mid_failed"),
+						*SlotName, *CurName, Before, Before);
+				}
+			}
+		}
+	}
+	UE_LOG(LogTemp, Display, TEXT("CBJQ_MAIN lookdev_skin arg=%.3f target=skin_param_specular on=%d applied=%d unit=%s outfit=%s"),
+		OutfitSkinSpecular, OutfitSkinSpecular > 0.f ? 1 : 0, OutfitSkinSpecularApplied,
 		FCBJQCharacterUnit::AllUnits()[UnitIndex].UnitId, FCBJQCharacterUnit::Outfits()[OutfitIndex].SkinId);
 }
 
